@@ -148,7 +148,7 @@ docker run -d -p 8000:8000 -v voices:/app/voices -v config:/app/config --name op
 
 ## Step 6: Configuring Open WebUI to use `openedai-speech` for TTS
 
-![openedai-tts](https://github.com/silentoplayz/docs/assets/50341825/ea08494f-2ebf-41a2-bb0f-9b48dd3ace79)
+![openedai-tts](/img/docs/img_docs_6e96dd38_ea08494f-2ebf-41a2-bb0f-9b48dd.png)
 
 Open the Open WebUI settings and navigate to the TTS Settings under **Admin Panel > Settings > Audio**. Add the following configuration:
 

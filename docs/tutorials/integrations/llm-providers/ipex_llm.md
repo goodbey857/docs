@@ -39,11 +39,11 @@ If you would like to reach the Ollama service from another machine, make sure yo
 
 Access the Ollama settings through **Settings -> Connections** in the menu. By default, the **Ollama Base URL** is preset to https://localhost:11434, as illustrated in the snapshot below. To verify the status of the Ollama service connection, click the **Refresh button** located next to the textbox. If the WebUI is unable to establish a connection with the Ollama server, you will see an error message stating, `WebUI could not connect to Ollama`.
 
-![Open WebUI Ollama Setting Failure](https://llm-assets.readthedocs.io/en/latest/_images/open_webui_settings_0.png)
+![Open WebUI Ollama Setting Failure](/img/docs/img_docs_14104086_open_webui_settings_0.png)
 
 If the connection is successful, you will see a message stating `Service Connection Verified`, as illustrated below.
 
-![Open WebUI Ollama Setting Success](https://llm-assets.readthedocs.io/en/latest/_images/open_webui_settings.png)
+![Open WebUI Ollama Setting Success](/img/docs/img_docs_f2dcb41c_open_webui_settings.png)
 
 :::tip
 

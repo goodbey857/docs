@@ -1,0 +1,813 @@
+#### `AIOHTTP_POOL_CONNECTIONS_PER_HOST` {#aiohttp_pool_connections_per_host}
+
+- 类型: `int`
+- 默认值: 未设置（无限制）
+- 描述: 共享 AIOHTTP 连接池中，允许对任何单个主机发起的最大并发连接数。未设置时，没有针对单主机的上限。对于保持在服务商端速率或连接限制以内非常有用。
+
+#### `AIOHTTP_POOL_DNS_TTL` {#aiohttp_pool_dns_ttl}
+
+- 类型: `int`
+- 默认值: `300`
+- 描述: 共享 AIOHTTP 连接池的 DNS 缓存 TTL（秒）。负值或无效值将退回到 `300`。对于稳定的基础设施环境，可提高此值；如果上游主机的 IP 经常变动，可降低此值。
+
+:::info
+Open WebUI 复用单个长生命周期的 AIOHTTP 客户端会话来处理所有出站 HTTP 流量，从而实现了 TCP/TLS 连接复用、共享 DNS 缓存和有界的并发度。上述三个变量用于微调此连接池；在典型的部署中通常不需要设置它们。
+:::
+
+#### `REQUESTS_VERIFY` {#requests_verify}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 控制同步 `requests`（例如 Tika、外部 Reranker）的 SSL/TLS 验证。设置为 `False` 可以为自签名证书绕过证书验证。
+
+### 目录 {#directories}
+
+#### `DATA_DIR` {#data_dir}
+
+- 类型: `str`
+- 默认值: `./data`
+- 描述: 指定数据存储的基准目录，包括上传的文件、缓存、向量数据库等。
+
+#### `FONTS_DIR` {#fonts_dir}
+
+- 类型: `str`
+- 描述: 指定字体文件目录。
+
+#### `FRONTEND_BUILD_DIR` {#frontend_build_dir}
+
+- 类型: `str`
+- 默认值: `../build`
+- 描述: 指定构建后的前端静态文件位置。
+
+#### `STATIC_DIR` {#static_dir}
+
+- 类型: `str`
+- 默认值: `./static`
+- 描述: 指定静态文件目录，例如网站图标（Favicon）。
+
+### 日志 {#logging}
+
+#### `GLOBAL_LOG_LEVEL` {#global_log_level}
+
+- 类型: `str`
+- 默认值: `INFO`
+- 描述: 设置所有 Open WebUI 组件的全局日志记录级别。有效值包括：`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`。
+
+#### `LOG_FORMAT` {#log_format}
+
+- 类型: `str`
+- 默认值: 未设置（明文日志输出）
+- 描述: 控制日志的输出格式。设置为 `json` 时，可以将所有 stdout 日志切换为单行 JSON 对象，适用于 Loki, Fluentd, CloudWatch 和 Datadog 等日志收集器。当设置为 `json` 时，ASCII 启动横幅（Banner）也会被抑制，以保持日志流的可解析性。任何其他值（或未设置值）都会使用默认的明文格式。有关日志字段和示例的更多详情，请参阅 [JSON 日志文档](/getting-started/advanced-topics/logging#structured-json-logging)。
+
+#### `ENABLE_AUDIT_STDOUT` {#enable_audit_stdout}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 控制审计日志是否输出到 stdout（控制台）。这在通过 stdout 收集日志的容器化环境中非常有用。
+
+#### `ENABLE_AUDIT_LOGS_FILE` {#enable_audit_logs_file}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 控制审计日志是否写入到文件中。启用时，日志将写入到 `AUDIT_LOGS_FILE_PATH` 指定的位置。
+
+#### `AUDIT_LOGS_FILE_PATH` {#audit_logs_file_path}
+
+- 类型: `str`
+- 默认值: `${DATA_DIR}/audit.log`
+- 描述: 配置审计日志文件的存储位置。允许将日志存储在独立的持久卷或自定义位置中，以便更好地组织和持久化。
+- 示例: `/var/log/openwebui/audit.log`, `/mnt/logs/audit.log`
+
+#### `AUDIT_LOG_FILE_ROTATION_SIZE` {#audit_log_file_rotation_size}
+
+- 类型: `str`
+- 默认值: `10MB`
+- 描述: 指定审计日志文件触发轮转（Rotation）的最大体积（例如：`10MB`, `100MB`, `1GB`）。
+
+#### `AUDIT_UVICORN_LOGGER_NAMES` {#audit_uvicorn_logger_names}
+
+- 类型: `str`
+- 默认值: `uvicorn.access`
+- 描述: 以逗号分隔的日志记录器（Logger）名称列表，用于捕获进行审计日志记录。默认捕获 Uvicorn 的 access 日志记录器。
+
+#### `AUDIT_LOG_LEVEL` {#audit_log_level}
+
+- 类型: `str`
+- 默认值: `NONE`
+- 可用选项: `NONE`, `METADATA`, `REQUEST`, `REQUEST_RESPONSE`
+- 描述: 控制审计日志记录的详细程度。`METADATA` 记录基本请求信息，`REQUEST` 包含请求体内容，`REQUEST_RESPONSE` 同时包含请求体和响应体内容。
+
+#### `MAX_BODY_LOG_SIZE` {#max_body_log_size}
+
+- 类型: `int`
+- 默认值: `2048`
+- 描述: 设置审计日志中请求体/响应体内容记录的最大字节数。超出此体积的报文体将被截断。
+
+#### `AUDIT_EXCLUDED_PATHS` {#audit_excluded_paths}
+
+- 类型: `str`
+- 默认值: `/chats,/chat,/folders`
+- 描述: 以逗号分隔的需要从审计日志中排除的 URL 路径列表（黑名单模式）。系统会将路径去除前导斜杠，并与带有 `/api/` 和 `/api/v1/` 前缀的路由进行匹配。当设置了 `AUDIT_INCLUDED_PATHS` 时，此项将被忽略。
+
+#### `AUDIT_INCLUDED_PATHS` {#audit_included_paths}
+
+- 类型: `str`
+- 默认值: 空字符串（禁用）
+- 描述: 以逗号分隔的需要进行审计日志记录的 URL 路径列表（白名单模式）。当设置此项时，**仅**会对匹配的路径进行审计记录，且 `AUDIT_EXCLUDED_PATHS` 将被忽略。系统会将路径去除前导斜杠，并与带有 `/api/` 和 `/api/v1/` 前缀的路由进行匹配。无论处于何种过滤模式，身份验证相关的端点（signin, signout, signup）都将始终被记录日志。
+
+:::tip 白名单 vs 黑名单
+在默认情况下，审计日志采用**黑名单模式** —— 除 `AUDIT_EXCLUDED_PATHS` 中指定的路径外，所有路径都会被记录日志。如果您设置了 `AUDIT_INCLUDED_PATHS`，它将切换到**白名单模式** —— 仅记录指定的路径。如果两项都设置了，白名单模式将优先，并且会在启动时记录一条警告日志。
+:::
+
+
+### Ollama {#ollama}
+
+#### `ENABLE_OLLAMA_API` {#enable_ollama_api}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用对 Ollama API 的使用。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OLLAMA_BASE_URL`（`OLLAMA_API_BASE_URL` 已废弃） {#ollama_base_url}
+
+- 类型: `str`
+- 默认值: `http://localhost:11434`
+- Docker 默认值:
+  - 如果设置了 `K8S_FLAG`: `http://ollama-service.open-webui.svc.cluster.local:11434`
+  - 如果 `USE_OLLAMA_DOCKER=True`: `http://localhost:11434`
+  - 否则为 `http://host.docker.internal:11434`
+- 描述: 配置 Ollama 后端的 URL。
+
+#### `OLLAMA_BASE_URLS` {#ollama_base_urls}
+
+- 类型: `str`
+- 描述: 配置以分号 `;` 分隔的负载均衡 Ollama 后端主机列表。参见 [`OLLAMA_BASE_URL`](#ollama_base_url)。此项优先于 [`OLLAMA_BASE_URL`](#ollama_base_url)。
+- 示例: `http://host-one:11434;http://host-two:11434`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `USE_OLLAMA_DOCKER` {#use_ollama_docker}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 在构建 Docker 镜像时打包内置的 Ollama 实例。
+
+#### `K8S_FLAG` {#k8s_flag}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 如果设置此项，系统将假定采用 Helm Chart 部署，并自动将 [`OLLAMA_BASE_URL`](#ollama_base_url) 设置为 `http://ollama-service.open-webui.svc.cluster.local:11434`
+
+### OpenAI {#openai}
+
+#### `ENABLE_OPENAI_API` {#enable_openai_api}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用对 OpenAI API 的使用。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENAI_API_BASE_URL` {#openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://api.openai.com/v1`
+- 描述: 配置 OpenAI 基础 API URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENAI_API_BASE_URLS` {#openai_api_base_urls}
+
+- 类型: `str`
+- 描述: 支持以分号分隔的负载均衡 OpenAI 基础 API URL 列表。
+- 示例: `http://host-one:11434;http://host-two:11434`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENAI_API_KEY` {#openai_api_key}
+
+- 类型: `str`
+- 描述: 设置 OpenAI API 密钥。
+- 示例: `sk-124781258123`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::warning 服务商密钥范围（重要说明）
+对于 OpenAI 兼容的后端和代理（包括 LiteLLM），在可能的情况下，请务必针对普通用户流量配置具有“最小权限（Least-Privilege）”的密钥。
+
+除非您的部署明确需要并信任相应的特权级别，否则绝不要使用服务商的管理密钥（Management/Master Keys）。
+:::
+
+#### `OPENAI_API_KEYS` {#openai_api_keys}
+
+- 类型: `str`
+- 描述: 支持以分号分隔的多个 OpenAI API 密钥。
+- 示例: `sk-124781258123;sk-4389759834759834`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_OPENAI_API_PASSTHROUGH` {#enable_openai_api_passthrough}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用时，OpenAI 代理的通用路由（`/{path:path}`）会将任何请求直接转发给上游 OpenAI 兼容的 API，使用管理员配置的 API 密钥，且不进行额外的访问控制。禁用时（默认值），通用路由将返回 `403 Forbidden`。其他路由器（Ollama, Responses）没有通用的代理。
+
+:::danger
+
+**除非您明确需要，否则请保持禁用状态。** 通用代理在转发请求给上游 API 时，直接使用管理员的 API 密钥，且没有任何模型层面的访问控制。任何已通过身份验证的用户都可以使用管理员的凭据，访问任何上游 API 端点（包括 Open WebUI 本身未提供原生处理的端点）。只有当您完全理解并接受上述安全隐患时，方可启用此项。
+
+:::
+
+### 任务 {#tasks}
+
+#### `TASK_MODEL` {#task_model}
+
+- 类型: `str`
+- 描述: 在使用 Ollama 模型时，用于聊天标题自动生成和网页搜索查询词生成等任务的默认模型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TASK_MODEL_EXTERNAL` {#task_model_external}
+
+- 类型: `str`
+- 描述: 在使用 OpenAI 兼容端点时，用于聊天标题自动生成和网页搜索查询词生成等任务的默认模型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TITLE_GENERATION_PROMPT_TEMPLATE` {#title_generation_prompt_template}
+
+- 类型: `str`
+- 描述: 生成聊天标题时使用的提示词模板。
+- 默认值: `DEFAULT_TITLE_GENERATION_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_TITLE_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Generate a concise, 3-5 word title with an emoji summarizing the chat history.
+
+### Guidelines:
+- The title should clearly represent the main theme or subject of the conversation.
+- Use emojis that enhance understanding of the topic, but avoid quotation marks or special formatting.
+- Write the title in the chat's primary language; default to English if multilingual.
+- Prioritize accuracy over excessive creativity; keep it clear and simple.
+
+### Output:
+JSON format: { "title": "your concise title here" }
+
+### Examples:
+- { "title": "📉 Stock Market Trends" },
+- { "title": "🍪 Perfect Chocolate Chip Recipe" },
+- { "title": "Evolution of Music Streaming" },
+- { "title": "Remote Work Productivity Tips" },
+- { "title": "Artificial Intelligence in Healthcare" },
+- { "title": "🎮 Video Game Development Insights" }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:2}}
+</chat_history>
+```
+
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_FOLLOW_UP_GENERATION` {#enable_follow_up_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用后续追问生成。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `FOLLOW_UP_GENERATION_PROMPT_TEMPLATE` {#follow_up_generation_prompt_template}
+
+- 类型: `str`
+- 描述: 用于生成数个相关后续追问问题的提示词模板。
+- 默认值: `DEFAULT_FOLLOW_UP_GENERATION_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Suggest 3-5 relevant follow-up questions or prompts that the user might naturally ask next in this conversation as a **user**, based on the chat history, to help continue or deepen the discussion.
+
+### Guidelines:
+- Write all follow-up questions from the user’s point of view, directed to the assistant.
+- Make questions concise, clear, and directly related to the discussed topic(s).
+- Only suggest follow-ups that make sense given the chat content and do not repeat what was already covered.
+- If the conversation is very short or not specific, suggest more general (but relevant) follow-ups the user might ask.
+- Use the conversation's primary language; default to English if multilingual.
+- Response must be a JSON array of strings, no extra text or formatting.
+
+### Output:
+JSON format: { "follow_ups": ["Question 1?", "Question 2?", "Question 3?"] }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE` {#tools_function_calling_prompt_template}
+
+- 类型: `str`
+- 描述: 调用工具（Tools）时使用的提示词模板。
+- 默认值: `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
+
+```
+Available Tools: {{TOOLS}}
+
+Your task is to choose and return the correct tool(s) from the list of available tools based on the query. Follow these guidelines:
+
+- Return only the JSON object, without any additional text or explanation.
+
+- If no tools match the query, return an empty array:
+   {
+     "tool_calls": []
+   }
+
+- If one or more tools match the query, construct a JSON response containing a "tool_calls" array with objects that include:
+   - "name": The tool's name.
+   - "parameters": A dictionary of required parameters and their corresponding values.
+
+The format for the JSON response is strictly:
+{
+  "tool_calls": [
+    {"name": "toolName1", "parameters": {"key1": "value1"}},
+    {"name": "toolName2", "parameters": {"key2": "value2"}}
+  ]
+}
+```
+
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 代码执行 {#code-execution}
+
+#### `ENABLE_CODE_EXECUTION` {#enable_code_execution}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用代码执行。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_ENGINE` {#code_execution_engine}
+
+- 类型: `str`
+- 默认值: `pyodide`
+- 描述: 指定要使用的代码执行引擎。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_JUPYTER_URL` {#code_execution_jupyter_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于代码执行的 Jupyter URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_JUPYTER_AUTH` {#code_execution_jupyter_auth}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于代码执行的 Jupyter 身份验证方法。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_JUPYTER_AUTH_TOKEN` {#code_execution_jupyter_auth_token}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于代码执行的 Jupyter 身份验证 Token。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_JUPYTER_AUTH_PASSWORD` {#code_execution_jupyter_auth_password}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于代码执行的 Jupyter 身份验证密码。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_EXECUTION_JUPYTER_TIMEOUT` {#code_execution_jupyter_timeout}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Jupyter 代码执行的超时时间。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 代码解释器 {#code-interpreter}
+
+#### `ENABLE_CODE_INTERPRETER` {#enable_code_interpreter}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用代码解释器。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_ENGINE` {#code_interpreter_engine}
+
+- 类型: `str`
+- 默认值: `pyodide`
+- 描述: 指定要使用的代码解释器引擎。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_BLACKLISTED_MODULES` {#code_interpreter_blacklisted_modules}
+
+- 类型: `str` (以逗号分隔的模块名称列表)
+- 默认值: 无
+- 描述: 指定在代码解释器中被列入黑名单、无法导入或使用的 Python 模块列表。这可以通过阻止对潜在敏感或系统级功能的访问来增强系统安全性。
+
+#### `CODE_INTERPRETER_PROMPT_TEMPLATE` {#code_interpreter_prompt_template}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于代码解释器的提示词模板。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_JUPYTER_URL` {#code_interpreter_jupyter_url}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定用于代码解释器的 Jupyter URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH` {#code_interpreter_jupyter_auth}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定用于代码解释器的 Jupyter 身份验证方法。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH_TOKEN` {#code_interpreter_jupyter_auth_token}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定用于代码解释器的 Jupyter 身份验证 Token。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH_PASSWORD` {#code_interpreter_jupyter_auth_password}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定用于代码解释器的 Jupyter 身份验证密码。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `CODE_INTERPRETER_JUPYTER_TIMEOUT` {#code_interpreter_jupyter_timeout}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Jupyter 代码解释器的超时时间。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 直接连接 (OpenAPI/MCPO 工具服务器) {#direct-connections-openapimcpo-tool-servers}
+
+#### `ENABLE_DIRECT_CONNECTIONS` {#enable_direct_connections}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用直接连接功能。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TOOL_SERVER_CONNECTIONS` {#tool_server_connections}
+
+- 类型: `str` (JSON 数组)
+- 默认值: `[]`
+- 描述: 指定一个工具服务器连接配置的 JSON 数组。每个连接都应该定义必要的参数，以连接到实现 OpenAPI/MCPO 协议的外部工具服务器。对于基于 mcpo 的路由，`path` 应当指向已挂载的工具路由。JSON 必须格式正确，否则将退回使用空数组。
+- 字段说明:
+  - `url`: 服务器的 Base URL。
+  - `path`: 服务器暴露的具体工具路由。
+  - `auth_type`: 连接的身份验证模式。
+  - `key`: 所选身份验证模式使用的 API 密钥或 Token。
+  - `config`: 单个连接配置对象，例如 `{ "enable": true }`。
+  - `info`: 在 UI 中显示的可选元数据，例如连接名称和描述。
+  - `spec_type` / `spec`: 当连接基于规格 URL 或文件时，提供 OpenAPI 规格的位置信息。
+- 示例: 
+```json
+[
+  {
+    "type": "openapi",
+    "url": "example-url",
+    "spec_type": "url",
+    "spec": "",
+    "path": "openapi.json",
+    "auth_type": "none",
+    "key": "",
+    "config": { "enable": true },
+    "info": {
+      "id": "",
+      "name": "example-server",
+      "description": "MCP server description."
+    }
+  }
+]
+```
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::warning
+
+随着新功能的引入，`TOOL_SERVER_CONNECTIONS` 的 JSON 数据结构可能会随着时间推移而演进。
+
+:::
+
+### 终端服务器 {#terminal-server}
+
+#### `TERMINAL_SERVER_CONNECTIONS` {#terminal_server_connections}
+
+- 类型: `str` (JSON 数组)
+- 默认值: `[]`
+- 描述: 指定一个终端服务器连接配置的 JSON 数组。每个连接都定义了连接到 [Open Terminal](/features/open-terminal) 实例或 [Terminals orchestrator](/features/open-terminal/terminals/) 所需的参数。与用户级别的工具服务器连接不同，这些是由管理员配置并通过 Open WebUI 进行代理的，这意味着终端 URL 和 API 密钥永远不会暴露给浏览器。支持通过 `access_grants` 进行基于组的访问控制。
+- 示例（直连 Open Terminal）：
+```json
+[
+  {
+    "id": "unique-id",
+    "url": "http://open-terminal:8000",
+    "key": "your-api-key",
+    "name": "Dev Terminal",
+    "auth_type": "bearer",
+    "config": {
+      "access_grants": []
+    }
+  }
+]
+```
+- 示例（连接 Terminals 编排器）：
+```json
+[
+  {
+    "id": "terminals",
+    "url": "http://terminals-orchestrator:8080",
+    "key": "your-api-key",
+    "name": "Terminals",
+    "auth_type": "bearer",
+    "config": {
+      "access_grants": [
+        {"principal_type": "user", "principal_id": "*", "permission": "read"}
+      ]
+    }
+  }
+]
+```
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::tip Helm Chart 自动配置
+在 Kubernetes 上使用 Open WebUI Helm Chart 部署且 `terminals.enabled: true` 时，会自动设置此变量以指向集群内部的编排器服务。有关详情，请参阅 [Terminals (Orchestrator) 编排器指南](/features/open-terminal/terminals/)。
+:::
+
+:::warning
+
+随着新功能的引入，`TERMINAL_SERVER_CONNECTIONS` 的 JSON 数据结构可能会随着时间推移而演进。
+
+:::
+
+#### `TERMINAL_PROXY_HEADERS` {#terminal_proxy_headers}
+
+- 类型: `str` (JSON 对象)
+- 默认值: `{}`
+- 描述: 要注入到由终端代理返回的响应中的自定义 HTTP 响应头。终端代理会自动从上游响应中剥离一组固定的逐跳（Hop-by-hop）以及安全敏感的请求头；然后将此对象中的条目合并进来并优先应用冲突项，这使得管理员可以为代理终端内容设置针对部署的特定请求头，而无需改动应用程序。无效的 JSON 将回退到 `{}` 且不添加任何响应头。
+
+  **安全注意事项：** 默认值 `{}` 意味着代理直接在 Open WebUI 同源（Same Origin）策略下将上游内容（HTML, JS 等）原封不动地进行转发。这是经过深思熟虑的——许多合规的 Open Terminal 使用场景（开发服务器、内部工具、管理员通过终端运行的 Web UI）都依赖于在代理响应中执行 JavaScript。对于相互信任的用户共享单个终端服务器连接的多用户部署，这没有任何问题。然而，对于同一信任组中的用户需要彼此间代理内容进行额外隔离的部署（或者终端服务器功能被公开给较低信任级别用户，超出已文档化的 [多用户设置层级](/features/open-terminal/advanced/multi-user)），请将其设置为沙箱 CSP，从而将代理 JS 锁定到不透明的源中，同时仍允许其在合法工作流中运行：
+
+  ```bash
+  TERMINAL_PROXY_HEADERS='{"Content-Security-Policy": "sandbox allow-scripts; default-src '\''none'\''; img-src '\''self'\'' data:; style-src '\''unsafe-inline'\''", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}'
+  ```
+
+  注意：**不要**在 `sandbox` 指令中添加 `allow-same-origin`。此关键字会使使得沙箱防止 `localStorage` 信息外泄的源隔离失效。上述示例已特意将其省去。
+
+### 自动补全 {#autocomplete}
+
+#### `ENABLE_AUTOCOMPLETE_GENERATION` {#enable_autocomplete_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用自动补全生成。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+在启用 `ENABLE_AUTOCOMPLETE_GENERATION` 时，请确保您也相应配置了 `AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH` 和 `AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE`。
+
+:::
+
+#### `AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH` {#autocomplete_generation_input_max_length}
+
+- 类型: `int`
+- 默认值: `-1`
+- 描述: 设置自动补全输入的最大长度。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE` {#autocomplete_generation_prompt_template}
+
+- 类型: `str`
+- 默认值: `DEFAULT_AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+You are an autocompletion system. Continue the text in `<text>` based on the **completion type** in `<type>` and the given language.
+
+### **Instructions**:
+1. Analyze `<text>` for context and meaning.
+2. Use `<type>` to guide your output:
+   - **General**: Provide a natural, concise continuation.
+   - **Search Query**: Complete as if generating a realistic search query.
+3. Start as if you are directly continuing `<text>`. Do **not** repeat, paraphrase, or respond as a model. Simply complete the text.
+4. Ensure the continuation:
+   - Flows naturally from `<text>`.
+   - Avoids repetition, overexplaining, or unrelated ideas.
+5. If unsure, return: `{ "text": "" }`.
+
+### **Output Rules**:
+- Respond only in JSON format: `{ "text": "<your_completion>" }`.
+
+### **Examples**:
+
+#### Example 1:
+Input:
+<type>General</type>
+<text>The sun was setting over the horizon, painting the sky</text>
+Output:
+{ "text": "with vibrant shades of orange and pink." }
+
+#### Example 2:
+Input:
+<type>Search Query</type>
+<text>Top-rated restaurants in</text>
+Output:
+{ "text": "New York City for Italian cuisine." }
+
+---
+
+### Context:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+<type>{{TYPE}}</type>
+<text>{{PROMPT}}</text>
+
+#### Output:
+```
+
+- 描述: 设置自动补全生成所使用的提示词模板。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 评估竞技场模型 {#evaluation-arena-model}
+
+#### `ENABLE_EVALUATION_ARENA_MODELS` {#enable_evaluation_arena_models}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用评估竞技场模型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_MESSAGE_RATING` {#enable_message_rating}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用消息评分功能。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_COMMUNITY_SHARING` {#enable_community_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 控制用户是否可以向 Open WebUI 社区共享内容并访问社区资源。启用后，此设置将在整个应用程序中展示以下 UI 元素：
+  - **提示词工作区（Prompts Workspace）**：“由 Open WebUI 社区制作”部分，其中包含发现社区提示词的链接，以及提示词菜单下拉列表中的“共享”按钮。
+  - **工具工作区（Tools Workspace）**：“由 Open WebUI 社区制作”部分，其中包含发现社区工具的链接，以及工具菜单下拉列表中的“共享”按钮。
+  - **模型工作区（Models Workspace）**：“由 Open WebUI 社区制作”部分，其中包含发现社区模型预设的链接，以及模型菜单下拉列表中的“共享”按钮。
+  - **自定义函数管理员面（Functions Admin）**：“由 Open WebUI 社区制作”部分，其中包含发现社区函数的链接。
+  - **共享对话模态窗（Share Chat Modal）**：共享对话时展示“共享到 Open WebUI 社区”按钮。
+  - **评估反馈（Evaluation Feedbacks）**：“共享到 Open WebUI 社区”按钮，用于向社区排行榜贡献反馈历史记录。
+  - **统计同步模态窗（Stats Sync Modal）**：允许向社区同步使用情况统计信息。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+当 `ENABLE_COMMUNITY_SHARING` 设置为 `False` 时，所有社区共享按钮和社区资源发现部分都将从 UI 中隐藏。用户仍可以从本地导出内容，但无法使用直接共享到 Open WebUI 社区的选项。
+
+:::
+
+### 标签生成 {#tags-generation}
+
+#### `ENABLE_TAGS_GENERATION` {#enable_tags_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用标签生成。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TAGS_GENERATION_PROMPT_TEMPLATE` {#tags_generation_prompt_template}
+
+- 类型: `str`
+- 默认值: `DEFAULT_TAGS_GENERATION_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_TAGS_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Generate 1-3 broad tags categorizing the main themes of the chat history, along with 1-3 more specific subtopic tags.
+
+### Guidelines:
+- Start with high-level domains (e.g., Science, Technology, Philosophy, Arts, Politics, Business, Health, Sports, Entertainment, Education)
+- Consider including relevant subfields/subdomains if they are strongly represented throughout the conversation
+- If content is too short (less than 3 messages) or too diverse, use only ["General"]
+- Use the chat's primary language; default to English if multilingual
+- Prioritize accuracy over specificity
+
+### Output:
+JSON format: { "tags": ["tag1", "tag2", "tag3"] }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+- 描述: 设置标签生成的提示词模板。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### API 密钥端点限制 {#api-key-endpoint-restrictions}
+
+#### `ENABLE_API_KEYS` {#enable_api_keys}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 API 密钥创建功能，允许用户生成 API 密钥以编程方式访问 Open WebUI。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+此变量取代了已被废弃的 `ENABLE_API_KEY` 环境变量。
+
+:::
+
+:::info
+
+为了使 API 密钥的创建（以及 API 密钥本身）正常工作，需要满足以下条件：
+1. 使用此设置（`ENABLE_API_KEYS`）在全局启用 API 密钥。
+2. 对于非管理员用户，通过默认权限（Default Permissions）或用户组（User Groups）授予“API 密钥”权限。
+
+**注意：** 只要启用了 `ENABLE_API_KEYS`，管理员便可随时生成 API 密钥，即使没有配置 `features.api_keys`。
+
+:::
+
+#### `ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS` {#enable_api_keys_endpoint_restrictions}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 API 密钥端点限制以增强安全性和可配置性，允许管理员限制哪些端点可以通过 API 密钥进行访问。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+此变量取代了已被废弃的 `ENABLE_API_KEY_ENDPOINT_RESTRICTIONS` 环境变量。
+
+:::
+
+#### `API_KEYS_ALLOWED_ENDPOINTS` {#api_keys_allowed_endpoints}
+
+- 类型: `str`
+- 描述: 当启用了 API 密钥端点限制时，指定允许通过 API 密钥进行访问的端点 URL（以逗号分隔）。
+- 示例: `/api/v1/messages,/api/v1/channels,/api/v1/chat/completions`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::note
+
+`API_KEYS_ALLOWED_ENDPOINTS` 的值应为端点 URL 的逗号分隔列表，例如 `/api/v1/messages, /api/v1/channels`。
+
+:::
+
+:::info
+
+此变量取代了已被废弃的 `API_KEY_ALLOWED_ENDPOINTS` 环境变量。
+
+:::
+
+#### `CUSTOM_API_KEY_HEADER` {#custom_api_key_header}
+
+- 类型: `str`
+- 默认值: `x-api-key`
+- 描述: 身份验证中间件在检查 API 密钥凭据时检索的 HTTP 响应头名称。这对于将 Open WebUI 部署在反向代理或 API 网关后面，且该代理/网关会出于自身的身份验证机制消耗掉 `Authorization` 请求头的情况非常有用 —— 可以通过将此变量设置为一个独特的请求头（例如 `X-OpenWebUI-Key`），以便客户端能向系统提供它们的 Open WebUI API 密钥而不会与反向代理的身份验证相冲突。
+- 在启动时从进程运行环境中读取（不是 `PersistentConfig`）。
+
+**身份验证中间件获取凭据的检测顺序：**
+
+1. `Authorization: Bearer <token>`（最常见 —— API 密钥或 JWT）
+2. `token` cookie（Bearer —— 由 WebUI 自身使用）
+3. 由 `CUSTOM_API_KEY_HEADER` 指定的请求头（默认值为 `x-api-key`）
+
+如果以上三者都不存在，该请求将作为匿名请求被直接放行。
+
+:::tip 部署在吞掉 `Authorization` 的代理后面？
+许多企业网关（基本身份验证、双向 TLS 适配器、SSO Sidecars）会消耗掉 `Authorization` 请求头且绝不会将其转发给上游。在这种情况下，请让您的客户端改用自定义的请求头：
+
+```bash
+curl -H "X-OpenWebUI-Key: sk-..." http://openwebui.internal/api/models
+```
+
+并在 Open WebUI 容器上设置环境变量：
+
+```
+CUSTOM_API_KEY_HEADER=X-OpenWebUI-Key
+```
+
+ASGI 层会对请求头名称执行不区分大小写的匹配，因此可根据您团队的命名惯例选择合适的值。
+:::

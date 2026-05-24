@@ -15,7 +15,7 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 [Chatterbox TTS API](https://github.com/travisvn/chatterbox-tts-api) is an API wrapper that allows for voice cloning and text-to-speech, serving as a direct substitute for the OpenAI Speech API endpoint.
 
-[![Link to Resemble AI voice samples](https://img.shields.io/badge/listen-demo_samples-blue)](https://resemble-ai.github.io/chatterbox_demopage/)
+[![Link to Resemble AI voice samples](/img/docs/img_docs_a93983dd_listen-demo_samples-blue.png)](https://resemble-ai.github.io/chatterbox_demopage/)
 
 ## Key Features
 
@@ -222,7 +222,7 @@ The default API key is the string `none` (no API key required)
 
 :::
 
-![Screenshot of Open WebUI Admin Settings for Audio adding the correct endpoints for this project](https://lm17s1uz51.ufs.sh/f/EsgO8cDHBTOUjUe3QjHytHQ0xqn2CishmXgGfeJ4o983TUMO)
+![Screenshot of Open WebUI Admin Settings for Audio adding the correct endpoints for this project](/img/docs/img_docs_4f9a5057_EsgO8cDHBTOUjUe3QjHytHQ0xqn2Ci.png)
 
 ## Please ⭐️ star the [repo on GitHub](https://github.com/travisvn/chatterbox-tts-api) to support development
 

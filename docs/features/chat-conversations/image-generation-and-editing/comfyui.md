@@ -371,7 +371,7 @@ This section provides a supplementary guide on setting up the FLUX.1 models for 
 ## Configuring with SwarmUI
 
 SwarmUI utilizes ComfyUI as its backend. In order to get Open WebUI to work with SwarmUI you will have to append `ComfyBackendDirect` to the `ComfyUI Base URL`. Additionally, you will want to setup SwarmUI with LAN access. After aforementioned adjustments, setting up SwarmUI to work with Open WebUI will be the same as the steps for ComfyUI image generation outlined above.
-![Install SwarmUI with LAN Access](https://github.com/user-attachments/assets/a6567e13-1ced-4743-8d8e-be526207f9f6)
+![Install SwarmUI with LAN Access](/img/docs/img_docs_208de61a_a6567e13-1ced-4743-8d8e-be5262.png)
 
 ### SwarmUI API URL
 

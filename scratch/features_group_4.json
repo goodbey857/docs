@@ -1,0 +1,13 @@
+[
+    "features\\chat-conversations\\web-search\\save-to-knowledge.mdx",
+    "features\\chat-conversations\\web-search\\providers\\bing.md",
+    "features\\chat-conversations\\web-search\\providers\\brave.md",
+    "features\\chat-conversations\\web-search\\providers\\ddgs.mdx",
+    "features\\chat-conversations\\web-search\\providers\\exa.md",
+    "features\\chat-conversations\\web-search\\providers\\external.md",
+    "features\\chat-conversations\\web-search\\providers\\google-pse.md",
+    "features\\chat-conversations\\web-search\\providers\\jina.md",
+    "features\\chat-conversations\\web-search\\providers\\kagi.md",
+    "features\\chat-conversations\\web-search\\providers\\mojeek.md",
+    "features\\chat-conversations\\web-search\\providers\\ollama-cloud.mdx"
+]

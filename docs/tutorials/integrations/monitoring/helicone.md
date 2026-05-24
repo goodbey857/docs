@@ -67,7 +67,7 @@ If you already have a Open WebUI application deployed, go to the `Admin Panel` >
 - Your `API Base URL` would be ``https://oai.helicone.ai/v1/<YOUR_HELICONE_API_KEY>``
 - The `API KEY` would be your OpenAI API key.
 
-![Open WebUI Helicone Setup](https://res.cloudinary.com/dacofvu8m/image/upload/v1745272273/openwebui-helicone-setup_y4ssca.gif)
+![Open WebUI Helicone Setup](/img/docs/img_docs_d00c1a28_openwebui-helicone-setup_y4ssc.gif)
 
 ### Step 4: Make sure monitoring is working
 
@@ -75,7 +75,7 @@ To make sure your integration is working, log into Helicone's dashboard and revi
 
 You should see the requests you have made through your Open WebUI interface already being logged into Helicone.
 
-![Example Helicone Trace](https://res.cloudinary.com/dacofvu8m/image/upload/v1745272747/CleanShot_2025-04-21_at_17.57.46_2x_wpkpyf.png)
+![Example Helicone Trace](/img/docs/img_docs_172433fc_CleanShot_2025-04-21_at_17_57_.png)
 
 ## Learn more
 

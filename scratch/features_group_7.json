@@ -1,0 +1,13 @@
+[
+    "features\\open-terminal\\terminals\\tab-deployment\\Docker.md",
+    "features\\open-terminal\\terminals\\tab-deployment\\Kubernetes.md",
+    "features\\open-terminal\\use-cases\\code-execution.md",
+    "features\\open-terminal\\use-cases\\file-analysis.md",
+    "features\\open-terminal\\use-cases\\software-development.md",
+    "features\\open-terminal\\use-cases\\system-automation.md",
+    "features\\open-terminal\\use-cases\\web-development.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\app-builder.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\code-review.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\competitive-analysis.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\data-reports.md"
+]

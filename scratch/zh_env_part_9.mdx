@@ -1,0 +1,178 @@
+### OpenTelemetry 配置 {#opentelemetry-configuration}
+
+Open WebUI 支持用于监控和追踪的 OpenTelemetry。启用时，它可以将追踪数据发送给 OpenTelemetry 收集器。
+
+#### `ENABLE_OTEL` {#enable_otel}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 针对后端追踪启用 OpenTelemetry 埋点（Instrumentation）。启用时，追踪遥测数据将被导出到配置的收集器。
+
+#### `OTEL_EXPORTER_OTLP_ENDPOINT` {#otel_exporter_otlp_endpoint}
+
+- 类型: `str`
+- 默认值: `http://localhost:4317`
+- 描述: 指定用于发送遥测数据的 OTLP gRPC 端点 URL。
+- 示例: `http://otel-collector:4317`
+
+#### `OTEL_SERVICE_NAME` {#otel_service_name}
+
+- 类型: `str`
+- 默认值: `open-webui`
+- 描述: 设置用于在 OpenTelemetry 后端中识别此 Open WebUI 实例的服务名称。
+
+### 数据库连接池 {#database-pool}
+
+Open WebUI 使用数据库连接池来管理与 PostgreSQL/Postgres 以及 MySQL 数据库的连接。使用连接池可以通过重用现有连接，而不是为每个查询都建立新连接，从而提高性能。
+
+#### `DATABASE_POOL_SIZE` {#database_pool_size}
+
+- 类型: `int`
+- 默认值: `None`
+- 描述: 设置连接池大小（要保持打开的数据库连接的最大数量）。如果未设置，将使用 SQLAlchemy 的默认连接池大小 `5`。
+
+#### `DATABASE_POOL_MAX_OVERFLOW` {#database_pool_max_overflow}
+
+- 类型: `int`
+- 默认值: `None`
+- 描述: 指定最大连接溢出数量（在高峰流量期间，可以超出 `DATABASE_POOL_SIZE` 打开的额外连接数量）。如果未设置，将使用 SQLAlchemy 的默认溢出上限值 `10`。
+
+#### `DATABASE_POOL_TIMEOUT` {#database_pool_timeout}
+
+- 类型: `int`
+- 默认值: `None`
+- 描述: 指定在抛出错误之前，等待获取连接池中可用连接的超时时间（以秒为单位）。如果未设置，将使用 SQLAlchemy 的默认超时时间 `30` 秒。
+
+#### `DATABASE_POOL_RECYCLE` {#database_pool_recycle}
+
+- 类型: `int`
+- 默认值: `None`
+- 描述: 设置连接回收时间（以秒为单位）。重用数据库连接时间过长可能会导致连接陈旧、防火墙超时断开或数据库服务器上的内存泄漏问题。超过此限制的连接将被关闭，并在下一次查询时被新连接替换。如果未设置，将使用 SQLAlchemy 的默认值 `-1`（不回收）。
+- 示例: 将此项设置为 `3600` 将每小时回收一次数据库连接。
+
+### 使用 SQLCipher 加密的 SQLite {#encrypted-sqlite-with-sqlcipher}
+
+Open WebUI 支持针对 SQLite 数据库使用 SQLCipher 进行数据库加密。这使你能够加密静态状态下的数据库文件，以增强安全性。
+
+:::warning
+
+要使用 SQLCipher，你必须在 Python 环境中安装了 `pysqlcipher3` 或其兼容库。在基于 Docker 安装的 Open WebUI 中，此依赖项已预先安装。然而在 Conda/Pip 安装中，你必须手动在主机系统上安装 SQLCipher 依赖项。
+
+:::
+
+#### `SQLCIPHER_KEY` {#sqlcipher_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 SQLCipher 数据库加密的加密密码/密钥。当设置时，Open WebUI 将使用此密钥加密 SQLite 数据库。
+
+:::danger
+
+**切勿丢失你的密钥！**
+
+如果你丢失了此密钥或稍后配置错误，你将无法读取你的 SQLite 数据库文件。这将导致应用程序无法启动或数据丢失。请务必安全备份此密钥。
+
+:::
+
+### Redis {#redis}
+
+对于生产环境部署，强烈建议使用 Redis，尤其是在负载均衡器后方运行多个 Open WebUI 实例（副本/Worker）时。它实现了共享缓存和会话同步，从而防止在用户请求被路由到不同副本时发生间歇性登出或看到不一致数据的问题。
+
+#### `REDIS_URL` {#redis_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Redis 服务器 URL。配置后，Open WebUI 将使用 Redis 作为缓存存储和会话管理的共享后端。
+- 示例: `redis://localhost:6379/0` 或 `redis://:mypassword@redis-server:6379/0`
+
+### Uvicorn 设置 {#uvicorn-settings}
+
+这些变量允许微调托管 Open WebUI 的 Uvicorn ASGI Web 服务器。
+
+#### `UVICORN_WORKERS` {#uvicorn_workers}
+
+- 类型: `int`
+- 默认值: `1`
+- 描述: 指定要启动的 Uvicorn Worker 进程数量。增加 Worker 数量可以提高多核系统上的并发能力和吞吐量。
+- 用法: 对于高并发生产环境部署，建议将此项设置为匹配可用 CPU 核心数的值（例如 `2` 或 `4`）。
+
+:::warning
+
+当使用多个 Uvicorn Worker 时，你**必须**配置像 Redis（`REDIS_URL`）这样的共享缓存后端，并设置共享密钥（`WEBUI_SECRET_KEY` 和 `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`）。如果保持未设置状态，每个 Worker 将生成其自己的内存中缓存和加密密钥，从而在用户请求跨不同进程进行负载均衡时，导致身份验证和会话失败。
+
+:::
+
+### 缓存设置 {#cache-settings}
+
+这些变量配置后端应用程序中的缓存行为。
+
+#### `CACHE_DIR` {#cache_dir}
+
+- 类型: `str`
+- 默认值: `${DATA_DIR}/cache`
+- 描述: 指定用于存储本地缓存文件（如已下载的模型文件、搜索结果片段和临时媒体资源）的文件系统目录。
+
+### 代理设置 {#proxy-settings}
+
+这些变量配置 Open WebUI 在进行传出外部 API 调用（例如获取 Web 搜索结果、检查更新、连接远程 LLM 提供商）时应使用的 HTTP/HTTPS 代理。
+
+#### `HTTP_PROXY` {#http_proxy}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于传出 HTTP 请求的代理服务器。
+- 示例: `http://10.10.1.10:3128` 或 `http://user:password@proxy.example.com:8080`
+
+#### `HTTPS_PROXY` {#https_proxy}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于传出 HTTPS 请求的代理服务器。
+- 示例: `http://10.10.1.10:3128`
+
+#### `NO_PROXY` {#no_proxy}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 应绕过代理设置的主机名或 IP 地址的逗号分隔列表。通常包含本地环回（`localhost,127.0.0.1`）以及内部服务地址（例如本地 Ollama 容器，如 `ollama`）。
+- 示例: `localhost,127.0.0.1,ollama,.internal.company.com`
+
+### 安装所需的 Python 包 {#install-required-python-packages}
+
+Open WebUI 允许在运行时动态安装自定义 Pipelines、Functions 或 Tools 所需的 Python 包。
+
+#### `ENABLE_PIP_INSTALL` {#enable_pip_install}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 切换是否允许应用程序在运行时执行动态 `pip install` 命令。
+
+当设置为 `True` 时，声明了外部依赖项的 Function 或 Tool（使用形如 `# pip install <package>` 的注释）在导入时会自动触发 `pip` 进行安装。
+
+:::danger
+
+**安全风险**
+
+在多用户环境中，启用 `ENABLE_PIP_INSTALL` 会带来巨大的安全风险。如果允许不受信任的用户上传或运行自定义 Function/Tool，他们可能会利用此设置在主机系统上安装恶意包或执行任意代码。
+
+仅在你可以完全控制已上传代码的安全、受信任或单用户环境中启用此变量。在企业或公共部署中，强烈建议将此项保持为 `False`，并改为预先将依赖项安装到容器镜像中。
+
+:::
+
+:::tip
+
+**预先安装包 (推荐)**
+
+如果你希望将 `ENABLE_PIP_INSTALL` 保持为 `False`，但仍然需要用于自定义 Function/Tool 的特定包，你应该预先在容器内部安装它们。
+
+你可以通过编写一个扩展官方 Open WebUI 镜像的自定义 `Dockerfile` 来实现这一点：
+
+```dockerfile
+FROM ghcr.io/open-webui/open-webui:main
+
+RUN pip install --no-cache-dir python-docx requests beautifulsoup4
+```
+
+禁用时，导入缺失包的 Function 和 Tool 将在加载时失败，并抛出 `ModuleNotFoundError`，从而清晰地指示需要预先安装哪些包。
+
+:::

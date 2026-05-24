@@ -1,0 +1,803 @@
+---
+sidebar_position: 1
+title: "Environment Variable Configuration"
+---
+
+## Overview
+
+Open WebUI provides a large range of environment variables that allow you to customize and configure
+various aspects of the application. This page serves as a comprehensive reference for all available
+environment variables, providing their types, default values, and descriptions.
+As new variables are introduced, this page will be updated to reflect the growing configuration options.
+
+:::info
+
+This page is up-to-date with Open WebUI release version [v0.9.5](https://github.com/open-webui/open-webui/releases/tag/v0.9.5), but is still a work in progress to later include more accurate descriptions, listing out options available for environment variables, defaults, and improving descriptions.
+
+:::
+
+### Important Note on `PersistentConfig` Environment Variables
+
+:::note
+
+When launching Open WebUI for the first time, all environment variables are treated equally and can be used to configure the application. However, for environment variables marked as `PersistentConfig`, their values are persisted and stored internally.
+
+After the initial launch, if you restart the container, `PersistentConfig` environment variables will no longer use the external environment variable values. Instead, they will use the internally stored values.
+
+In contrast, regular environment variables will continue to be updated and applied on each subsequent restart.
+
+You can update the values of `PersistentConfig` environment variables directly from within Open WebUI, and these changes will be stored internally. This allows you to manage these configuration settings independently of the external environment variables.
+
+Please note that `PersistentConfig` environment variables are clearly marked as such in the documentation below, so you can be aware of how they will behave.
+
+To disable this behavior and force Open WebUI to always use your environment variables (ignoring the database), set `ENABLE_PERSISTENT_CONFIG` to `False`.
+
+**CRITICAL WARNING:** When `ENABLE_PERSISTENT_CONFIG` is `False`, you may still be able to edit settings in the Admin UI. However, these changes are **NOT saved permanently**. They will persist only for the current session and will be **lost** when you restart the container, as the system will revert to the values defined in your environment variables.
+
+:::
+
+### Troubleshooting Ignored Environment Variables 🛠️
+
+If you change an environment variable (like `ENABLE_SIGNUP=True`) but don't see the change reflected in the UI (e.g., the "Sign Up" button is still missing), it's likely because a value has already been persisted in the database from a previous run or a persistent Docker volume.
+
+#### Option 1: Using `ENABLE_PERSISTENT_CONFIG` (Temporary Fix)
+Set `ENABLE_PERSISTENT_CONFIG=False` in your environment. This forces Open WebUI to read your variables directly. Note that UI-based settings changes will not persist across restarts in this mode.
+
+#### Option 2: Update via Admin UI (Recommended)
+The simplest and safest way to change `PersistentConfig` settings is directly through the **Admin Panel** within Open WebUI. Even if an environment variable is set, changes made in the UI will take precedence and be saved to the database.
+
+#### Option 3: Manual Database Update (Last Resort / Lock-out Recovery)
+If you are locked out or cannot access the UI, you can manually update the SQLite database via Docker:
+
+```bash
+docker exec -it open-webui sqlite3 /app/backend/data/webui.db "UPDATE config SET data = json_set(data, '$.ENABLE_SIGNUP', json('true'));"
+```
+*(Replace `ENABLE_SIGNUP` and `true` with the specific setting and value needed.)*
+
+#### Option 4: Resetting for a Fresh Install
+If you are performing a clean installation and want to ensure all environment variables are fresh:
+1. Stop the container.
+2. Remove the persistent volume: `docker volume rm open-webui`.
+3. Restart the container.
+
+:::danger
+**Warning:** Removing the volume will delete all user data, including chats and accounts.
+:::
+
+## App/Backend
+
+The following environment variables are used by `backend/open_webui/config.py` to provide Open WebUI startup
+configuration. Please note that some variables may have different default values depending on
+whether you're running Open WebUI directly or via Docker. For more information on logging
+environment variables, see our [logging documentation](https://docs.openwebui.com/getting-started/advanced-topics/logging).
+
+### General
+
+#### `WEBUI_URL`
+
+- Type: `str`
+- Default: `http://localhost:3000`
+- Description: Specifies the URL where your Open WebUI installation is reachable. Needed for search engine support and OAuth/SSO.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+This variable has to be set before you start using OAuth/SSO for authentication.
+Since this is a persistent config environment variable, you can only change it through one of the following options:
+
+ - Temporarily disabling persistent config using `ENABLE_PERSISTENT_CONFIG`
+ - Changing `WEBUI_URL` in the admin panel > settings and changing "WebUI URL".
+
+Failure to set WEBUI_URL before using OAuth/SSO will result in failure to log in.
+
+:::
+
+#### `ENABLE_SIGNUP`
+
+- Type: `bool`
+- Default: `True`
+- Description: Toggles user account creation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_SIGNUP_PASSWORD_CONFIRMATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: If set to True, a "Confirm Password" field is added to the sign-up page to help users avoid typos when creating their password.
+
+#### `WEBUI_ADMIN_EMAIL`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the email address for an admin account to be created automatically on first startup when no users exist. This enables headless/automated deployments without manual account creation. When combined with `WEBUI_ADMIN_PASSWORD`, the admin account is created during application startup, and `ENABLE_SIGNUP` is automatically disabled to prevent unauthorized account creation.
+
+:::info
+
+This variable is designed for automated/containerized deployments where manual admin account creation is impractical. The admin account is only created if:
+- No users exist in the database (fresh installation)
+- Both `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` are configured
+
+After the admin account is created, sign-up is automatically disabled for security. You can re-enable it later via the Admin Panel if needed.
+
+:::
+
+#### `WEBUI_ADMIN_PASSWORD`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the password for the admin account to be created automatically on first startup when no users exist. Must be used in conjunction with `WEBUI_ADMIN_EMAIL`. The password is securely hashed before storage using the same mechanism as manual account creation.
+
+:::danger
+
+**Security Considerations**
+- Use a strong, unique password for production deployments
+- Consider using secrets management (Docker secrets, Kubernetes secrets, environment variable injection) rather than storing the password in plain text configuration files
+- After initial setup, change the admin password through the UI for enhanced security
+- Never commit this value to version control
+
+:::
+
+#### `WEBUI_ADMIN_NAME`
+
+- Type: `str`
+- Default: `Admin`
+- Description: Specifies the display name for the automatically created admin account. This is used when `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` are configured for headless admin creation.
+
+#### `ENABLE_LOGIN_FORM`
+
+- Type: `bool`
+- Default: `True`
+- Description: Toggles email, password, sign-in and "or" (only when `ENABLE_OAUTH_SIGNUP` is set to True) elements.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_PASSWORD_CHANGE_FORM`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls visibility of the password change UI in **Settings > Account**. When set to `False`, users do not see the password update form, which is useful for SSO-focused deployments where password changes should not be presented in the UI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_PASSWORD_AUTH`
+
+- Type: `bool`
+- Default: `True`
+- Description: Allows both password and SSO authentication methods to coexist when set to True. When set to False, it disables all password-based login attempts on the /signin and /ldap endpoints, enforcing strict SSO-only authentication. Disable this setting in production environments with fully configured SSO to prevent credential-based account takeover attacks; keep it enabled if you require password authentication as a backup or have not yet completed SSO configuration. Should never be disabled if OAUTH/SSO is not being used. This setting controls backend authentication behavior, while `ENABLE_PASSWORD_CHANGE_FORM` controls UI visibility of password-change controls.
+
+:::tip
+
+This SHOULD be set to `False` if you only use SSO/OAUTH for Login and expose your Open WebUI publicly as to prevent password based logins.
+
+:::
+
+:::danger
+
+This should **only** ever be set to `False` when [ENABLE_OAUTH_SIGNUP](https://docs.openwebui.com/reference/env-configuration/#enable_oauth_signup)
+is also being used and set to `True`. **Never disable this if OAUTH/SSO is not being used.** Failure to do so will result in the inability to login.
+
+:::
+
+#### `DEFAULT_LOCALE`
+
+- Type: `str`
+- Default: `en`
+- Description: Sets the default locale for the application.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DEFAULT_MODELS`
+
+- Type: `str`
+- Default: Empty string (' '), since `None`.
+- Description: Sets a default Language Model.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DEFAULT_PINNED_MODELS`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Comma-separated list of model IDs to pin by default for new users who haven't customized their pinned models. This provides a pre-selected set of frequently used models in the model selector for new accounts.
+- Example: `gpt-4,claude-3-opus,llama-3-70b`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DEFAULT_MODEL_METADATA`
+
+- Type: `dict` (JSON object)
+- Default: `{}`
+- Description: Sets global default metadata (capabilities and other model info) for all models. These defaults act as a baseline — per-model overrides always take precedence. For capabilities, the defaults and per-model values are merged (per-model wins on conflicts). For other metadata fields, the default is only applied if the model has no value set. Configurable via **Admin Settings → Models**.
+- Persistence: This environment variable is a `PersistentConfig` variable. Stored at config key `models.default_metadata`.
+
+:::info
+
+`DEFAULT_MODEL_METADATA` is read from the environment as a JSON string at startup.
+
+- Use valid JSON (for example: `{"capabilities":{"vision":true,"web_search":true}}`)
+- If parsing fails, Open WebUI logs the error and falls back to `{}`
+- The parsed value is then applied even when persistent config is disabled, so configured defaults are honored at startup.
+
+:::
+
+#### `DEFAULT_MODEL_PARAMS`
+
+- Type: `dict` (JSON object)
+- Default: `{}`
+- Description: Sets global default parameters (temperature, top_p, max_tokens, seed, etc.) for all models. These defaults are applied as a baseline at chat completion time — per-model parameter overrides always take precedence. Configurable via **Admin Settings → Models**.
+- Persistence: This environment variable is a `PersistentConfig` variable. Stored at config key `models.default_params`.
+
+:::info
+
+`DEFAULT_MODEL_PARAMS` is read from the environment as a JSON string at startup.
+
+- Use valid JSON (for example: `{"temperature":0.7,"function_calling":"native"}`)
+- If parsing fails, Open WebUI logs the error and falls back to `{}`
+
+:::
+
+#### `DEFAULT_USER_ROLE`
+
+- Type: `str`
+- Options:
+  - `pending` - New users are pending until their accounts are manually activated by an admin.
+  - `user` - New users are automatically activated with regular user permissions.
+  - `admin` - New users are automatically activated with administrator permissions.
+- Default: `pending`
+- Description: Sets the default role assigned to new users.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DEFAULT_GROUP_ID`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the default group ID to assign to new users upon registration.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DEFAULT_GROUP_SHARE_PERMISSION`
+
+- Type: `str`
+- Options: `members`, `true`, `false`
+- Default: `members`
+- Description: Controls the default "Who can share to this group" setting for newly created groups. `members` means only group members can share to the group, `true` means anyone can share, and `false` means no one can share to the group. This applies both to groups created manually and groups created automatically (e.g. via SCIM or OAuth group sync). Existing groups are not affected — this only sets the initial default for new groups.
+
+#### `PENDING_USER_OVERLAY_TITLE`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets a custom title for the pending user overlay.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PENDING_USER_OVERLAY_CONTENT`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets a custom text content for the pending user overlay.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_CALENDAR`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables the Calendar feature. When enabled, users can create calendars, manage events, and share calendars with other users or groups via access grants. Active automations are automatically surfaced as virtual events on a dedicated "Scheduled Tasks" calendar. Requires the `features.calendar` user permission (admins always pass).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_CHANNELS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables channel support.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_FOLDERS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables the folders feature, allowing users to organize their chats into folders in the sidebar.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `FOLDER_MAX_FILE_COUNT`
+
+- Type: `int`
+- Default: `("") empty string`
+- Description: Sets the maximum number of files processing allowed per folder.
+- Persistence: This environment variable is a `PersistentConfig` variable. It can be configured in the **Admin Panel > Settings > General > Folder Max File Count**. Default is none (empty string) which is unlimited.
+
+#### `ENABLE_AUTOMATIONS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables the Automations feature globally. When disabled, the scheduler skips automation processing, the automation API endpoints return `403 Forbidden`, automation builtin tools are not injected, and the Automations entry is hidden from the sidebar. Requires the `features.automations` user permission (admins always pass).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUTOMATION_MAX_COUNT`
+
+- Type: `int`
+- Default: `("") empty string` (unlimited)
+- Description: Sets the maximum number of automations a non-admin user can create. When set to a positive integer, users who reach this limit will receive a `403 Forbidden` error when attempting to create additional automations. Admins bypass this limit.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUTOMATION_MIN_INTERVAL`
+
+- Type: `int` (seconds)
+- Default: `("") empty string` (no minimum)
+- Description: Sets the minimum allowed interval in seconds between automation recurrences for non-admin users. When set, any automation schedule that recurs more frequently than this value will be rejected with a `400 Bad Request` error. One-time automations (`COUNT=1`) are exempt from this check. Admins bypass this limit.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::tip Common values for AUTOMATION_MIN_INTERVAL
+
+| Value | Meaning |
+|-------|---------|
+| `60` | Minimum 1 minute between runs |
+| `300` | Minimum 5 minutes between runs |
+| `900` | Minimum 15 minutes between runs |
+| `3600` | Minimum 1 hour between runs |
+
+:::
+
+#### `SCHEDULER_POLL_INTERVAL`
+
+- Type: `int` (seconds)
+- Default: `10`
+- Description: Sets the interval in seconds between scheduler ticks. The unified scheduler handles both automation execution and calendar event alerts. Accepts `AUTOMATION_POLL_INTERVAL` as a legacy fallback.
+
+#### `CALENDAR_ALERT_LOOKAHEAD_MINUTES`
+
+- Type: `int` (minutes)
+- Default: `10`
+- Description: Default lookahead window in minutes for calendar event alerts. Events starting within this window from the current time will trigger toast and webhook notifications. Individual events can override this via the **Reminder** setting in the event editor (`meta.alert_minutes`).
+
+#### `ENABLE_NOTES`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables the notes feature, allowing users to create and manage personal notes within Open WebUI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_MEMORIES`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables the [memory feature](/features/chat-conversations/memory), allowing models to store and retrieve long-term information about users.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEBHOOK_URL`
+
+- Type: `str`
+- Description: Sets a webhook for integration with Discord/Slack/Microsoft Teams.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::note Admin posture toggles vs. security boundaries
+
+The `ENABLE_ADMIN_*` and `BYPASS_ADMIN_ACCESS_CONTROL` toggles in this section control what the admin sees and does **through Open WebUI's admin product surfaces** (admin panel pages, the chat model selector, workspace lists, the export action). They do **not** establish a security boundary against the admin themselves.
+
+Open WebUI is single-tenant by architecture and the `admin` role is root-equivalent on the deployment by deliberate design. Admins inherently retain unconstrained access to all data via direct database access, environment-variable inspection, server access, admin-only **Functions** (which execute arbitrary Python at module-import inside the application process), and **Tools** with the `workspace.tools` permission (which the admin can grant to themselves and which run `exec()` on the server).
+
+These toggles are appropriate for:
+
+- **Performance** — keeping admin-facing list/selector surfaces fast on large multi-user deployments where loading every user's items is a hard performance problem.
+- **UI clutter reduction** — keeping those same surfaces usable when populated with thousands of items from other users.
+- **Compliance posture** — meeting requirements (especially in jurisdictions with stronger labour-protection law, e.g. DE / AT / EU) that admins not be *casually* presented with other users' data, even though they remain technically able to reach it via the routes above.
+
+These toggles are **not** appropriate for:
+
+- Cross-tenant data isolation between admins. There is no cryptographic per-tenant isolation, no multi-database split, and no per-admin scope on the underlying data store. For genuine tenant separation, the supported pattern is **separate Open WebUI instances per tenant**.
+- A security boundary against an admin who is determined to read data they aren't shown in their UI surfaces.
+
+Treat anything in this cluster as *what the admin sees and does in the product UI and API*, not *what the admin technically can reach on the deployment*.
+
+:::
+
+#### `ENABLE_ADMIN_EXPORT`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the admin-panel **export** action is available (data, chats, and database export). When disabled, the export endpoints reject requests. Database exports only work for SQLite databases for now. Note that admin retains the underlying ability to dump the database directly via deployment access — this toggle controls the in-product export surface, see the admin-posture-toggles note above. Requires a restart to take effect.
+
+#### `ENABLE_ADMIN_CHAT_ACCESS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the admin-panel **other-users-chats** access surface is available. When disabled, admins can no longer access other users' chats in the admin panel and the corresponding endpoints reject the request. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats and would re-open the same data on a different surface. Note that admin retains underlying database access regardless — this toggle controls the in-product surface, see the admin-posture-toggles note above.
+
+#### `ENABLE_ADMIN_ANALYTICS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the admin-panel **Analytics** tab is visible and the analytics API router is mounted. When set to `False`, the tab is hidden and the corresponding endpoints are not registered. Disabling does not stop the underlying data being collected, and admin retains the ability to query that data directly from the database — this toggle controls the in-product surface, see the admin-posture-toggles note above. Requires a restart to take effect.
+
+#### `BYPASS_ADMIN_ACCESS_CONTROL`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether admin users see other users' workspace items in **list and selector UI surfaces** (workspace tabs for models / knowledge / prompts / tools / notes / skills, the chat model selector, the file browser list, etc.). When set to `True` (default), those surfaces show every item from every user — convenient for single-admin / small-team deployments. When set to `False`, those same surfaces show only the admin's own items plus items explicitly shared with them, matching what a regular user would see.
+
+  Per-id direct-access endpoints (`GET /api/v1/<resource>/id/{id}` and the corresponding update / delete / access-update routes) are **intentionally not gated** by this flag and were never designed to be — gating them would protect against nothing the admin couldn't trivially do via the database query they used to obtain the resource ID in the first place, while breaking legitimate flows where an admin operates on a known item ID. See the admin-posture-toggles note above for the full architectural reasoning.
+
+  This environment variable deprecates `ENABLE_ADMIN_WORKSPACE_CONTENT_ACCESS`. If you are still using `ENABLE_ADMIN_WORKSPACE_CONTENT_ACCESS`, switch to `BYPASS_ADMIN_ACCESS_CONTROL`.
+
+#### `ENABLE_USER_WEBHOOKS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user webhooks.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RESPONSE_WATERMARK`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets a custom text that will be included when you copy a message in the chat. e.g., `"This text is AI generated"` -> will add "This text is AI generated" to every message, when copied.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IFRAME_CSP`
+
+- Type: `str`
+- Default: Empty string (no CSP injected)
+- Description: Sets a Content-Security-Policy applied to all `srcdoc` iframes rendered in the UI — Artifacts, code/HTML previews, file previews, and citation modals. When set, a `<meta http-equiv="Content-Security-Policy">` tag is injected at the top of the iframe document, restricting what LLM-generated or user-uploaded HTML can load and execute (network connections, scripts, styles, fonts, frames). The `sandbox` attribute on the iframe still provides the baseline isolation; this CSP is an additional defense-in-depth layer for deployments that need to constrain outbound network requests from rendered HTML. Example value: `default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'`. Leave unset to keep the existing behavior (sandbox-only).
+
+#### `THREAD_POOL_SIZE`
+
+- Type: `int`
+- Default: `0`
+- Description: Sets the thread pool size for FastAPI/AnyIO blocking calls. By default (when set to `0`) FastAPI/AnyIO use `40` threads. In case of large instances and many concurrent users, it may be needed to increase `THREAD_POOL_SIZE` to prevent blocking.
+
+:::info
+
+If you are running larger instances, you WILL NEED to set this to a higher value like multiple hundreds if not thousands (e.g. `1000`) otherwise your app may get stuck the default pool size (which is 40 threads) is full and will not react anymore.
+
+:::
+
+#### `ENABLE_CUSTOM_MODEL_FALLBACK`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether custom models should fall back to a default model if their assigned base model is missing. When set to `True`, if a custom model's base model is not found, the system will use the first model from the configured `DEFAULT_MODELS` list instead of returning an error.
+
+#### `SHOW_ADMIN_DETAILS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Toggles whether to show admin user details in the interface.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_PUBLIC_ACTIVE_USERS_COUNT`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the active user count is visible to all users or restricted to administrators only. When set to `False`, only admin users can see how many users are currently active, reducing backend load and addressing privacy concerns in large deployments.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_USER_STATUS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Globally enables or disables user status functionality. When disabled, the status UI (including blinking active/away indicators and status messages) is hidden across the application, and user status API endpoints are restricted.
+- Persistence: This environment variable is a `PersistentConfig` variable. It can be toggled in the **Admin Panel > Settings > General > User Status**.
+
+#### `ENABLE_EASTER_EGGS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables easter egg features in the UI, such as special themes (e.g., the "Her" theme option in the theme selector). Set to `False` to hide these optional novelty features from users.
+
+#### `ADMIN_EMAIL`
+
+- Type: `str`
+- Description: Sets the admin email shown by `SHOW_ADMIN_DETAILS`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENV`
+
+- Type: `str`
+- Options:
+  - `dev` - Enables the FastAPI API documentation on `/docs`
+  - `prod` - Automatically configures several environment variables
+- Default:
+  - **Backend Default**: `dev`
+  - **Docker Default**: `prod`
+- Description: Environment setting.
+
+#### `ENABLE_PERSISTENT_CONFIG`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the system prioritizes configuration saved in the database over environment variables.
+  - **`True` (Default):** Values saved in the **database** (via the Admin UI) take precedence. If a value is set in the UI, the environment variable is ignored for that setting.
+  - **`False`:** **Environment variables** take precedence. The system will *not* load configuration from the database at startup if an environment variable is present (or it will use the default).
+    - **CRITICAL WARNING:** When set to `False`, you can still seemingly "change" settings in the Admin UI. These changes will apply to the **current running session** but **will be lost upon restart**. The system will revert to the values defined in your environment variables (or defaults) every time it boots up.
+    - **Use Case:** Set this to `False` if you want to strictly manage configuration via a `docker-compose.yaml` or `.env` file and prevent UI changes from persisting across restarts.
+
+#### `CUSTOM_NAME`
+
+- Type: `str`
+- Description: Sets `WEBUI_NAME` but polls **api.openwebui.com** for metadata.
+
+#### `WEBUI_NAME`
+
+- Type: `str`
+- Default: `Open WebUI`
+- Description: Sets the main WebUI name. Appends `(Open WebUI)` if overridden.
+
+
+#### `PORT`
+
+- Type: `int`
+- Default: `8080`
+- Description: Sets the port to run Open WebUI from.
+
+:::info
+
+If you're running the application via Python and using the `open-webui serve` command, you cannot set the port using the `PORT` configuration. Instead, you must specify it directly as a command-line argument using the `--port` flag. For example:
+
+```bash
+open-webui serve --port 9999
+```
+
+This will run the Open WebUI on port `9999`. The `PORT` environment variable is disregarded in this mode.
+
+:::
+
+#### `ENABLE_REALTIME_CHAT_SAVE`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, the system saves each individual chunk of streamed chat data to the database in real time.
+
+:::danger EXTREME PERFORMANCE RISK: DO NOT ENABLE IN PRODUCTION
+**It is strongly recommended to NEVER enable this setting in production or multi-user environments.**
+
+Enabling `ENABLE_REALTIME_CHAT_SAVE` causes every single token generated by the LLM to trigger a separate database write operation. In a multi-user environment, this will:
+1.  **Exhaust Database Connection Pools**: Rapid-fire writes will quickly consume all available database connections, leading to "QueuePool limit reached" errors and application-wide freezes.
+2.  **Severe Performance Impact**: The overhead of thousands of database transactions per minute will cause massive latency for all users.
+3.  **Hardware Strain**: It creates immense I/O pressure on your storage system.
+
+**Keep this set to `False` (the default).** Chats are still saved automatically once generation is complete. This setting is only intended for extreme debugging scenarios or single-user environments where sub-second persistence of every token is more important than stability.
+:::
+
+#### `ENABLE_CHAT_RESPONSE_BASE64_IMAGE_URL_CONVERSION`
+
+- Type: `bool`
+- Default: `False`
+- Description: When set to true, it automatically uploads base64-encoded images exceeding 1KB in markdown and converts them into image file URLs to reduce the size of response text. Some multimodal models directly output images as Base64 strings within the Markdown content. This results in larger response bodies, placing strain on CPU, network, Redis, and database resources.
+
+#### `ENABLE_IMAGE_CONTENT_TYPE_EXTENSION_FALLBACK`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, uses a hardcoded extension-to-MIME dictionary as a last-resort fallback when both the system MIME database and the file's stored content type metadata fail to determine the content type of an image. This is primarily useful on minimal container images (e.g., wolfi-base) that lack `/etc/mime.types` and have legacy files without stored content type metadata. Supported extensions include `.webp`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.bmp`, `.tiff`, `.ico`, `.heic`, `.heif`, and `.avif`.
+
+#### `ENABLE_PROFILE_IMAGE_URL_FORWARDING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the user and model profile-image endpoints honor an external `http(s)://` URL stored in `profile_image_url` by issuing a `302 Found` redirect to the original origin. When `False`, the redirect is suppressed and the endpoint falls through to the bundled default image instead. Set to `False` to prevent client-side IP, User-Agent, and Referer leaks to attacker-controlled origins via attacker-stored profile URLs (data URIs and same-origin/static images continue to load normally). Existing deployments that legitimately rely on external profile image URLs (e.g. Gravatar redirects served by upstream identity providers) should keep the default. **This variable is read once at startup — it is not a `PersistentConfig` and cannot be changed from the Admin UI.**
+
+#### `PROFILE_IMAGE_ALLOWED_MIME_TYPES`
+
+- Type: `str` (comma-separated MIME types)
+- Default: `image/png,image/jpeg,image/gif,image/webp`
+- Description: Allowlist of MIME types accepted when serving a base64 `data:` URI as a profile image. The MIME type is parsed from the data URI prefix and checked against this list before the response is streamed; non-allowlisted types fall through to the bundled default image. Responses also set `X-Content-Type-Options: nosniff` to prevent the browser from sniffing the body into an executable type. SVG is intentionally not in the default list because it can carry inline `<script>`. The same allowlist drives the Pydantic data-URI prefix validator, so adding a type here both serves it on the read path and accepts it on the write path. **This variable is read once at startup — it is not a `PersistentConfig` and cannot be changed from the Admin UI.**
+
+#### `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE`
+
+- Type: `int`
+- Default: `1`
+- Description: Sets a system-wide minimum value for the number of tokens to batch together before sending them to the client during a streaming response. This allows an administrator to enforce a baseline level of performance and stability across the entire system by preventing excessively small chunk sizes that can cause high CPU load. The final chunk size used for a response will be the highest value set among this global variable, the model's advanced parameters, or the per-chat settings. The default is 1, which applies no minimum batching at the global level.
+
+#### `CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE`
+
+- Type: `int`
+- Default: Empty string (' '), which disables the limit (equivalent to None)
+- Description: Sets the maximum buffer size in bytes for handling stream response chunks. When a single chunk exceeds this limit, the system returns an empty JSON object and skips subsequent oversized data until encountering normally-sized chunks. This prevents memory issues when dealing with extremely large responses from certain providers (e.g., models like gemini-2.5-flash-image or services returning extensive web search data exceeding). Set to an empty string or a negative value to disable chunk size limitations entirely. Recommended values are 16-20 MB (`16777216`) or larger depending on the image size of the image generation model (4K images may need even more).
+
+:::info
+
+It is recommended to set this to a high single-digit or low double-digit value if you run Open WebUI with high concurrency, many users, and very fast streaming models.
+
+:::
+
+#### `ENABLE_RESPONSES_API_STATEFUL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables stateful session handling for the Responses API by forwarding `previous_response_id` to the upstream endpoint. When enabled, Open WebUI anchors each response to the previous one, allowing the upstream provider to maintain conversation state server-side.
+
+:::warning Experimental
+
+**Only enable this if your upstream Responses API endpoint supports stateful sessions** (i.e., server-side response storage with `previous_response_id` anchoring). Most proxies and third-party endpoints are stateless and **will break** if this is enabled. This is intended for direct connections to providers like OpenAI that natively support the Responses API with session state.
+
+:::
+
+#### `BYPASS_MODEL_ACCESS_CONTROL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Bypasses model access control. When set to `true`, all users (and admins alike) will have access to all models, regardless of the model's privacy setting (Private, Public, Shared with certain groups). This is useful for smaller or individual Open WebUI installations where model access restrictions may not be needed.
+
+#### `WEBUI_BUILD_HASH`
+
+- Type: `str`
+- Default: `dev-build`
+- Description: Used for identifying the Git SHA of the build for releases.
+
+#### `WEBUI_BANNERS`
+
+- Type: `list` of `dict`
+- Default: `[]`
+- Description: List of banners to show to users. The format for banners are:
+
+```json
+[{"id": "string", "type": "string [info, success, warning, error]", "title": "string", "content": "string", "dismissible": false, "timestamp": 1000}]
+```
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When setting this environment variable in a `.env` file, make sure to escape the quotes by wrapping the entire value in double quotes and using escaped quotes (`\"`) for the inner quotes. Example:
+
+```
+WEBUI_BANNERS="[{\"id\": \"1\", \"type\": \"warning\", \"title\": \"Your messages are stored.\", \"content\": \"Your messages are stored and may be reviewed by human people. LLM's are prone to hallucinations, check sources.\", \"dismissible\": true, \"timestamp\": 1000}]"
+```
+
+:::
+
+#### `USE_CUDA_DOCKER`
+
+- Type: `bool`
+- Default: `False`
+- Description: Builds the Docker image with NVIDIA CUDA support. Enables GPU acceleration for local Whisper and embeddings.
+
+#### `DOCKER`
+
+- Type: `bool`
+- Default: `False`
+- Description: Indicates whether Open WebUI is running inside a Docker container. Used internally for environment detection.
+
+#### `USE_CUDA`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether to use CUDA acceleration for local models. When set to `true`, attempts to detect and use available NVIDIA GPUs. The code reads the environment variable `USE_CUDA_DOCKER` to set this internal boolean variable.
+
+#### `DEVICE_TYPE`
+
+- Type: `str`
+- Default: `cpu`
+- Description: Specifies the device type for model execution. Automatically set to `cuda` if CUDA is available and enabled, or `mps` for Apple Silicon.
+
+#### `EXTERNAL_PWA_MANIFEST_URL`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: When defined as a fully qualified URL (e.g., https://path/to/manifest.webmanifest), requests sent to /manifest.json will use the external manifest file. When not defined, the default manifest.json file will be used.
+
+#### `ENABLE_TITLE_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables chat title generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LICENSE_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the license key to use (for Enterprise users only).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SSL_ASSERT_FINGERPRINT`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the SSL assert fingerprint to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_COMPRESSION_MIDDLEWARE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables gzip compression middleware for HTTP responses, reducing bandwidth usage and improving load times.
+
+#### `DEFAULT_PROMPT_SUGGESTIONS`
+
+- Type: `list` of `dict`
+- Default: `[]` (which means to use the built-in default prompt suggestions)
+- Description: Sets global default prompt suggestions shown to users when starting a new chat. These apply when no model-specific prompt suggestions are configured. Prompt suggestions can also be configured per-model via the Model Editor (see [Prompt Suggestions](/features/workspace/models#prompt-suggestions)), or globally for all models using the [Global Model Defaults](/features/workspace/models#global-model-defaults-admin) feature. The format is:
+
+```json
+[{"title": ["Title part 1", "Title part 2"], "content": "prompt"}]
+```
+
+
+
+### AIOHTTP Client
+
+#### `AIOHTTP_CLIENT_TIMEOUT`
+
+- Type: `int`
+- Default: `300`
+- Description: Specifies the timeout duration in seconds for the AIOHTTP client. This impacts things
+such as connections to Ollama and OpenAI endpoints.
+
+:::info
+
+This is the maximum amount of time the client will wait for a response before timing out.
+If set to an empty string (' '), the timeout will be set to `None`, effectively disabling the timeout and
+allowing the client to wait indefinitely.
+
+:::
+
+#### `AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST`
+
+- Type: `int`
+- Default: `10`
+- Description: Sets the timeout in seconds for fetching the model list from Ollama and OpenAI endpoints. This affects how long Open WebUI waits for each configured endpoint when loading available models.
+
+:::note When to Adjust This Value
+
+**Lower the timeout** (e.g., `3`) if:
+- You have multiple endpoints configured and want faster failover when one is unreachable
+- You prefer the UI to load quickly even if some slow endpoints are skipped
+
+**Increase the timeout** (e.g., `30`) if:
+- Your model servers are slow to respond (e.g., cold starts, large model loading)
+- You're connecting over high-latency networks
+- You're using providers like OpenRouter that may have variable response times
+
+:::
+
+:::warning Database Persistence
+
+Connection URLs configured via the Admin Settings UI are **persisted in the database** and take precedence over environment variables. If you save an unreachable URL and the UI becomes unresponsive, you may need to use one of these recovery options:
+
+- `RESET_CONFIG_ON_START=true` - Resets database config to environment variable values on next startup
+- `ENABLE_PERSISTENT_CONFIG=false` - Always use environment variables (UI changes won't persist)
+
+See the [Model List Loading Issues](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for detailed recovery steps.
+
+:::
+
+#### `AIOHTTP_CLIENT_TIMEOUT_OPENAI_MODEL_LIST`
+
+- Type: `int`
+- Description: Sets the timeout in seconds for fetching the model list. This can be useful in cases where network latency requires a longer timeout duration to successfully retrieve the model list.
+
+#### `AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER`
+
+- Type: `int`
+- Default: Inherits `AIOHTTP_CLIENT_TIMEOUT` when unset
+- Description: Sets the timeout in seconds for executing tool server API calls (OpenAPI/MCP proxy calls made by Open WebUI). Use this to control how long Open WebUI waits for actual tool execution responses.
+
+:::info
+
+If this variable is unset or invalid, Open WebUI falls back to `AIOHTTP_CLIENT_TIMEOUT`.
+
+:::
+
+#### `AIOHTTP_CLIENT_SESSION_SSL`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls SSL/TLS verification for AIOHTTP client sessions when connecting to external APIs (e.g., Ollama Embeddings).
+
+#### `AIOHTTP_CLIENT_ALLOW_REDIRECTS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether outbound HTTP requests across the application follow `3xx` redirects. When `False` (the default since v0.9.5), redirects are not followed — this closes a class of SSRF where a public, validated URL `302`-redirects to an internal address (RFC 1918, loopback `127.0.0.1`, cloud-metadata `169.254.169.254`) that bypasses the original allowlist check. Affected call sites include the RAG web loader, image loading and base64 conversion, OAuth pre-flight, code-interpreter login, and tool-server execution. Set to `True` only if your deployment legitimately requires redirect following (e.g. shortlink-style URLs) AND you have other SSRF protections in place — typically an egress firewall or `WEB_FETCH_FILTER_LIST` covering your internal ranges.
+
+#### `AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER_DATA`
+
+- Type: `int`
+- Default: `10`
+- Description: Sets the timeout in seconds for retrieving tool server metadata/configuration (for example, loading server data/spec information).
+
+#### `AIOHTTP_CLIENT_SESSION_TOOL_SERVER_SSL`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls SSL/TLS verification specifically for tool server connections via AIOHTTP client.
+
+#### `AIOHTTP_POOL_CONNECTIONS`
+
+- Type: `int`
+- Default: unset (unlimited)
+- Description: Maximum number of total concurrent connections in the shared AIOHTTP client pool used for outbound requests (Ollama, OpenAI-compatible endpoints, etc.). When unset, there is no total cap. Lower this if you need to bound total upstream concurrency.
+

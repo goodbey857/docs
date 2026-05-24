@@ -1,0 +1,822 @@
+### Model Caching
+
+#### `ENABLE_BASE_MODELS_CACHE`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, caches the list of base models from connected Ollama and OpenAI-compatible endpoints in memory. This reduces the number of API calls made to external model providers when loading the model selector, improving performance particularly for deployments with many users or slow connections to model endpoints. Can also be configured from Admin Panel > Settings > Connections > "Cache Base Model List".
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+**How the cache works:**
+
+- **Initialization**: When enabled, base models are fetched and cached during application startup.
+- **Storage**: The cache is stored in application memory (`app.state.BASE_MODELS`).
+- **Cache Hit**: Subsequent requests for models return the cached list without contacting external endpoints.
+- **Cache Refresh**: The cache is refreshed when:
+  - The application restarts
+  - The connection settings are saved in the **Admin Panel > Settings > Connections** (clicking the **Save** button on the bottom right will trigger a refresh and update the cache with the newly fetched models)
+- **No TTL**: There is no automatic time-based expiration.
+
+:::tip Performance Consideration
+
+Enable this setting in production environments where model lists are relatively stable. For development environments or when frequently adding/removing models from Ollama, you may prefer to leave it disabled for real-time model discovery.
+
+:::
+
+#### `MODELS_CACHE_TTL`
+
+- Type: `int`
+- Default: `1`
+- Description: Sets the cache time-to-live in seconds for model list responses from OpenAI and Ollama endpoints. This reduces API calls by caching the available models list for the specified duration. Set to empty string to disable caching entirely.
+
+This caches the external model lists retrieved from configured OpenAI-compatible and Ollama API endpoints (not Open WebUI's internal model configurations). Higher values improve performance by reducing redundant API requests to external providers but may delay visibility of newly added or removed models on those endpoints. A value of 0 disables caching and forces fresh API calls each time.
+
+:::tip High-Traffic Recommendation
+
+In high-traffic scenarios, increasing this value (e.g., to 300 seconds) can significantly reduce load on external API endpoints while still providing reasonably fresh model data.
+
+:::
+
+:::info Two Caching Mechanisms
+
+Open WebUI has **two model caching mechanisms** that work independently:
+
+| Setting | Type | Default | Refresh Trigger |
+|---------|------|---------|-----------------|
+| `ENABLE_BASE_MODELS_CACHE` | In-memory | `False` | App restart OR Admin Save |
+| `MODELS_CACHE_TTL` | TTL-based | `1` second | Automatic after TTL expires |
+
+For maximum performance, enable both: `ENABLE_BASE_MODELS_CACHE=True` with `MODELS_CACHE_TTL=300`.
+
+:::
+
+#### `JWT_EXPIRES_IN`
+
+- Type: `str`
+- Default: `4w`
+- Description: Sets the JWT expiration time in seconds. Valid time units: `s`, `m`, `h`, `d`, `w` or `-1` for no expiration.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+Setting `JWT_EXPIRES_IN` to `-1` disables JWT expiration, making issued tokens valid forever. **This is extremely dangerous in production** and exposes your system to severe security risks if tokens are leaked or compromised.
+
+**Always set a reasonable expiration time in production environments (e.g., `3600s`, `1h`, `7d` etc.) to limit the lifespan of authentication tokens.**
+
+**NEVER use `-1` in a production environment.**
+
+If you have already deployed with `JWT_EXPIRES_IN=-1`, you can rotate or change your `WEBUI_SECRET_KEY` to immediately invalidate all existing tokens.
+
+:::
+
+## Security Variables
+
+#### `ENABLE_FORWARD_USER_INFO_HEADERS`
+
+- type: `bool`
+- Default: `False`
+- Description: Forwards user and session information as HTTP headers to OpenAI API, Ollama API, MCP servers, and Tool servers.
+If enabled, the following headers are forwarded:
+  - `X-OpenWebUI-User-Name`
+  - `X-OpenWebUI-User-Id`
+  - `X-OpenWebUI-User-Email`
+  - `X-OpenWebUI-User-Role`
+  - `X-OpenWebUI-Chat-Id`
+  - `X-OpenWebUI-Message-Id`
+
+This enables per-user authorization, auditing, rate limiting, and request tracing on external services. The chat and message ID headers are also required for [external tool event emitting](/features/extensibility/plugin/development/events#-external-tool-events).
+
+#### `FORWARD_USER_INFO_HEADER_USER_NAME`
+
+- Type: `str`
+- Default: `X-OpenWebUI-User-Name`
+- Description: Customizes the header name used to forward the user's display name. Change this if your infrastructure requires a specific header prefix.
+
+#### `FORWARD_USER_INFO_HEADER_USER_ID`
+
+- Type: `str`
+- Default: `X-OpenWebUI-User-Id`
+- Description: Customizes the header name used to forward the user's ID.
+
+#### `FORWARD_USER_INFO_HEADER_USER_EMAIL`
+
+- Type: `str`
+- Default: `X-OpenWebUI-User-Email`
+- Description: Customizes the header name used to forward the user's email address.
+
+#### `FORWARD_USER_INFO_HEADER_USER_ROLE`
+
+- Type: `str`
+- Default: `X-OpenWebUI-User-Role`
+- Description: Customizes the header name used to forward the user's role.
+
+#### `FORWARD_SESSION_INFO_HEADER_CHAT_ID`
+
+- Type: `str`
+- Default: `X-OpenWebUI-Chat-Id`
+- Description: Customizes the header name used to forward the current chat/session ID.
+
+#### `FORWARD_SESSION_INFO_HEADER_MESSAGE_ID`
+
+- Type: `str`
+- Default: `X-OpenWebUI-Message-Id`
+- Description: Customizes the header name used to forward the current message ID. This header is required for [external tool event emitting](/features/extensibility/plugin/development/events#-external-tool-events).
+
+:::tip Custom Header Prefix
+Use these variables when integrating with services that require specific header naming conventions. For example, AWS Bedrock AgentCore requires headers prefixed with `X-Amzn-Bedrock-AgentCore-Runtime-Custom-`:
+
+```bash
+FORWARD_USER_INFO_HEADER_USER_NAME=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Name
+FORWARD_USER_INFO_HEADER_USER_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Id
+FORWARD_USER_INFO_HEADER_USER_EMAIL=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Email
+FORWARD_USER_INFO_HEADER_USER_ROLE=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Role
+FORWARD_SESSION_INFO_HEADER_CHAT_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-Chat-Id
+FORWARD_SESSION_INFO_HEADER_MESSAGE_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-Message-Id
+```
+:::
+
+#### `ENABLE_WEB_LOADER_SSL_VERIFICATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Bypass SSL Verification for RAG on Websites.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEBUI_SESSION_COOKIE_SAME_SITE`
+
+- Type: `str`
+- Options:
+  - `lax` - Sets the `SameSite` attribute to lax, allowing session cookies to be sent with
+requests initiated by third-party websites.
+  - `strict` - Sets the `SameSite` attribute to strict, blocking session cookies from being sent
+with requests initiated by third-party websites.
+  - `none` - Sets the `SameSite` attribute to none, allowing session cookies to be sent with
+requests initiated by third-party websites, but only over HTTPS.
+- Default: `lax`
+- Description: Sets the `SameSite` attribute for session cookies.
+
+:::warning
+
+When `ENABLE_OAUTH_SIGNUP` is enabled, setting `WEBUI_SESSION_COOKIE_SAME_SITE` to `strict` can cause login failures. This is because Open WebUI uses a session cookie to validate the callback from the OAuth provider, which helps prevent CSRF attacks.
+
+However, a `strict` session cookie is not sent with the callback request, leading to potential login issues. If you experience this problem, use the default `lax` value instead.
+
+:::
+
+#### `WEBUI_SESSION_COOKIE_SECURE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Sets the `Secure` attribute for session cookies if set to `True`.
+
+#### `WEBUI_AUTH_COOKIE_SAME_SITE`
+
+- Type: `str`
+- Options:
+  - `lax` - Sets the `SameSite` attribute to lax, allowing auth cookies to be sent with
+requests initiated by third-party websites.
+  - `strict` - Sets the `SameSite` attribute to strict, blocking auth cookies from being sent
+with requests initiated by third-party websites.
+  - `none` - Sets the `SameSite` attribute to none, allowing auth cookies to be sent with
+requests initiated by third-party websites, but only over HTTPS.
+- Default: `lax`
+- Description: Sets the `SameSite` attribute for auth cookies.
+
+:::info
+
+If the value is not set, `WEBUI_SESSION_COOKIE_SAME_SITE` will be used as a fallback.
+
+:::
+
+#### `WEBUI_AUTH_COOKIE_SECURE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Sets the `Secure` attribute for auth cookies if set to `True`.
+
+:::info
+
+If the value is not set, `WEBUI_SESSION_COOKIE_SECURE` will be used as a fallback.
+
+:::
+
+#### `WEBUI_AUTH`
+
+- Type: `bool`
+- Default: `True`
+- Description: This setting enables or disables authentication.
+
+:::danger
+
+If set to `False`, authentication will be disabled for your Open WebUI instance. However, it's
+important to note that turning off authentication is only possible for fresh installations without
+any existing users. If there are already users registered, you cannot disable authentication
+directly. Ensure that no users are present in the database if you intend to turn off `WEBUI_AUTH`.
+
+:::
+
+#### `ENABLE_PASSWORD_VALIDATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables password complexity validation for user accounts. When enabled, passwords must meet the complexity requirements defined by `PASSWORD_VALIDATION_REGEX_PATTERN` during signup, password updates, and user creation operations. This helps enforce stronger password policies across the application.
+
+:::info
+
+Password validation is applied to:
+- New user registration (signup)
+- Password changes through user settings
+- Admin-initiated user creation
+- Password resets
+
+Existing users with passwords that don't meet the new requirements are **not automatically forced to update their passwords**, but will need to meet the requirements when they next change their password.
+
+:::
+
+#### `PASSWORD_VALIDATION_REGEX_PATTERN`
+
+- Type: `str`
+- Default: `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$`
+- Description: Regular expression pattern used to validate password complexity when `ENABLE_PASSWORD_VALIDATION` is enabled. The default pattern requires passwords to be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character.
+
+:::warning
+
+**Custom Pattern Considerations**
+
+When defining a custom regex pattern, ensure it:
+- Is a valid regular expression that Python's `re` module can compile
+- Balances security requirements with user experience
+- Is thoroughly tested before deployment to avoid locking users out
+
+Invalid regex patterns will cause password validation to fail, potentially preventing user registration and password changes.
+
+:::
+
+#### `PASSWORD_VALIDATION_HINT`
+
+- Type: `str`
+- Default: `""` (empty string)
+- Description: Custom hint message displayed to users when their password fails validation. This message appears in error dialogs during signup, password changes, and admin user creation when the password doesn't meet the requirements defined by `PASSWORD_VALIDATION_REGEX_PATTERN`. Use this to explain your specific password requirements in user-friendly terms.
+- Example: `Password must be at least 12 characters with uppercase, lowercase, number, and special character.`
+
+:::tip
+
+When setting a custom `PASSWORD_VALIDATION_REGEX_PATTERN`, always set `PASSWORD_VALIDATION_HINT` to explain the requirements in plain language. Without a hint, users will only see a generic "Invalid password" error with no guidance on what's required.
+
+:::
+
+#### `WEBUI_SECRET_KEY`
+
+- Type: `str`
+- Default: Automatically generated (see below)
+- Description: The secret key used for signing JSON Web Tokens (JWTs) and **encrypting sensitive data** at rest (including OAuth tokens for MCP). Can be set via the `WEBUI_SECRET_KEY` environment variable or the legacy `WEBUI_JWT_SECRET_KEY` variable (deprecated).
+
+:::info How the secret key is generated
+
+You do **not** need to manually set this variable for a secure installation — **all standard launch methods automatically generate and persist a cryptographically random key on first start:**
+
+| Launch method | Auto-generates? | Persisted to |
+|---|---|---|
+| **Docker** (`start.sh`) | ✅ Yes | `.webui_secret_key` file inside the container |
+| **pip install** (`open-webui serve`) | ✅ Yes | `.webui_secret_key` file in the working directory |
+| **Development** (`open-webui dev`, direct `uvicorn`) | ❌ No | N/A — uses the code-level fallback |
+
+The code-level fallback value (`t0p-s3cr3t`) exists **only** for development convenience and is **never used** when Open WebUI is launched through the standard Docker or `open-webui serve` methods. Both of those methods check for the environment variable first, and if it is not set, generate a secure random key, save it to a file, and inject it into the environment — all before the application starts.
+
+:::
+
+:::danger Recommended: Set an explicit, persistent value
+
+While the auto-generated key is secure, it is tied to a file inside the container or working directory. **If the container is recreated (not just restarted) and the key file is not in a persisted volume, a new key is generated**, which causes:
+
+1. **All existing user sessions become invalid** (users are logged out).
+2. **All OAuth sessions become invalid.**
+3. **MCP Tools break** (Error: `Error decrypting tokens`) because tokens encrypted with the previous key cannot be decrypted.
+
+To avoid this, explicitly set `WEBUI_SECRET_KEY` to a secure, persistent value that survives container recreates:
+
+```bash
+# Generate a secure key
+openssl rand -hex 32
+```
+
+Then pass it as an environment variable in your Docker Compose or deployment configuration.
+
+:::
+
+:::warning
+
+**Required for Multi-Worker and Multi-Node Deployments AND HIGHLY RECOMMENDED IN SINGLE-WORKER ENVIRONMENTS**
+
+When deploying Open WebUI with `UVICORN_WORKERS > 1` or in a multi-node/worker cluster with a load balancer (e.g. helm/kubectl/kubernetes/k8s), you **must** set this variable to the **same value across all replicas**. Without it, the following issues will occur:
+
+- Session management will fail across workers
+- Application state will be inconsistent between instances
+- Websocket connections will not function properly in distributed setups
+- Users may experience intermittent authentication failures
+
+:::
+
+#### `ENABLE_VERSION_UPDATE_CHECK`
+
+- Type: `bool`
+- Default: `True`
+- Description: When enabled, the application makes automatic update checks and notifies you about version updates.
+
+:::info
+
+If `OFFLINE_MODE` is enabled, this `ENABLE_VERSION_UPDATE_CHECK` flag is always set to `false` automatically.
+
+:::
+
+#### `OFFLINE_MODE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Disables Open WebUI's network connections for update checks and automatic model downloads.
+
+:::info
+
+**Disabled when enabled:**
+
+- Automatic version update checks (see flag `ENABLE_VERSION_UPDATE_CHECK`)
+- Downloads of embedding models from Hugging Face Hub
+  - If you did not download an embedding model prior to activating `OFFLINE_MODE` any RAG, web search and document analysis functionality may not work properly
+- Update notifications in the UI (see flag `ENABLE_VERSION_UPDATE_CHECK`)
+
+**Still functional:**
+
+- External LLM API connections (OpenAI, etc.)
+- OAuth authentication providers
+- Web search and RAG with external APIs
+
+Read more about `offline mode` in the [offline mode guide](/tutorials/maintenance/offline-mode).
+
+:::
+
+#### `HF_HUB_OFFLINE`
+
+- Type: `int`
+- Default: `0`
+- Description: Tells Hugging Face whether we want to launch in offline mode, so to not connect to hugging face and prevent all automatic model downloads
+
+:::info
+
+Downloads of models, sentence transformers and other configurable items will NOT WORK when this is set to `1`.
+RAG will also not work on a default installation, if this is set to `True`.
+
+:::
+
+#### `RESET_CONFIG_ON_START`
+
+- Type: `bool`
+- Default: `False`
+- Description: Resets the `config.json` file on startup.
+
+#### `SAFE_MODE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables safe mode, which disables potentially unsafe features, deactivating all functions.
+
+#### `CORS_ALLOW_ORIGIN`
+
+- Type: `str`
+- Default: `*`
+- Description: Sets the allowed origins for Cross-Origin Resource Sharing (CORS). Smicolon ';' separated list of allowed origins.
+
+:::warning
+
+**This variable is required to be set**, otherwise you may experience Websocket issues and weird "\{\}" responses or "Unexpected token 'd', "data: \{"id"... is not valid JSON".
+
+:::
+
+:::info
+
+If you experience Websocket issues, check the logs of Open WebUI.
+If you see lines like this `engineio.base_server:_log_error_once:354 - https://yourdomain.com is not an accepted origin.` then you need to configure your CORS_ALLOW_ORIGIN more broadly.
+
+Example:
+CORS_ALLOW_ORIGIN: "https://yourdomain.com;http://yourdomain.com;https://yourhostname;http://youripaddress;http://localhost:3000"
+
+Add all valid IPs, Domains and Hostnames one might access your Open WebUI to the variable.
+Once you did, no more websocket issues or warnings in the console should occur.
+
+:::
+
+#### `CORS_ALLOW_CUSTOM_SCHEME`
+
+- Type `str`
+- Default: `""` (empty string)
+- Description: Sets a list of further allowed schemes for Cross-Origin Resource Sharing (CORS). Allows you to specify additional custom URL schemes, beyond the standard `http` and `https`, that are permitted as valid origins for Cross-Origin Resource Sharing (CORS).
+
+:::info
+
+This is particularly useful for scenarios such as:
+ - Integrating with desktop applications that use custom protocols (e.g., `app://`, `custom-app-scheme://`).
+ - Local development environments or testing setups that might employ non-standard schemes (e.g., `file://` if applicable, or `electron://`).
+
+Provide a semicolon-separated list of scheme names without the `://`. For example: `app;file;electron;my-custom-scheme`.
+
+When configured, these custom schemes will be validated alongside `http` and `https` for any origins specified in `CORS_ALLOW_ORIGIN`.
+
+:::
+
+#### `RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Determines whether to allow custom models defined on the Hub in their own modeling files.
+
+
+#### `RAG_RERANKING_MODEL_TRUST_REMOTE_CODE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Determines whether to allow custom models defined on the Hub in their own.
+modeling files for reranking.
+
+#### `RAG_EMBEDDING_MODEL_AUTO_UPDATE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Toggles automatic update of the Sentence-Transformer model.
+
+#### `RAG_RERANKING_MODEL_AUTO_UPDATE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Toggles automatic update of the reranking model.
+
+## Vector Database
+
+#### `VECTOR_DB`
+
+- Type: `str`
+- Options:
+- `chroma`, `elasticsearch`, `mariadb-vector`, `milvus`, `opensearch`, `pgvector`, `qdrant`, `pinecone`, `s3vector`, `oracle23ai`, `weaviate`
+- Default: `chroma`
+- Description: Specifies which vector database system to use. This setting determines which vector storage system will be used for managing embeddings.
+
+:::danger ChromaDB (Default) Is Not Safe for Multi-Worker or Multi-Replica Deployments
+
+The default ChromaDB configuration uses a **local `PersistentClient`** backed by **SQLite**. SQLite is not fork-safe — when uvicorn forks multiple worker processes (`UVICORN_WORKERS > 1`), each worker inherits a copy of the same SQLite connection. Concurrent writes from these forked processes cause immediate crashes (`Child process died`) or database corruption.
+
+**This also applies to multi-replica deployments** (Kubernetes, Docker Swarm) where multiple containers point at the same ChromaDB data directory.
+
+If you need multiple workers or replicas, you **must** either:
+1. **Switch to a client-server vector database** such as [PGVector](/reference/env-configuration#pgvector_db_url), [MariaDB Vector](/reference/env-configuration#mariadb_vector_db_url), Milvus, or Qdrant (recommended).
+2. **Run ChromaDB as a separate HTTP server** and configure [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port) so that Open WebUI uses an `HttpClient` instead of the local `PersistentClient`.
+
+See the [Scaling & HA guide](/troubleshooting/multi-replica) for full details.
+
+:::
+
+:::note
+
+PostgreSQL Dependencies
+To use `pgvector`, ensure you have PostgreSQL dependencies installed:
+
+```bash
+pip install open-webui[all]
+```
+
+:::
+
+:::info
+
+Only PGVector and ChromaDB will be consistently maintained by the Open WebUI team.
+The other vector stores are community-added vector databases.
+
+:::
+
+### ChromaDB
+
+:::warning Local vs. HTTP Mode
+
+By default (when `CHROMA_HTTP_HOST` is **not** set), ChromaDB runs as a local `PersistentClient` using SQLite for storage. This mode is **only safe for single-worker, single-instance deployments** (`UVICORN_WORKERS=1`, one replica).
+
+For multi-worker or multi-replica setups, you **must** configure `CHROMA_HTTP_HOST` and `CHROMA_HTTP_PORT` to point to a standalone ChromaDB server, or switch to a different vector database entirely. See the [VECTOR_DB](#vector_db) warning above.
+
+:::
+
+#### `CHROMA_TENANT`
+
+- Type: `str`
+- Default: The value of `chromadb.DEFAULT_TENANT` (a constant in the `chromadb` module)
+- Description: Sets the tenant for ChromaDB to use for RAG embeddings.
+
+#### `CHROMA_DATABASE`
+
+- Type: `str`
+- Default: The value of `chromadb.DEFAULT_DATABASE` (a constant in the `chromadb` module)
+- Description: Sets the database in the ChromaDB tenant to use for RAG embeddings.
+
+#### `CHROMA_HTTP_HOST`
+
+- Type: `str`
+- Description: Specifies the hostname of a remote ChromaDB Server. Uses a local ChromaDB instance if not set. **Setting this variable is required for multi-worker or multi-replica deployments** — it switches ChromaDB from the local SQLite-backed `PersistentClient` to a fork-safe `HttpClient`.
+
+#### `CHROMA_HTTP_PORT`
+
+- Type: `int`
+- Default: `8000`
+- Description: Specifies the port of a remote ChromaDB Server.
+
+#### `CHROMA_HTTP_HEADERS`
+
+- Type: `str`
+- Description: A comma-separated list of HTTP headers to include with every ChromaDB request.
+- Example: `Authorization=Bearer heuhagfuahefj,User-Agent=OpenWebUI`.
+
+#### `CHROMA_HTTP_SSL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether or not SSL is used for ChromaDB Server connections.
+
+#### `CHROMA_CLIENT_AUTH_PROVIDER`
+
+- Type: `str`
+- Description: Specifies an authentication provider for remote ChromaDB Server.
+- Example: `chromadb.auth.basic_authn.BasicAuthClientProvider`
+
+#### `CHROMA_CLIENT_AUTH_CREDENTIALS`
+
+- Type: `str`
+- Description: Specifies auth credentials for remote ChromaDB Server.
+- Example: `username:password`
+
+### Elasticsearch
+
+#### `ELASTICSEARCH_API_KEY`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Elasticsearch API key.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_CA_CERTS`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the path to the CA certificates for Elasticsearch.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_CLOUD_ID`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Elasticsearch cloud ID.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_INDEX_PREFIX`
+
+- Type: `str`
+- Default: `open_webui_collections`
+- Description: Specifies the prefix for the Elasticsearch index.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_PASSWORD`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the password for Elasticsearch.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_URL`
+
+- Type: `str`
+- Default: `https://localhost:9200`
+- Description: Specifies the URL for the Elasticsearch instance.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ELASTICSEARCH_USERNAME`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the username for Elasticsearch.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Milvus
+
+:::warning
+
+Milvus is not actively maintained by the Open WebUI team. It is an addition by the community and is maintained by the community.
+If you want to use Milvus, be careful when upgrading Open WebUI (crate backups and snapshots for rollbacks) in case internal changes in Open WebUI lead to breakage.
+
+:::
+
+#### `MILVUS_URI` **(Required)**
+
+- Type: `str`
+- Default: `${DATA_DIR}/vector_db/milvus.db`
+- Example (Remote): `http://your-server-ip:19530`
+- Description: Specifies the URI for connecting to the Milvus vector database. This can point to a local or remote Milvus server based on the deployment configuration.
+
+#### `MILVUS_DB`
+
+- Type: `str`
+- Default: `default`
+- Example: `default`
+- Description: Specifies the database to connect to within a Milvus instance.
+
+#### `MILVUS_TOKEN` **(Required for remote connections with authentication)**
+
+- Type: `str`
+- Default: `None`
+- Example: `root:password` (format: `username:password`)
+- Description: Specifies an optional connection token for Milvus. Required when connecting to a remote Milvus server with authentication enabled. Format is `username:password`.
+
+#### `MILVUS_INDEX_TYPE`
+
+- Type: `str`
+- Default: `HNSW`
+- Options: `AUTOINDEX`, `FLAT`, `IVF_FLAT`, `HNSW`, `DISKANN`
+- Description: Specifies the index type to use when creating a new collection in Milvus. `AUTOINDEX` is generally recommended for Milvus standalone. `HNSW` may offer better performance but requires a clustered Milvus setup and is not meant for standalone setups.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MILVUS_METRIC_TYPE`
+
+- Type: `str`
+- Default: `COSINE`
+- Options: `COSINE`, `IP`, `L2`
+- Description: Specifies the metric type for vector similarity search in Milvus.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MILVUS_HNSW_M`
+
+- Type: `int`
+- Default: `16`
+- Description: Specifies the `M` parameter for the HNSW index type in Milvus. This influences the number of bi-directional links created for each new element during construction. Only applicable if `MILVUS_INDEX_TYPE` is `HNSW`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MILVUS_HNSW_EFCONSTRUCTION`
+
+- Type: `int`
+- Default: `100`
+- Description: Specifies the `efConstruction` parameter for the HNSW index type in Milvus. This influences the size of the dynamic list for the nearest neighbors during index construction. Only applicable if `MILVUS_INDEX_TYPE` is `HNSW`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MILVUS_IVF_FLAT_NLIST`
+
+- Type: `int`
+- Default: `128`
+- Description: Specifies the `nlist` parameter for the IVF_FLAT index type in Milvus. This is the number of cluster units. Only applicable if `MILVUS_INDEX_TYPE` is `IVF_FLAT`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MILVUS_DISKANN_MAX_DEGREE`
+
+- Type: `int`
+- Default: `56`
+- Description: Sets the max degree for Milvus if Milvus is in DISKANN indexing mode. Generally recommended to leave as is.
+
+#### `MILVUS_DISKANN_SEARCH_LIST_SIZE`
+
+- Type: `int`
+- Default: `100`
+- Description: Sets the Milvus DISKANN search list size. Generally recommended to leave as is.
+
+#### `ENABLE_MILVUS_MULTITENANCY_MODE`
+
+- Type: `bool`
+- Default: `false`
+- Description: Enables multitenancy pattern for Milvus collections management, which significantly reduces RAM usage and computational overhead by consolidating similar vector data structures. Controls whether Milvus uses multitenancy collection architecture. When enabled, all vector data is consolidated into 5 shared collections (memories, knowledge, files, web_search, hash_based) instead of creating individual collections per resource. Data isolation is achieved via a resource_id field rather than collection-level separation.
+
+:::info
+
+**Benefits of multitenancy mode:**
+- Significantly reduced RAM consumption (5 collections vs potentially hundreds)
+- Lower computational overhead from collection management
+- Faster cold-start times
+- Reduced index maintenance burden
+
+**Technical implementation:**
+
+- All memories go into `{prefix}_memories`
+- All knowledge bases go into `{prefix}_knowledge`
+- All uploaded files go into `{prefix}_files`
+- Web search results go into `{prefix}_web_search`
+- Hash-based collections go into `{prefix}_hash_based`
+- Each entry includes a resource_id field matching the original collection name
+- Queries automatically filter by resource_id to maintain data isolation
+
+:::
+
+| Collection Variable | Default Name (Suffix) | Trigger / Routing Logic in the Code | Purpose |
+| :--- | :--- | :--- | :--- |
+| `HASH_BASED_COLLECTION` | `_hash_based` | Collection name is a **63-char hex string** (SHA256 hash). | Caching direct URL fetches (Websites) with the `#` feature. |
+| `MEMORY_COLLECTION` | `_memories` | Collection name starts with **`user-memory-`**. | Storing user-specific long-term memories of the experimental memory system. |
+| `FILE_COLLECTION` | `_files` | Collection name starts with **`file-`**. | Storing uploaded documents (PDFs, DOCX, etc.). |
+| `WEB_SEARCH_COLLECTION`| `_web_search` | Collection name starts with **`web-search-`**. | Storing transient results from search engine queries. |
+| `KNOWLEDGE_COLLECTION` | `_knowledge` | **Everything else** (Default fallback). | Storing explicitly created Knowledge Bases. |
+
+:::info
+
+**Migration from Legacy Mode to Multitenancy**
+
+**What happens when you enable multitenancy when you already have a normal milvus database with data in it:**
+- Existing collections (pattern: `open_webui_{collection_name}`) remain in Milvus but **become inaccessible** to Open WebUI
+- New data is written to the 5 shared multitenancy collections
+- Application treats knowledge bases as empty until reindexed
+- Files and memories are NOT automatically migrated to the new collection schema and will appear missing
+
+**Clean migration path from normal Milvus to multitenancy milvus:**
+- Before enabling multitenancy, export any critical knowledge content from the UI if possible
+- Set `ENABLE_MILVUS_MULTITENANCY_MODE=true` and restart Open WebUI
+- Navigate to `Admin Settings > Documents > Click Reindex Knowledge Base`
+
+**This rebuilds ONLY knowledge base vectors into the new multitenancy collections**
+**Files, user memories, and web search history are NOT migrated by this operation**
+
+**Verify knowledge bases are accessible and functional**
+- Re-upload files if file-based retrieval is critical (file metadata remains but vectors are not migrated)
+- User chat memories will need to be regenerated through new conversations
+
+**Cleaning up legacy collections:**
+After successful migration (from milvus to multitenancy milvus), legacy collections still consume resources. Remove them manually:
+- Connect to Milvus using the native client (pymilvus or Attu UI)
+- Delete all old collections
+
+**Current UI limitations:**
+- No one-click "migrate and cleanup" button exists
+- Vector DB reset from UI (Admin Settings > Documents > Reset Vector Storage/Knowledge) only affects the active mode's collections
+- Legacy collections require manual cleanup via Milvus client tools
+
+:::
+
+:::warning
+
+**Critical Considerations**
+
+**Before enabling multitenancy on an existing installation:**
+- Data loss risk: File vectors and user memory vectors are NOT migrated automatically. Only knowledge base content can be reindexed (migrated).
+- Collection naming dependency: Multitenancy relies on Open WebUI's internal collection naming conventions (user-memory-, file-, web-search-, hash patterns). **If Open WebUI changes these conventions in future updates, multitenancy routing may break, causing data corruption or incorrect data retrieval across isolated resources.**
+- No automatic rollback: Disabling multitenancy after data is written will not restore access to the shared collections. Data would need manual extraction and re-import.
+
+For fresh installations, no migration concerns exist
+
+**For existing installations with valuable data:**
+- Do not migrate to multitenancy mode if you do not want to handle migration and risk data loss
+- Understand that files and memories require re-upload/regeneration
+- Test migration on a backup/staging environment first
+- Consider if RAM savings justify the migration effort for your use case
+
+**To perform a full reset and switch to multitenancy:**
+- Backup any critical knowledge base content externally
+- Navigate to `Admin Settings > Documents`
+- Click `Reset Vector Storage/Knowledge` (this deletes all active mode collections and stored knowledge metadata)
+- Set `ENABLE_MILVUS_MULTITENANCY_MODE=true`
+- Restart Open WebUI
+- Re-upload/re-create knowledge bases from scratch
+
+:::
+
+:::warning
+
+The mapping of multitenancy relies on current Open WebUI naming conventions for collection names.
+
+If Open WebUI changes how it generates collection names (e.g., "user-memory-" prefix, "file-" prefix, web search patterns, or hash formats), this mapping will break and route data to incorrect collections.
+POTENTIALLY CAUSING HUGE DATA CORRUPTION, DATA CONSISTENCY ISSUES AND INCORRECT DATA MAPPING INSIDE THE DATABASE.
+
+If you use Multitenancy Mode, you should always check for any changes to the collection names and data mapping before upgrading, and upgrade carefully (snapshots and backups for rollbacks)!
+
+:::
+
+#### `MILVUS_COLLECTION_PREFIX`
+
+- Type: `str`
+- Default: `open_webui`
+- Description: Sets the prefix for Milvus collection names. In multitenancy mode, collections become `{prefix}_memories`, `{prefix}_knowledge`, etc. In legacy mode, collections are `{prefix}_{collection_name}`. Changing this value creates an entirely separate namespace—existing collections with the old prefix become invisible to Open WebUI but remain in Milvus consuming resources. Use this for true multi-instance isolation on a shared Milvus server, not for migration between modes. Milvus only accepts underscores, hyphens/dashes are not possible and will cause errors.
+
+### MariaDB Vector
+
+:::warning
+
+MariaDB Vector is not actively maintained by the Open WebUI team. It is an addition by the community and is maintained by the community.
+If you want to use MariaDB Vector, be careful when upgrading Open WebUI (create backups and snapshots for rollbacks) in case internal changes in Open WebUI lead to breakage.
+
+:::
+
+:::note
+
+MariaDB Dependencies
+
+The `mariadb` Python connector is **not included by default** — it was removed from the bundled dependencies. To use `mariadb-vector`, you must install it explicitly:
+
+```bash
+pip install open-webui[mariadb]
+```
+
+The official Docker image includes the system-level C library (`libmariadb-dev`) needed to compile the connector, so `pip install open-webui[mariadb]` will work inside the container without additional system packages. For non-Docker deployments, you must install the MariaDB C connector library (`libmariadb-dev` on Debian/Ubuntu) before installing the Python driver.
+
+:::
+
+:::info
+
+MariaDB Vector requires the **official MariaDB connector** (`mariadb+mariadbconnector://...`) as the connection scheme. This is mandatory because the official driver provides the correct `qmark` paramstyle and proper binary binding for `VECTOR(n)` float32 payloads. Other MySQL-compatible drivers will not work.
+
+Your MariaDB server must support `VECTOR` and `VECTOR INDEX` features (MariaDB 11.7+).
+
+:::
+

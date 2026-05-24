@@ -40,7 +40,15 @@ const config: Config = {
 	// may want to replace "en" with "zh-Hans".
 	i18n: {
 		defaultLocale: "en",
-		locales: ["en"],
+		locales: ["en", "zh-Hans"],
+		localeConfigs: {
+			"zh-Hans": {
+				label: "简体中文",
+			},
+			en: {
+				label: "English",
+			},
+		},
 	},
 
 	// Enable Mermaid for diagrams
@@ -53,10 +61,6 @@ const config: Config = {
 		[
 			"classic",
 			{
-				gtag: {
-					trackingID: "G-522JSJVWTB",
-					anonymizeIP: false,
-				},
 				docs: {
 					sidebarPath: "./sidebars.ts",
 					routeBasePath: "/",
@@ -97,6 +101,10 @@ const config: Config = {
 					href: "https://openwebui.com/blog",
 					label: "Blog",
 					position: "left",
+				},
+				{
+					type: "localeDropdown",
+					position: "right",
 				},
 				{
 					label: "GitHub",

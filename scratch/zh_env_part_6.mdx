@@ -1,0 +1,803 @@
+#### `AZURE_AI_SEARCH_ENDPOINT` {#azure_ai_search_endpoint}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: Azure Search 服务端点 URL。指定要连接的 Azure Search 服务实例。
+- 示例: `https://myservice.search.windows.net`, `https://company-search.search.windows.net`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AZURE_AI_SEARCH_INDEX_NAME` {#azure_ai_search_index_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 在你的 Azure Search 服务中要查询的搜索索引名称。不同的索引可以包含不同类型的可搜索内容。
+- 示例: `my-search-index`, `documents-index`, `knowledge-base`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `SOUGOU_API_SID` {#sougou_api_sid}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置搜狗 API SID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `SOUGOU_API_SK` {#sougou_api_sk}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置搜狗 API SK。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OLLAMA_CLOUD_WEB_SEARCH_API_KEY` {#ollama_cloud_web_search_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置 Ollama Cloud Web Search API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `TAVILY_EXTRACT_DEPTH` {#tavily_extract_depth}
+
+- 类型: `str`
+- 默认值: `basic`
+- 描述: 指定 Tavily 搜索结果的提取深度。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YACY_QUERY_URL` {#yacy_query_url}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置 YaCy 搜索引擎集成的查询 URL。应指向 YaCy 实例的搜索 API 端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YACY_USERNAME` {#yacy_username}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定用于身份验证访问 YaCy 搜索引擎的用户名。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量.
+
+#### `YACY_PASSWORD` {#yacy_password}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定用于身份验证访问 YaCy 搜索引擎的密码。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `EXTERNAL_WEB_SEARCH_URL` {#external_web_search_url}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定自定义搜索集成的外部 Web 搜索服务 API 端点 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `EXTERNAL_WEB_SEARCH_API_KEY` {#external_web_search_api_key}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置用于与外部 Web 搜索服务进行身份验证的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `EXTERNAL_WEB_LOADER_URL` {#external_web_loader_url}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定用于获取和处理网页的外部 Web 内容加载器服务 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `EXTERNAL_WEB_LOADER_API_KEY` {#external_web_loader_api_key}
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置用于与外部 Web 加载器服务进行身份验证的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YANDEX_WEB_SEARCH_URL` {#yandex_web_search_url}
+
+- 类型: `str`
+- 默认值: `https://searchapi.api.cloud.yandex.net/v2/web/search`
+- 描述: 指定 Yandex Web Search 服务 API 端点 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YANDEX_WEB_SEARCH_API_KEY` {#yandex_web_search_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置用于与 Yandex Web Search 服务进行身份验证的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YANDEX_WEB_SEARCH_CONFIG` {#yandex_web_search_config}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 用于 Yandex Web Search 的可选 JSON 配置字符串。可根据 Yandex API 文档用于设置如 `searchType` 或 `region` 等参数。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `PERPLEXITY_API_KEY` {#perplexity_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置 Perplexity API 的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `PERPLEXITY_SEARCH_API_URL` {#perplexity_search_api_url}
+
+- 类型: `str`
+- 默认值: `https://api.perplexity.ai/search`
+- 描述: 配置 Perplexity Search 的 API 端点。允许使用自定义或自托管的、兼容 Perplexity 的 API 端点（例如 LiteLLM 的 `/search` 端点），而不是官方 Perplexity API 的硬编码默认端点。这在将搜索请求路由到替代提供商或内部代理时提供了灵活性。**注意：如果使用 LiteLLM，请在 URL 路径后追加特定的提供商名称。**
+- 示例: `http://my-litellm-server.com/search/perplexity-search`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `PERPLEXITY_MODEL` {#perplexity_model}
+
+- 类型: `str`
+- 默认值: `sonar`
+- 描述: 当使用 `Perplexity` 作为 Web 搜索引擎时，指定用于搜索查询的 Perplexity AI 模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+`Perplexity` 与 `perplexity_search` 不同。
+如果你使用 `perplexity_search`，此变量与你无关。
+
+:::
+
+#### `PERPLEXITY_SEARCH_CONTEXT_USAGE` {#perplexity_search_context_usage}
+
+- 类型: `str`
+- 默认值: `medium`
+- 描述: 控制 Perplexity AI 使用的搜索上下文数量。选项通常包括 `low`、`medium`、`high`。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+`Perplexity` 与 `perplexity_search` 不同。
+如果你使用 `perplexity`，此变量与你无关。
+
+:::
+
+#### `YOUCOM_API_KEY` {#youcom_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置 [You.com](https://you.com/) YDC Index API Web 搜索的 API Key。当 `WEB_SEARCH_ENGINE` 设置为 `youcom` 时必填。从 [You.com API](https://you.com/api) 获取 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### Web 加载器配置 {#web-loader-configuration}
+
+#### `WEB_LOADER_ENGINE` {#web_loader_engine}
+
+- 类型: `str`
+- 默认值: `(empty)`
+- 描述: 指定用于检索和处理 Web 内容的加载器。
+- 选项:
+  - `safe_web` (默认) - 使用具有增强错误处理的内部获取。
+  - `playwright` - 使用 Playwright 进行支持 JavaScript 的页面渲染。
+  - `firecrawl` - 使用 Firecrawl 服务。
+  - `tavily` - 使用 Tavily 服务。
+  - `external` - 使用外部 Web 加载器 API。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+当使用 `playwright` 时，你拥有两个选项：
+
+1. 如果未设置 `PLAYWRIGHT_WS_URI`，Playwright 以及 Chromium 依赖项将在启动时自动安装在 Open WebUI 容器中。
+2. 如果设置了 `PLAYWRIGHT_WS_URI`，Open WebUI 将连接到远程浏览器实例，而不是在本地安装依赖项。
+
+:::
+
+#### `PLAYWRIGHT_WS_URL` {#playwright_ws_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定远程 Playwright 浏览器实例的 WebSocket URI。设置后，Open WebUI 将使用此远程浏览器，而不是在本地安装浏览器依赖项。这在容器化环境中特别有用，你希望保持 Open WebUI 容器轻量化并分离浏览器关注点。示例: `ws://playwright:3000`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::tip
+
+通过 `PLAYWRIGHT_WS_URL` 使用远程 Playwright 浏览器对以下方面有益：
+
+- 减小 Open WebUI 容器的体积
+- 使用默认 Chromium 之外的其他浏览器
+- 连接到非无头 (GUI) 浏览器
+
+:::
+
+#### `FIRECRAWL_API_BASE_URL` {#firecrawl_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://api.firecrawl.dev`
+- 描述: 设置 Firecrawl API 的基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `FIRECRAWL_API_KEY` {#firecrawl_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置 Firecrawl API 的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `FIRECRAWL_TIMEOUT` {#firecrawl_timeout}
+
+- 类型: `int`
+- 默认值: `None`
+- 描述: 指定 Firecrawl 请求的超时时间（以毫秒为单位）。如果未设置，将使用默认的 Firecrawl 超时时间。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。它可以在 **管理员面板 > 设置 > Web 搜索 > Firecrawl 超时** 中进行配置。
+
+#### `PLAYWRIGHT_TIMEOUT` {#playwright_timeout}
+- 类型: `int`
+- 默认值: 空字符串 (' ')，因为默认设置为 `None`。
+- 描述: 指定 Playwright 请求的超时时间。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `WEB_LOADER_TIMEOUT` {#web_loader_timeout}
+
+- 类型: `float`
+- 默认值: 空字符串 (' ')，因为默认设置为 `None`。
+- 描述: 指定 SafeWebBaseLoader 在抓取网页时的请求超时时间（以秒为单位）。若无此设置，网页抓取操作在面对缓慢或无响应的页面时可能会无限期挂起。根据你的网络状况，建议值为 10–30 秒。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::warning
+
+此 **超时仅在 `WEB_LOADER_ENGINE` 设置为 `safe_web`** 或留空（默认）时适用。它对 Playwright 或 Firecrawl 加载器引擎没有影响，它们拥有自己的超时配置（分别为 `PLAYWRIGHT_TIMEOUT` 和 Firecrawl 内部设置）。
+
+:::
+
+### YouTube 加载器 {#youtube-loader}
+
+#### `YOUTUBE_LOADER_PROXY_URL` {#youtube_loader_proxy_url}
+
+- 类型: `str`
+- 描述: 设置 YouTube 加载器的代理 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `YOUTUBE_LOADER_LANGUAGE` {#youtube_loader_language}
+
+- 类型: `str`
+- 默认值: `en`
+- 描述: 获取 YouTube 视频字幕时按优先级顺序尝试的逗号分隔语言代码列表。
+- 示例: 如果设置为 `es,de`，将首先尝试西班牙语字幕，如果西班牙语不可用，则尝试德语，最后尝试英语。
+
+:::note
+
+注意：如果指定的语言都不可用，且 `en` 不在你的列表中，系统将自动尝试英语作为最终备用方案。
+
+:::
+
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+## 音频 {#audio}
+
+#### `BYPASS_PYDUB_PREPROCESSING` {#bypass_pydub_preprocessing}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用时，在将音频发送到 Speech-to-Text 引擎之前，跳过基于 pydub 的预处理（转换为 MP3 格式、压缩以及按大小进行分块切分）。当上游服务提供商已经处理这些步骤、主机上 ffmpeg 不可用，或者你希望原样传递音频时，这非常有用。适用于所有 STT 引擎。
+
+### Whisper 语音转文本 (本地) {#whisper-speech-to-text-local}
+
+#### `WHISPER_MODEL` {#whisper_model}
+
+- 类型: `str`
+- 默认值: `base`
+- 描述: 设置用于 Speech-to-Text 的 Whisper 模型。使用的后端是更快、量化为 `int8` 的 faster_whisper。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `WHISPER_MODEL_DIR` {#whisper_model_dir}
+
+- 类型: `str`
+- 默认值: `${DATA_DIR}/cache/whisper/models`
+- 描述: 指定存储 Whisper 模型文件的目录。
+
+#### `WHISPER_COMPUTE_TYPE` {#whisper_compute_type}
+
+- 类型: `str`
+- 默认值: `int8` (CPU), `float16` (CUDA)
+- 描述: 设置 Whisper 模型推理的计算类型。对于 CPU 默认值为 `int8`，对于 CUDA 默认值为 `float16`（回退为 `int8/int8_float16`）。
+
+#### `WHISPER_VAD_FILTER` {#whisper_vad_filter}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 指定是否对 Whisper Speech-to-Text 应用语音活动检测 (VAD) 过滤器。
+
+#### `WHISPER_MODEL_AUTO_UPDATE` {#whisper_model_auto_update}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 切换是否自动更新 Whisper 模型。
+
+#### `WHISPER_LANGUAGE` {#whisper_language}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Whisper 用于 STT 的 ISO 639-1 语言代码（夏威夷语和粤语使用 ISO 639-2）。默认情况下 Whisper 会自动预测语言。
+
+#### `WHISPER_MULTILINGUAL` {#whisper_multilingual}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 切换是否使用多语言 Whisper 模型。当设置为 `False` 时，系统将使用仅限英语的模型，以便在以英语为中心的项目中获得更好的性能。当为 `True` 时，它支持多种语言。
+
+### 语音转文本 (OpenAI) {#speech-to-text-openai}
+
+#### `AUDIO_STT_ENGINE` {#audio_stt_engine}
+
+- 类型: `str`
+- 选项:
+  - `""` (空字符串) - 使用内置的本地 Whisper 引擎进行 Speech-to-Text。这将在后端服务器上运行 Whisper。
+  - `openai` - 使用与 OpenAI 兼容的 API 进行 Speech-to-Text。
+  - `deepgram` - 使用 Deepgram 引擎进行 Speech-to-Text。
+  - `azure` - 使用 Azure 认知服务进行 Speech-to-Text。
+  - `mistral` - 使用 Mistral API 进行 Speech-to-Text。
+- 描述: 指定要使用的 Speech-to-Text 引擎。当留空为字符串（默认值）时，后端运行本地 Whisper 实例。注意：在“用户设置”中看到的“Web API”选项是一个仅限前端的设置，它使用浏览器内置的语音识别，完全不调用此后端端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_MODEL` {#audio_stt_model}
+
+- 类型: `str`
+- 默认值: `whisper-1`
+- 描述: 指定用于兼容 OpenAI 端点的 Speech-to-Text 模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_OPENAI_API_BASE_URL` {#audio_stt_openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_BASE_URL}`
+- 描述: 设置用于 Speech-to-Text 的兼容 OpenAI 基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_OPENAI_API_KEY` {#audio_stt_openai_api_key}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_KEY}`
+- 描述: 设置用于 Speech-to-Text 的 OpenAI API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 语音转文本 (Azure) {#speech-to-text-azure}
+
+#### `AUDIO_STT_AZURE_API_KEY` {#audio_stt_azure_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 Speech-to-Text 的 Azure API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_AZURE_REGION` {#audio_stt_azure_region}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 Speech-to-Text 的 Azure 区域。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_AZURE_LOCALES` {#audio_stt_azure_locales}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 Azure Speech-to-Text 的区域语言属性（Locales）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_AZURE_BASE_URL` {#audio_stt_azure_base_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 为 Speech-to-Text 指定自定义 Azure 基准 URL。如果你拥有自定义 Azure 端点，请使用此项。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_AZURE_MAX_SPEAKERS` {#audio_stt_azure_max_speakers}
+
+- 类型: `int`
+- 默认值: `3`
+- 描述: 设置用于 Azure Speech-to-Text 说话人日志（Diarization）的最大说话人数量。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 语音转文本 (Deepgram) {#speech-to-text-deepgram}
+
+#### `DEEPGRAM_API_KEY` {#deepgram_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 Speech-to-Text 的 Deepgram API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 语音转文本 (Mistral) {#speech-to-text-mistral}
+
+#### `AUDIO_STT_MISTRAL_API_KEY` {#audio_stt_mistral_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于 Speech-to-Text 的 Mistral API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_MISTRAL_API_BASE_URL` {#audio_stt_mistral_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://api.mistral.ai/v1`
+- 描述: 指定用于 Speech-to-Text 的 Mistral API 基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS` {#audio_stt_mistral_use_chat_completions}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用时，将聊天补全（Chat Completions）端点用于 Mistral Speech-to-Text，而不是专用的转录（Transcription）端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 语音转文本 (通用) {#speech-to-text-general}
+
+#### `AUDIO_STT_SUPPORTED_CONTENT_TYPES` {#audio_stt_supported_content_types}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 用于 Speech-to-Text 的受支持音频 MIME 类型的逗号分隔列表（例如 `audio/wav,audio/mpeg,video/*`）。留空以使用默认值。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_STT_ALLOWED_EXTENSIONS` {#audio_stt_allowed_extensions}
+
+- 类型: `str`
+- 默认值: `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`
+- 描述: Speech-to-Text 上传端点接受的音频文件扩展名逗号分隔列表。此列表之外扩展名的上传将被拒绝，并返回 `400 Invalid audio file extension`。比较时不区分大小写。设置为空值以跳过扩展名检查（通过 `AUDIO_STT_SUPPORTED_CONTENT_TYPES` 的 MIME 类型验证仍然适用）。可通过 **管理员设置 → 音频 → STT** 进行配置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 文本转语音 {#text-to-speech}
+
+#### `AUDIO_TTS_API_KEY` {#audio_tts_api_key}
+
+- 类型: `str`
+- 描述: 设置 Text-to-Speech 的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_ENGINE` {#audio_tts_engine}
+
+- 类型: `str`
+- 选项:
+  - `""` (空字符串) - **慢用/禁用后端 TTS。** 为空时，TTS 请求不会到达后端。所有 TTS 都在客户端使用浏览器的 Web Speech API 或“用户设置”中由用户配置的“Browser Kokoro”选项来处理。
+  - `openai` - 使用与 OpenAI 兼容的 API 进行 Text-to-Speech。
+  - `mistral` - 使用 Mistral 的 Text-to-Speech API。
+  - `elevenlabs` - 使用 ElevenLabs 引擎进行 Text-to-Speech。
+  - `azure` - 使用 Azure 认知服务进行 Text-to-Speech。
+  - `transformers` - 使用基于 SentenceTransformers 的本地模型进行 Text-to-Speech（在后端运行）。
+- 描述: 指定要在后端使用的 Text-to-Speech 引擎。当留空为字符串（默认值）时，不会配置后端 TTS 服务，音频播放完全依赖于用户的浏览器功能或“Browser Kokoro”等前端选项。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_MODEL` {#audio_tts_model}
+
+- 类型: `str`
+- 默认值: `tts-1`
+- 描述: 指定要使用的 OpenAI 文本转语音模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_VOICE` {#audio_tts_voice}
+
+- 类型: `str`
+- 默认值: `alloy`
+- 描述: 设置要使用的 OpenAI 文本转语音音色。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_SPLIT_ON` {#audio_tts_split_on}
+
+- 类型: `str`
+- 默认值: `punctuation`
+- 描述: 设置要使用的 OpenAI 文本转语音分句标志（按标点符号等拆分）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### Azure 文本转语音 {#azure-text-to-speech}
+
+#### `AUDIO_TTS_AZURE_SPEECH_REGION` {#audio_tts_azure_speech_region}
+
+- 类型: `str`
+- 描述: 设置 Azure 文本转语音的区域。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_AZURE_SPEECH_OUTPUT_FORMAT` {#audio_tts_azure_speech_output_format}
+
+- 类型: `str`
+- 默认值: `audio-24khz-160kbitrate-mono-mp3`
+- 描述: 设置 Azure 文本转语音的输出格式。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_AZURE_SPEECH_BASE_URL` {#audio_tts_azure_speech_base_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 为 Text-to-Speech 指定自定义 Azure Speech 基准 URL。如果你拥有自定义 Azure 端点，请使用此项。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 语音模式 {#voice-mode}
+
+#### `ENABLE_VOICE_MODE_PROMPT` {#enable_voice_mode_prompt}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 语音模式系统提示词的主开关。当为 `True` 时，语音模式聊天将预先追加自定义的 `VOICE_MODE_PROMPT_TEMPLATE`（如果已设置）或 `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`。当为 `False` 时，不会注入任何特定于语音的系统提示词 —— 模型仅使用常规系统提示词和聊天历史记录。可在 **管理员设置 → 界面 → 语音模式自定义提示词**（开关）中进行配置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。存储于配置键 `task.voice.prompt.enable`。
+
+#### `VOICE_MODE_PROMPT_TEMPLATE` {#voice_mode_prompt_template}
+- 类型: `str`
+- 默认值: 环境变量 `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE` 的值。
+- 描述: 配置用于语音模式交互的自定义系统提示词。允许管理员控制 AI 在语音通话中的响应方式（风格、长度、语气）。留空将使用专为语音通话优化的默认提示词，或提供自定义说明以定制语音助手的行为。仅在 `ENABLE_VOICE_MODE_PROMPT` 为 `True` 时应用。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### OpenAI 文本转语音 {#openai-text-to-speech}
+
+#### `AUDIO_TTS_OPENAI_API_BASE_URL` {#audio_tts_openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_BASE_URL}`
+- 描述: 设置用于文本转语音的兼容 OpenAI 基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_OPENAI_API_KEY` {#audio_tts_openai_api_key}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_KEY}`
+- 描述: 设置用于文本转语音的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_OPENAI_PARAMS` {#audio_tts_openai_params}
+
+- 类型: `str` (JSON)
+- 默认值: `{}`
+- 描述: 用于兼容 OpenAI TTS API 的附加参数（JSON 格式）。允许自定义特定于 API 的设置。
+- 示例: `{"speed": 1.0}`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### Mistral 文本转语音 {#mistral-text-to-speech}
+
+#### `AUDIO_TTS_MISTRAL_API_KEY` {#audio_tts_mistral_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置用于 Mistral Text-to-Speech 的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUDIO_TTS_MISTRAL_API_BASE_URL` {#audio_tts_mistral_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://api.mistral.ai/v1`
+- 描述: 设置用于 Mistral Text-to-Speech 的基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+当 `AUDIO_TTS_ENGINE=mistral` 且 `AUDIO_TTS_MODEL` 为空时，Open WebUI 将使用 `mistral-tts-latest`。
+
+:::
+
+### Elevenlabs 文本转语音 {#elevenlabs-text-to-speech}
+
+#### `ELEVENLABS_API_BASE_URL` {#elevenlabs_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://api.elevenlabs.io`
+- 描述: 配置自定义 ElevenLabs API 端点，从而支持欧盟居留权（EU Residency）API 要求以及其他区域化部署。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+## 图像生成 {#image-generation}
+
+### 通用设置 {#general-settings}
+
+#### `ENABLE_IMAGE_GENERATION` {#enable_image_generation}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用或禁用图像生成功能。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_IMAGE_PROMPT_GENERATION` {#enable_image_prompt_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用或禁用自动优化用户提示词以获得更好的图像生成结果。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_PROMPT_GENERATION_PROMPT_TEMPLATE` {#image_prompt_generation_prompt_template}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于生成图像提示词的模板。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+`DEFAULT_IMAGE_PROMPT_GENERATION_PROMPT_TEMPLATE`:
+```
+### Task:
+Generate a detailed prompt for an image generation task based on the given language and context. Describe the image as if you were explaining it to someone who cannot see it. Include relevant details, colors, shapes, and any other important elements.
+
+### Guidelines:
+- Be descriptive and detailed, focusing on the most important aspects of the image.
+- Avoid making assumptions or adding information not present in the image.
+- Use the chat's primary language; default to English if multilingual.
+- If the image is too complex, focus on the most prominent elements.
+
+### Output:
+Strictly return in JSON format:
+{
+    "prompt": "Your detailed description here."
+}
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+---
+
+### 图像创建 {#image-creation}
+
+#### `IMAGE_GENERATION_ENGINE` {#image_generation_engine}
+
+- 类型: `str`
+- 选项:
+  - `openai` - 使用 OpenAI DALL-E 进行图像生成。
+  - `comfyui` - 使用 ComfyUI 引擎进行图像生成。
+  - `automatic1111` - 使用 AUTOMATIC1111 引擎进行图像生成。
+  - `gemini` - 使用 Gemini 进行图像生成。
+- 默认值: `openai`
+- 描述: 指定用于图像生成的引擎。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_GENERATION_MODEL` {#image_generation_model}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 用于图像生成的默认模型（例如 `dall-e-3`、`gemini-2.0-flash-exp`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_SIZE` {#image_size}
+
+- 类型: `str`
+- 默认值: `512x512`
+- 描述: 设置生成图像的默认输出尺寸，采用 宽度x高度（WIDTHxHEIGHT）格式（例如 `1024x1024`）。设置为 `auto` 可以让模型决定合适的尺寸（仅由匹配 `IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN` 的模型支持）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN` {#image_auto_size_models_regex_pattern}
+
+- 类型: `str`
+- 默认值: `^gpt-image`
+- 描述: 用于匹配支持 `IMAGE_SIZE = "auto"` 的模型名称的正则表达式。当模型匹配此模式时，`auto` 尺寸选项变为可用，允许模型决定合适的输出尺寸。默认情况下，仅匹配以 `gpt-image` 开头的模型（例如 `gpt-image-1`）。
+
+#### `IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN` {#image_url_response_models_regex_pattern}
+
+- 类型: `str`
+- 默认值: `^gpt-image`
+- 描述: 用于匹配直接返回图像 URL 而不是 base64 编码数据的模型名称的正则表达式。匹配此模式的模型在 API 请求中不会包含 `response_format: b64_json`。默认情况下，仅匹配以 `gpt-image` 开头的模型。对于其他模型，Open WebUI 会请求 base64 响应并在内部处理转换。
+
+#### `IMAGE_STEPS` {#image_steps}
+
+- 类型: `int`
+- 默认值: `50`
+- 描述: 设置图像生成的默认迭代步数（Steps）。用于 ComfyUI 和 AUTOMATIC1111 引擎。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+---
+
+### 图像编辑 {#image-editing}
+
+#### `ENABLE_IMAGE_EDIT` {#enable_image_edit}
+
+- 类型: `boolean`
+- 默认值: `true`
+- 描述: 禁用时，将不会使用图像编辑功能，相反，图像将仅使用图像生成引擎进行创建。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_EDIT_ENGINE` {#image_edit_engine}
+
+- 类型: `str`
+- 选项:
+  - `openai` - 使用 OpenAI DALL-E 进行图像编辑。
+  - `gemini` - 使用 Gemini 进行图像编辑。
+  - `comfyui` - 使用 ComfyUI 引擎进行图像编辑。
+- 默认值: `openai`
+- 描述: 配置用于图像编辑操作的引擎，从而能够使用文本提示词修改现有图像。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_EDIT_MODEL` {#image_edit_model}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 指定在所选引擎中用于图像编辑操作的模型（例如 `dall-e-2`、`gemini-2.5-flash`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `IMAGE_EDIT_SIZE` {#image_edit_size}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 采用 宽度x高度（WIDTHxHEIGHT）格式（例如 `1024x1024`）定义已编辑图像的输出尺寸。留空以保留原始尺寸。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+---
+
+### OpenAI DALL-E {#openai-dall-e}
+
+#### 图像生成 {#image-generation}
+
+##### `IMAGES_OPENAI_API_BASE_URL` {#images_openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_BASE_URL}`
+- 描述: 设置用于 DALL-E 图像生成的兼容 OpenAI 基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_OPENAI_API_VERSION` {#images_openai_api_version}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_VERSION}`
+- 描述: 可选设置。如果提供，它将在调用图像生成端点时设置 `api-version` 查询参数。Azure OpenAI 部署必填。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_OPENAI_API_KEY` {#images_openai_api_key}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_KEY}`
+- 描述: 设置用于 DALL-E 图像生成的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_OPENAI_API_PARAMS` {#images_openai_api_params}
+
+- 类型: `str` (JSON)
+- 默认值: `{}`
+- 描述: 兼容 OpenAI 图像生成 API 的附加参数（JSON 格式）。允许自定义特定于 API 的设置，例如 DALL-E 模型的质量参数（例如用于 dall-e-3 的 `{"quality": "hd"}`）。
+- 示例: `{"quality": "hd", "style": "vivid"}`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### 图像编辑 {#image-editing}
+
+##### `IMAGES_EDIT_OPENAI_API_BASE_URL` {#images_edit_openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_BASE_URL}`
+- 描述: 专为图像编辑操作配置 OpenAI API 基准 URL，允许使用与图像生成不同的端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_EDIT_OPENAI_API_VERSION` {#images_edit_openai_api_version}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 指定用于图像编辑的 OpenAI API 版本，从而支持具有版本化端点的 Azure OpenAI 部署。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_EDIT_OPENAI_API_KEY` {#images_edit_openai_api_key}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_KEY}`
+- 描述: 为 OpenAI 图像编辑 API 请求提供身份验证，支持与图像生成使用不同的 Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+---
+
+### Gemini {#gemini}
+
+:::tip
+
+有关详细的设置指南和配置示例，请参考 [Gemini 图像生成指南](/features/chat-conversations/image-generation-and-editing/gemini)。
+
+:::
+
+#### 图像生成 {#image-generation-1}
+
+##### `IMAGES_GEMINI_API_BASE_URL` {#images_gemini_api_base_url}
+
+- 类型: `str`
+- 默认值: `${GEMINI_API_BASE_URL}`
+- 描述: 指定 Gemini 图像生成 API 的 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_GEMINI_API_KEY` {#images_gemini_api_key}
+
+- 类型: `str`
+- 默认值: `${GEMINI_API_KEY}`
+- 描述: 设置用于图像生成的 Gemini API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_GEMINI_ENDPOINT_METHOD` {#images_gemini_endpoint_method}
+
+- 类型: `str`
+- 选项:
+  - `predict` - 使用 predict 端点（Imagen 模型的默认选项）。
+  - `generateContent` - 使用 generateContent 端点（用于 Gemini 2.5 Flash 及更新模型）。
+- 默认值: ``
+- 描述: 指定用于图像生成的 Gemini API 端点方法，既支持传统的 Imagen 模型，也支持具有图像生成能力的较新 Gemini 模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### 图像编辑 {#image-editing-1}
+
+##### `IMAGES_EDIT_GEMINI_API_BASE_URL` {#images_edit_gemini_api_base_url}
+
+- 类型: `str`
+- 默认值: `${GEMINI_API_BASE_URL}`
+- 描述: 专为使用 Gemini 模型进行图像编辑的操作配置 Gemini API 基准 URL。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。

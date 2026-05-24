@@ -1,0 +1,496 @@
+## LDAP {#ldap}
+
+请参阅 https://openwebui.com/docs/features/authentication-access/auth/ldap
+
+#### `ENABLE_LDAP` {#enable_ldap}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 LDAP 身份验证。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_SERVER_URL` {#ldap_server_url}
+
+- 类型: `str`
+- 描述: 指定 LDAP 服务器 URL。
+- 示例: `ldap://ldap.forumsys.com:389`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_USERNAME` {#ldap_username}
+
+- 类型: `str`
+- 描述: 指定用于 LDAP 身份验证的 Bind DN 或用户名。
+- 示例: `cn=read-only-admin,dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_PASSWORD` {#ldap_password}
+
+- 类型: `str`
+- 描述: 指定用于 LDAP 身份验证的密码。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_BASE_DN` {#ldap_base_dn}
+
+- 类型: `str`
+- 描述: 指定用于 LDAP 搜索操作的 Base DN。
+- 示例: `dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_USER_DN` {#ldap_user_dn}
+
+- 类型: `str`
+- 默认值: `(empty)`
+- 描述: 为用户查找指定自定义 User DN 模板或容器路径。这有助于缩小用户搜索范围。如果未设置，Open WebUI 将从 `LDAP_BASE_DN` 开始搜索。
+- 示例: `ou=users,dc=example,dc=com` 或 `cn=users,dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_SEARCH_FILTER` {#ldap_search_filter}
+
+- 类型: `str`
+- 默认值: `(|(sAMAccountName={username})(uid={username})(mail={username}))`
+- 描述: 设置要使用的 LDAP 搜索过滤器。`{username}` 将被替换为输入的用户名。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_SEARCH_FILTER_BY_OBJECT_CLASS` {#ldap_search_filter_by_object_class}
+
+- 类型: `str`
+- 默认值: `(objectClass=person)`
+- 描述: 将 LDAP 搜索结果限制为特定的对象类，以确保在同步操作期间仅查询相关的用户对象。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_ATTRIBUTE_MAPPING` {#ldap_attribute_mapping}
+
+- 类型: `str` (JSON 字符串)
+- 默认值: `{"username": ["sAMAccountName", "uid"], "email": ["mail", "email"], "name": ["displayName", "cn"]}`
+- 描述: 将 LDAP 属性映射到 Open WebUI 用户字段。指定哪些 LDAP 属性对应于用户的用户名、电子邮件和显示名称。
+- 示例: `{"username": ["uid"], "email": ["mail"], "name": ["cn"]}`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_APP_DN` {#ldap_app_dn}
+
+- 类型: `str`
+- 默认值: `(empty)`
+- 描述: 指定用户访问 Open WebUI 必须属于的群组 DN。如果设置，仅允许作为该群组（或其子群组）成员的用户登录。
+- 示例: `cn=openwebui-users,ou=groups,dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_APP_GROUP_FILTER` {#ldap_app_group_filter}
+
+- 类型: `str`
+- 默认值: `(member={user_dn})`
+- 描述: 指定在配置了 `LDAP_APP_DN` 时用于验证群组成员身份的搜索过滤器。`{user_dn}` 会被动态替换为登录用户的完整 DN。可针对像 Active Directory 这样可能使用 `memberOf` 属性或备用语法的目录服务进行自定义。
+- 示例: 对于 Active Directory: `(&(objectClass=user)(memberOf=cn=openwebui-users,ou=groups,dc=example,dc=com))`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_LDAP_ROLE_MANAGEMENT` {#enable_ldap_role_management}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用基于 LDAP 群组的角色映射。启用时，将根据用户在 LDAP 目录中的群组成员身份，为用户分配 Open WebUI 角色（例如 `admin`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_ADMIN_DN` {#ldap_admin_dn}
+
+- 类型: `str`
+- 描述: 指定 LDAP 群组 DN，其成员将在 Open WebUI 中被授予 `admin` 角色。
+- 示例: `cn=openwebui-admins,ou=groups,dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_ADMIN_GROUP_FILTER` {#ldap_admin_group_filter}
+
+- 类型: `str`
+- 默认值: `(member={user_dn})`
+- 描述: 指定用于检查用户是否属于 `LDAP_ADMIN_DN` 群组的搜索过滤器。`{user_dn}` 会被动态替换为登录用户的 DN。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_USER_DN_HEADER` {#ldap_user_dn_header}
+
+- 类型: `str`
+- 描述: 当将可信标头身份验证与 LDAP 集成配合使用时，定义包含用户 LDAP DN 的可信请求标头。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_USER_GROUPS_HEADER` {#ldap_user_groups_header}
+
+- 类型: `str`
+- 描述: 当将可信标头身份验证与 LDAP 集成配合使用时，定义包含用户所属 LDAP 群组列表的可信请求标头。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_LDAP_GROUP_MANAGEMENT` {#enable_ldap_group_management}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用将 LDAP 群组映射到 Open WebUI 群组的功能。启用时，用户群组成员身份将在登录时从 LDAP 进行同步。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_GROUP_BASE_DN` {#ldap_group_base_dn}
+
+- 类型: `str`
+- 描述: 指定 LDAP 群组所在的 Base DN。
+- 示例: `ou=groups,dc=example,dc=com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_GROUP_SEARCH_FILTER` {#ldap_group_search_filter}
+
+- 类型: `str`
+- 默认值: `(|(member={user_dn})(uniqueMember={user_dn}))`
+- 描述: 设置用于查询用户群组成员身份的 LDAP 过滤器。`{user_dn}` 将被替换为用户的完整专有名称（Distinguished Name）。根据你的目录模式（Schema，例如 Active Directory 与 OpenLDAP）进行自定义。
+- 示例: 对于 Active Directory: `(&(objectClass=group)(member={user_dn}))`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `LDAP_GROUP_ATTRIBUTE_MAPPING` {#ldap_group_attribute_mapping}
+
+- 类型: `str` (JSON 字符串)
+- 默认值: `{"name": ["cn"]}`
+- 描述: 指定 LDAP 群组属性到 Open WebUI 群组字段的 JSON 映射。通常将 `name` 映射到群组的常用名称（`cn`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+## SCIM {#scim}
+
+请参阅 https://openwebui.com/docs/features/authentication-access/auth/scim
+
+#### `ENABLE_SCIM` {#enable_scim}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用跨域身份管理系统（SCIM）资源分配。SCIM 允许你从外部身份提供商（IdP，如 Okta、Azure AD/Entra ID 或 Google Workspace）自动执行用户资源分配（创建、更新和停用用户）。
+
+:::warning
+
+要使用 SCIM，你必须生成一个安全的 API Bearer Token。你可以使用 `SCIM_AUTH_TOKEN` 来配置此 Token。如果未配置，SCIM 请求将被拒绝。
+
+:::
+
+#### `SCIM_AUTH_TOKEN` {#scim_auth_token}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于对来自你的身份提供商的传入 SCIM 请求进行身份验证所需的 Bearer Token。此 Token 应该是一个安全的、随机生成的字符串。确保此 Token 与你的 IdP 的 SCIM 资源分配设置中配置的 Token 一致。
+
+## 用户权限 {#user-permissions}
+
+:::note
+
+这些是应用于新用户的默认权限。它们可以在针对每个用户单独进行覆盖。
+
+:::
+
+### 聊天权限 {#chat-permissions}
+
+#### `ENABLE_CHAT_DELETION` {#enable_chat_deletion}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户删除自己的聊天。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_CHAT_EDITING` {#enable_chat_editing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户编辑自己的聊天消息。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_CHAT_TEMPORARY` {#enable_chat_temporary}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户启动不保存到数据库的临时聊天。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 功能权限 {#feature-permissions}
+
+#### `ENABLE_COMMUNITY_SHARING` {#enable_community_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户与社区分享他们的自定义模型、提示词和工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_MESSAGE_RATING` {#enable_message_rating}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户对模型响应进行评分。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 工作区权限 {#workspace-permissions}
+
+#### `ENABLE_USER_MODELS` {#enable_user_models}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许非管理员用户在其个人工作区内创建、更新和管理自己的自定义模型。禁用时，仅管理员可以管理模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_USER_PROMPTS` {#enable_user_prompts}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许非管理员用户创建、更新和管理自己的自定义提示词。禁用时，仅管理员可以管理提示词。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_USER_TOOLS` {#enable_user_tools}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许非管理员用户创建、更新和管理自己的自定义工具。禁用时，仅管理员可以管理工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 分享 (私有) {#sharing-private}
+
+#### `ENABLE_WORKSPACE_MODEL_SHARING` {#enable_workspace_model_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户与其他工作区成员分享他们的自定义模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_PROMPT_SHARING` {#enable_workspace_prompt_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户与其他工作区成员分享他们的自定义提示词。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_TOOL_SHARING` {#enable_workspace_tool_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户与其他工作区成员分享他们的自定义工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 分享 (公开) {#sharing-public}
+
+#### `ENABLE_WORKSPACE_MODEL_PUBLIC_SHARING` {#enable_workspace_model_public_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户公开推送/分享他们的自定义模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_PROMPT_PUBLIC_SHARING` {#enable_workspace_prompt_public_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户公开推送/分享他们的自定义提示词。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_TOOL_PUBLIC_SHARING` {#enable_workspace_tool_public_sharing}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户公开推送/分享他们的自定义工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 访问授权 {#access-grants}
+
+#### `ENABLE_WORKSPACE_MODEL_ACCESS_GRANTS` {#enable_workspace_model_access_grants}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许工作区管理员向特定用户授予对自定义模型的访问权限。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_PROMPT_ACCESS_GRANTS` {#enable_workspace_prompt_access_grants}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许工作区管理员向特定用户授予对自定义提示词的访问权限。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_TOOL_ACCESS_GRANTS` {#enable_workspace_tool_access_grants}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许工作区管理员向特定用户授予对自定义工具的访问权限。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 导入 / 导出 {#import-export}
+
+#### `ENABLE_WORKSPACE_MODEL_EXPORT` {#enable_workspace_model_export}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导出他们的自定义模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_MODEL_IMPORT` {#enable_workspace_model_import}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导入自定义模型。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_PROMPT_EXPORT` {#enable_workspace_prompt_export}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导出他们的自定义提示词。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_PROMPT_IMPORT` {#enable_workspace_prompt_import}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导入自定义提示词。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_TOOL_EXPORT` {#enable_workspace_tool_export}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导出他们的自定义工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_WORKSPACE_TOOL_IMPORT` {#enable_workspace_tool_import}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许用户导入自定义工具。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 设置权限 {#settings-permissions}
+
+#### `ENABLE_ADMIN_EXPORT` {#enable_admin_export}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许管理员导出系统设置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_ADMIN_IMPORT` {#enable_admin_import}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 允许管理员导入系统设置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+## 其他环境变量 {#misc-environment-variables}
+
+### 云存储 {#cloud-storage}
+
+Open WebUI 支持兼容 S3 的云存储提供商以持久化文件。配置后，文件将存储在云端存储桶中，而不是本地文件系统。一次只能激活一个云存储提供商。
+
+#### `CLOUD_STORAGE_PROVIDER` {#cloud-storage_provider}
+
+- 类型: `str`
+- 默认值: `None`
+- 选项:
+  - `s3` - 使用 Amazon S3 或兼容 S3 的提供商。
+  - `gcs` - 使用 Google Cloud Storage。
+  - `azure` - 使用 Microsoft Azure Storage。
+- 描述: 指定要使用的云存储提供商。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### Amazon S3 存储 {#amazon-s3-storage}
+
+要使用兼容 S3 的提供商（例如 MinIO、Cloudflare R2），请配置以下环境变量：
+
+##### `CLOUD_STORAGE_S3_ENDPOINT_URL` {#cloud-storage_s3_endpoint_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定兼容 S3 服务的端点 URL。在连接到官方 AWS S3 之外的提供商（例如 MinIO、Cloudflare R2）时使用此项。
+- 示例: `https://my-minio-server.com:9000` 或 `https://<accountid>.r2.cloudflarestorage.com`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_ACCESS_KEY_ID` {#cloud-storage_s3_access_key_id}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于向兼容 S3 的服务进行身份验证的 Access Key ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_SECRET_ACCESS_KEY` {#cloud-storage_s3_secret_access_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于向兼容 S3 的服务进行身份验证的 Secret Access Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_BUCKET_NAME` {#cloud-storage_s3_bucket_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于存储文件的存储桶（Bucket）名称。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_REGION_NAME` {#cloud-storage_s3_region_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 S3 存储桶的区域名称。
+- 示例: `us-east-1`，`auto`（常用于 Cloudflare R2）
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_SECURE` {#cloud-storage_s3_secure}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 切换与 S3 端点通信时是否使用安全的 HTTPS 连接。当设置为 `False` 时，将使用 HTTP。出于安全考虑，建议保持为 `True`，本地自托管部署（例如本地 MinIO）除外。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_S3_SIGNATURE_VERSION` {#cloud-storage_s3_signature_version}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于请求签名的 AWS 签名版本。例如 `s3v4`（标准）或 `s3`（旧版）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### Google Cloud Storage {#google-cloud-storage}
+
+要使用 Google Cloud Storage，请配置以下变量：
+
+##### `CLOUD_STORAGE_GCS_BUCKET_NAME` {#cloud-storage_gcs_bucket_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于存储文件的 GCS 存储桶（Bucket）名称。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_GCS_PROJECT_ID` {#cloud-storage_gcs_project_id}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定与 GCS 存储桶关联的 Google Cloud 项目 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_GCS_CREDS_JSON` {#cloud-storage_gcs_creds_json}
+
+- 类型: `str` (JSON 字符串或 JSON 文件路径)
+- 默认值: `None`
+- 描述: 配置 GCS 凭证。可以是内联 JSON 凭证字符串，也可以是主机容器上 GCP 服务账号凭证 JSON 文件的绝对路径。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### Microsoft Azure Storage {#microsoft-azure-storage}
+
+要使用 Microsoft Azure Blob 存储，请配置以下变量：
+
+##### `CLOUD_STORAGE_AZURE_ACCOUNT_NAME` {#cloud-storage_azure_account_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure 存储账号名称。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_AZURE_ACCOUNT_KEY` {#cloud-storage_azure_account_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure 存储账号的 Access Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_AZURE_CONTAINER_NAME` {#cloud-storage_azure_container_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure 存储账号中用于存储文件的容器名称。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `CLOUD_STORAGE_AZURE_CONNECTION_STRING` {#cloud-storage_azure_connection_string}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure 存储账号的连接字符串。当设置时，这将覆盖 `CLOUD_STORAGE_AZURE_ACCOUNT_NAME` 和 `CLOUD_STORAGE_AZURE_ACCOUNT_KEY`。
+- 示例: `DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=mykey;EndpointSuffix=core.windows.net`
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。

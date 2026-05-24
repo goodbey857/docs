@@ -1,0 +1,13 @@
+[
+    "features\\open-terminal\\use-cases\\advanced-workflows\\database-analysis.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\document-comparison.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\email-processing.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\finance-dashboard.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\image-processing.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\index.md",
+    "features\\open-terminal\\use-cases\\advanced-workflows\\research-assistant.md",
+    "features\\workspace\\knowledge.md",
+    "features\\workspace\\models.md",
+    "features\\workspace\\prompts.md",
+    "features\\workspace\\skills.md"
+]

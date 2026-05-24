@@ -1,0 +1,13 @@
+[
+    "features\\chat-conversations\\image-generation-and-editing\\gemini.mdx",
+    "features\\chat-conversations\\image-generation-and-editing\\image-router.md",
+    "features\\chat-conversations\\image-generation-and-editing\\lumenfall.md",
+    "features\\chat-conversations\\image-generation-and-editing\\openai.md",
+    "features\\chat-conversations\\image-generation-and-editing\\usage.md",
+    "features\\chat-conversations\\rag\\index.md",
+    "features\\chat-conversations\\rag\\document-extraction\\apachetika.md",
+    "features\\chat-conversations\\rag\\document-extraction\\docling.md",
+    "features\\chat-conversations\\rag\\document-extraction\\index.md",
+    "features\\chat-conversations\\rag\\document-extraction\\mistral-ocr.md",
+    "features\\chat-conversations\\web-search\\agentic-search.mdx"
+]

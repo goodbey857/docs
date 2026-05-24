@@ -1,0 +1,805 @@
+#### `AZURE_AI_SEARCH_ENDPOINT`
+
+- Type: `str`
+- Default: `None`
+- Description: Azure Search service endpoint URL. Specifies which Azure Search service instance to connect to.
+- Example: `https://myservice.search.windows.net`, `https://company-search.search.windows.net`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AZURE_AI_SEARCH_INDEX_NAME`
+
+- Type: `str`
+- Default: `None`
+- Description: Name of the search index to query within your Azure Search service. Different indexes can contain different types of searchable content.
+- Example: `my-search-index`, `documents-index`, `knowledge-base`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SOUGOU_API_SID`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the Sogou API SID.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SOUGOU_API_SK`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the Sogou API SK.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `OLLAMA_CLOUD_WEB_SEARCH_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the Ollama Cloud Web Search API Key.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TAVILY_EXTRACT_DEPTH`
+
+- Type: `str`
+- Default: `basic`
+- Description: Specifies the extract depth for Tavily search results.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YACY_QUERY_URL`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the query URL for YaCy search engine integration. Should point to a YaCy instance's search API endpoint.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YACY_USERNAME`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the username for authenticated access to YaCy search engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YACY_PASSWORD`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the password for authenticated access to YaCy search engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_WEB_SEARCH_URL`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the URL of an external web search service API endpoint for custom search integrations.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_WEB_SEARCH_API_KEY`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for authenticating with the external web search service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_WEB_LOADER_URL`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the URL of an external web content loader service for fetching and processing web pages.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_WEB_LOADER_API_KEY`
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for authenticating with the external web loader service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YANDEX_WEB_SEARCH_URL`
+
+- Type: `str`
+- Default: `https://searchapi.api.cloud.yandex.net/v2/web/search`
+- Description: Specifies the URL of the Yandex Web Search service API endpoint.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YANDEX_WEB_SEARCH_API_KEY`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for authenticating with the Yandex Web Search service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YANDEX_WEB_SEARCH_CONFIG`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Optional JSON configuration string for Yandex Web Search. Can be used to set parameters like `searchType` or `region` as per the Yandex API documentation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PERPLEXITY_API_KEY`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for Perplexity API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PERPLEXITY_SEARCH_API_URL`
+
+- Type: `str`
+- Default: `https://api.perplexity.ai/search`
+- Description: Configures the API endpoint for Perplexity Search. Allows using custom or self-hosted Perplexity-compatible API endpoints (such as LiteLLM's `/search` endpoint) instead of the hardcoded default for the official Perplexity API. This enables flexibility in routing search requests to alternative providers or internal proxies. **Note: If using LiteLLM, append the specific provider name to the URL path.**
+- Example: `http://my-litellm-server.com/search/perplexity-search`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PERPLEXITY_MODEL`
+
+- Type: `str`
+- Default: `sonar`
+- Description: Specifies the Perplexity AI model to use for search queries when using `Perplexity` as the web search engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+`Perplexity` is different from `perplexity_search`.
+If you use `perplexity_search`, this variable is not relevant to you.
+
+:::
+
+#### `PERPLEXITY_SEARCH_CONTEXT_USAGE`
+
+- Type: `str`
+- Default: `medium`
+- Description: Controls the amount of search context used by Perplexity AI. Options typically include `low`, `medium`, `high`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+`Perplexity` is different from `perplexity_search`.
+If you use `perplexity`, this variable is not relevant to you.
+
+:::
+
+#### `YOUCOM_API_KEY`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for [You.com](https://you.com/) YDC Index API web search. Required when `WEB_SEARCH_ENGINE` is set to `youcom`. Obtain an API key from [You.com API](https://you.com/api).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Web Loader Configuration
+
+#### `WEB_LOADER_ENGINE`
+
+- Type: `str`
+- Default: `(empty)`
+- Description: Specifies the loader to use for retrieving and processing web content.
+- Options:
+  - `safe_web` (default) - Uses internal fetching with enhanced error handling.
+  - `playwright` - Uses Playwright for rendering pages with JavaScript support.
+  - `firecrawl` - Uses Firecrawl service.
+  - `tavily` - Uses Tavily service.
+  - `external` - Uses an external web loader API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When using `playwright`, you have two options:
+
+1. If `PLAYWRIGHT_WS_URI` is not set, Playwright with Chromium dependencies will be automatically installed in the Open WebUI container on launch.
+2. If `PLAYWRIGHT_WS_URI` is set, Open WebUI will connect to a remote browser instance instead of installing dependencies locally.
+
+:::
+
+#### `PLAYWRIGHT_WS_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the WebSocket URI of a remote Playwright browser instance. When set, Open WebUI will use this remote browser instead of installing browser dependencies locally. This is particularly useful in containerized environments where you want to keep the Open WebUI container lightweight and separate browser concerns. Example: `ws://playwright:3000`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::tip
+
+Using a remote Playwright browser via `PLAYWRIGHT_WS_URL` can be beneficial for:
+
+- Reducing the size of the Open WebUI container
+- Using a different browser other than the default Chromium
+- Connecting to a non-headless (GUI) browser
+
+:::
+
+#### `FIRECRAWL_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.firecrawl.dev`
+- Description: Sets the base URL for Firecrawl API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `FIRECRAWL_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for Firecrawl API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `FIRECRAWL_TIMEOUT`
+
+- Type: `int`
+- Default: `None`
+- Description: Specifies the timeout in milliseconds for Firecrawl requests. If not set, the default Firecrawl timeout is used.
+- Persistence: This environment variable is a `PersistentConfig` variable. It can be configured in the **Admin Panel > Settings > Web Search > Firecrawl Timeout**.
+
+#### `PLAYWRIGHT_TIMEOUT`
+
+- Type: `int`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the timeout for Playwright requests.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_LOADER_TIMEOUT`
+
+- Type: `float`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the request timeout in seconds for the SafeWebBaseLoader when scraping web pages. Without this setting, web scraping operations can hang indefinitely on slow or unresponsive pages. Recommended values are 10–30 seconds depending on your network conditions.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+This **timeout only applies when `WEB_LOADER_ENGINE` is set to `safe_web`** or left empty (the default). It has no effect on Playwright or Firecrawl loader engines, which have their own timeout configurations (`PLAYWRIGHT_TIMEOUT` and Firecrawl's internal settings respectively).
+
+:::
+
+### YouTube Loader
+
+#### `YOUTUBE_LOADER_PROXY_URL`
+
+- Type: `str`
+- Description: Sets the proxy URL for YouTube loader.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `YOUTUBE_LOADER_LANGUAGE`
+
+- Type: `str`
+- Default: `en`
+- Description: Comma-separated list of language codes to try when fetching YouTube video transcriptions, in priority order.
+- Example: If set to `es,de`, Spanish transcriptions will be attempted first, then German if Spanish was not available, and lastly English.
+
+:::note
+
+Note: If none of the specified languages are available and `en` was not in your list, the system will automatically try English as a final fallback.
+
+:::
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+## Audio
+
+#### `BYPASS_PYDUB_PREPROCESSING`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, skips pydub-based preprocessing (format conversion to MP3, compression, and chunked splitting by size) before audio is sent to the Speech-to-Text engine. Useful when the upstream provider already handles these steps, when ffmpeg is unavailable on the host, or when you want to pass audio through untouched. Applies to all STT engines.
+
+### Whisper Speech-to-Text (Local)
+
+#### `WHISPER_MODEL`
+
+- Type: `str`
+- Default: `base`
+- Description: Sets the Whisper model to use for Speech-to-Text. The backend used is faster_whisper with quantization to `int8`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WHISPER_MODEL_DIR`
+
+- Type: `str`
+- Default: `${DATA_DIR}/cache/whisper/models`
+- Description: Specifies the directory to store Whisper model files.
+
+#### `WHISPER_COMPUTE_TYPE`
+
+- Type: `str`
+- Default: `int8` (CPU), `float16` (CUDA)
+- Description: Sets the compute type for Whisper model inference. Defaults to `int8` for CPU and `float16` for CUDA (with fallback to `int8/int8_float16`).
+
+#### `WHISPER_VAD_FILTER`
+
+- Type: `bool`
+- Default: `False`
+- Description: Specifies whether to apply a Voice Activity Detection (VAD) filter to Whisper Speech-to-Text.
+
+#### `WHISPER_MODEL_AUTO_UPDATE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Toggles automatic update of the Whisper model.
+
+#### `WHISPER_LANGUAGE`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the ISO 639-1 language Whisper uses for STT (ISO 639-2 for Hawaiian and Cantonese). Whisper predicts the language by default.
+
+#### `WHISPER_MULTILINGUAL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Toggles whether to use the multilingual Whisper model. When set to `False`, the system will use the English-only model for better performance in English-centric tasks. When `True`, it supports multiple languages.
+
+### Speech-to-Text (OpenAI)
+
+#### `AUDIO_STT_ENGINE`
+
+- Type: `str`
+- Options:
+  - `""` (empty string) - Uses the built-in local Whisper engine for Speech-to-Text. This runs Whisper on the backend server.
+  - `openai` - Uses an OpenAI-compatible API for Speech-to-Text.
+  - `deepgram` - Uses Deepgram engine for Speech-to-Text.
+  - `azure` - Uses Azure Cognitive Services for Speech-to-Text.
+  - `mistral` - Uses Mistral API for Speech-to-Text.
+- Description: Specifies the Speech-to-Text engine to use. When left as an empty string (the default), the backend runs a local Whisper instance. Note: The "Web API" option seen in User Settings is a frontend-only setting that uses the browser's built-in speech recognition and does not call this backend endpoint at all.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_MODEL`
+
+- Type: `str`
+- Default: `whisper-1`
+- Description: Specifies the Speech-to-Text model to use for OpenAI-compatible endpoints.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${OPENAI_API_BASE_URL}`
+- Description: Sets the OpenAI-compatible base URL to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `${OPENAI_API_KEY}`
+- Description: Sets the OpenAI API key to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Speech-to-Text (Azure)
+
+#### `AUDIO_STT_AZURE_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Azure API key to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_AZURE_REGION`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Azure region to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_AZURE_LOCALES`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the locales to use for Azure Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_AZURE_BASE_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies a custom Azure base URL for Speech-to-Text. Use this if you have a custom Azure endpoint.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_AZURE_MAX_SPEAKERS`
+
+- Type: `int`
+- Default: `3`
+- Description: Sets the maximum number of speakers for Azure Speech-to-Text diarization.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Speech-to-Text (Deepgram)
+
+#### `DEEPGRAM_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Deepgram API key to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Speech-to-Text (Mistral)
+
+#### `AUDIO_STT_MISTRAL_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Mistral API key to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_MISTRAL_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.mistral.ai/v1`
+- Description: Specifies the Mistral API base URL to use for Speech-to-Text.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, uses the chat completions endpoint for Mistral Speech-to-Text instead of the dedicated transcription endpoint.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Speech-to-Text (General)
+
+#### `AUDIO_STT_SUPPORTED_CONTENT_TYPES`
+
+- Type: `str`
+- Default: `None`
+- Description: Comma-separated list of supported audio MIME types for Speech-to-Text (e.g., `audio/wav,audio/mpeg,video/*`). Leave empty to use defaults.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_STT_ALLOWED_EXTENSIONS`
+
+- Type: `str`
+- Default: `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`
+- Description: Comma-separated list of audio file extensions accepted by the Speech-to-Text upload endpoint. Uploads with extensions outside this list are rejected with `400 Invalid audio file extension`. Comparison is case-insensitive. Set to an empty value to skip the extension check (MIME-type validation via `AUDIO_STT_SUPPORTED_CONTENT_TYPES` still applies). Configurable via **Admin Settings → Audio → STT**.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Text-to-Speech
+
+#### `AUDIO_TTS_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Text-to-Speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_ENGINE`
+
+- Type: `str`
+- Options:
+  - `""` (empty string) - **Disables backend TTS.** When empty, TTS requests do not reach the backend. All TTS is handled client-side using the browser's Web Speech API or the user-configurable "Browser Kokoro" option in User Settings.
+  - `openai` - Uses an OpenAI-compatible API for Text-to-Speech.
+  - `mistral` - Uses Mistral's Text-to-Speech API.
+  - `elevenlabs` - Uses ElevenLabs engine for Text-to-Speech.
+  - `azure` - Uses Azure Cognitive Services for Text-to-Speech.
+  - `transformers` - Uses a local SentenceTransformers-based model for Text-to-Speech (runs on the backend).
+- Description: Specifies the Text-to-Speech engine to use on the backend. When left as an empty string (the default), no backend TTS service is configured, and audio playback relies entirely on the user's browser capabilities or frontend options like "Browser Kokoro".
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_MODEL`
+
+- Type: `str`
+- Default: `tts-1`
+- Description: Specifies the OpenAI text-to-speech model to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_VOICE`
+
+- Type: `str`
+- Default: `alloy`
+- Description: Sets the OpenAI text-to-speech voice to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_SPLIT_ON`
+
+- Type: `str`
+- Default: `punctuation`
+- Description: Sets the OpenAI text-to-speech split on to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Azure Text-to-Speech
+
+#### `AUDIO_TTS_AZURE_SPEECH_REGION`
+
+- Type: `str`
+- Description: Sets the region for Azure Text to Speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_AZURE_SPEECH_OUTPUT_FORMAT`
+
+- Type: `str`
+- Default: `audio-24khz-160kbitrate-mono-mp3`
+- Description: Sets the output format for Azure Text to Speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_AZURE_SPEECH_BASE_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies a custom Azure Speech base URL for Text-to-Speech. Use this if you have a custom Azure endpoint.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Voice Mode
+
+#### `ENABLE_VOICE_MODE_PROMPT`
+
+- Type: `bool`
+- Default: `True`
+- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected — the model uses only the regular system prompt and chat history. Configurable in **Admin Settings → Interface → Voice Mode Custom Prompt** (toggle).
+- Persistence: This environment variable is a `PersistentConfig` variable. Stored at config key `task.voice.prompt.enable`.
+
+#### `VOICE_MODE_PROMPT_TEMPLATE`
+- Type: `str`
+- Default: The value of `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE` environment variable.
+- Description: Configures a custom system prompt for voice mode interactions. Allows administrators to control how the AI responds in voice conversations (style, length, tone). Leave empty to use the default prompt optimized for voice conversations, or provide custom instructions to tailor the voice assistant's behavior. Only applied when `ENABLE_VOICE_MODE_PROMPT` is `True`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### OpenAI Text-to-Speech
+
+#### `AUDIO_TTS_OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${OPENAI_API_BASE_URL}`
+- Description: Sets the OpenAI-compatible base URL to use for text-to-speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `${OPENAI_API_KEY}`
+- Description: Sets the API key to use for text-to-speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_OPENAI_PARAMS`
+
+- Type: `str` (JSON)
+- Default: `{}`
+- Description: Additional parameters for OpenAI-compatible TTS API in JSON format. Allows customization of API-specific settings.
+- Example: `{"speed": 1.0}`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Mistral Text-to-Speech
+
+#### `AUDIO_TTS_MISTRAL_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key used for Mistral Text-to-Speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUDIO_TTS_MISTRAL_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.mistral.ai/v1`
+- Description: Sets the base URL used for Mistral Text-to-Speech.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When `AUDIO_TTS_ENGINE=mistral`, Open WebUI uses `mistral-tts-latest` when `AUDIO_TTS_MODEL` is empty.
+
+:::
+
+### Elevenlabs Text-to-Speech
+
+#### `ELEVENLABS_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.elevenlabs.io`
+- Description: Configures custom ElevenLabs API endpoints, enabling support for EU residency API requirements and other regional deployments.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+## Image Generation
+
+### General Settings
+
+#### `ENABLE_IMAGE_GENERATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables image generation features.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_IMAGE_PROMPT_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables automatic enhancement of user prompts for better image generation results.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_PROMPT_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the template to use for generating image prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+`DEFAULT_IMAGE_PROMPT_GENERATION_PROMPT_TEMPLATE`:
+```
+### Task:
+Generate a detailed prompt for an image generation task based on the given language and context. Describe the image as if you were explaining it to someone who cannot see it. Include relevant details, colors, shapes, and any other important elements.
+
+### Guidelines:
+- Be descriptive and detailed, focusing on the most important aspects of the image.
+- Avoid making assumptions or adding information not present in the image.
+- Use the chat's primary language; default to English if multilingual.
+- If the image is too complex, focus on the most prominent elements.
+
+### Output:
+Strictly return in JSON format:
+{
+    "prompt": "Your detailed description here."
+}
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+---
+
+### Image Creation
+
+#### `IMAGE_GENERATION_ENGINE`
+
+- Type: `str`
+- Options:
+  - `openai` - Uses OpenAI DALL-E for image generation.
+  - `comfyui` - Uses ComfyUI engine for image generation.
+  - `automatic1111` - Uses AUTOMATIC1111 engine for image generation.
+  - `gemini` - Uses Gemini for image generation.
+- Default: `openai`
+- Description: Specifies the engine to use for image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_GENERATION_MODEL`
+
+- Type: `str`
+- Default: ``
+- Description: Default model to use for image generation (e.g., `dall-e-3`, `gemini-2.0-flash-exp`).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_SIZE`
+
+- Type: `str`
+- Default: `512x512`
+- Description: Sets the default output dimensions for generated images in WIDTHxHEIGHT format (e.g., `1024x1024`). Set to `auto` to let the model determine the appropriate size (only supported by models matching `IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN`).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN`
+
+- Type: `str`
+- Default: `^gpt-image`
+- Description: A regex pattern to match model names that support `IMAGE_SIZE = "auto"`. When a model matches this pattern, the `auto` size option becomes available, allowing the model to determine the appropriate output dimensions. By default, only models starting with `gpt-image` (e.g., `gpt-image-1`) are matched.
+
+#### `IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN`
+
+- Type: `str`
+- Default: `^gpt-image`
+- Description: A regex pattern to match model names that return image URLs directly instead of base64-encoded data. Models matching this pattern will not include `response_format: b64_json` in API requests. By default, only models starting with `gpt-image` are matched. For other models, Open WebUI requests base64 responses and handles the conversion internally.
+
+#### `IMAGE_STEPS`
+
+- Type: `int`
+- Default: `50`
+- Description: Sets the default iteration steps for image generation. Used for ComfyUI and AUTOMATIC1111 engines.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+---
+
+### Image Editing
+
+#### `ENABLE_IMAGE_EDIT`
+
+- Type: `boolean`
+- Default: `true`
+- Description: When disabled, Image Editing will not be used and instead, images will be created only using the image generation engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_EDIT_ENGINE`
+
+- Type: `str`
+- Options:
+  - `openai` - Uses OpenAI DALL-E for image editing.
+  - `gemini` - Uses Gemini for image editing.
+  - `comfyui` - Uses ComfyUI engine for image editing.
+- Default: `openai`
+- Description: Configures the engine used for image editing operations, enabling modification of existing images using text prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_EDIT_MODEL`
+
+- Type: `str`
+- Default: ``
+- Description: Specifies the model to use for image editing operations within the selected engine (e.g., `dall-e-2`, `gemini-2.5-flash`).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `IMAGE_EDIT_SIZE`
+
+- Type: `str`
+- Default: ``
+- Description: Defines the output dimensions for edited images in WIDTHxHEIGHT format (e.g., `1024x1024`). Leave empty to preserve original dimensions.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+---
+
+### OpenAI DALL-E
+
+#### Image Generation
+
+##### `IMAGES_OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${OPENAI_API_BASE_URL}`
+- Description: Sets the OpenAI-compatible base URL to use for DALL-E image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_OPENAI_API_VERSION`
+
+- Type: `str`
+- Default: `${OPENAI_API_VERSION}`
+- Description: Optional setting. If provided it sets the `api-version` query parameter when calling the image generation endpoint. Required for Azure OpenAI deployments.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `${OPENAI_API_KEY}`
+- Description: Sets the API key to use for DALL-E image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_OPENAI_API_PARAMS`
+
+- Type: `str` (JSON)
+- Default: `{}`
+- Description: Additional parameters for OpenAI image generation API in JSON format. Allows customization of API-specific settings such as quality parameters for DALL-E models (e.g., `{"quality": "hd"}` for dall-e-3).
+- Example: `{"quality": "hd", "style": "vivid"}`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### Image Editing
+
+##### `IMAGES_EDIT_OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${OPENAI_API_BASE_URL}`
+- Description: Configures the OpenAI API base URL specifically for image editing operations, allowing separate endpoints from image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_EDIT_OPENAI_API_VERSION`
+
+- Type: `str`
+- Default: ``
+- Description: Specifies the OpenAI API version for image editing, enabling support for Azure OpenAI deployments with versioned endpoints.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_EDIT_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `${OPENAI_API_KEY}`
+- Description: Provides authentication for OpenAI image editing API requests, with support for separate keys from image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+---
+
+### Gemini
+
+:::tip
+
+For a detailed setup guide and example configuration, please refer to the [Gemini Image Generation Guide](/features/chat-conversations/image-generation-and-editing/gemini).
+
+:::
+
+#### Image Generation
+
+##### `IMAGES_GEMINI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${GEMINI_API_BASE_URL}`
+- Description: Specifies the URL to Gemini's image generation API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_GEMINI_API_KEY`
+
+- Type: `str`
+- Default: `${GEMINI_API_KEY}`
+- Description: Sets the Gemini API key for image generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+##### `IMAGES_GEMINI_ENDPOINT_METHOD`
+
+- Type: `str`
+- Options:
+  - `predict` - Uses the predict endpoint (default for Imagen models).
+  - `generateContent` - Uses the generateContent endpoint (for Gemini 2.5 Flash and newer models).
+- Default: ``
+- Description: Specifies the Gemini API endpoint method for image generation, supporting both legacy Imagen models and newer Gemini models with image generation capabilities.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### Image Editing
+
+##### `IMAGES_EDIT_GEMINI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${GEMINI_API_BASE_URL}`
+- Description: Configures the Gemini API base URL for image editing operations with Gemini models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+

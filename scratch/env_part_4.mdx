@@ -1,0 +1,802 @@
+#### `MARIADB_VECTOR_DB_URL`
+
+- Type: `str`
+- Default: Empty string (`""`)
+- Description: Sets the database URL for MariaDB Vector storage. Must use the `mariadb+mariadbconnector://` scheme (official MariaDB driver).
+- Example: `mariadb+mariadbconnector://user:password@localhost:3306/openwebui`
+
+#### `MARIADB_VECTOR_INITIALIZE_MAX_VECTOR_LENGTH`
+
+- Type: `int`
+- Default: `1536`
+- Description: Specifies the maximum vector length (number of dimensions) for the `VECTOR(n)` column. Must match the dimensionality of your embedding model. Once the table is created, changing this value requires data migration — the backend will refuse to start if the configured dimension differs from the stored column dimension.
+
+#### `MARIADB_VECTOR_DISTANCE_STRATEGY`
+
+- Type: `str`
+- Options:
+  - `cosine` - Uses `vec_distance_cosine()` for similarity measurement.
+  - `euclidean` - Uses `vec_distance_euclidean()` for similarity measurement.
+- Default: `cosine`
+- Description: Controls which distance function is used for the `VECTOR INDEX` and similarity search queries.
+
+#### `MARIADB_VECTOR_INDEX_M`
+
+- Type: `int`
+- Default: `8`
+- Description: HNSW index parameter that controls the maximum number of bi-directional connections per layer during index construction (`M=<int>` in the MariaDB `VECTOR INDEX` definition). Higher values improve recall but increase index size and build time.
+
+#### `MARIADB_VECTOR_POOL_SIZE`
+
+- Type: `int`
+- Default: `None`
+- Description: Sets the number of connections to maintain in the MariaDB Vector database connection pool. If not set, uses SQLAlchemy defaults. Setting this to `0` disables connection pooling entirely (uses `NullPool`).
+
+#### `MARIADB_VECTOR_POOL_MAX_OVERFLOW`
+
+- Type: `int`
+- Default: `0`
+- Description: Specifies the maximum number of connections that can be created beyond `MARIADB_VECTOR_POOL_SIZE` when the pool is exhausted.
+
+#### `MARIADB_VECTOR_POOL_TIMEOUT`
+
+- Type: `int`
+- Default: `30`
+- Description: Sets the timeout in seconds for acquiring a connection from the MariaDB Vector pool.
+
+#### `MARIADB_VECTOR_POOL_RECYCLE`
+
+- Type: `int`
+- Default: `3600`
+- Description: Specifies the time in seconds after which connections are recycled in the MariaDB Vector pool to prevent stale connections.
+
+### OpenSearch
+
+#### `OPENSEARCH_CERT_VERIFY`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables OpenSearch certificate verification.
+
+#### `OPENSEARCH_PASSWORD`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the password for OpenSearch.
+
+#### `OPENSEARCH_SSL`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables SSL for OpenSearch.
+
+#### `OPENSEARCH_URI`
+
+- Type: `str`
+- Default: `https://localhost:9200`
+- Description: Sets the URI for OpenSearch.
+
+#### `OPENSEARCH_USERNAME`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the username for OpenSearch.
+
+### PGVector
+
+:::note
+
+PostgreSQL Dependencies
+To use `pgvector`, ensure you have PostgreSQL dependencies installed:
+
+```bash
+pip install open-webui[all]
+```
+
+:::
+
+#### `PGVECTOR_DB_URL`
+
+- Type: `str`
+- Default: The value of the `DATABASE_URL` environment variable
+- Description: Sets the database URL for model storage.
+
+#### `PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH`
+
+- Type: `str`
+- Default: `1536`
+- Description: Specifies the maximum vector length for PGVector initialization.
+
+#### `PGVECTOR_CREATE_EXTENSION`
+
+- Type: `str`
+- Default `true`
+- Description: Creates the vector extension in the database
+
+:::info
+
+If set to `false`, open-webui will assume the postgreSQL database where embeddings will be stored is pre-configured with the `vector` extension. This also allows open-webui to run as a non superuser database user.
+
+:::
+
+#### `PGVECTOR_INDEX_METHOD`
+
+- Type: `str`
+- Options:
+  - `ivfflat` - Uses inverted file with flat compression, better for datasets with many dimensions.
+  - `hnsw` - Uses Hierarchical Navigable Small World graphs, generally provides better query performance.
+- Default: Not specified (pgvector will use its default)
+- Description: Specifies the index method for pgvector. The choice affects query performance and index build time.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When choosing an index method, consider your dataset size and query patterns. HNSW generally provides better query performance but uses more memory, while IVFFlat can be more memory-efficient for larger datasets.
+
+:::
+
+#### `PGVECTOR_HNSW_M`
+
+- Type: `int`
+- Default: `16`
+- Description: HNSW index parameter that controls the maximum number of bi-directional connections per layer during index construction. Higher values improve recall but increase index size and build time. Only applicable when `PGVECTOR_INDEX_METHOD` is set to `hnsw`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PGVECTOR_HNSW_EF_CONSTRUCTION`
+
+- Type: `int`
+- Default: `64`
+- Description: HNSW index parameter that controls the size of the dynamic candidate list during index construction. Higher values improve index quality but increase build time. Only applicable when `PGVECTOR_INDEX_METHOD` is set to `hnsw`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PGVECTOR_IVFFLAT_LISTS`
+
+- Type: `int`
+- Default: `100`
+- Description: IVFFlat index parameter that specifies the number of inverted lists (clusters) to create. A good starting point is `rows / 1000` for up to 1M rows and `sqrt(rows)` for over 1M rows. Only applicable when `PGVECTOR_INDEX_METHOD` is set to `ivfflat`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+For IVFFlat indexes, choosing the right number of lists is crucial for query performance. Too few lists will result in slow queries, while too many will increase index size without significant performance gains.
+
+:::
+
+#### `PGVECTOR_USE_HALFVEC`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables the use of `halfvec` data type instead of `vector` for storing embeddings. Required when `PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH` exceeds 2000 dimensions, as the `vector` type has a 2000-dimension limit.
+
+#### `PGVECTOR_PGCRYPTO`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables pgcrypto extension for encrypting sensitive data within PGVector. When enabled, `PGVECTOR_PGCRYPTO_KEY` must be set.
+
+#### `PGVECTOR_PGCRYPTO_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the encryption key for pgcrypto when `PGVECTOR_PGCRYPTO` is enabled. Must be a secure, randomly generated key.
+
+#### `PGVECTOR_POOL_SIZE`
+
+- Type: `int`
+- Default: `None`
+- Description: Sets the number of connections to maintain in the PGVector database connection pool. If not set, uses SQLAlchemy defaults.
+
+#### `PGVECTOR_POOL_MAX_OVERFLOW`
+
+- Type: `int`
+- Default: `0`
+- Description: Specifies the maximum number of connections that can be created beyond `PGVECTOR_POOL_SIZE` when the pool is exhausted.
+
+#### `PGVECTOR_POOL_TIMEOUT`
+
+- Type: `int`
+- Default: `30`
+- Description: Sets the timeout in seconds for acquiring a connection from the PGVector pool.
+
+#### `PGVECTOR_POOL_RECYCLE`
+
+- Type: `int`
+- Default: `3600`
+- Description: Specifies the time in seconds after which connections are recycled in the PGVector pool to prevent stale connections.
+
+
+### Qdrant
+
+:::warning
+
+Qdrant is not actively maintained by the Open WebUI team. It is an addition by the community and is maintained by the community.
+If you want to use Qdrant, be careful when upgrading Open WebUI (crate backups and snapshots for rollbacks) in case internal changes in Open WebUI lead to breakage.
+
+:::
+
+#### `QDRANT_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Qdrant.
+
+#### `QDRANT_URI`
+
+- Type: `str`
+- Description: Sets the URI for Qdrant.
+
+#### `QDRANT_ON_DISK`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enable the usage of memmap(also known as on-disk) storage
+
+#### `QDRANT_PREFER_GRPC`
+
+- Type: `bool`
+- Default: `False`
+- Description: Use gPRC interface whenever possible.
+
+:::info
+
+If set to `True`, and `QDRANT_URI` points to a self-hosted server with TLS enabled and certificate signed by a private CA, set the environment variable `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` to the path of your PEM-encoded CA certificates file. See the [gRPC Core Docs](https://grpc.github.io/grpc/core/md_doc_environment_variables.html) for more information.
+
+:::
+
+#### `QDRANT_GRPC_PORT`
+
+- Type: `int`
+- Default: `6334`
+- Description: Sets the gRPC port number for Qdrant.
+
+#### `QDRANT_TIMEOUT`
+
+- Type: `int`
+- Default: `5`
+- Description: Sets the timeout in seconds for all requests made to the Qdrant server, helping to prevent long-running queries from stalling the application.
+
+#### `QDRANT_HNSW_M`
+
+- Type: `int`
+- Default: `16`
+- Description: Controls the HNSW (Hierarchical Navigable Small World) index construction. In standard mode, this sets the `m` parameter. In multi-tenancy mode, this value is used for the `payload_m` parameter to build indexes on the payload, as the global `m` is disabled for performance, following Qdrant best practices.
+
+#### `ENABLE_QDRANT_MULTITENANCY_MODE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables multitenancy pattern for Qdrant collections management, which significantly reduces RAM usage and computational overhead by consolidating similar vector data structures. Recommend turn on
+
+:::info
+
+This will disconect all Qdrant collections created in the previous pattern, which is non-multitenancy. Go to  `Admin Settings` > `Documents` > `Reindex Knowledge Base` to migrate existing knowledges.
+
+The Qdrant collections created in the previous pattern will still consume resources.
+
+Currently, there is no button in the UI to only reset the vector DB. If you want to migrate knowledge to multitenancy:
+- Remove all collections with the `open_webui-knowledge` prefix (or `open_webui` prefix to remove all collections related to Open WebUI) using the native Qdrant client
+- Go to `Admin Settings` > `Documents` > `Reindex Knowledge Base` to migrate existing knowledge base
+
+`Reindex Knowledge Base` will ONLY migrate the knowledge base
+
+:::
+
+:::danger
+
+If you decide to use the multitenancy pattern as your default and you don't need to migrate old knowledge, go to `Admin Settings` > `Documents` to reset vector and knowledge, which will delete all collections with the `open_webui` prefix and all stored knowledge.
+
+:::
+
+:::warning
+
+The mapping of multitenancy relies on current Open WebUI naming conventions for collection names.
+
+If Open WebUI changes how it generates collection names (e.g., "user-memory-" prefix, "file-" prefix, web search patterns, or hash formats), this mapping will break and route data to incorrect collections.
+POTENTIALLY CAUSING HUGE DATA CORRUPTION, DATA CONSISTENCY ISSUES AND INCORRECT DATA MAPPING INSIDE THE DATABASE.
+
+If you use Multitenancy Mode, you should always check for any changes to the collection names and data mapping before upgrading, and upgrade carefully (snapshots and backups for rollbacks)!
+
+:::
+
+#### `QDRANT_COLLECTION_PREFIX`
+
+- Type: `str`
+- Default: `open-webui`
+- Description: Sets the prefix for Qdrant collection names. Useful for namespacing or isolating collections, especially in multitenancy mode. Changing this value will cause the application to use a different set of collections in Qdrant. Existing collections with a different prefix will not be affected.
+
+### Pinecone
+
+When using Pinecone as the vector store, the following environment variables are used to control its behavior. Make sure to set these variables in your `.env` file or deployment environment.
+
+#### `PINECONE_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key used to authenticate with the Pinecone service.
+
+#### `PINECONE_ENVIRONMENT`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Pinecone environment to connect to (e.g., `us-west1-gcp`, `gcp-starter`, etc.).
+
+#### `PINECONE_INDEX_NAME`
+
+- Type: `str`
+- Default: `open-webui-index`
+- Description: Defines the name of the Pinecone index that will be used to store and query vector embeddings.
+
+#### `PINECONE_DIMENSION`
+
+- Type: `int`
+- Default: `1536`
+- Description: The dimensionality of the vector embeddings. Must match the dimension expected by the index (commonly 768, 1024, 1536, or 3072 based on model used).
+
+#### `PINECONE_METRIC`
+
+- Type: `str`
+- Default: `cosine`
+- Options: `cosine`, `dotproduct`, `euclidean`
+- Description: Specifies the similarity metric to use for vector comparisons within the Pinecone index.
+
+#### `PINECONE_CLOUD`
+
+- Type: `str`
+- Default: `aws`
+- Options: `aws`, `gcp`, `azure`
+- Description: Specifies the cloud provider where the Pinecone index is hosted.
+
+### Weaviate
+
+:::info
+
+**Self-Hosted and Cloud Deployments**
+
+Open WebUI uses `connect_to_custom` for Weaviate connections, which supports both locally hosted and remote Weaviate instances. This is essential for self-hosted deployments where HTTP and gRPC endpoints may be on different ingresses or hostnames, which is common in container orchestration platforms like Kubernetes or Azure Container Apps.
+
+:::
+
+#### `WEAVIATE_HTTP_HOST`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the hostname of the Weaviate server for HTTP connections. For self-hosted deployments, this is typically your Weaviate HTTP endpoint hostname.
+
+#### `WEAVIATE_GRPC_HOST`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Specifies the hostname of the Weaviate server for gRPC connections. This can be different from `WEAVIATE_HTTP_HOST` when HTTP and gRPC are served on separate ingresses, which is common in container orchestration environments.
+
+#### `WEAVIATE_HTTP_PORT`
+
+- Type: `int`
+- Default: `8080`
+- Description: Specifies the HTTP port for connecting to the Weaviate server.
+
+#### `WEAVIATE_GRPC_PORT`
+
+- Type: `int`
+- Default: `50051`
+- Description: Specifies the gRPC port for connecting to the Weaviate server.
+
+#### `WEAVIATE_HTTP_SECURE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables HTTPS for HTTP connections to the Weaviate server. Set to `true` when connecting to a Weaviate instance with TLS enabled on the HTTP endpoint.
+
+#### `WEAVIATE_GRPC_SECURE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables TLS for gRPC connections to the Weaviate server. Set to `true` when connecting to a Weaviate instance with TLS enabled on the gRPC endpoint.
+
+#### `WEAVIATE_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for authenticating with Weaviate server.
+
+#### `WEAVIATE_SKIP_INIT_CHECKS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Skips Weaviate initialization checks when connecting. This can be useful in certain network configurations where the checks may fail but the connection itself works.
+
+### Oracle 23ai Vector Search (oracle23ai)
+
+#### `ORACLE_DB_USE_WALLET`
+
+-   **Type**: `bool`
+-   **Default**: `false`
+-   **Description**: Determines the connection method to the Oracle Database.
+    -   Set to `false` for direct connections (e.g., to Oracle Database 23ai Free or DBCS instances) using host, port, and service name in `ORACLE_DB_DSN`.
+    -   Set to `true` for wallet-based connections (e.g., to Oracle Autonomous Database (ADW/ATP)). When `true`, `ORACLE_WALLET_DIR` and `ORACLE_WALLET_PASSWORD` must also be configured.
+
+#### `ORACLE_DB_USER`
+
+-   **Type**: `str`
+-   **Default**: `DEMOUSER`
+-   **Description**: Specifies the username used to connect to the Oracle Database.
+
+#### `ORACLE_DB_PASSWORD`
+
+-   **Type**: `str`
+-   **Default**: `Welcome123456`
+-   **Description**: Specifies the password for the `ORACLE_DB_USER`.
+
+#### `ORACLE_DB_DSN`
+
+-   **Type**: `str`
+-   **Default**: `localhost:1521/FREEPDB1`
+-   **Description**: Defines the Data Source Name for the Oracle Database connection.
+    -   If `ORACLE_DB_USE_WALLET` is `false`, this should be in the format `hostname:port/service_name` (e.g., `localhost:1521/FREEPDB1`).
+    -   If `ORACLE_DB_USE_WALLET` is `true`, this can be a TNS alias (e.g., `medium` for ADW/ATP), or a full connection string.
+
+#### `ORACLE_WALLET_DIR`
+
+-   **Type**: `str`
+-   **Default**: Empty string (' ')
+-   **Description**: **Required when `ORACLE_DB_USE_WALLET` is `true`**. Specifies the absolute path to the directory containing the Oracle Cloud Wallet files (e.g., `cwallet.sso`, `sqlnet.ora`, `tnsnames.ora`).
+
+#### `ORACLE_WALLET_PASSWORD`
+
+-   **Type**: `str`
+-   **Default**: Empty string (' ')
+-   **Description**: **Required when `ORACLE_DB_USE_WALLET` is `true`**. Specifies the password for the Oracle Cloud Wallet.
+
+#### `ORACLE_VECTOR_LENGTH`
+
+-   **Type**: `int`
+-   **Default**: `768`
+-   **Description**: Sets the expected dimension or length of the vector embeddings stored in the Oracle Database. This must match the embedding model used.
+
+#### `ORACLE_DB_POOL_MIN`
+
+-   **Type**: `int`
+-   **Default**: `2`
+-   **Description**: The minimum number of connections to maintain in the Oracle Database connection pool.
+
+#### `ORACLE_DB_POOL_MAX`
+
+-   **Type**: `int`
+-   **Default**: `10`
+-   **Description**: The maximum number of connections allowed in the Oracle Database connection pool.
+
+#### `ORACLE_DB_POOL_INCREMENT`
+
+-   **Type**: `int`
+-   **Default**: `1`
+-   **Description**: The number of connections to create when the pool needs to grow.
+
+### S3 Vector Bucket
+
+When using S3 Vector Bucket as the vector store, the following environment variables are used to control its behavior. Make sure to set these variables in your `.env` file or deployment environment.
+
+:::info
+
+Note: this configuration assumes that AWS credentials will be available to your Open WebUI environment. This could be through environment variables like `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, or through IAM role permissions.
+
+:::
+
+#### `S3_VECTOR_BUCKET_NAME`
+
+- Type: `str`
+- Description: Specifies the name of the S3 Vector Bucket to store vectors in.
+
+#### `S3_VECTOR_REGION`
+
+- Type: `str`
+- Description: Specifies the AWS region where the S3 Vector Bucket is hosted.
+
+## RAG Content Extraction Engine
+
+#### `CONTENT_EXTRACTION_ENGINE`
+
+- Type: `str`
+- Options:
+  - Leave empty to use default
+  - `external` - Use external loader
+  - `tika` - Use a local Apache Tika server
+  - `docling` - Use Docling engine
+  - `document_intelligence` - Use Document Intelligence engine
+  - `mistral_ocr` - Use Mistral OCR engine
+  - `datalab_marker` - Use Datalab Marker engine
+  - `mineru` - Use MinerU engine
+  - `paddleocr_vl` - Use a PaddleOCR-vl server (requires `PADDLEOCR_VL_TOKEN`; see below)
+- Description: Sets the content extraction engine to use for document ingestion.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MISTRAL_OCR_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Mistral OCR API key to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MISTRAL_OCR_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.mistral.ai/v1`
+- Description: Configures custom Mistral OCR API endpoints for flexible deployment options, allowing users to point to self-hosted or alternative Mistral OCR instances.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_DOCUMENT_LOADER_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the URL for the external document loader service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXTERNAL_DOCUMENT_LOADER_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for authenticating with the external document loader service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TIKA_SERVER_URL`
+
+- Type: `str`
+- Default: `http://localhost:9998`
+- Description: Sets the URL for the Apache Tika server.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DOCLING_SERVER_URL`
+
+- Type: `str`
+- Default: `http://docling:5001`
+- Description: Specifies the URL for the Docling server. Requires Docling version 2.0.0 or later for full compatibility with the new parameter-based configuration system.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+**Docling 2.0.0+ Required**
+
+The Docling integration has been refactored to use server-side parameter passing. If you are using Docling:
+
+1. Upgrade to Docling server version 2.0.0 or later
+2. Migrate all individual `DOCLING_*` configuration variables to the `DOCLING_PARAMS` JSON object
+3. Remove all deprecated `DOCLING_*` environment variables from your configuration
+4. Add `DOCLING_API_KEY` if your server requires authentication
+
+The old individual environment variables (`DOCLING_OCR_ENGINE`, `DOCLING_OCR_LANG`, etc.) are no longer supported and will be ignored.
+
+:::
+
+#### `DOCLING_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for authenticating with the Docling server. Required when the Docling server has authentication enabled.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DOCLING_PARAMS`
+
+- Type: `str` (JSON)
+- Default: `{}`
+- Description: Specifies all Docling processing parameters in JSON format. This is the primary configuration method for Docling processing options. All previously individual Docling settings are now configured through this single JSON object.
+  
+  **Supported Parameters:**
+  - `do_ocr` (bool): Enable OCR processing.
+  - `force_ocr` (bool): Force OCR even when text layer exists.
+  - `ocr_engine` (str): OCR engine to use. Options: `tesseract`, `easyocr`, `ocrmac`, `rapidocr`, `tesserocr`.
+  - `ocr_lang` (list[str]): OCR language codes. Note: Format depends on engine (e.g., `["eng", "fra"]` for Tesseract; `["en", "fr"]` for EasyOCR).
+  - `pdf_backend` (str): PDF processing backend. Options: `dlparse_v1`, `dlparse_v2`, `dlparse_v4`, `pypdfium2`.
+  - `table_mode` (str): Table extraction mode. Options: `fast`, `accurate`.
+  - `pipeline` (str): Processing pipeline to use. Options: `fast`, `standard`.
+  - `do_picture_description` (bool): Enable image description generation.
+  - `picture_description_mode` (str): Mode for picture descriptions. Options: `local`, `api`.
+  - `picture_description_local` (str): Local model configuration object for picture descriptions.
+  - `picture_description_api` (str): API endpoint configuration object for picture descriptions.
+  - `vlm_pipeline_model_api` (str): Vision-language model API configuration. (e.g., `openai://gpt-4o`).
+
+- Example:
+```json
+{
+  "do_ocr": true,
+  "ocr_engine": "tesseract",
+  "ocr_lang": ["eng", "fra", "deu", "spa"],
+  "force_ocr": false,
+  "pdf_backend": "dlparse_v4",
+  "table_mode": "accurate",
+  "do_picture_description": true,
+  "picture_description_mode": "api",
+  "vlm_pipeline_model_api": "openai://gpt-4o"
+}
+```
+
+:::tip
+**dlparse** vs **dbparse**: Note that the backend names use **`dlparse`** (Deep Learning Parse), not `dbparse`. For modern Docling (v2+), `dlparse_v4` is generally recommended for the best balance of features.
+:::
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+**Migration from Individual Docling Variables**
+
+If you were previously using individual `DOCLING_*` environment variables (such as `DOCLING_OCR_ENGINE`, `DOCLING_OCR_LANG`, etc.), these are now deprecated. You must migrate to using `DOCLING_PARAMS` as a single JSON configuration object.
+
+**Example Migration:**
+```bash
+# Old configuration (deprecated)
+DOCLING_OCR_ENGINE=tesseract
+DOCLING_OCR_LANG=eng,fra
+DOCLING_DO_OCR=true
+
+# New configuration (required)
+DOCLING_PARAMS='{"do_ocr": true, "ocr_engine": "tesseract", "ocr_lang": "eng,fra"}'
+```
+
+:::
+
+:::warning
+
+When setting this environment variable in a `.env` file, ensure proper JSON formatting and escape quotes as needed:
+```
+DOCLING_PARAMS="{\"do_ocr\": true, \"ocr_engine\": \"tesseract\", \"ocr_lang\": \"eng,fra,deu,spa\"}"
+```
+
+:::
+
+#### `MINERU_API_TIMEOUT`
+
+- Type: `str`
+- Default: `300`
+- Description: Sets the timeout in seconds for MinerU API requests during document processing.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PADDLEOCR_VL_BASE_URL`
+
+- Type: `str`
+- Default: `http://localhost:8080`
+- Description: Base URL of the PaddleOCR-vl server used when `CONTENT_EXTRACTION_ENGINE=paddleocr_vl`. Documents and images are POSTed to `{base_url}/layout-parsing` and the response's `layoutParsingResults[].markdown.text` is ingested page-by-page.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PADDLEOCR_VL_TOKEN`
+
+- Type: `str`
+- Default: `""` (empty)
+- Description: Authentication token for the PaddleOCR-vl server. Sent as `Authorization: token <value>` on every layout-parsing request. **The PaddleOCR-vl engine is skipped at runtime if this value is empty** — the loader falls back to the default PyPDFLoader for the current document even when `CONTENT_EXTRACTION_ENGINE=paddleocr_vl` is set. Set this to activate the engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info Supported file types
+PaddleOCR-vl handles both documents and images. Extensions treated as images and dispatched with `fileType=1`: `png`, `jpg`, `jpeg`, `bmp`, `tiff`, `webp`. Everything else is dispatched with `fileType=0` (document, e.g. PDFs). Output is per-page Markdown, so downstream chunking behaves the same as other engines.
+:::
+
+## Retrieval Augmented Generation (RAG)
+
+### Core Configuration
+
+#### `RAG_EMBEDDING_ENGINE`
+
+- Type: `str`
+- Options:
+  - Leave empty for `Default (SentenceTransformers)` - Uses SentenceTransformers for embeddings.
+  - `ollama` - Uses the Ollama API for embeddings.
+  - `openai` - Uses the OpenAI API for embeddings.
+  - `azure_openai` - Uses Azure OpenAI Services for embeddings.
+- Description: Selects an embedding engine to use for RAG.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_EMBEDDING_MODEL`
+
+- Type: `str`
+- Default: `sentence-transformers/all-MiniLM-L6-v2`
+- Description: Sets a model for embeddings. Locally, a Sentence-Transformer model is used.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_TOP_K`
+
+- Type: `int`
+- Default: `3`
+- Description: Sets the default number of results to consider for the embedding when using RAG.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_TOP_K_RERANKER`
+
+- Type: `int`
+- Default: `3`
+- Description: Sets the default number of results to consider for the reranker when using RAG.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_RELEVANCE_THRESHOLD`
+
+- Type: `float`
+- Default: `0.0`
+- Description: Sets the relevance threshold to consider for documents when used with reranking.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_RAG_HYBRID_SEARCH`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables the use of ensemble search with `BM25` + `ChromaDB`, with reranking using `sentence_transformers` models. When enabled, this applies to both the standard RAG retrieval pipeline and the native knowledge tools used in agentic mode.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_HYBRID_BM25_WEIGHT`
+
+- Type: `float`
+- Default: `0.5`
+- Description: Sets the weight given to the keyword search (BM25) during hybrid search. 1 means only keyword search, 0 means only vector search.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enhances BM25 hybrid search by enriching indexed text with document metadata including filenames, titles, sections, and snippets. This improves keyword recall for metadata-based queries, allowing searches to match on document names and structural elements in addition to content.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+Enabling this feature increases the text volume indexed by BM25, which may impact storage requirements and indexing performance. However, it significantly improves search results when users query based on document names, titles, or structural elements rather than just content.
+
+:::
+
+#### `RAG_TEMPLATE`
+
+- Type: `str`
+- Default: The value of `DEFAULT_RAG_TEMPLATE` environment variable.
+
+`DEFAULT_RAG_TEMPLATE`:
+
+```
+
+### Task:
+Respond to the user query using the provided context, incorporating inline citations in the format [id] **only when the <source> tag includes an explicit id attribute** (e.g., <source id="1">).
+
+### Guidelines:
+- If you don't know the answer, clearly state that.
+- If uncertain, ask the user for clarification.
+- Respond in the same language as the user's query.
+- If the context is unreadable or of poor quality, inform the user and provide the best possible answer.
+- If the answer isn't present in the context but you possess the knowledge, explain this to the user and provide the answer using your own understanding.
+- **Only include inline citations using [id] (e.g., [1], [2]) when the <source> tag includes an id attribute.**
+- Do not cite if the <source> tag does not contain an id attribute.
+- Do not use XML tags in your response.
+- Ensure citations are concise and directly related to the information provided.
+
+### Example of Citation:
+If the user asks about a specific topic and the information is found in a source with a provided id attribute, the response should include the citation like in the following example:
+* "According to the study, the proposed method increases efficiency by 20% [1]."
+
+### Output:
+Provide a clear and direct response to the user's query, including inline citations in the format [id] only when the <source> tag with id attribute is present in the context.
+
+<context>
+{{CONTEXT}}
+</context>
+
+<user_query>
+{{QUERY}}
+</user_query>
+```
+
+- Description: Template to use when injecting RAG documents into chat completion.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Document Processing
+
+#### `CHUNK_SIZE`
+
+- Type: `int`
+- Default: `1000`
+- Description: Sets the document chunk size for embeddings.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CHUNK_OVERLAP`
+
+- Type: `int`
+- Default: `100`
+- Description: Specifies how much overlap there should be between chunks.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CHUNK_MIN_SIZE_TARGET`
+
+- Type: `int`
+- Default: `0`
+- Description: Chunks smaller than this threshold will be intelligently merged with neighboring chunks when possible. This helps prevent tiny, low-quality fragments that can hurt retrieval performance and waste embedding resources. This feature only works when `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` is enabled. Set to `0` to disable merging. For more information on the benefits and configuration, see the [RAG guide](/features/chat-conversations/rag#chunking-configuration).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+

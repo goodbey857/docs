@@ -1,0 +1,13 @@
+[
+    "features\\extensibility\\plugin\\tools\\index.mdx",
+    "features\\extensibility\\plugin\\tools\\openapi-servers\\faq.mdx",
+    "features\\extensibility\\plugin\\tools\\openapi-servers\\index.mdx",
+    "features\\extensibility\\plugin\\tools\\openapi-servers\\mcp.mdx",
+    "features\\extensibility\\plugin\\tools\\openapi-servers\\open-webui.mdx",
+    "features\\chat-conversations\\data-controls\\files.md",
+    "features\\chat-conversations\\data-controls\\import-export.md",
+    "features\\chat-conversations\\data-controls\\index.mdx",
+    "features\\chat-conversations\\data-controls\\shared-chats.md",
+    "features\\chat-conversations\\image-generation-and-editing\\automatic1111.md",
+    "features\\chat-conversations\\image-generation-and-editing\\comfyui.md"
+]

@@ -1,0 +1,798 @@
+##### `IMAGES_EDIT_GEMINI_API_KEY` {#images_edit_gemini_api_key}
+
+- 类型: `str`
+- 默认值: `${GEMINI_API_KEY}`
+- 描述: 为 Gemini 图像编辑 API 请求提供身份验证。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+---
+
+### ComfyUI {#comfyui}
+
+#### 图像生成 {#image-generation}
+
+##### `COMFYUI_BASE_URL` {#comfyui_base_url}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 指定 ComfyUI 图像生成 API 的 URL（例如 `http://127.0.0.1:8188`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `COMFYUI_API_KEY` {#comfyui_api_key}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 设置用于 ComfyUI 身份验证的 API Key。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `COMFYUI_WORKFLOW` {#comfyui_workflow}
+
+- 类型: `str` (JSON)
+- 默认值:
+```json
+{
+  "3": {
+    "inputs": {
+      "seed": 0,
+      "steps": 20,
+      "cfg": 8,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "4": {
+    "inputs": {
+      "ckpt_name": "model.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+  "5": {
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "6": {
+    "inputs": {
+      "text": "Prompt",
+      "clip": ["4", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "7": {
+    "inputs": {
+      "text": "",
+      "clip": ["4", 1]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "8": {
+    "inputs": {
+      "samples": ["3", 0],
+      "vae": ["4", 2]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "9": {
+    "inputs": {
+      "filename_prefix": "ComfyUI",
+      "images": ["8", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}
+```
+
+- 描述: 采用 JSON 格式定义 ComfyUI 工作流配置。使用“保存（API 格式）”从 ComfyUI 中导出以确保兼容性。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `COMFYUI_WORKFLOW_NODES` {#comfyui_workflow_nodes}
+
+- 类型: `list[dict]`
+- 默认值: `[]`
+- 描述: 指定用于图像生成的 ComfyUI 工作流节点映射，定义哪些节点处理提示词、模型、尺寸和其他参数。可通过管理员界面自动配置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### 图像编辑 {#image-editing}
+
+##### `IMAGES_EDIT_COMFYUI_BASE_URL` {#images_edit_comfyui_base_url}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 为图像编辑操作配置 ComfyUI 基准 URL，从而实现自托管的 ComfyUI 工作流进行图像处理。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_EDIT_COMFYUI_API_KEY` {#images_edit_comfyui_api_key}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 当 ComfyUI 实例要求 API Key 身份验证时，为 ComfyUI 图像编辑 API 请求提供身份验证。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_EDIT_COMFYUI_WORKFLOW` {#images_edit_comfyui_workflow}
+
+- 类型: `str` (JSON)
+- 默认值: ``
+- 描述: 采用 JSON 格式定义用于图像编辑操作的 ComfyUI 工作流配置。必须包含用于图像输入、提示词和输出的节点。使用“保存（API 格式）”从 ComfyUI 中导出。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+##### `IMAGES_EDIT_COMFYUI_WORKFLOW_NODES` {#images_edit_comfyui_workflow_nodes}
+
+- 类型: `list[dict]`
+- 默认值: `[]`
+- 描述: 指定用于图像编辑的 ComfyUI 工作流节点映射，定义哪些节点处理图像输入、提示词、模型、尺寸和其他参数。可通过管理员界面自动配置。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+---
+
+### AUTOMATIC1111 {#automatic1111}
+
+#### `AUTOMATIC1111_BASE_URL` {#automatic1111_base_url}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 指定 AUTOMATIC1111 的 Stable Diffusion API URL（例如 `http://127.0.0.1:7860`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUTOMATIC1111_API_AUTH` {#automatic1111_api_auth}
+
+- 类型: `str`
+- 默认值: ``
+- 描述: 如果需要，设置 AUTOMATIC1111 API 身份验证凭证。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `AUTOMATIC1111_PARAMS` {#automatic1111_params}
+
+- 类型: `str` (JSON)
+- 默认值: `{}`
+- 描述: 传递给 AUTOMATIC1111 API 请求的附加参数（JSON 格式，例如 `{"cfg_scale": 7, "sampler_name": "Euler a", "scheduler": "normal"}`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+## OAuth {#oauth}
+
+:::info
+
+你一次只能配置一个 OAuth 提供商。你不能同时配置两个或更多 OAuth 提供商。
+
+:::
+
+#### `ENABLE_OAUTH_SIGNUP` {#enable_oauth_signup}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用通过 OAuth 注册时的账户创建。与 `ENABLE_SIGNUP` 不同。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::danger
+
+当 `ENABLE_OAUTH_SIGNUP` 设置为 `True` 时，`ENABLE_LOGIN_FORM` 必须设置为 `False`。否则将导致无法登录。
+
+:::
+
+#### `ENABLE_OAUTH_PERSISTENT_CONFIG` {#enable_oauth_persistent_config}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 控制 OAuth 相关设置在首次启动后是否持久化在数据库中。
+
+:::info
+
+默认情况下，在初始设置后，OAuth 配置存储在数据库中，并通过管理员面板进行管理。将此变量设置为 `False` 以强制 Open WebUI 在每次重启时**始终**从环境变量中读取 OAuth 设置。这对于使用 GitOps 或不可变基础设施的环境非常理想，在这些环境中，配置完全通过外部文件（例如 Docker Compose、Kubernetes ConfigMaps）进行管理。
+
+:::
+
+#### `OAUTH_SUB_CLAIM` {#oauth_sub_claim}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 覆盖用于从 OAuth/OIDC 提供商的用户信息响应中识别用户唯一 ID（`sub`）的默认声明（Claim）。默认情况下，Open WebUI 尝试从提供商的配置中推断出这一点。此变量允许你显式指定要使用的声明。例如，如果你的身份提供商使用 'employee_id' as the unique identifier，你应将此变量设置为 'employee_id'。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_MERGE_ACCOUNTS_BY_EMAIL` {#oauth_merge_accounts_by_email}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 如果启用，则将 OAuth 账户与使用相同电子邮件地址的现有账户进行合并。这被认为是不安全的，因为并非所有 OAuth 提供商都会验证电子邮件地址，这可能会导致潜在的账户被接管。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_OAUTH_WITHOUT_EMAIL` {#enable_oauth_without_email}
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 允许与不支持或不公开 email 范围的 OpenID Connect (OIDC) 提供商进行身份验证。启用时，Open WebUI 将创建和管理用户账户，而无需从 OAuth 提供商处获取电子邮件地址。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::warning
+
+**谨慎使用**
+
+启用此选项会绕过基于电子邮件的用户标识，这是在各种身份验证系统中唯一标识用户的标准方法。启用时：
+
+- 用户账户将使用 `sub` 声明（或在 `OAUTH_SUB_CLAIM` 中指定的声明）作为主要标识符进行创建
+- 基于电子邮件的功能（例如密码恢复、电子邮件通知以及通过 `OAUTH_MERGE_ACCOUNTS_BY_EMAIL` 进行的账户合并）将无法正常运行
+- 确保你的 OIDC 提供商的 `sub` 声明稳定且唯一，以防发生身份验证冲突
+
+仅在你的身份提供商不支持 email 范围且你已部署了替代的用户标识机制时，才启用此选项。
+
+此设置专为使用具备以下特点的身份提供商的企业环境而设计：
+- 使用员工 ID、用户名或其他非电子邮件标识符作为主要用户声明
+- 拥有防止通过 OAuth 共享电子邮件地址的隐私政策
+- 在无法使用基于电子邮件服务的物理隔离（Air-Gapped）或高度受限的网络中运行
+
+对于大多数标准的 OAuth 提供商（Google、Microsoft、GitHub 等），此设置应保持为 `False`。
+
+:::
+
+#### `OAUTH_UPDATE_PICTURE_ON_LOGIN` {#oauth_update_picture_on_login}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 如果启用，则在登录时使用 OAuth 提供的图片更新本地用户头像。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+如果通过将 `OAUTH_PICTURE_CLAIM` 设置为 `''`（空字符串）禁用了 OAuth 图片声明，那么将此变量设置为 `true` 也不会更新用户头像。
+
+:::
+
+#### `ENABLE_OAUTH_ID_TOKEN_COOKIE` {#enable_oauth_id_token_cookie}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 控制在成功进行 OAuth 登录时是否在浏览器中设置**旧版** `oauth_id_token` Cookie（不安全，不推荐，Token 可能会变陈旧或孤立）。此项专门为了与可能依赖抓取此 Cookie 的自定义工具或较旧版本保持**向后兼容性**而提供。**全新且推荐的方法是使用服务端会话管理（Session Management）。**
+- 用法: 对于新的安全部署，**建议将此项设置为 `False`**，以尽量减少向客户端暴露的信息。仅在你的集成依赖于旧的基于 Cookie 的方法时，才将其保持为 `True`。
+
+#### `ENABLE_OAUTH_TOKEN_EXCHANGE` {#enable_oauth_token_exchange}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 OAuth Token 交换端点，允许外部应用程序将 OAuth 提供商的 Access Token 交换为 Open WebUI JWT 会话 Token。这为已经从你的身份提供商处获取了 OAuth Token 的外部工具和服务提供了编程式身份验证。
+- 用法: 设置为 `true` 以启用位于 `/api/v1/oauth/{provider}/token/exchange` 的 Token 交换端点。启用时，外部应用程序可以向此端点 POST 一个 OAuth Access Token 以获取 Open WebUI 会话 Token。
+
+:::warning
+
+**安全提示**: 仅当你有外部应用程序需要使用来自你的身份提供商的 OAuth Token 向 Open WebUI 进行身份验证时，才应启用此功能。确保对使用此端点的任何外部应用程序实施了适当的访问控制。
+
+:::
+
+**请求示例:**
+```bash
+curl -X POST "http://localhost:8080/api/v1/oauth/google/token/exchange" \
+  -H "Content-Type: application/json" \
+  -d '{"token": "ya29.a0AfH6SMB..."}'
+```
+
+**响应:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "Bearer",
+  "expires_at": 1735682400,
+  "id": 1,
+  "email": "user@example.com",
+  "name": "John Doe",
+  "role": "user",
+  "profile_image_url": "https://...",
+  "permissions": {...}
+}
+```
+
+**要求:**
+- 用户必须已在 Open WebUI 中存在（他们必须至少通过 Web 界面登录过一次）
+- OAuth 提供商必须已正确配置
+- Token 交换使用与常规 OAuth 登录相同的用户查找逻辑（首先通过 OAuth `sub` 声明，如果启用了 `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`，则随后通过电子邮件）
+
+#### `ENABLE_OAUTH_BACKCHANNEL_LOGOUT` {#enable_oauth_backchannel_logout}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 OpenID Connect 反向通道单点登出（Back-Channel Logout）支持。启用时，Open WebUI 将公开 `POST /oauth/backchannel-logout`，以便你的身份提供商可以触发服务端登出，而无需浏览器重定向。
+- 用法: 设置为 `true` 以启用该端点。你的身份提供商应发送遵循 OpenID Connect Back-Channel Logout 1.0 规范的表单编码 `logout_token`。
+
+:::warning
+
+**JWT 撤销的 Redis 软性要求**
+
+反向通道登出通过基于 Redis 的撤销键撤销现有的 Open WebUI JWT 会话。在没有 Redis 的情况下，Open WebUI 仍然可以删除存储的 OAuth 会话，但已签发的 JWT 将保持有效，直至其自然过期。
+
+对于生产环境的 SSO 部署，特别是具有多个 Worker 进程或副本的环境，在启用此功能时，请务必配置 `REDIS_URL`。
+
+:::
+
+:::info
+
+**行为说明**
+
+- 对于有效的请求，该端点返回 `200` 且主体为空，包括未找到匹配用户的情况。
+- 无效或格式错误的 `logout_token` 请求将返回 `400` 且包含 `invalid_request` 详细信息。
+- 反向通道登出通过 提供商 + `sub` 声明匹配来撤销用户。目前不支持仅基于 `sid` 的登出匹配。
+
+:::
+
+#### `OAUTH_CLIENT_INFO_ENCRYPTION_KEY` {#oauth_client_info_encryption_key}
+
+- 类型: `str`
+- 默认值: 回退为 `WEBUI_SECRET_KEY` 的值。
+- 描述: 指定用于对存储在数据库服务端的 OAuth 客户端 Token 进行加密和解密的密钥。这是 OAuth 客户端 Token 的关键安全组件。如果未设置，它默认使用主 `WEBUI_SECRET_KEY`，但强烈建议在生产环境中将其设置为唯一的、安全生成的数值。`OAUTH_CLIENT_INFO_ENCRYPTION_KEY` 与 OAuth 2.1 MCP 服务端身份验证配合使用。
+
+#### `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` {#oauth_session_token_encryption_key}
+
+- 类型: `str`
+- 默认值: 回退为 `WEBUI_SECRET_KEY` 的值。
+- 描述: 指定用于对存储在数据库服务端的用户 OAuth Token 进行加密和解密的密钥。这是在静态状态下保护用户凭证的关键安全组件。如果未设置，它默认使用主 `WEBUI_SECRET_KEY`，但强烈建议在生产环境中将其设置为唯一的、安全生成的数值。
+
+:::warning
+
+**多副本部署的强性要求**
+在运行多个 Open WebUI 实例的任何生产环境（例如 Docker Swarm、Kubernetes）中，**必须**显式将此变量设置为持久的共享密钥。如果保持未设置状态，每个副本将生成或使用不同的密钥，从而在用户请求跨实例进行负载均衡时，间歇性地导致会话解密失败。
+
+:::
+
+#### `OAUTH_MAX_SESSIONS_PER_USER` {#oauth_max_sessions_per_user}
+
+- 类型: `int`
+- 默认值: `10`
+- 描述: 每个用户每个提供商允许的最大并发 OAuth 会话数。当用户登录且该用户/提供商组合的现有会话数达到或超过此限制时，将删去最旧的会话以为新会话腾出空间。这可以防止会话无限制增长，同时允许在多台设备上使用（例如，在桌面和移动设备上同时登录而不会使任何一方的会话失效）。
+
+#### `OAUTH_REFRESH_TOKEN_INCLUDE_SCOPE` {#oauth_refresh_token_include_scope}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 确保在刷新 Token 请求期间包含完整的 OAuth 范围（Scope），而不是依赖提供商的默认值。启用时，配置的范围（例如 `MICROSOFT_OAUTH_SCOPE`）将在 Token 刷新期间传递给身份提供商。这对于微软等提供商是必需的，在这些提供商中，缺失范围可能会导致刷新失败，尤其是在使用自定义 API 范围时。
+
+#### `WEBUI_AUTH_TRUSTED_EMAIL_HEADER` {#webui_auth_trusted_email_header}
+
+- 类型: `str`
+- 描述: 定义用于身份验证的可信请求标头。请参阅 [SSO 文档](/features/authentication-access/auth/sso)。
+
+#### `WEBUI_AUTH_TRUSTED_NAME_HEADER` {#webui_auth_trusted_name_header}
+
+- 类型: `str`
+- 描述: 定义通过 `WEBUI_AUTH_TRUSTED_EMAIL_HEADER` 标头进行注册的可信用户名称请求标头。请参阅 [SSO 文档](/features/authentication-access/auth/sso)。
+
+#### `WEBUI_AUTH_TRUSTED_GROUPS_HEADER` {#webui_auth_trusted_groups_header}
+
+- 类型: `str`
+- 描述: 定义可信请求标头，当使用可信标头身份验证时，该标头包含用户群组数成员身份的逗号分隔列表。请参阅 [SSO 文档](/features/authentication-access/auth/sso)。
+
+#### `WEBUI_AUTH_TRUSTED_ROLE_HEADER` {#webui_auth_trusted_role_header}
+
+- 类型: `str`
+- 描述: 定义可信请求标头，当使用可信标头身份验证时，该标头决定用户的角色（`admin`、`user` 或 `pending`）。设置后，用户的角色将在每次登录时更新以匹配标头值。无效的值将被忽略并记录警告。请参阅 [SSO 文档](/features/authentication-access/auth/sso)。
+
+### Google {#google}
+
+请参阅 https://support.google.com/cloud/answer/6158849?hl=en
+
+:::info
+
+你还必须设置 `OPENID_PROVIDER_URL`，否则登出可能无法正常工作。
+
+:::
+
+#### `GOOGLE_CLIENT_ID` {#google_client_id}
+
+- 类型: `str`
+- 描述: 设置 Google OAuth 的客户端 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GOOGLE_CLIENT_SECRET` {#google_client_secret}
+
+- 类型: `str`
+- 描述: 设置 Google OAuth 的客户端密钥。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GOOGLE_OAUTH_SCOPE` {#google_oauth_scope}
+
+- 类型: `str`
+- 默认值: `openid email profile`
+- 描述: 设置 Google OAuth 身份验证的范围。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GOOGLE_REDIRECT_URI` {#google_redirect_uri}
+
+- 类型: `str`
+- 默认值: `<backend>/oauth/google/callback`
+- 描述: 设置 Google OAuth 的重定向 URI。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GOOGLE_OAUTH_AUTHORIZE_PARAMS` {#google_oauth_authorize_params}
+
+- 类型: `str` (JSON 对象)
+- 默认值: `{}`
+- 描述: 向 OAuth `/authorize` 请求添加 Google 特定的参数。对于需要额外参数（如 `prompt`、`login_hint` 或 `hd`）的 Google 流程非常有用。
+
+```bash
+# Example (.env)
+GOOGLE_OAUTH_AUTHORIZE_PARAMS={"prompt":"consent","login_hint":"user@example.com","hd":"example.com"}
+```
+
+:::warning
+
+`GOOGLE_OAUTH_AUTHORIZE_PARAMS` 必须是有效的 JSON，并且必须是一个 JSON 对象。如果解析失败，Open WebUI 会将其忽略并记录警告。
+
+:::
+
+### Microsoft {#microsoft}
+
+请参阅 https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app
+
+:::info
+
+你还必须设置 `OPENID_PROVIDER_URL`，否则登出可能无法正常工作。
+
+:::
+
+#### `MICROSOFT_CLIENT_ID` {#microsoft_client_id}
+
+- 类型: `str`
+- 描述: 设置 Microsoft OAuth 的客户端 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `MICROSOFT_CLIENT_SECRET` {#microsoft_client_secret}
+
+- 类型: `str`
+- 描述: 设置 Microsoft OAuth 的客户端密钥。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `MICROSOFT_CLIENT_TENANT_ID` {#microsoft_client_tenant_id}
+
+- 类型: `str`
+- 描述: 设置 Microsoft OAuth 的租户 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `MICROSOFT_OAUTH_SCOPE` {#microsoft_oauth_scope}
+
+- 类型: `str`
+- 默认值: `openid email profile`
+- 描述: 设置 Microsoft OAuth 身份验证的范围。在启用了 `OAUTH_REFRESH_TOKEN_INCLUDE_SCOPE` 时，该范围也将包含在刷新 Token 请求中，这是 Azure AD 避免 `AADSTS90009` 错误所必需的。如果你使用自定义 API 范围，请在此处包含它们（例如 `openid email profile offline_access api://<Application ID URI>/<custom_scope>`）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `MICROSOFT_REDIRECT_URI` {#microsoft_redirect_uri}
+
+- 类型: `str`
+- 默认值: `<backend>/oauth/microsoft/callback`
+- 描述: 设置 Microsoft OAuth 的重定向 URI。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `MICROSOFT_CLIENT_LOGIN_BASE_URL` {#microsoft_client_login_base_url}
+
+- 类型: `str`
+- 默认值: `https://login.microsoftonline.com`
+- 描述: 设置 Microsoft OAuth 身份验证的基准登录 URL。允许配置用于政府云或自定义部署的备用登录端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量.
+
+#### `MICROSOFT_CLIENT_PICTURE_URL` {#microsoft_client_picture_url}
+
+- 类型: `str`
+- 默认值: `https://graph.microsoft.com/v1.0/me/photo/$value`
+- 描述: 指定用于在 OAuth 身份验证期间检索用户头像的 Microsoft Graph API 端点。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### GitHub {#github}
+
+请参阅 https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
+
+:::info
+
+你还必须设置 `OPENID_PROVIDER_URL`，否则登出可能无法正常工作。
+
+:::
+
+#### `GITHUB_CLIENT_ID` {#github_client_id}
+
+- 类型: `str`
+- 描述: 设置 GitHub OAuth 的客户端 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GITHUB_CLIENT_SECRET` {#github_client_secret}
+
+- 类型: `str`
+- 描述: 设置 GitHub OAuth 的客户端密钥。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GITHUB_CLIENT_SCOPE` {#github_client_scope}
+
+- 类型: `str`
+- 默认值: `user:email`
+- 描述: 指定 GitHub OAuth 身份验证的范围。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `GITHUB_CLIENT_REDIRECT_URI` {#github_client_redirect_uri}
+
+- 类型: `str`
+- 默认值: `<backend>/oauth/github/callback`
+- 描述: 设置 GitHub OAuth 的重定向 URI。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### 飞书 {#feishu}
+
+请参阅 https://open.feishu.cn/document/sso/web-application-sso/login-overview
+
+#### `FEISHU_CLIENT_ID` {#feishu_client_id}
+
+- 类型: `str`
+- 描述: 设置飞书 OAuth 的客户端 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `FEISHU_CLIENT_SECRET` {#feishu_client_secret}
+
+- 类型: `str`
+- 描述: 设置飞书 OAuth 的客户端密钥。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `FEISHU_OAUTH_SCOPE` {#feishu_oauth_scope}
+
+- 类型: `str`
+- 默认值: `contact:user.base:readonly`
+- 描述: 指定飞书 OAuth 身份验证的范围。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `FEISHU_REDIRECT_URI` {#feishu_redirect_uri}
+
+- 类型: `str`
+- 描述: 设置飞书 OAuth 的重定向 URI。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+### OpenID (OIDC) {#openid-oidc}
+
+#### `OAUTH_CLIENT_ID` {#oauth_client_id}
+
+- 类型: `str`
+- 描述: 设置 OIDC 的客户端 ID。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_CLIENT_SECRET` {#oauth_client_secret}
+
+- 类型: `str`
+- 描述: 设置 OIDC 的客户端密钥。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OPENID_PROVIDER_URL` {#openid_provider_url}
+
+- 类型: `str`
+- 描述: 指向 `.well-known/openid-configuration` 端点的路径。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::danger
+
+必须配置环境变量 `OPENID_PROVIDER_URL`，否则大多数提供商的登出功能将无法正常运行。
+即使在使用 Microsoft、GitHub 或其他提供商时，你也必须设置 `OPENID_PROVIDER_URL` 环境变量。
+
+或者，如果你的提供商不支持标准 OIDC 发现（例如 AWS Cognito），你可以将 `OPENID_END_SESSION_ENDPOINT` 设置为自定义登出 URL。
+
+:::
+
+#### `OPENID_END_SESSION_ENDPOINT` {#openid_end_session_endpoint}
+
+- 类型: `str`
+- 默认值: 空字符串 (`""`)
+- 描述: 设置自定义的结束会话（登出）端点 URL。配置后，Open WebUI 将在登出时重定向到此 URL，而不是尝试通过 `OPENID_PROVIDER_URL` 进行 OIDC 发现。这对于不支持标准 OIDC 发现进行登出的 OAuth 提供商（例如 AWS Cognito）非常有用。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OPENID_REDIRECT_URI` {#openid_redirect_uri}
+
+- 类型: `str`
+- 默认值: `<backend>/oauth/oidc/callback`
+- 描述: 设置 OIDC 的重定向 URI。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_SCOPES` {#oauth_scopes}
+
+- 类型: `str`
+- 默认值: `openid email profile`
+- 描述: 设置 OIDC 身份验证的范围。`openid` 和 `email` 是必需的。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_CODE_CHALLENGE_METHOD` {#oauth_code_challenge_method}
+- 类型: `str`
+- 选项:
+  - `S256` - 使用 SHA-256 哈希 `code_verifier`。
+- 默认值: 空字符串 (' ')，因为默认设置为 `None`。
+- 描述: 指定 OAuth 身份验证的代码挑战（Code Challenge）方法。当提供商需要 PKCE 时，设置为 `S256`。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_PROVIDER_NAME` {#oauth_provider_name}
+
+- 类型: `str`
+- 默认值: `SSO`
+- 描述: 设置 OIDC 提供商的名称。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_USERNAME_CLAIM` {#oauth_username_claim}
+
+- 类型: `str`
+- 默认值: `name`
+- 描述: 设置 OpenID 的用户名声明（Claim）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_EMAIL_CLAIM` {#oauth_email_claim}
+
+- 类型: `str`
+- 默认值: `email`
+- 描述: 设置 OpenID 的电子邮件声明（Claim）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_PICTURE_CLAIM` {#oauth_picture_claim}
+
+- 类型: `str`
+- 默认值: `picture`
+- 描述: 设置 OpenID 的图片（头像）声明（Claim）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+如果 `OAUTH_PICTURE_CLAIM` 被设置为 `''`（空字符串），那么 OAuth 图片声明将被禁用，并且用户头像将不会被保存。
+
+:::
+
+#### `OAUTH_GROUP_CLAIM` {#oauth_group_claim}
+
+- 类型: `str`
+- 默认值: `groups`
+- 描述: 指定 OAuth 身份验证的群组声明（Group Claim）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_OAUTH_ROLE_MANAGEMENT` {#enable_oauth_role_management}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用 OAuth 委派的角色管理。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_OAUTH_GROUP_MANAGEMENT` {#enable_oauth_group_management}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用或禁用 OAuth 群组管理。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `ENABLE_OAUTH_GROUP_CREATION` {#enable_oauth_group_creation}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用时，OAuth 声明中在 Open WebUI 内尚不存在的群组将被自动创建。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_GROUP_DEFAULT_SHARE` {#oauth_group_default_share}
+
+- 类型: `str`
+- 默认值: `true`
+- 选项:
+  - `true` — 通过 OAuth 创建的群组将对任何人启用共享。
+  - `members` — 通过 OAuth 创建的群组将仅允许与群组建成员共享。
+  - `false` — 通过 OAuth 创建的群组将禁用共享（无人可以共享）。
+- 描述: 控制通过 OAuth 群组管理自动创建的群组的默认共享权限。仅在启用 `ENABLE_OAUTH_GROUP_CREATION` 时适用。现有群组不受此设置的影响。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_BLOCKED_GROUPS` {#oauth_blocked_groups}
+
+- 类型: `str`
+- 默认值: `[]`
+- 描述: 被阻止访问应用程序的群组名称的 JSON 数组。属于这些群组的用户即使拥有有效的 OAuth 凭据，也将被拒绝访问。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_ROLES_CLAIM` {#oauth_roles_claim}
+
+- 类型: `str`
+- 默认值: `roles`
+- 描述: 设置要在 OIDC Token 中寻找的角色声明。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_ALLOWED_ROLES` {#oauth_allowed_roles}
+
+- 类型: `str`
+- 默认值: `user,admin`
+- 描述: 设置允许访问平台的角色。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_ADMIN_ROLES` {#oauth_admin_roles}
+
+- 类型: `str`
+- 默认值: `admin`
+- 描述: 设置被视为管理员的角色。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_ROLES_SEPARATOR` {#oauth_roles_separator}
+
+- 类型: `str`
+- 默认值: `,`
+- 描述: 允许自定义角色分隔符，以拆分 `OAUTH_*_ROLES` 变量。专为包含逗号的 OAuth 角色而设计；适用于采用 LDAP 语法或其他将逗号作为角色名称一部分的系统中指定的角色。如果声明是一个字符串且包含该分隔符，它也将被该分隔符拆分。
+
+#### `OAUTH_GROUPS_SEPARATOR` {#oauth_groups_separator}
+
+- 类型: `str`
+- 默认值: `;`
+- 描述: 指定用于从 OAuth 群组声明中解析多个群组名称的分隔符。当身份提供商将群组成员身份作为分隔字符串而不是数组返回时，将使用此分隔符。在与使用非标准分隔符的系统集成，或群组名称本身包含逗号时非常有用。
+
+#### `OAUTH_ALLOWED_DOMAINS` {#oauth_allowed_domains}
+
+- 类型: `str`
+- 默认值: `*`
+- 描述: 指定允许进行 OAuth 身份验证的域名（例如 "example1.com,example2.com"）。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+#### `OAUTH_AUDIENCE` {#oauth_audience}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定在登录期间传递给 OAuth 提供商授权端点的受众（Audience）参数。某些提供商（例如 Auth0 和 Ory）使用此值来决定返回的 Access Token 类型——如果没有它，提供商通常会返回一个不透明的 Token，而如果有它，他们会返回一个可以解码 and 验证的 JWT。此参数不是官方 OAuth/OIDC 授权端点规范的一部分，但被某些提供商广泛支持。
+
+:::info
+
+这在你需要一个 JWT Access Token 进行下游验证，或者你的 OAuth 提供商需要受众提示以生成正确的 Token 时非常有用。对于 Auth0，这通常是你的 API 标识符（例如 `https://your-api.auth0.com/api/v2/`）。对于 Ory，请指定你想要访问的资源服务器。
+
+:::
+
+#### `OAUTH_AUTHORIZE_PARAMS` {#oauth_authorize_params}
+
+- 类型: `str` (JSON 对象)
+- 默认值: `{}`
+- 描述: 在登录期间直接向 OAuth 提供商的授权端点传递额外参数。当你的提供商需要未被专用变量覆盖的自定义授权阶段参数时，请使用此项。
+
+常见示例包括诸如 `prompt`、`login_hint`、`domain_hint`、`resource`、`audience` 或提供商特定的标志。
+
+```bash
+# Example (.env)
+OAUTH_AUTHORIZE_PARAMS={"prompt":"consent","login_hint":"user@example.com"}
+```
+
+```yaml
+# Example (docker-compose)
+environment:
+  - OAUTH_AUTHORIZE_PARAMS={"prompt":"consent","login_hint":"user@example.com"}
+```
+
+:::warning
+
+`OAUTH_AUTHORIZE_PARAMS` 必须是有效的 JSON 且必须是一个 JSON 对象（键/值映射）。如果解析失败，Open WebUI 会将其忽略并记录警告。
+
+:::
+
+:::info
+
+如果你同时设置了 `OAUTH_AUDIENCE` 以及包含 `audience` 键的 `OAUTH_AUTHORIZE_PARAMS`，那么来自 `OAUTH_AUTHORIZE_PARAMS` 的值将优先采用。
+
+:::
+
+#### `OAUTH_REFRESH_TOKEN_INCLUDE_SCOPE` {#oauth_refresh_token_include_scope}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用时，在刷新 Token 请求中包含配置的 OAuth 范围（Scope）。某些 OAuth 提供商（特别是 Microsoft Azure AD）在刷新 Token 时要求显式提供范围。如果没有它，Azure AD 将把该请求视为应用程序正在为自身请求 Token，从而导致 `AADSTS90009` 错误。如果你在使用 OAuth 提供商时遇到 Token 刷新失败，请启用此项。
+- 持久化: 此环境变量是一个 `PersistentConfig` 变量。
+
+:::info
+
+此设置符合 [RFC 6749 Section 6](https://datatracker.ietf.org/doc/html/rfc6749#section-6) 规范，其中 `scope` 参数在刷新 Token 请求期间是可选的。仅对要求该参数的提供商启用此项，例如某些 Azure AD 配置。
+
+:::

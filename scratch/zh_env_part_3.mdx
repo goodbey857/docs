@@ -1,0 +1,810 @@
+### 模型缓存 {#model-caching}
+
+#### `ENABLE_BASE_MODELS_CACHE` {#enable_base_models_cache}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用后，会在内存中缓存来自已连接的 Ollama 和 OpenAI 兼容端点的基础模型列表。这减少了在加载模型选择器时向外部模型服务商发起的 API 调用次数，改善了系统的响应性能，特别是对于拥有大量用户或模型端点连接较慢的部署环境。也可以在 管理员面板 > 设置 > 连接 > “缓存基础模型列表”中进行配置。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+**该缓存是如何工作的：**
+
+- **初始化**: 启用后，系统会在应用程序启动期间获取并缓存基础模型。
+- **存储**: 缓存保存在应用程序内存中（`app.state.BASE_MODELS`）。
+- **缓存命中**: 后续的模型获取请求将直接返回缓存的列表，而无需联系外部端点。
+- **缓存刷新**: 缓存会在以下情况下进行刷新：
+  - 应用程序重启
+  - 在**管理员面板 > 设置 > 连接**中保存了连接设置（点击右下角的**保存**按钮将触发刷新，并使用最新获取的模型更新缓存）
+- **无 TTL**: 不存在基于时间的自动过期机制。
+
+:::tip 性能考量
+
+建议在模型列表相对稳定的生产环境中启用此设置。对于开发环境，或当您需要频繁地从 Ollama 中添加/删除模型时，您可能更希望保持其处于禁用状态，以便进行实时的模型发现。
+
+:::
+
+#### `MODELS_CACHE_TTL` {#models_cache_ttl}
+
+- 类型: `int`
+- 默认值: `1`
+- 描述: 设置缓存来自 OpenAI 和 Ollama 端点模型列表响应的生存时间（TTL，秒）。这会通过在指定时长内缓存可用模型列表来减少 API 调用次数。设置为空字符串可以完全禁用缓存。
+
+此设置会缓存从已配置的 OpenAI 兼容和 Ollama API 端点检索出来的外部模型列表（而非 Open WebUI 内部的模型配置）。较高的值会通过减少向外部服务商发起的冗余 API 请求来提高性能，但可能会延迟在这些端点上新添加或已删除模型的呈现时间。设置为 0 时会禁用缓存并强制每次都发起新的 API 调用。
+
+:::tip 高并发环境推荐配置
+
+在高并发流量场景下，增加此值（例如设置为 300 秒）可以显著减少外部 API 端点上的负载，同时仍能提供足够新鲜的模型数据。
+
+:::
+
+:::info 两种缓存机制
+
+Open WebUI 拥有**两个独立的模型缓存机制**，它们相互独立地工作：
+
+| 设置项 | 类型 | 默认值 | 刷新触发器 |
+|---------|------|---------|-----------------|
+| `ENABLE_BASE_MODELS_CACHE` | 内存缓存 | `False` | 应用重启 或 管理员保存设置 |
+| `MODELS_CACHE_TTL` | 基于 TTL 缓存 | `1` 秒 | TTL 到期后自动刷新 |
+
+为了获得极致的性能，建议同时启用两者：`ENABLE_BASE_MODELS_CACHE=True` 且 `MODELS_CACHE_TTL=300`。
+
+:::
+
+#### `JWT_EXPIRES_IN` {#jwt_expires_in}
+
+- 类型: `str`
+- 默认值: `4w`
+- 描述: 设置 JWT 到期时间（秒）。有效的单位：`s`（秒）、`m`（分钟）、`h`（小时）、`d`（天）、`w`（周），或者 `-1` 表示永久有效不失效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::warning
+
+将 `JWT_EXPIRES_IN` 设置为 `-1` 将会禁用 JWT 过期，从而使签发的 Token 永久有效。**这在生产环境中是极其危险的**，如果 Token 泄露或被窃取，系统将面临严重的安全性风险。
+
+**在生产环境中请务必设置一个合理的过期时间（例如 `3600s`, `1h`, `7d` 等），以限制身份验证 Token 的生命周期。**
+
+**绝对不要在生产环境中使用 `-1`。**
+
+如果您已经使用 `JWT_EXPIRES_IN=-1` 进行了部署，您可以轮换或更改您的 `WEBUI_SECRET_KEY`，以立即使所有现有 Token 失效。
+
+:::
+
+## 安全变量 {#security-variables}
+
+#### `ENABLE_FORWARD_USER_INFO_HEADERS` {#enable_forward_user_info_headers}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 将用户和会话信息以 HTTP 请求头的形式转发给 OpenAI API, Ollama API, MCP 服务器和工具服务器。
+如果启用，以下请求头将被转发：
+  - `X-OpenWebUI-User-Name`
+  - `X-OpenWebUI-User-Id`
+  - `X-OpenWebUI-User-Email`
+  - `X-OpenWebUI-User-Role`
+  - `X-OpenWebUI-Chat-Id`
+  - `X-OpenWebUI-Message-Id`
+
+这为外部服务提供了单用户层面的授权、审计、限流和请求追踪等能力。聊天 ID 和消息 ID 请求头同样也是 [外部工具事件触发](/features/extensibility/plugin/development/events#-external-tool-events) 所必需的。
+
+#### `FORWARD_USER_INFO_HEADER_USER_NAME` {#forward_user_info_header_user_name}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-User-Name`
+- 描述: 自定义用于转发用户显示名称的请求头。如果您的基础架构需要特定前缀的请求头，请更改此值。
+
+#### `FORWARD_USER_INFO_HEADER_USER_ID` {#forward_user_info_header_user_id}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-User-Id`
+- 描述: 自定义用于转发用户 ID 的请求头。
+
+#### `FORWARD_USER_INFO_HEADER_USER_EMAIL` {#forward_user_info_header_user_email}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-User-Email`
+- 描述: 自定义用于转发用户邮箱的请求头。
+
+#### `FORWARD_USER_INFO_HEADER_USER_ROLE` {#forward_user_info_header_user_role}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-User-Role`
+- 描述: 自定义用于转发用户角色的请求头。
+
+#### `FORWARD_SESSION_INFO_HEADER_CHAT_ID` {#forward_session_info_header_chat_id}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-Chat-Id`
+- 描述: 自定义用于转发当前聊天/会话 ID 的请求头。
+
+#### `FORWARD_SESSION_INFO_HEADER_MESSAGE_ID` {#forward_session_info_header_message_id}
+
+- 类型: `str`
+- 默认值: `X-OpenWebUI-Message-Id`
+- 描述: 自定义用于转发当前消息 ID 的请求头。此请求头是 [外部工具事件触发](/features/extensibility/plugin/development/events#-external-tool-events) 所必需的。
+
+:::tip 自定义请求头前缀
+当集成需要特定请求头命名规范的服务时，请使用这些变量。例如，AWS Bedrock AgentCore 要求请求头必须以 `X-Amzn-Bedrock-AgentCore-Runtime-Custom-` 为前缀：
+
+```bash
+FORWARD_USER_INFO_HEADER_USER_NAME=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Name
+FORWARD_USER_INFO_HEADER_USER_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Id
+FORWARD_USER_INFO_HEADER_USER_EMAIL=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Email
+FORWARD_USER_INFO_HEADER_USER_ROLE=X-Amzn-Bedrock-AgentCore-Runtime-Custom-User-Role
+FORWARD_SESSION_INFO_HEADER_CHAT_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-Chat-Id
+FORWARD_SESSION_INFO_HEADER_MESSAGE_ID=X-Amzn-Bedrock-AgentCore-Runtime-Custom-Message-Id
+```
+:::
+
+#### `ENABLE_WEB_LOADER_SSL_VERIFICATION` {#enable_web_loader_ssl_verification}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 对网站上的 RAG 抓取操作，跳过 SSL 验证。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEBUI_SESSION_COOKIE_SAME_SITE` {#webui_session_cookie_same_site}
+
+- 类型: `str`
+- 可用选项:
+  - `lax` - 将 `SameSite` 属性设置为 lax，允许在由第三方网站发起的请求中发送会话 Cookie。
+  - `strict` - 将 `SameSite` 属性设置为 strict，阻止在由第三方网站发起的请求中发送会话 Cookie。
+  - `none` - 将 `SameSite` 属性设置为 none，允许在由第三方网站发起的请求中发送会话 Cookie，但必须在 HTTPS 协议下。
+- 默认值: `lax`
+- 描述: 设置会话 Cookie 的 `SameSite` 属性。
+
+:::warning
+
+当启用了 `ENABLE_OAUTH_SIGNUP` 时，将 `WEBUI_SESSION_COOKIE_SAME_SITE` 设置为 `strict` 可能会导致登录失败。这是因为 Open WebUI 需要使用会话 Cookie 来校验来自 OAuth 服务商的回调请求，这有助于防止 CSRF 攻击。
+
+然而，`strict` 级别的会话 Cookie 不会在回调请求中被发送，从而导致潜在的登录问题。如果您遇到此问题，请改用默认的 `lax` 值。
+
+:::
+
+#### `WEBUI_SESSION_COOKIE_SECURE` {#webui_session_cookie_secure}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 设置为 `True` 时，为会话 Cookie 启用 `Secure` 属性。
+
+#### `WEBUI_AUTH_COOKIE_SAME_SITE` {#webui_auth_cookie_same_site}
+
+- 类型: `str`
+- 可用选项:
+  - `lax` - 将 `SameSite` 属性设置为 lax，允许在由第三方网站发起的请求中发送身份验证 Cookie。
+  - `strict` - 将 `SameSite` 属性设置为 strict，阻止在由第三方网站发起的请求中发送身份验证 Cookie。
+  - `none` - 将 `SameSite` 属性设置为 none，允许在由第三方网站发起的请求中发送身份验证 Cookie，但必须在 HTTPS 协议下。
+- 默认值: `lax`
+- 描述: 设置身份验证 Cookie 的 `SameSite` 属性。
+
+:::info
+
+如果该值未设置，将退回到使用 `WEBUI_SESSION_COOKIE_SAME_SITE`。
+
+:::
+
+#### `WEBUI_AUTH_COOKIE_SECURE` {#webui_auth_cookie_secure}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 设置为 `True` 时，为身份验证 Cookie 启用 `Secure` 属性。
+
+:::info
+
+如果该值未设置，将退回到使用 `WEBUI_SESSION_COOKIE_SECURE`。
+
+:::
+
+#### `WEBUI_AUTH` {#webui_auth}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 此设置用于启用或禁用身份验证。
+
+:::danger
+
+如果设置为 `False`，您的 Open WebUI 实例将禁用身份验证。然而，需要特别指出的是，只有在没有任何注册用户的全新安装时，才允许关闭身份验证。如果数据库中已经存在已注册的用户，您将无法直接禁用身份验证。如果您打算关闭 `WEBUI_AUTH`，请确保数据库中不存在任何用户。
+
+:::
+
+#### `ENABLE_PASSWORD_VALIDATION` {#enable_password_validation}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 为用户账户启用密码复杂度验证。启用时，密码在注册、密码更新和用户创建操作中必须满足由 `PASSWORD_VALIDATION_REGEX_PATTERN` 定义的复杂度要求。这有助于在整个应用程序中强制实施更强大的密码策略。
+
+:::info
+
+密码校验适用于以下场景：
+- 新用户注册
+- 通过用户设置修改密码
+- 管理员启动的用户创建
+- 密码重置
+
+拥有不符合新要求的密码的现有用户**不会被强制要求自动更新其密码**，但他们在下一次修改密码时需要满足这些新要求。
+
+:::
+
+#### `PASSWORD_VALIDATION_REGEX_PATTERN` {#password_validation_regex_pattern}
+
+- 类型: `str`
+- 默认值: `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$`
+- 描述: 当启用了 `ENABLE_PASSWORD_VALIDATION` 时，用于验证密码复杂度的正则表达式模式。默认模式要求密码长度至少为 8 个字符，且至少包含一个大写字母、一个小写字母、一个数字以及一个特殊字符。
+
+:::warning
+
+**自定义模式的注意事项**
+
+在定义自定义正则表达式模式时，请确保：
+- 它是一个可以被 Python 的 `re` 模块正常编译的有效正则表达式
+- 在安全要求和用户体验之间取得良好平衡
+- 在部署之前经过充分测试，以免将用户锁定在系统外
+
+无效的正则表达式模式会导致密码验证出错，并可能阻碍用户的正常注册和密码修改。
+
+:::
+
+#### `PASSWORD_VALIDATION_HINT` {#password_validation_hint}
+
+- 类型: `str`
+- 默认值: `""`（空字符串）
+- 描述: 当用户密码未通过复杂度校验时，向用户展示的自定义提示消息。当密码不满足由 `PASSWORD_VALIDATION_REGEX_PATTERN` 定义的要求时，此消息将以错误弹窗的形式展现在用户注册、密码修改以及管理员创建用户界面。请用对用户友好的文字来解释您特定的密码要求。
+- 示例: `密码必须至少为 12 位，且包含大小写字母、数字及特殊字符。`
+
+:::tip
+
+当配置了自定义的 `PASSWORD_VALIDATION_REGEX_PATTERN` 时，请务必设置 `PASSWORD_VALIDATION_HINT` 来以通俗语言解释密码要求。如果没有设置提示，用户在出错时只会看到一个毫无指导意义的通用“密码无效”报错。
+
+:::
+
+#### `WEBUI_SECRET_KEY` {#webui_secret_key}
+
+- 类型: `str`
+- 默认值: 自动生成（参见下方说明）
+- 描述: 用于对 JSON Web Tokens (JWT) 进行签名，以及**加密静态敏感数据**（包括 MCP 的 OAuth 凭据）的密钥。可以通过 `WEBUI_SECRET_KEY` 环境变量或已被废弃的 `WEBUI_JWT_SECRET_KEY` 历史遗留变量进行设置。
+
+:::info 密钥是如何生成的
+
+对于安全的系统安装，您**不需要**手动配置此变量 —— **所有的标准启动方案在首次启动时，都会自动生成并持久化保存一个密码学安全的随机密钥：**
+
+| 启动方式 | 是否自动生成？ | 持久化保存至 |
+|---|---|---|
+| **Docker** (`start.sh`) | ✅ 是 | 容器内的 `.webui_secret_key` 文件 |
+| **pip 安装** (`open-webui serve`) | ✅ 是 | 工作目录下的 `.webui_secret_key` 文件 |
+| **开发环境** (`open-webui dev`, 直接使用 `uvicorn`) | ❌ 否 | 无 —— 回退使用代码层硬编码的值 |
+
+代码层回退值（`t0p-s3cr3t`）**仅**出于开发便利性而存在，当 Open WebUI 通过标准 Docker 或 `open-webui serve` 方式启动时，该回退值**绝不会被使用**。上述这两种标准方式在启动前都会先检查环境变量，若未设置，则会自动生成一个安全随机密钥、将其保存到文件并注入到环境中 —— 所有的这些工作都会在应用程序启动前完成。
+
+:::
+
+:::danger 强烈推荐：配置一个显式的持久化值
+
+虽然自动生成的密钥很安全，但它与容器内或工作目录下的文件紧密绑定。**如果容器被重建（而不仅仅是重启），且密钥文件没有保存在持久卷中，系统将自动生成一个全新密钥**，这将导致：
+
+1. **所有已有的用户会话均失效**（用户会被强制登出）。
+2. **所有 OAuth 会话均失效。**
+3. **MCP 工具将报错断开**（报错：`Error decrypting tokens`），因为使用之前密钥加密的 Token 无法再使用新密钥进行解密。
+
+为了避免这种情况，请显式将 `WEBUI_SECRET_KEY` 设置为一个安全且不随容器重建而消失的持久化值：
+
+```bash
+# 生成一个安全的随机密钥
+openssl rand -hex 32
+```
+
+然后，将其作为环境变量传递到您的 Docker Compose 或部署配置中。
+
+:::
+
+:::warning
+
+**多 Worker 和多节点部署必需，同时在单 Worker 环境中强烈推荐**
+
+当使用 `UVICORN_WORKERS > 1` 或在带有负载均衡器的多节点/多工作节点集群（例如 helm/kubectl/kubernetes/k8s）中部署 Open WebUI 时，您**必须**在所有副本（Replicas）之间将此变量设置为**完全相同的值**。否则，将会引发以下严重问题：
+
+- 跨工作节点之间的会话管理失效
+- 实例之间的应用程序状态不一致
+- 架构部署中的 WebSocket 连接无法正常工作
+- 用户可能会经历断断续续的身份验证失败
+
+:::
+
+#### `ENABLE_VERSION_UPDATE_CHECK` {#enable_version_update_check}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用后，应用程序将进行自动更新检查，并在有新版本发布时通知您。
+
+:::info
+
+如果启用了 `OFFLINE_MODE`，此 `ENABLE_VERSION_UPDATE_CHECK` 标志将自动强制设置为 `false`。
+
+:::
+
+#### `OFFLINE_MODE` {#offline_mode}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 禁用 Open WebUI 的外网网络连接，以阻断版本更新检查和自动模型下载。
+
+:::info
+
+**启用此项后，以下功能将被禁用：**
+
+- 自动版本更新检查（参见 `ENABLE_VERSION_UPDATE_CHECK` 标志）
+- 从 Hugging Face 社区下载嵌入模型
+  - 如果您在激活 `OFFLINE_MODE` 之前没有预先下载嵌入模型，则任何 RAG、网页搜索和文档分析功能可能都无法正常工作
+- UI 界面中的更新通知（参见 `ENABLE_VERSION_UPDATE_CHECK` 标志）
+
+**以下功能仍将正常运行：**
+
+- 外部 LLM API 连接（OpenAI 等）
+- OAuth 身份验证服务商
+- 使用外部 API 运行网页搜索和 RAG
+
+有关 `离线模式` 的更多信息，请阅读 [离线模式指南](/tutorials/maintenance/offline-mode)。
+
+:::
+
+#### `HF_HUB_OFFLINE` {#hf_hub_offline}
+
+- 类型: `int`
+- 默认值: `0`
+- 描述: 告知 Hugging Face 我们是否希望以离线模式启动，从而不连接 Hugging Face 并阻断所有自动模型下载。
+
+:::info
+
+当此项设置为 `1` 时，模型、Sentence Transformers 以及其他可配置项的下载将**无法正常工作**。
+如果在默认安装下将此项设置为 `True`，RAG 功能也将无法正常工作。
+
+:::
+
+#### `RESET_CONFIG_ON_START` {#reset_config_on_start}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 在启动时重置 `config.json` 文件。
+
+#### `SAFE_MODE` {#safe_mode}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用安全模式，这将停用所有潜在不安全的功能，即禁用所有的 Functions 功能。
+
+#### `CORS_ALLOW_ORIGIN` {#cors_allow_origin}
+
+- 类型: `str`
+- 默认值: `*`
+- 描述: 设置跨域资源共享（CORS）的允许来源。以分号 `;` 分隔的允许来源列表。
+
+:::warning
+
+**此变量必须进行合理配置**，否则您可能会遇到 WebSocket 连接故障，并收到奇怪的 `"{}"` 响应或 `"Unexpected token 'd', "data: {"id"... is not valid JSON"` 错误。
+
+:::
+
+:::info
+
+如果您遇到了 WebSocket 问题，请检查 Open WebUI 的日志。
+如果您看到类似于以下的日志行 `engineio.base_server:_log_error_once:354 - https://yourdomain.com is not an accepted origin.`，这意味着您需要将 `CORS_ALLOW_ORIGIN` 的范围配置得更宽泛。
+
+示例:
+`CORS_ALLOW_ORIGIN: "https://yourdomain.com;http://yourdomain.com;https://yourhostname;http://youripaddress;http://localhost:3000"`
+
+将用户访问您 Open WebUI 时可能会使用的所有有效 IP 地址、域名以及主机名都添加到此变量中。
+配置完成后，控制台中便不会再出现 WebSocket 问题或相关警告。
+
+:::
+
+#### `CORS_ALLOW_CUSTOM_SCHEME` {#cors_allow_custom_scheme}
+
+- 类型: `str`
+- 默认值: `""`（空字符串）
+- 描述: 设置跨域资源共享（CORS）允许的其他自定义协议列表。允许您指定标准 `http` 和 `https` 以外的其他自定义 URL 协议作为 CORS 的有效来源。
+
+:::info
+
+这对于以下场景特别有用：
+ - 与使用自定义协议的桌面应用程序进行集成（例如：`app://`, `custom-app-scheme://`）。
+ - 可能采用非标准协议的本地开发环境或测试环境（例如，适用的 `file://` 或 `electron://`）。
+
+提供一个以分号分隔的协议名称列表，无需带有 `://`。例如：`app;file;electron;my-custom-scheme`。
+
+配置完成后，这些自定义协议将在 `CORS_ALLOW_ORIGIN` 中指定的任何来源上与 `http` 和 `https` 一起进行验证。
+
+:::
+
+#### `RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE` {#rag_embedding_model_trust_remote_code}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 决定是否允许使用在 Hugging Face 社区自带的模型结构文件中定义了自定义结构的模型。
+
+#### `RAG_RERANKING_MODEL_TRUST_REMOTE_CODE` {#rag_reranking_model_trust_remote_code}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 决定是否允许使用在 Hugging Face 社区自带的模型结构文件中定义了自定义结构的模型，来进行重排（Reranking）。
+
+#### `RAG_EMBEDDING_MODEL_AUTO_UPDATE` {#rag_embedding_model_auto_update}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 切换 Sentence-Transformer 模型的自动更新。
+
+#### `RAG_RERANKING_MODEL_AUTO_UPDATE` {#rag_reranking_model_auto_update}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 切换重排模型（Reranking Model）的自动更新。
+
+## Vector Database {#vector-database}
+
+#### `VECTOR_DB` {#vector_db}
+
+- 类型: `str`
+- 可用选项:
+  - `chroma`, `elasticsearch`, `mariadb-vector`, `milvus`, `opensearch`, `pgvector`, `qdrant`, `pinecone`, `s3vector`, `oracle23ai`, `weaviate`
+- 默认值: `chroma`
+- 描述: 指定要使用的向量数据库系统。此设置决定了由哪种向量存储系统来负责管理 Embeddings。
+
+:::danger ChromaDB (默认值) 对于多 Worker 或多副本部署不安全
+
+默认的 ChromaDB 配置使用了一个由 **SQLite** 支持的**本地 `PersistentClient`**。SQLite 不是 Fork 安全的 —— 当 Uvicorn 派生出多个工作进程（`UVICORN_WORKERS > 1`）时，每个工作节点都会继承同一 SQLite 连接的副本。来自这些派生进程的并发写入会导致系统立即崩溃（`Child process died`）或造成数据库损坏。
+
+**这也适用于多副本部署环境**（Kubernetes, Docker Swarm），即多个容器同时指向同一个 ChromaDB 数据目录。
+
+如果您需要多个 Worker 或多副本，您**必须**采取以下措施之一：
+1. **切换到客户端-服务器模式的向量数据库**，例如 [PGVector](/reference/env-configuration#pgvector_db_url)、[MariaDB Vector](/reference/env-configuration#mariadb_vector_db_url)、Milvus 或 Qdrant（推荐）。
+2. **将 ChromaDB 作为独立的 HTTP 服务器运行**，并配置 [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port)，以便 Open WebUI 使用 `HttpClient` 而非本地的 `PersistentClient`。
+
+详见 [扩容与高可用指南](/troubleshooting/multi-replica)。
+
+:::
+
+:::note
+
+PostgreSQL 依赖项
+要使用 `pgvector`，请确保您已经安装了 PostgreSQL 相关的依赖：
+
+```bash
+pip install open-webui[all]
+```
+
+:::
+
+:::info
+
+Open WebUI 官方团队将仅持续维护 PGVector 和 ChromaDB。
+其余的向量数据库存储均由社区添加，并由社区进行维护。
+
+:::
+
+### ChromaDB {#chromadb}
+
+:::warning 本地模式 vs. HTTP 模式
+
+在默认情况下（当**没有**设置 `CHROMA_HTTP_HOST` 时），ChromaDB 将作为本地的 `PersistentClient` 运行，并使用 SQLite 存储。此模式**仅对单 Worker、单实例部署是安全的**（`UVICORN_WORKERS=1`，且仅有一个 Replica）。
+
+对于多 Worker 或多副本架构，您**必须**配置 `CHROMA_HTTP_HOST` 和 `CHROMA_HTTP_PORT` 以指向独立的 ChromaDB 服务器，或者切换到其他向量数据库。参见上面的 [VECTOR_DB](#vector_db) 警告。
+
+:::
+
+#### `CHROMA_TENANT` {#chroma_tenant}
+
+- 类型: `str`
+- 默认值: `chromadb.DEFAULT_TENANT` 的值（`chromadb` 模块中的一个常量）
+- 描述: 设置用于 RAG 嵌入的 ChromaDB 租户（Tenant）。
+
+#### `CHROMA_DATABASE` {#chroma_database}
+
+- 类型: `str`
+- 默认值: `chromadb.DEFAULT_DATABASE` 的值（`chromadb` 模块中的一个常量）
+- 描述: 设置用于 RAG 嵌入的 ChromaDB 数据库名称。
+
+#### `CHROMA_HTTP_HOST` {#chroma_http_host}
+
+- 类型: `str`
+- 描述: 指定远程 ChromaDB 服务器的主机名。未设置时则使用本地的 ChromaDB 实例。**对于多 Worker 或多副本部署，必须设置此变量** —— 它会将 ChromaDB 从本地基于 SQLite 的 `PersistentClient` 切换为 Fork 安全的 `HttpClient`。
+
+#### `CHROMA_HTTP_PORT` {#chroma_http_port}
+
+- 类型: `int`
+- 默认值: `8000`
+- 描述: 指定远程 ChromaDB 服务器的端口。
+
+#### `CHROMA_HTTP_HEADERS` {#chroma_http_headers}
+
+- 类型: `str`
+- 描述: 在发往 ChromaDB 的每个请求中包含的以逗号分隔的 HTTP 头部列表。
+- 示例: `Authorization=Bearer heuhagfuahefj,User-Agent=OpenWebUI`。
+
+#### `CHROMA_HTTP_SSL` {#chroma_http_ssl}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 控制与 ChromaDB 服务器的连接是否采用 SSL 加密。
+
+#### `CHROMA_CLIENT_AUTH_PROVIDER` {#chroma_client_auth_provider}
+
+- 类型: `str`
+- 描述: 指定远程 ChromaDB 服务器的身份验证服务商。
+- 示例: `chromadb.auth.basic_authn.BasicAuthClientProvider`
+
+#### `CHROMA_CLIENT_AUTH_CREDENTIALS` {#chroma_client_auth_credentials}
+
+- 类型: `str`
+- 描述: 指定远程 ChromaDB 服务器的身份验证凭据。
+- 示例: `username:password`
+
+### Elasticsearch {#elasticsearch}
+
+#### `ELASTICSEARCH_API_KEY` {#elasticsearch_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Elasticsearch API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_CA_CERTS` {#elasticsearch_ca_certs}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Elasticsearch 的 CA 证书路径。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_CLOUD_ID` {#elasticsearch_cloud_id}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Elasticsearch Cloud ID。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_INDEX_PREFIX` {#elasticsearch_index_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui_collections`
+- 描述: 指定 Elasticsearch 索引前缀。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_PASSWORD` {#elasticsearch_password}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Elasticsearch 的访问密码。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_URL` {#elasticsearch_url}
+
+- 类型: `str`
+- 默认值: `https://localhost:9200`
+- 描述: 指定 Elasticsearch 实例的 URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ELASTICSEARCH_USERNAME` {#elasticsearch_username}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 Elasticsearch 的用户名。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### Milvus {#milvus}
+
+:::warning
+
+Milvus 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Milvus，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `MILVUS_URI`（必需） {#milvus_uri}
+
+- 类型: `str`
+- 默认值: `${DATA_DIR}/vector_db/milvus.db`
+- 示例（远程连接）: `http://your-server-ip:19530`
+- 描述: 指定用于连接 Milvus 向量数据库的 URI。根据不同的部署配置，此项可以指向本地文件或远程 Milvus 服务器。
+
+#### `MILVUS_DB` {#milvus_db}
+
+- 类型: `str`
+- 默认值: `default`
+- 示例: `default`
+- 描述: 指定连接到 Milvus 实例中的哪个数据库。
+
+#### `MILVUS_TOKEN`（带身份验证的远程连接必需） {#milvus_token}
+
+- 类型: `str`
+- 默认值: `None`
+- 示例: `root:password`（格式: `username:password`）
+- 描述: 指定 Milvus 的可选连接 Token。当连接到启用了身份验证的远程 Milvus 服务器时为必需。格式为 `username:password`。
+
+#### `MILVUS_INDEX_TYPE` {#milvus_index_type}
+
+- 类型: `str`
+- 默认值: `HNSW`
+- 可用选项: `AUTOINDEX`, `FLAT`, `IVF_FLAT`, `HNSW`, `DISKANN`
+- 描述: 指定在 Milvus 中创建新 Collection 时使用的索引类型。对于 Milvus 单机版，通常推荐使用 `AUTOINDEX`。`HNSW` 可以提供更好的性能，但它需要 Milvus 集群架构，并不适用于单机部署。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MILVUS_METRIC_TYPE` {#milvus_metric_type}
+
+- 类型: `str`
+- 默认值: `COSINE`
+- 可用选项: `COSINE`, `IP`, `L2`
+- 描述: 指定 Milvus 中进行向量相似度检索时的度量类型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MILVUS_HNSW_M` {#milvus_hnsw_m}
+
+- 类型: `int`
+- 默认值: `16`
+- 描述: 指定 Milvus 中 HNSW 索引类型对应的 `M` 参数。该值影响构建索引时为每个新元素创建的双向链接数量。仅在 `MILVUS_INDEX_TYPE` 为 `HNSW` 时有效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MILVUS_HNSW_EFCONSTRUCTION` {#milvus_hnsw_efconstruction}
+
+- 类型: `int`
+- 默认值: `100`
+- 描述: 指定 Milvus 中 HNSW 索引类型对应的 `efConstruction` 参数。该值影响构建索引期间用于最近邻搜索的动态列表大小。仅在 `MILVUS_INDEX_TYPE` 为 `HNSW` 时有效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MILVUS_IVF_FLAT_NLIST` {#milvus_ivf_flat_nlist}
+
+- 类型: `int`
+- 默认值: `128`
+- 描述: 指定 Milvus 中 IVF_FLAT 索引类型对应的 `nlist` 参数。这代表聚类单元的数量。仅在 `MILVUS_INDEX_TYPE` 为 `IVF_FLAT` 时有效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MILVUS_DISKANN_MAX_DEGREE` {#milvus_diskann_max_degree}
+
+- 类型: `int`
+- 默认值: `56`
+- 描述: 当 Milvus 处于 DISKANN 索引模式时，设置最大度数。通常建议保持默认。
+
+#### `MILVUS_DISKANN_SEARCH_LIST_SIZE` {#milvus_diskann_search_list_size}
+
+- 类型: `int`
+- 默认值: `100`
+- 描述: 设置 Milvus DISKANN 的检索列表大小。通常建议保持默认。
+
+#### `ENABLE_MILVUS_MULTITENANCY_MODE` {#enable_milvus_multitenancy_mode}
+
+- 类型: `bool`
+- 默认值: `false`
+- 描述: 启用用于 Milvus 集合管理的“多租户模式”，这会通过合并相似的向量数据结构，来显著降低内存（RAM）使用率和计算开销。控制 Milvus 是否使用多租户集合架构。启用时，所有向量数据都会被合并存储在 5 个共享的 Collection 中（memories, knowledge, files, web_search, hash_based），而不再是为每个资源都创建独立的 Collection。数据的隔离将通过 `resource_id` 字段而非 Collection 级别的物理分割来实现。
+
+:::info
+
+**多租户模式的好处：**
+- 极其显著地降低内存（RAM）消耗（由潜在的数百个 Collection 缩减至仅 5 个）
+- 减少由于集合管理所带来的额外计算开销
+- 缩短冷启动时长
+- 减轻索引维护成本
+
+**技术实现方案：**
+
+- 所有用户记忆存入 `{prefix}_memories`
+- 所有知识库数据存入 `{prefix}_knowledge`
+- 所有上传的文件存入 `{prefix}_files`
+- 网页搜索结果存入 `{prefix}_web_search`
+- 基于哈希计算的集合存入 `{prefix}_hash_based`
+- 每条记录都会包含一个与原始集合名称相匹配的 `resource_id` 字段
+- 查询时会自动根据 `resource_id` 过滤，以维持数据的逻辑隔离
+
+:::
+
+| 集合变量 | 默认名称（后缀） | 代码中的路由与分发逻辑 | 目的与用途 |
+| :--- | :--- | :--- | :--- |
+| `HASH_BASED_COLLECTION` | `_hash_based` | 集合名称是一个 **63 位的十六进制字符串**（SHA256 哈希值）。 | 缓存通过 `#` 功能直接抓取的网页 URL 文本。 |
+| `MEMORY_COLLECTION` | `_memories` | 集合名称以 **`user-memory-`** 开头。 | 在实验性的记忆系统中存储特定用户的长期记忆。 |
+| `FILE_COLLECTION` | `_files` | 集合名称以 **`file-`** 开头。 | 存储上传的各类文档（PDF, DOCX 等）。 |
+| `WEB_SEARCH_COLLECTION`| `_web_search` | 集合名称以 **`web-search-`** 开头。 | 存储来自搜索引擎查询的临时过渡结果。 |
+| `KNOWLEDGE_COLLECTION` | `_knowledge` | **其他所有情况**（默认退路）。 | 存储明确创建的知识库（Knowledge Bases）。 |
+
+:::info
+
+**从历史单 Collection 模式迁移到多租户模式**
+
+**当您在已经含有数据的 Milvus 数据库中直接开启多租户模式时，会发生什么：**
+- 现有的老 Collections（格式为 `open_webui_{collection_name}`）仍会保留在 Milvus 中，但 Open WebUI **将无法再读取到它们**
+- 新产生的数据将被写入这 5 个共享的多租户 Collection 中
+- 系统中原有的知识库将呈现为“空”，直到它们被重新索引
+- 已上传的文件和历史记忆并不会自动迁移到新的多租户 Schema 中，因此会显示为“丢失”
+
+**从普通 Milvus 平滑迁移至多租户 Milvus 的路径：**
+- 在开启多租户模式之前，请尽可能先从 UI 导出所有关键的知识库内容。
+- 设置 `ENABLE_MILVUS_MULTITENANCY_MODE=true` 并重启 Open WebUI。
+- 导航至 `系统设置 > 文档 > 点击“重新索引知识库”`。
+
+**这会且仅会将原知识库中的向量数据重建写入到新的多租户 Collection 中**
+**已上传的文件、用户对话记忆和网页搜索历史并不会通过此操作自动迁移**
+
+**校验知识库是否可正常访问和使用**
+- 如果文件检索至关重要，请重新上传文件（原文件元数据虽然保留，但向量数据由于没有被迁移需要重算）
+- 用户聊天记忆将需要通过开启新的对话来重新生成
+
+**清理历史遗留的老 Collections：**
+在成功完成向多租户 Milvus 的迁移后，原先残留的老 Collections 仍会平白消耗资源。您需要手动删除它们：
+- 使用原生的 Milvus 客户端（pymilvus 或 Attu UI）连接数据库
+- 手动 Drop 掉所有老旧的 Collections
+
+**当前的 UI 限制：**
+- 尚未提供一键式“迁移并清理”的按钮功能
+- 从 UI 界面执行的向量数据库重置操作（系统设置 > 文档 > 重置向量存储/知识库）将只影响当前活跃模式下的 Collections
+- 历史遗留的老旧 Collections 需要通过 Milvus 数据库客户端工具进行手动清理
+
+:::
+
+:::warning
+
+**核心注意事项**
+
+**在现有老系统上启用多租户模式前，请知悉：**
+- 数据丢失风险：文件向量和用户记忆向量不会被自动迁移。仅有知识库内容能通过“重新索引”实现向新库的自动迁移。
+- 对 Collection 命名规范的强依赖：多租户功能极其依赖 Open WebUI 内部对集合名称的命名约定（`user-memory-`, `file-`, `web-search-` 等前缀规则）。**如果 Open WebUI 在未来的升级中更改了这些名称生成规范，多租户路由将会失效，可能导致严重的数据损坏、数据不一致或在不同的资源之间检索到错误的数据。**
+- 不支持自动回滚：在多租户模式下写入新数据后，如果再次关闭此功能，系统将无法再读取共享 Collections 中已写入的数据。必须要进行手动导出和重新导入。
+
+对于全新安装的 Open WebUI，不存在任何迁移风险。
+
+**对于存在宝贵历史数据的现有老实例：**
+- 如果您不想经历复杂的迁移工作并承担潜在的数据丢失风险，请不要迁移至多租户模式。
+- 请理解，旧文件和记忆必须经历重新上传或重新生成。
+- 强烈建议在开发或备份环境中先对迁移工作流进行充分验证！
+- 请评估您系统对内存（RAM）节省的急迫度，是否值得您付出这些迁移的精力。
+
+**如要执行彻底重置并直接开启多租户模式：**
+- 请先在外部备份所有关键的知识库内容。
+- 导航至 `系统设置 > 文档`
+- 点击 `重置向量存储/知识库`（这会删除当前模式下的 Collections 和保存的知识库元数据）
+- 设置 `ENABLE_MILVUS_MULTITENANCY_MODE=true`
+- 重启 Open WebUI
+- 从零开始重新上传和创建您的知识库
+
+:::
+
+:::warning
+
+多租户路由的分发，极其依赖 Open WebUI 当前版本的 Collection 命名规范。
+
+如果 Open WebUI 升级时修改了其生成集合名称的规则（例如：修改了 "user-memory-" 前缀、"file-" 前缀、网页检索哈希格式等），此映射分发将立即失效并导致数据被错误地写入。
+这可能会在数据库内部造成极其严重的数据污染、数据不一致以及错误的关联！
+
+如果您一定要使用多租户模式，在未来的每次版本大升级前，您都必须仔细检查其 Collection 命名规则是否发生改变，并高度谨慎地执行升级操作（务必提前做好快照和完整备份以备随时回滚）！
+
+:::
+
+#### `MILVUS_COLLECTION_PREFIX` {#milvus_collection_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui`
+- 描述: 设置 Milvus 集合名称的前缀。在多租户模式下，Collections 会命名为 `{prefix}_memories`、`{prefix}_knowledge` 等。在老单集合模式下，命名为 `{prefix}_{collection_name}`。修改此值会在 Milvus 中创建一个全新的命名空间——包含老前缀的 Collections 将不再能被 Open WebUI 读取到，但它们仍会残留并占用 Milvus 资源。请将此变量用于在共享的同一个 Milvus 数据库上实现真正的多实例物理隔离，而不是将其用于在单实例的不同模式间进行数据迁移。Milvus 仅支持下划线，使用连字符/中划线会报错。
+
+### MariaDB Vector {#mariadb-vector}
+
+:::warning
+
+MariaDB Vector 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 MariaDB Vector，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+:::note
+
+MariaDB 依赖项
+
+Python 的 `mariadb` 连接驱动**在默认情况下并未内置** —— 它已从捆绑依赖中移除。要使用 `mariadb-vector`，您必须手动进行安装：
+
+```bash
+pip install open-webui[mariadb]
+```
+
+官方 Docker 镜像中内置了编译该驱动连接器所需的系统级 C 语言库（`libmariadb-dev`），因此 `pip install open-webui[mariadb]` 在容器内部可以直接成功运行而无需安装其他系统包。对于非 Docker 的纯系统部署，在安装 Python 驱动前，您必须先在系统层面安装 MariaDB C 语言连接库（在 Debian/Ubuntu 上为 `libmariadb-dev`）。
+
+:::
+
+:::info
+
+MariaDB Vector 强制要求必须使用**官方的 MariaDB 连接驱动**（`mariadb+mariadbconnector://...`）作为连接 Schema。这是强制性的，因为只有官方驱动才能为 `VECTOR(n)` 类型的 Float32 Payload 提供正确的 `qmark` 参数样式（paramstyle）和正确的二进制绑定。其他兼容 MySQL 的连接驱动均无法正常工作。
+
+您的 MariaDB 服务器版本必须原生支持 `VECTOR` 和 `VECTOR INDEX` 特性（MariaDB 11.7+）。
+
+:::

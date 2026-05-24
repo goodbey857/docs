@@ -1,0 +1,803 @@
+#### `RAG_TEXT_SPLITTER`
+
+- Type: `str`
+- Options:
+  - `character`
+  - `token`
+- Default: `character`
+- Description: Sets the text splitter for RAG models. Use `character` for RecursiveCharacterTextSplitter or `token` for TokenTextSplitter (Tiktoken-based).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables markdown header text splitting as a preprocessing step before character or token splitting. When enabled, documents are first split by markdown headers (h1-h6), then the resulting chunks are further processed by the configured text splitter (`RAG_TEXT_SPLITTER`). This helps preserve document structure and context across chunks.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+**Migration from `markdown_header` TEXT_SPLITTER**
+
+The `markdown_header` option has been removed from `RAG_TEXT_SPLITTER`. Markdown header splitting is now a preprocessing step controlled by `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER`. If you were using `RAG_TEXT_SPLITTER=markdown_header`, switch to `character` or `token` and ensure `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` is enabled (it is enabled by default).
+
+:::
+
+#### `TIKTOKEN_CACHE_DIR`
+
+- Type: `str`
+- Default: `{CACHE_DIR}/tiktoken`
+- Description: Sets the directory for TikToken cache.
+
+#### `TIKTOKEN_ENCODING_NAME`
+
+- Type: `str`
+- Default: `cl100k_base`
+- Description: Sets the encoding name for TikToken.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PDF_EXTRACT_IMAGES`
+
+- Type: `bool`
+- Default: `False`
+- Description: Extracts images from PDFs using OCR when loading documents.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `PDF_LOADER_MODE`
+
+- Type: `str`
+- Options:
+  - `page` - Creates one document per page (default).
+  - `single` - Combines all pages into one document for better chunking across page boundaries.
+- Default: `page`
+- Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (PyPDFLoader). Page mode creates one document per page, while single mode combines all pages into one document, which can improve chunking quality when content spans across page boundaries. This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU, or Mistral OCR, as those engines have their own document handling logic.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_FILE_MAX_SIZE`
+
+- Type: `int`
+- Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_FILE_MAX_COUNT`
+
+- Type: `int`
+- Description: Sets the maximum number of files that can be uploaded at once for document ingestion.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_ALLOWED_FILE_EXTENSIONS`
+
+- Type: `list` of `str`
+- Default: `[]` (which means all supported file types are allowed)
+- Description: Specifies which file extensions are permitted for upload.
+
+```json
+["pdf,docx,txt"]
+```
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When configuring `RAG_FILE_MAX_SIZE` and `RAG_FILE_MAX_COUNT`, ensure that the values are reasonable to prevent excessive file uploads and potential performance issues.
+
+:::
+
+### Embedding Engine Configuration
+
+#### General Embedding Settings
+
+#### `RAG_EMBEDDING_BATCH_SIZE`
+
+- Type: `int`
+- Default: `1`
+- Description: Controls how many text chunks are embedded in a single API request when using external embedding providers (Ollama, OpenAI, or Azure OpenAI). Higher values (20-100+; max 16000 (not recommended)) may process documents faster by sending less, but larger API requests. Some external APIs do not support batching or sending more than 1 chunk per request. In such casey you must leave this at `1`. Default is 1 (safest option if the API does not support batching / more than 1 chunk per request). This setting only applies to external embedding engines, not the default SentenceTransformers engine. 
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+Check if your API and embedding model supports batched processing.
+Only increase this variable's value if it does - otherwise you might run into unexpected issues.
+
+:::
+
+#### `ENABLE_ASYNC_EMBEDDING`
+
+- Type: `bool`
+- Default: `true`
+- Description: Runs embedding tasks asynchronously (parallelized) for maximum performance. Only works for Ollama, OpenAI and Azure OpenAI, does not affect sentence transformer setups.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::tip
+
+It may be needed to increase the value of `THREAD_POOL_SIZE` if many other users are simultaneously using your Open WebUI instance while having async embeddings turned on to prevent
+
+:::warning
+
+Enabling this will potentially send thousands of requests per minute.
+If you are embedding locally, ensure that you can handle this amount of requests, otherwise turn this off to return to sequential embedding (slower but will always work).
+If you are embedding externally via API, ensure your rate limits are high enough to handle parallel embedding.
+(Usually, OpenAI can handle thousands of embedding requests per minute, even on the lowest API tier).
+
+:::
+
+#### `RAG_EMBEDDING_CONCURRENT_REQUESTS`
+
+- Type: `int`
+- Default: `0`
+- Description: Limits the number of concurrent embedding API requests when async embedding is enabled. Uses an asyncio semaphore to throttle parallel requests. Set to `0` for unlimited concurrency (default behavior), or set to a positive integer to cap simultaneous requests. Useful for respecting rate limits on external embedding APIs or reducing load on local embedding servers.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::tip
+
+If you are hitting rate limits from your embedding provider (e.g., 429 errors), set this to a value that keeps you within your API tier's rate limit (e.g., `5` or `10`). This is especially helpful when uploading large documents that generate many embedding batches.
+
+:::
+
+#### `RAG_EMBEDDING_TIMEOUT`
+
+- Type: `int` (seconds)
+- Default: `None` (no timeout)
+- Description: Sets an optional timeout in seconds for embedding operations during document upload. When set, embedding requests that exceed this duration will be aborted with a timeout error. When unset (default), embedding operations run without a time limit. This setting is primarily relevant for deployments using the default **SentenceTransformers** embedding engine, where embeddings run locally and can take longer on slower hardware. External embedding engines (Ollama, OpenAI, Azure OpenAI) have their own timeout mechanisms and are generally not affected by this setting.
+
+:::info
+
+This variable was introduced alongside a fix for **uvicorn worker death during document uploads**. Previously, local embedding operations could block the worker thread long enough to trigger uvicorn's health check timeout (default: 5 seconds), causing the worker process to be killed. The underlying fix uses `run_coroutine_threadsafe` to keep the main event loop responsive to health checks regardless of this timeout setting. The timeout is purely a safety net for aborting abnormally long embedding operations — it does not affect worker health check behavior.
+
+:::
+
+#### `RAG_EMBEDDING_CONTENT_PREFIX`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the prefix string prepended to document content before generating embeddings. Some embedding models (e.g., nomic-embed-text) require task-specific prefixes to differentiate between content being stored vs. queries being searched. For nomic-embed-text, set this to `search_document: `. Only needed if your embedding model's documentation specifies a content/document prefix.
+
+#### `RAG_EMBEDDING_QUERY_PREFIX`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the prefix string prepended to user queries before generating embeddings for retrieval. This is the counterpart to `RAG_EMBEDDING_CONTENT_PREFIX`. For nomic-embed-text, set this to `search_query: `. Only needed if your embedding model's documentation specifies a query prefix.
+
+#### `RAG_EMBEDDING_PREFIX_FIELD_NAME`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the JSON field name used to pass the prefix to the embedding API request body. When set along with a prefix value, the prefix is sent as a separate field in the API request rather than being prepended to the text. Required for embedding APIs that accept the prefix as a dedicated parameter instead of inline text.
+
+#### OpenAI Embeddings
+
+#### `RAG_OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `${OPENAI_API_BASE_URL}`
+- Description: Sets the OpenAI base API URL to use for RAG embeddings.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `${OPENAI_API_KEY}`
+- Description: Sets the OpenAI API key to use for RAG embeddings.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_EMBEDDING_OPENAI_BATCH_SIZE`
+
+- Type: `int`
+- Default: `1`
+- Description: Sets the batch size for OpenAI embeddings.
+
+#### Azure OpenAI Embeddings
+
+#### `RAG_AZURE_OPENAI_BASE_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the base URL for Azure OpenAI Services when using Azure OpenAI for RAG embeddings. Should be in the format `https://{your-resource-name}.openai.azure.com`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_AZURE_OPENAI_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for Azure OpenAI Services when using Azure OpenAI for RAG embeddings.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_AZURE_OPENAI_API_VERSION`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API version for Azure OpenAI Services when using Azure OpenAI for RAG embeddings. Common values include `2023-05-15`, `2023-12-01-preview`, or `2024-02-01`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### Ollama Embeddings
+
+#### `RAG_OLLAMA_BASE_URL`
+
+- Type: `str`
+- Description: Sets the base URL for Ollama API used in RAG models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_OLLAMA_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Ollama API used in RAG models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Reranking
+
+#### `RAG_RERANKING_ENGINE`
+
+- Type: `str`
+- Options: `external`, or empty for local Sentence-Transformer CrossEncoder
+- Default: Empty string (local reranking)
+- Description: Specifies the reranking engine to use. Set to `external` to use an external reranker API (requires `RAG_EXTERNAL_RERANKER_URL`). Leave empty to use a local Sentence-Transformer CrossEncoder model.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_RERANKING_MODEL`
+
+- Type: `str`
+- Description: Sets a model for reranking results. Locally, a Sentence-Transformer model is used.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_RERANKING_BATCH_SIZE`
+
+- Type: `int`
+- Default: `32`
+- Description: Controls how many query–document pairs are scored in a single batch during local reranking. Higher values use more memory but can be faster on GPUs with sufficient VRAM. This applies to the local ColBERT/CrossEncoder reranking model's `predict()` call.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SENTENCE_TRANSFORMERS_CROSS_ENCODER_SIGMOID_ACTIVATION_FUNCTION`
+
+- Type: `bool`
+- Default: `True`
+- Description: When enabled (default), applies sigmoid normalization to local CrossEncoder reranking scores to ensure they fall within the 0-1 range. This allows the relevance threshold setting to work correctly with models like MS MARCO that output raw logits.
+
+#### `RAG_EXTERNAL_RERANKER_TIMEOUT`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the timeout in seconds for external reranker API requests during RAG document retrieval. Leave empty to use default timeout behavior.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_EXTERNAL_RERANKER_URL`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the **full URL** for the external reranking API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+You **MUST** provide the full URL, including the endpoint path (e.g., `https://api.yourprovider.com/v1/rerank`). The system does **not** automatically append `/v1/rerank` or any other path to the base URL you provide.
+
+:::
+
+#### `RAG_EXTERNAL_RERANKER_API_KEY`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the API key for the external reranking API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Query Generation
+
+#### `ENABLE_RETRIEVAL_QUERY_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables retrieval query generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_QUERIES_CACHE`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables request-scoped caching of LLM-generated search queries. When enabled, queries generated for web search are **cached** and automatically **reused** for file/knowledge base retrieval within the same request. This **eliminates duplicate LLM calls** when both web search and RAG are active, **reducing token usage and latency** while maintaining search quality. It is highly recommended to enable this especially in larger setups.
+
+#### `QUERY_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Default: The value of `DEFAULT_QUERY_GENERATION_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_QUERY_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Analyze the chat history to determine the necessity of generating search queries, in the given language. By default, **prioritize generating 1-3 broad and relevant search queries** unless it is absolutely certain that no additional information is required. The aim is to retrieve comprehensive, updated, and valuable information even with minimal uncertainty. If no search is unequivocally needed, return an empty list.
+
+### Guidelines:
+- Respond **EXCLUSIVELY** with a JSON object. Any form of extra commentary, explanation, or additional text is strictly prohibited.
+- When generating search queries, respond in the format: { "queries": ["query1", "query2"] }, ensuring each query is distinct, concise, and relevant to the topic.
+- If and only if it is entirely certain that no useful results can be retrieved by a search, return: { "queries": [] }.
+- Err on the side of suggesting search queries if there is **any chance** they might provide useful or updated information.
+- Be concise and focused on composing high-quality search queries, avoiding unnecessary elaboration, commentary, or assumptions.
+- Today's date is: {{CURRENT_DATE}}.
+- Always prioritize providing actionable and broad queries that maximize informational coverage.
+
+### Output:
+Strictly return in JSON format:
+{
+  "queries": ["query1", "query2"]
+}
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+- Description: Sets the prompt template for query generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Document Intelligence (Azure)
+
+#### `DOCUMENT_INTELLIGENCE_ENDPOINT`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the endpoint for document intelligence.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DOCUMENT_INTELLIGENCE_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the key for document intelligence.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DOCUMENT_INTELLIGENCE_MODEL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the model for document intelligence.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Advanced Settings
+
+#### `BYPASS_EMBEDDING_AND_RETRIEVAL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Bypasses the embedding and retrieval process.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_FULL_CONTEXT`
+
+- Type: `bool`
+- Default: `False`
+- Description: Specifies whether to use the full context for RAG.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `RAG_SYSTEM_CONTEXT`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, injects RAG context into the **system message** instead of the user message. This is highly recommended for optimizing performance when using models that support **KV prefix caching** or **Prompt Caching**. This includes local engines (like Ollama, llama.cpp, or vLLM) and cloud providers / Model-as-a-Service providers (like OpenAI and Vertex AI). By placing the context in the system message, it remains at a stable position at the start of the conversation, allowing the cache to persist across multiple turns. When disabled (default), context is injected into the user message, which shifts position each turn and invalidates the cache.
+
+#### `ENABLE_RAG_LOCAL_WEB_FETCH`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether RAG web fetch operations can access URLs that resolve to private/local network IP addresses.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+When disabled (default), Open WebUI blocks web fetch requests to URLs that resolve to private IP addresses, including:
+
+- IPv4 private ranges (`10.x.x.x`, `172.16.x.x`-`172.31.x.x`, `192.168.x.x`, `127.x.x.x`)
+- IPv6 private ranges
+
+This is a **Server-Side Request Forgery (SSRF) protection**. Without this safeguard, a malicious user could provide URLs that appear external but resolve to internal addresses, potentially exposing internal services, cloud metadata endpoints, or other sensitive resources.
+
+:::warning
+
+Only enable this setting if you need to fetch content from internal network resources (e.g., an internal wiki or intranet) **and** you trust all users with access to your Open WebUI instance. Enabling this in a multi-tenant or public-facing deployment introduces significant security risk.
+
+:::
+
+### Google Drive
+
+#### `ENABLE_GOOGLE_DRIVE_INTEGRATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables Google Drive integration. If set to true, and `GOOGLE_DRIVE_CLIENT_ID` & `GOOGLE_DRIVE_API_KEY` are both configured, Google Drive will appear as an upload option in the chat UI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When enabling `GOOGLE_DRIVE_INTEGRATION`, ensure that you have configured `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_API_KEY` correctly, and have reviewed Google's terms of service and usage guidelines.
+
+:::
+
+#### `GOOGLE_DRIVE_CLIENT_ID`
+
+- Type: `str`
+- Description: Sets the client ID for Google Drive (client must be configured with Drive API and Picker API enabled).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `GOOGLE_DRIVE_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Google Drive integration.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### OneDrive
+
+:::info
+
+For a step-by-step setup guide, check out our tutorial: [Configuring OneDrive & SharePoint Integration](https://docs.openwebui.com/tutorials/integrations/onedrive-sharepoint/).
+
+:::
+
+#### `ENABLE_ONEDRIVE_INTEGRATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables the Microsoft OneDrive integration feature globally.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+Configuring OneDrive integration is a multi-step process that requires creating and correctly configuring an Azure App Registration.
+The authentication flow also depends on a browser pop-up window. Please ensure that your browser's pop-up blocker is disabled for your Open WebUI domain to allow the authentication and file selection window to appear.
+
+:::
+
+#### `ENABLE_ONEDRIVE_PERSONAL`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the "Personal OneDrive" option appears in the attachment menu. The option is only shown when `ONEDRIVE_CLIENT_ID_PERSONAL` (or the legacy `ONEDRIVE_CLIENT_ID`) is configured — without a client ID, the option stays hidden even if this variable is `True`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_ONEDRIVE_BUSINESS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether the "Work/School OneDrive" option appears in the attachment menu. The option is only shown when `ONEDRIVE_CLIENT_ID_BUSINESS` (or the legacy `ONEDRIVE_CLIENT_ID`) is configured — without a client ID, the option stays hidden even if this variable is `True`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ONEDRIVE_CLIENT_ID`
+
+- Type: `str`
+- Default: `None`
+- Description: Generic environment variable for the OneDrive Client ID. You should rather use the specific `ONEDRIVE_CLIENT_ID_PERSONAL` or `ONEDRIVE_CLIENT_ID_BUSINESS` variables. This exists as a legacy option for backwards compatibility.
+
+#### `ONEDRIVE_CLIENT_ID_PERSONAL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Application (client) ID for the **Personal OneDrive** integration. This requires a separate Azure App Registration configured to support personal Microsoft accounts. **Do not put the business OneDrive client ID here!**
+
+#### `ONEDRIVE_CLIENT_ID_BUSINESS`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Application (client) ID for the **Work/School (Business) OneDrive** integration. This requires a separate Azure App Registration configured to support personal Microsoft accounts. **Do not put the personal OneDrive client ID here!**
+
+:::info
+
+This Client ID (also known as Application ID) is obtained from an Azure App Registration within your Microsoft Entra ID (formerly Azure AD) tenant.
+When configuring the App Registration in Azure, the Redirect URI must be set to the URL of your Open WebUI instance and configured as a **Single-page application (SPA)** type for the authentication to succeed.
+
+:::
+
+#### `ONEDRIVE_SHAREPOINT_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the root SharePoint site URL for the work/school integration, e.g., `https://companyname.sharepoint.com`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This variable is essential for the work/school integration. It should point to the root SharePoint site associated with your tenant, enabling access to SharePoint document libraries.
+
+:::
+
+#### `ONEDRIVE_SHAREPOINT_TENANT_ID`
+
+-   Type: `str`
+-   Default: `None`
+-   Description: Specifies the Directory (tenant) ID for the work/school integration. This is obtained from your business-focused Azure App Registration.
+-   Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This Tenant ID (also known as Directory ID) is required for the work/school integration. You can find this value on the main overview page of your Azure App Registration in the Microsoft Entra ID portal.
+
+:::
+
+## Web Search
+
+#### `ENABLE_WEB_SEARCH`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enable web search toggle.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_SEARCH_QUERY_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Only applies to Default Function Calling mode, which is legacy and no longer supported. If True: an LLM generates optimized, distilled search queries from the conversation context. If False: the user's last message is used verbatim as the web search query. Native Mode (the supported mode) uses the model's own `search_web` tool call and does not consult this setting.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_SEARCH_TRUST_ENV`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables proxy set by `http_proxy` and `https_proxy` during web search content fetching.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_FETCH_FILTER_LIST`
+
+- Type: `string` (comma-separated list)
+- Default: `""` (empty, but default blocklist is always applied)
+- Description: Configures additional URL filtering rules for web fetch operations to prevent Server-Side Request Forgery (SSRF) attacks. The system includes a default blocklist that protects against access to cloud metadata endpoints (AWS, Google Cloud, Azure, Alibaba Cloud). Entries without a ! prefix are treated as an allow list (only these domains are permitted), while entries with a ! prefix are added to the block list (these domains are always denied). The default blocklist includes !169.254.169.254, !fd00:ec2::254, !metadata.google.internal, !metadata.azure.com, and !100.100.100.200. Custom entries are merged with the default blocklist.
+
+:::info
+Example:
+
+Block additional domains: WEB_FETCH_FILTER_LIST="!internal.company.com,!192.168.1.1"
+Allow only specific domains: WEB_FETCH_FILTER_LIST="example.com,trusted-site.org"
+:::
+
+#### `WEB_SEARCH_DOMAIN_FILTER_LIST`
+
+- Type: `list` of `str`
+- Default: `[]`
+- Description: Comma-separated list of domains to filter web search results. Domains prefixed with `!` are blocked; domains without prefix create an allowlist (only those domains permitted).
+- Example: `wikipedia.org,github.com,!malicious-site.com`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_SEARCH_RESULT_COUNT`
+
+- Type: `int`
+- Default: `3`
+- Description: Maximum number of web search results to crawl. In Native/Agentic tool calling, this is also the default `search_web` result count when the model omits `count`, and the maximum cap when the model provides `count`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_SEARCH_CONCURRENT_REQUESTS`
+
+- Type: `int`
+- Default: `0`
+- Description: Limits the number of concurrent search requests to the search engine provider. Set to `0` for unlimited concurrency (default). Set to `1` for sequential execution to prevent rate limiting errors (e.g., Brave Free Tier).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_FETCH_MAX_CONTENT_LENGTH`
+
+- Type: `int`
+- Default: None (no limit)
+- Description: Maximum number of characters to return from fetched URLs. When set, content exceeding this limit is truncated. Previously hardcoded at 50,000 characters. Leave empty or unset to return full content without truncation. Useful for controlling context window usage with large web pages.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `WEB_LOADER_CONCURRENT_REQUESTS`
+
+- Type: `int`
+- Default: `10`
+- Description: Specifies the number of concurrent requests used by the web loader to fetch content from web pages returned by search results. This directly impacts how many pages can be crawled simultaneously.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+"WEB_LOADER_CONCURRENT_REQUESTS" was previously named "WEB_SEARCH_CONCURRENT_REQUESTS". The variable "WEB_SEARCH_CONCURRENT_REQUESTS" has been repurposed to control the concurrency of the search engine requests (see above). To control the web *loader* concurrency (fetching content from results), you MUST use "WEB_LOADER_CONCURRENT_REQUESTS".
+
+:::
+
+#### `WEB_SEARCH_ENGINE`
+
+- Type: `str`
+- Options:
+  - `searxng` - Uses the [SearXNG](https://github.com/searxng/searxng) search engine.
+  - `google_pse` - Uses the [Google Programmable Search Engine](https://programmablesearchengine.google.com/about/).
+  - `brave` - Uses the [Brave search engine](https://brave.com/search/api/).
+  - `brave_llm_context` - Uses Brave's [LLM Context API](https://brave.com/search/api/) endpoint (`/res/v1/llm/context`). Returns pre-extracted, relevance-scored page passages instead of short snippets, so Open WebUI skips the post-search scraping step. Same API key and rate limits as `brave`.
+  - `kagi` - Uses the [Kagi](https://www.kagi.com/) search engine.
+  - `mojeek` - Uses the [Mojeek](https://www.mojeek.com/) search engine.
+  - `bocha` - Uses the Bocha search engine.
+  - `serpstack` - Uses the [Serpstack](https://serpstack.com/) search engine.
+  - `serper` - Uses the [Serper](https://serper.dev/) search engine.
+  - `serply` - Uses the [Serply](https://serply.io/) search engine.
+  - `searchapi` - Uses the [SearchAPI](https://www.searchapi.io/) search engine.
+  - `serpapi` - Uses the [SerpApi](https://serpapi.com/) search engine.
+  - `duckduckgo` - Uses the [DuckDuckGo](https://duckduckgo.com/) search engine.
+  - `tavily` - Uses the [Tavily](https://tavily.com/) search engine.
+  - `jina` - Uses the [Jina](https://jina.ai/) search engine.
+  - `bing` - Uses the [Bing](https://www.bing.com/) search engine.
+  - `exa` - Uses the [Exa](https://exa.ai/) search engine.
+  - `perplexity` - Uses the [Perplexity API](https://www.perplexity.ai/) to access perplexity's AI models. Calls their AI models, which execute a search and also return a full response.
+  - `perplexity_search` - Uses the [Perplexity Search API](https://www.perplexity.ai/) search engine. In contrast to the `perplexity` option, this uses Perplexity's web search API for searching the web and retrieving results.
+  - `sougou` - Uses the [Sougou](https://www.sogou.com/) search engine.
+  - `ollama_cloud` - Uses the [Ollama Cloud](https://ollama.com/blog/web-search) search engine.
+  - `azure_ai_search`
+  - `yacy`
+  - `yandex` - Uses the [Yandex Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search).
+  - `youcom` - Uses the [You.com](https://you.com/) YDC Index API for web search.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `DDGS_BACKEND`
+
+- Type: `str`
+- Default: `auto`
+- Options: `auto` (Random), `bing`, `brave`, `duckduckgo`, `google`, `grokipedia`, `mojeek`, `wikipedia`, `yahoo`, `yandex`.
+- Description: Specifies the backend to be used by the DDGS engine.
+- Persistence: This environment variable is a `PersistentConfig` variable. It can be configured in the **Admin Panel > Settings > Web Search > DDGS Backend** when DDGS is selected as the search engine.
+
+#### `BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Bypasses the web search embedding and retrieval process.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `BYPASS_WEB_SEARCH_WEB_LOADER`
+
+- Type: `bool`
+- Default: `False`
+- Description: Bypasses the web loader when performing web search. When enabled, only snippets from the search engine are used, and the full page content is not fetched.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SEARXNG_QUERY_URL`
+
+- Type: `str`
+- Description: The [SearXNG search API](https://docs.searxng.org/dev/search_api.html) URL supporting JSON output. `<query>` is replaced with
+the search query. Example: `http://searxng.local/search?q=<query>`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SEARXNG_LANGUAGE`
+
+- Type: `str`
+- Default: `all`
+- Description: This variable is used in the request to searxng as the "search language" (arguement "language").
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `GOOGLE_PSE_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for the Google Programmable Search Engine (PSE) service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `GOOGLE_PSE_ENGINE_ID`
+
+- Type: `str`
+- Description: The engine ID for the Google Programmable Search Engine (PSE) service.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `BRAVE_SEARCH_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for the Brave Search API. Used by both the `brave` and `brave_llm_context` engines.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+Brave's free tier enforces a rate limit of 1 request per second. Open WebUI automatically retries requests that receive HTTP 429 rate limit errors after a 1-second delay. For free tier users, set `WEB_SEARCH_CONCURRENT_REQUESTS` to `1` to ensure sequential request processing. See the [Brave web search documentation](/features/chat-conversations/web-search/providers/brave) for more details.
+
+:::
+
+#### `BRAVE_SEARCH_CONTEXT_TOKENS`
+
+- Type: `int`
+- Default: `8192`
+- Description: Maximum total tokens to retrieve per query when `WEB_SEARCH_ENGINE=brave_llm_context`. Sent to Brave's LLM Context API as `maximum_number_of_tokens`. Valid range is `1024`–`32768`. Higher values pull richer extracted passages at the cost of API quota; lower values keep responses lean. Configurable via **Admin Panel → Settings → Web Search → Context Tokens** (only shown when the `brave_llm_context` engine is selected).
+- Persistence: This environment variable is a `PersistentConfig` variable. Stored at config key `rag.web.search.brave_search_context_tokens`.
+
+#### `KAGI_SEARCH_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Kagi Search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `MOJEEK_SEARCH_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Mojeek Search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPSTACK_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Serpstack search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPSTACK_HTTPS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Configures the use of HTTPS for Serpstack requests. Free tier requests are restricted to HTTP only.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPER_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Serper search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPLY_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Serply search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SEARCHAPI_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for SearchAPI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SEARCHAPI_ENGINE`
+
+- Type: `str`
+- Description: Sets the SearchAPI engine.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TAVILY_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Tavily search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `JINA_API_KEY`
+
+- Type: `str`
+- Description: Sets the API key for Jina.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `JINA_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://s.jina.ai/`
+- Description: Sets the Base URL for Jina Search API. Useful for specifying custom or regional endpoints (e.g., `https://eu-s-beta.jina.ai/`).
+- Persistence: This environment variable is a `PersistentConfig` variable. It can be configured in the **Admin Panel > Settings > Web Search > Jina API Base URL**.
+
+#### `BING_SEARCH_V7_ENDPOINT`
+
+- Type: `str`
+- Description: Sets the endpoint for Bing Search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `BING_SEARCH_V7_SUBSCRIPTION_KEY`
+
+- Type: `str`
+- Default: `https://api.bing.microsoft.com/v7.0/search`
+- Description: Sets the subscription key for Bing Search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `BOCHA_SEARCH_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for Bocha Search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `EXA_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for Exa search API.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPAPI_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets the API key for SerpAPI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SERPAPI_ENGINE`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the search engine to use for SerpAPI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AZURE_AI_SEARCH_API_KEY`
+
+- Type: `str`
+- Default: `None`
+- Description: API key (query key or admin key) for authenticating with Azure AI Search service. Required for using Azure AI Search as a web search provider.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+

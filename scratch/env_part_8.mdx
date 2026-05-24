@@ -1,0 +1,800 @@
+## LDAP
+
+#### `ENABLE_LDAP`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables LDAP authentication.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SERVER_LABEL`
+
+- Type: `str`
+- Description: Sets the label of the LDAP server.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SERVER_HOST`
+
+- Type: `str`
+- Default: `localhost`
+- Description: Sets the hostname of the LDAP server.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SERVER_PORT`
+
+- Type: `int`
+- Default: `389`
+- Description: Sets the port number of the LDAP server.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_ATTRIBUTE_FOR_MAIL`
+
+- Type: `str`
+- Description: Sets the attribute to use as mail for LDAP authentication.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_ATTRIBUTE_FOR_USERNAME`
+
+- Type: `str`
+- Description: Sets the attribute to use as a username for LDAP authentication.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_APP_DN`
+
+- Type: `str`
+- Description: Sets the distinguished name for the LDAP application.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_APP_PASSWORD`
+
+- Type: `str`
+- Description: Sets the password for the LDAP application.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SEARCH_BASE`
+
+- Type: `str`
+- Description: Sets the base to search for LDAP authentication.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SEARCH_FILTER`
+
+- Type: `str`
+- Default: `None`
+- Description: Sets additional filter conditions for LDAP user search. This filter is **appended** to the automatically-generated username filter. Open WebUI automatically constructs the username portion of the filter using `LDAP_ATTRIBUTE_FOR_USERNAME`, so you should **not** include user placeholders like `%(user)s` or `%s` — these are not supported. Use this for additional conditions such as group membership restrictions (e.g., `(memberOf=cn=allowed-users,ou=groups,dc=example,dc=com)`). Alternative to `LDAP_SEARCH_FILTERS`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_SEARCH_FILTERS`
+
+- Type: `str`
+- Description: Sets additional filter conditions for LDAP user search. This is an alias for `LDAP_SEARCH_FILTER`. The filter is appended to the automatically-generated username filter — do **not** include user placeholders like `%(user)s` or `%s`.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_USE_TLS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables TLS for LDAP connection.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_CA_CERT_FILE`
+
+- Type: `str`
+- Description: Sets the path to the LDAP CA certificate file.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_VALIDATE_CERT`
+
+- Type: `bool`
+- Description: Sets whether to validate the LDAP CA certificate.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_CIPHERS`
+
+- Type: `str`
+- Default: `ALL`
+- Description: Sets the ciphers to use for LDAP connection.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_LDAP_GROUP_MANAGEMENT`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables the group management feature.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_LDAP_GROUP_CREATION`
+
+- Type: `bool`
+- Default: `False`
+- Description: If a group from LDAP does not exist in Open WebUI, it will be created automatically.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `LDAP_ATTRIBUTE_FOR_GROUPS`
+
+- Type: `str`
+- Default: `memberOf`
+- Description: Specifies the LDAP attribute that contains the user's group memberships. `memberOf` is a standard attribute for this purpose in Active Directory environments.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+## SCIM
+
+#### `SCIM_ENABLED`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables SCIM 2.0 (System for Cross-domain Identity Management) support for automated user and group provisioning from identity providers like Okta, Azure AD, and Google Workspace.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SCIM_TOKEN`
+
+- Type: `str`
+- Default: `""`
+- Description: Sets the bearer token for SCIM authentication. This token must be provided by identity providers when making SCIM API requests. Generate a secure random token (e.g., using `openssl rand -base64 32`) and configure it in both Open WebUI and your identity provider.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `SCIM_AUTH_PROVIDER`
+
+- Type: `str`
+- Default: `""`
+- Description: Specifies the OAuth provider name to associate with SCIM `externalId` values (e.g., `microsoft`, `oidc`). When set, SCIM operations store and look up `externalId` under this provider key in the user's `scim` JSON field, enabling account linking between SCIM-provisioned identities and OAuth logins. A warning is logged on startup if SCIM is enabled but this variable is not set.
+
+## User Permissions
+
+### Chat Permissions
+
+#### `USER_PERMISSIONS_CHAT_CONTROLS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Acts as a master switch to enable or disable the main "Controls" button and panel in the chat interface. **If this is set to False, users will not see the Controls button, and the granular permissions below will have no effect**.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_VALVES`
+
+- Type: `bool`
+- Default: `True`
+- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Valves" section within the chat controls panel.
+
+#### `USER_PERMISSIONS_CHAT_SYSTEM_PROMPT`
+
+- Type: `bool`
+- Default: `True`
+- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the customizable "System Prompt" section within the chat controls panel, folders and the user settings.
+
+#### `USER_PERMISSIONS_CHAT_PARAMS`
+
+- Type: `bool`
+- Default: `True`
+- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Advanced Parameters" section within the chat controls panel.
+
+#### `USER_PERMISSIONS_CHAT_FILE_UPLOAD`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to upload files to chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_WEB_UPLOAD`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to attach web pages (URLs) in chats via the "Attach Webpage" option. When set to `False`, the "Attach Webpage" button is hidden for non-admin users. Also configurable per-group in **Admin Panel → Users → Groups → Permissions → Chat Permissions → Allow Web Upload**.
+
+#### `USER_PERMISSIONS_CHAT_DELETE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to delete chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_EDIT`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to edit chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_DELETE_MESSAGE`
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to delete individual messages within chats. This provides granular control over message deletion capabilities separate from full chat deletion.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_CONTINUE_RESPONSE`
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to continue AI responses. When disabled, users cannot use the "Continue Response" button, which helps prevent potential system prompt leakage through response continuation manipulation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_REGENERATE_RESPONSE`
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to regenerate AI responses. Controls access to both the standard regenerate button and the guided regeneration menu.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_RATE_RESPONSE`
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to rate AI responses using the thumbs up/down feedback system. This controls access to the response rating functionality for evaluation and feedback collection.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_STT`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to use Speech-to-Text in chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_TTS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to use Text-to-Speech in chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_CALL`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to make calls in chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_MULTIPLE_MODELS`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to use multiple models in chats.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_TEMPORARY`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user permission to create temporary chats. **Note:** Temporary chats disable backend document parsing for privacy.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables enforced temporary chats for users.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Feature Permissions
+
+#### `USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables user permission to access direct tool servers.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_WEB_SEARCH`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to use the web search feature.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_IMAGE_GENERATION`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to use the image generation feature.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_CODE_INTERPRETER`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to use code interpreter feature.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_MEMORIES`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to use the [memory feature](/features/chat-conversations/memory).
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_AUTOMATIONS`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables Automations access for non-admin users. When enabled, users can access `/automations` and manage their own scheduled automations.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This setting maps to **Features > Automations** in RBAC permissions.
+
+- Non-admin users need this permission to access and use Automations.
+- Admin users are exempt from this specific permission check.
+
+See [Permissions](/features/authentication-access/rbac/permissions#4-features-permissions) for role/permission behavior.
+
+:::
+
+#### `USER_PERMISSIONS_FEATURES_CALENDAR`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables Calendar access for non-admin users. When enabled, users can access the Calendar feature to create calendars, manage events, and view shared calendars.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This setting maps to **Features > Calendar** in RBAC permissions.
+
+- Non-admin users need this permission to access and use Calendar.
+- Admin users are exempt from this specific permission check.
+
+See [Permissions](/features/authentication-access/rbac/permissions#4-features-permissions) for role/permission behavior.
+
+:::
+
+#### `USER_PERMISSIONS_FEATURES_FOLDERS`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables the visibility of the Folders feature (chat sidebar) to users.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_NOTES`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables the visibility of the Notes feature to users.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_CHANNELS`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables the ability for users to create their own group channels.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_FEATURES_API_KEYS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Sets the permission for API key creation feature for users. When enabled, users will have the ability to create and manage API keys for programmatic access.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+For API Key creation (and the API keys themselves):
+1. This setting controls API key creation permission for non-admin users (directly or via User Groups)
+2. API keys must also be globally enabled using `ENABLE_API_KEYS`
+
+**Note:** Administrators can generate API keys whenever `ENABLE_API_KEYS` is enabled, even without `features.api_keys`. See the [API Keys](/features/authentication-access/api-keys) guide for detailed setup instructions.
+
+:::
+
+### Workspace Permissions
+
+#### `USER_PERMISSIONS_WORKSPACE_MODELS_ACCESS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user permission to access workspace models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ACCESS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user permission to access workspace knowledge.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user permission to access workspace prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user permission to access workspace tools.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_SKILLS_ACCESS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables user permission to access workspace skills.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Sharing (Private)
+
+These settings control whether users can share workspace items with other users **privately** (non-public sharing).
+
+#### `USER_PERMISSIONS_WORKSPACE_MODELS_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **private sharing** of workspace models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **private sharing** of workspace knowledge.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_PROMPTS_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **private sharing** of workspace prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **private sharing** of workspace tools.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_SKILLS_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **private sharing** of workspace skills.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_NOTES_ALLOW_SHARING`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables **private sharing** of notes.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Sharing (Public)
+
+These settings control whether users can share workspace items **publicly**.
+
+#### `USER_PERMISSIONS_WORKSPACE_MODELS_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **public sharing** of workspace models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **public sharing** of workspace knowledge.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_PROMPTS_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **public sharing** of workspace prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **public sharing** of workspace tools.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_SKILLS_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables **public sharing** of workspace skills.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables **public sharing** of notes.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables **public sharing** of chat conversations. When disabled, the access-control selector in the chat share modal hides the "Public" option for non-admin users — they can still create share links scoped to specific users or groups, but cannot make a chat reachable by anyone with the link. Admins always retain the ability to share chats publicly. Requires `USER_PERMISSIONS_CHAT_SHARE` (Share Chat) to be enabled for the user. Configurable per-group in **Admin Panel → Users → Groups → Permissions → Chats Public Sharing**.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_CALENDAR_ALLOW_PUBLIC_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables **public sharing** of calendars. When disabled, non-admin owners cannot attach a wildcard `read` or `write` access grant to a calendar on create or update — public principals are silently filtered out of the access grant list, so a calendar cannot be made readable or writable by every user with the Calendar feature without an admin-granted sharing permission. Per-user and per-group grants remain unaffected. Admins always retain the ability to share calendars publicly. Configurable per-group in **Admin Panel → Users → Groups → Permissions → Calendars Public Sharing**.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Access Grants
+
+#### `USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether non-admin users can share resources (knowledge bases, models, prompts, notes, skills, and tools) with **specific individual users**. When set to `False`, individual user grants are silently stripped from access grant lists — group sharing and public sharing remain unaffected. Admins always retain the ability to share with individual users regardless of this setting. Also configurable per-group in **Admin Panel → Users → Groups → Permissions → Access Grants → Allow Sharing With Users**.
+
+### Import / Export
+
+#### `USER_PERMISSIONS_WORKSPACE_MODELS_IMPORT`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to import workspace models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_MODELS_EXPORT`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to export workspace models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_PROMPTS_IMPORT`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to import workspace prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_PROMPTS_EXPORT`
+
+- Type: `str`
+- Default: `True`
+- Description: Enables or disables user permission to export workspace prompts.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_TOOLS_IMPORT`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables user permission to import workspace tools.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USER_PERMISSIONS_WORKSPACE_TOOLS_EXPORT`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables or disables user permission to export workspace tools.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Settings Permissions
+
+#### `USER_PERMISSIONS_SETTINGS_INTERFACE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables user / group permissions for the interface settings section in the Settings Modal.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+
+## Misc Environment Variables
+
+These variables are not specific to Open WebUI but can still be valuable in certain contexts.
+
+### Cloud Storage
+
+#### `STORAGE_PROVIDER`
+
+- Type: `str`
+- Options:
+  - `s3` - uses the S3 client library and related environment variables mentioned in [Amazon S3 Storage](#amazon-s3-storage)
+  - `gcs` - uses the GCS client library and related environment variables mentioned in [Google Cloud Storage](#google-cloud-storage)
+  - `azure` - uses the Azure client library and related environment variables mentioned in [Microsoft Azure Storage](#microsoft-azure-storage)
+- Default: empty string (' '), which defaults to `local`
+- Description: Sets the storage provider.
+
+#### `STORAGE_LOCAL_CACHE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether a local copy of a file is retained after it has been uploaded to a cloud storage provider (S3, GCS, Azure). When `True` (the default), the local cache copy in `UPLOAD_DIR` is preserved — matching previous behavior. When `False`, the local copy is removed automatically once processing completes, so files live only in cloud storage. Has no effect when `STORAGE_PROVIDER=local`.
+
+#### Amazon S3 Storage
+
+#### `S3_ACCESS_KEY_ID`
+
+- Type: `str`
+- Description: Sets the access key ID for S3 storage.
+
+#### `S3_ADDRESSING_STYLE`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the addressing style to use for S3 storage (e.g., 'path', 'virtual').
+
+#### `S3_BUCKET_NAME`
+
+- Type: `str`
+- Description: Sets the bucket name for S3 storage.
+
+#### `S3_ENDPOINT_URL`
+
+- Type: `str`
+- Description: Sets the endpoint URL for S3 storage.
+
+:::info
+
+If the endpoint is an S3-compatible provider like MinIO that uses a TLS certificate signed by a private CA, set the environment variable `AWS_CA_BUNDLE` to the path of your PEM-encoded CA certificates file. See the [Amazon SDK Docs](https://docs.aws.amazon.com/sdkref/latest/guide/feature-gen-config.html) for more information.
+
+:::
+
+#### `S3_KEY_PREFIX`
+
+- Type: `str`
+- Description: Sets the key prefix for a S3 object.
+
+#### `S3_REGION_NAME`
+
+- Type: `str`
+- Description: Sets the region name for S3 storage.
+
+#### `S3_SECRET_ACCESS_KEY`
+
+- Type: `str`
+- Description: Sets the secret access key for S3 storage.
+
+#### `S3_USE_ACCELERATE_ENDPOINT`
+
+- Type: `str`
+- Default: `False`
+- Description: Specifies whether to use the accelerated endpoint for S3 storage.
+
+#### `S3_ENABLE_TAGGING`
+
+- Type: `str`
+- Default: `False`
+- Description: Enables S3 object tagging after uploads for better organization, searching, and integration with file management policies. Always set to `False` when using Cloudflare R2, as R2 does not support object tagging.
+
+#### Google Cloud Storage
+
+#### `GOOGLE_APPLICATION_CREDENTIALS_JSON`
+
+- Type: `str`
+- Description: Contents of Google Application Credentials JSON file.
+  - Optional - if not provided, credentials will be taken from the environment. User credentials if run locally and Google Metadata server if run on a Google Compute Engine.
+  - A file can be generated for a service account following this [guide.](https://developers.google.com/workspace/guides/create-credentials#service-account)
+
+#### `GCS_BUCKET_NAME`
+
+- Type: `str`
+- Description: Sets the bucket name for Google Cloud Storage. Bucket must already exist.
+
+#### Microsoft Azure Storage
+
+#### `AZURE_STORAGE_ENDPOINT`
+
+- Type: `str`
+- Description: Sets the endpoint URL for Azure Storage.
+
+#### `AZURE_STORAGE_CONTAINER_NAME`
+
+- Type: `str`
+- Description: Sets the container name for Azure Storage.
+
+#### `AZURE_STORAGE_KEY`
+
+- Type: `str`
+- Description: Set the access key for Azure Storage.
+  - Optional - if not provided, credentials will be taken from the environment. User credentials if run locally and Managed Identity if run in Azure services.
+
+### OpenTelemetry Configuration
+
+:::warning Additional Dependencies May Be Required
+
+OpenTelemetry support requires additional Python dependencies that **may not be included by default** depending on your installation method (e.g., standard `pip install open-webui` versus Docker images).
+
+If you encounter `ImportError` or missing module errors related to OpenTelemetry, you may need to install them manually:
+
+```bash
+pip install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp
+```
+
+:::
+
+#### `ENABLE_OTEL`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables OpenTelemetry for observability. When enabled, tracing, metrics, and logging data can be collected and exported to an OTLP endpoint.
+
+#### `ENABLE_OTEL_TRACES`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables OpenTelemetry traces collection and export. This variable works in conjunction with `ENABLE_OTEL`.
+
+#### `ENABLE_OTEL_METRICS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables OpenTelemetry metrics collection and export. This variable works in conjunction with `ENABLE_OTEL`.
+
+#### `ENABLE_OTEL_LOGS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables OpenTelemetry logging export. When enabled, application logs are sent to the configured OTLP endpoint. This variable works in conjunction with `ENABLE_OTEL`.
+
+#### `OTEL_EXPORTER_OTLP_ENDPOINT`
+
+- Type: `str`
+- Default: `http://localhost:4317`
+- Description: Specifies the default OTLP (OpenTelemetry Protocol) endpoint for exporting traces, metrics, and logs. This can be overridden for metrics if `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` is set, and for logs if `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` is set.
+
+#### `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT`
+
+- Type: `str`
+- Default: Value of `OTEL_EXPORTER_OTLP_ENDPOINT`
+- Description: Specifies the dedicated OTLP endpoint for exporting OpenTelemetry metrics. If not set, it defaults to the value of `OTEL_EXPORTER_OTLP_ENDPOINT`. This is useful when separate endpoints for traces and metrics are used.
+
+#### `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT`
+
+- Type: `str`
+- Default: Value of `OTEL_EXPORTER_OTLP_ENDPOINT`
+- Description: Specifies the dedicated OTLP endpoint for exporting OpenTelemetry logs. If not set, it defaults to the value of `OTEL_EXPORTER_OTLP_ENDPOINT`. This is useful when separate endpoints for logs, traces, and metrics are used.
+
+#### `OTEL_EXPORTER_OTLP_INSECURE`
+
+- Type: `bool`
+- Default: `False`
+- Description: If set to `True`, the OTLP exporter will use an insecure connection (e.g., HTTP for gRPC) for traces. For metrics, its behavior is governed by `OTEL_METRICS_EXPORTER_OTLP_INSECURE`, and for logs by `OTEL_LOGS_EXPORTER_OTLP_INSECURE`.
+
+#### `OTEL_METRICS_EXPORTER_OTLP_INSECURE`
+
+- Type: `bool`
+- Default: Value of `OTEL_EXPORTER_OTLP_INSECURE`
+- Description: If set to `True`, the OTLP exporter will use an insecure connection for metrics. If not specified, it uses the value of `OTEL_EXPORTER_OTLP_INSECURE`.
+
+#### `OTEL_LOGS_EXPORTER_OTLP_INSECURE`
+
+- Type: `bool`
+- Default: Value of `OTEL_EXPORTER_OTLP_INSECURE`
+- Description: If set to `True`, the OTLP exporter will use an insecure connection for logs. If not specified, it uses the value of `OTEL_EXPORTER_OTLP_INSECURE`.
+
+#### `OTEL_SERVICE_NAME`
+
+- Type: `str`
+- Default: `open-webui`
+- Description: Sets the service name that will be reported to your OpenTelemetry collector or observability platform. This helps identify your Open WebUI instance.
+
+#### `OTEL_RESOURCE_ATTRIBUTES`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Allows you to define additional resource attributes to be attached to all telemetry data, in a comma-separated `key1=val1,key2=val2` format.
+
+#### `OTEL_TRACES_SAMPLER`
+
+- Type: `str`
+- Options: `parentbased_always_on`, `always_on`, `always_off`, `parentbased_always_off`, etc.
+- Default: `parentbased_always_on`
+- Description: Configures the sampling strategy for OpenTelemetry traces. This determines which traces are collected and exported to reduce data volume.
+
+#### `OTEL_BASIC_AUTH_USERNAME`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the username for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
+
+#### `OTEL_BASIC_AUTH_PASSWORD`
+
+- Type: `str`
+- Default: Empty string (' ')
+- Description: Sets the password for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
+
+#### `OTEL_METRICS_EXPORT_INTERVAL_MILLIS`
+
+- Type: `int`
+- Default: `10000` (10 seconds)
+- Description: Controls how often OpenTelemetry metrics are exported, in milliseconds. The default of 10 seconds produces approximately 6 data points per minute. Lower this value for higher resolution, or increase it to reduce cost on platforms that charge per data point (e.g. Grafana Cloud recommends staying below 1 DPM — set to `60000` for one export per minute).
+

@@ -1,0 +1,13 @@
+[
+    "features\\chat-conversations\\web-search\\providers\\perplexity.mdx",
+    "features\\chat-conversations\\web-search\\providers\\perplexity_search.mdx",
+    "features\\chat-conversations\\web-search\\providers\\searchapi.md",
+    "features\\chat-conversations\\web-search\\providers\\searxng.md",
+    "features\\chat-conversations\\web-search\\providers\\serpapi.md",
+    "features\\chat-conversations\\web-search\\providers\\serper.md",
+    "features\\chat-conversations\\web-search\\providers\\serply.md",
+    "features\\chat-conversations\\web-search\\providers\\serpstack.md",
+    "features\\chat-conversations\\web-search\\providers\\tavily.md",
+    "features\\chat-conversations\\web-search\\providers\\yacy.md",
+    "features\\chat-conversations\\web-search\\providers\\yandex.md"
+]

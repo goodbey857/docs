@@ -1,0 +1,365 @@
+#### `MARIADB_VECTOR_DB_URL` {#mariadb_vector_db_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 示例: `mariadb+mariadbconnector://db_user:password@localhost:3306/openwebui`
+- 描述: 用于连接 MariaDB 数据库的 URL。该 URL**必须**使用以 `mariadb+mariadbconnector://` 开头的 Schema 连接字符串。这是为了让内置的 MariaDB 驱动连接器可以以二进制模式正常存取向量的 Float32 数据块。如果需要配置端口，必须在 URL 之后使用 `:` 进行指定，如 `mariadb+mariadbconnector://user:pass@localhost:3306/db_name`。
+
+#### `MARIADB_VECTOR_COLLECTION_PREFIX` {#mariadb_vector_collection_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui`
+- 描述: 设置在 MariaDB Vector 中创建集合时使用的前缀。
+
+### OpenSearch {#opensearch}
+
+:::warning
+
+OpenSearch 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 OpenSearch，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `OPENSEARCH_API_KEY` {#opensearch_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 OpenSearch API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_CA_CERTS` {#opensearch_ca_certs}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 OpenSearch 的 CA 证书路径。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_CLOUD_ID` {#opensearch_cloud_id}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 OpenSearch Cloud ID。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_INDEX_PREFIX` {#opensearch_index_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui_collections`
+- 描述: 指定 OpenSearch 索引前缀。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_PASSWORD` {#opensearch_password}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 OpenSearch 的访问密码。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_URL` {#opensearch_url}
+
+- 类型: `str`
+- 默认值: `https://localhost:9200`
+- 描述: 指定 OpenSearch 实例的 URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `OPENSEARCH_USERNAME` {#opensearch_username}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')，因为默认为 `None`。
+- 描述: 指定 OpenSearch 的用户名。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### Oracle 23ai Vector {#oracle-23ai-vector}
+
+:::warning
+
+Oracle 23ai Vector 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Oracle 23ai Vector，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `ORACLE_DB_USER` {#oracle_db_user}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 连接到 Oracle 23ai 数据库的用户名。
+
+#### `ORACLE_DB_PASSWORD` {#oracle_db_password}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 连接到 Oracle 23ai 数据库的密码。
+
+#### `ORACLE_DB_DSN` {#oracle_db_dsn}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: Oracle 数据库的数据源名称（DSN，如 `localhost:1521/FREE` 或连接描述符字符串）。
+
+#### `ORACLE_DB_CONFIG_DIR` {#oracle_db_config_dir}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: Oracle 配置目录的绝对路径，用于指定包含网络配置文件（如 `sqlnet.ora` 或 `tnsnames.ora`）的目录。
+
+#### `ORACLE_DB_WALLET_LOCATION` {#oracle_db_wallet_location}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 包含 Oracle 安全钱包文件的本地目录路径（在使用 mTLS 安全通道连接至 Autonomous 数据库时为必需）。
+
+#### `ORACLE_DB_WALLET_PASSWORD` {#oracle_db_wallet_password}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 用于访问 Oracle 安全钱包的密码（如适用）。
+
+### PGVector {#pgvector}
+
+:::warning
+
+PGVector 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 PGVector，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `PGVECTOR_DB_URL` {#pgvector_db_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 示例: `postgresql+psycopg2://db_user:password@localhost:5432/openwebui`
+- 描述: 指定用于连接 PGVector 数据库的 URL。该 URL **必须** 使用以 `postgresql+psycopg2://` 或类似的 psycopg 适配器 Schema 开头的连接字符串，才能被系统正确处理。如果在 URL 之后指定端口，必须使用 `:` 进行拼接，如 `postgresql+psycopg2://user:pass@localhost:5432/db_name`。
+
+#### `PGVECTOR_COLLECTION_PREFIX` {#pgvector_collection_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui`
+- 描述: 指定在 PGVector 中创建集合时使用的前缀。
+
+### Pinecone {#pinecone}
+
+:::warning
+
+Pinecone 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Pinecone，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `PINECONE_API_KEY` {#pinecone_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定连接 Pinecone 服务的 API 密钥。
+
+#### `PINECONE_INDEX` {#pinecone_index}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定在 Pinecone 服务中使用的索引（Index）名称。
+
+### Qdrant {#qdrant}
+
+:::warning
+
+Qdrant 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Qdrant，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `QDRANT_API_KEY` {#qdrant_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定连接 Qdrant 服务的 API 密钥。
+
+#### `QDRANT_URL` {#qdrant_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 示例: `http://localhost:6333`
+- 描述: 指定远程 Qdrant 实例的 API 连接 URL。
+
+#### `QDRANT_COLLECTION_PREFIX` {#qdrant_collection_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui`
+- 描述: 指定在 Qdrant 中创建集合时使用的前缀。
+
+### Weaviate {#weaviate}
+
+:::warning
+
+Weaviate 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Weaviate，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `WEAVIATE_API_KEY` {#weaviate_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定连接 Weaviate 服务的 API 密钥。
+
+#### `WEAVIATE_URL` {#weaviate_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 示例: `http://localhost:8080`
+- 描述: 指定远程 Weaviate 实例的连接 URL。
+
+#### `WEAVIATE_COLLECTION_PREFIX` {#weaviate_collection_prefix}
+
+- 类型: `str`
+- 默认值: `open_webui`
+- 描述: 指定在 Weaviate 中创建集合时使用的前缀。
+
+### S3 向量存储 {#s3-vector-store}
+
+:::warning
+
+S3 向量存储目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 S3 向量存储，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `S3_VECTOR_STORE_URL` {#s3_vector_store_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 S3 服务的连接 Endpoint URL。
+
+#### `S3_VECTOR_STORE_KEY_ID` {#s3_vector_store_key_id}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定连接 S3 存储桶所需要的 AWS Access Key ID 凭据。
+
+#### `S3_VECTOR_STORE_SECRET_KEY` {#s3_vector_store_secret_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定连接 S3 存储桶所需要的 AWS Secret Access Key 凭据。
+
+#### `S3_VECTOR_STORE_BUCKET` {#s3_vector_store_bucket}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定用于向量存储的 S3 存储桶名称。
+
+#### `S3_VECTOR_STORE_REGION` {#s3_vector_store_region}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 S3 存储桶所属的 AWS Region 区域名称。
+
+## 数据库配置 {#database-configuration}
+
+以下环境变量由 SQLAlchemy 用于数据库池连接参数。通过调优这些参数，您可以根据实际并发量调整系统的数据库吞吐能力。如果遇到“QueuePool limit reached”类型的数据库连接耗尽错误，请重点检查这些参数。
+
+#### `DATABASE_URL` {#database_url}
+
+- 类型: `str`
+- 默认值: `sqlite:///{DATA_DIR}/webui.db`（SQLite 文件驱动）
+- 描述: 配置主应用数据库的连接 URL，该数据库存储了用户凭据、对话记录、横幅、公告及配置设置等所有重要应用状态。默认使用 SQLite 本地文件进行存储。在生产部署以及多副本、多 Worker 架构（如 Helm, K8s, Uvicorn Workers > 1）中，**强烈建议使用外部的高可靠数据库**（如 PostgresSQL）。对于连接至 PostgresSQL，请配置如 `postgresql+psycopg2://user:pass@host:port/dbname` 格式的 URL 字符串。
+
+:::danger SQLite 对于高并发多副本不安全
+SQLite 本身不支持并行的并发写入事务。如果开启了多个工作进程（`UVICORN_WORKERS > 1`）或者部署了多个容器实例（Replicas）并让它们共享读写同一个本地的 `webui.db`，这会极其频繁地触发数据库被死锁挂起或者损坏（报错：`database is locked`）甚至直接导致容器崩溃重启。
+
+**在高并发的集群或多 Worker 生产环境部署中，请务必配置 `DATABASE_URL` 切换至 PostgresSQL 等成熟的关系型数据库！**
+
+有关负载均衡以及高可用的实践部署，请阅读我们的 [扩容与高可用指南](/troubleshooting/multi-replica)。
+:::
+
+#### `DATABASE_POOL_SIZE` {#database_pool_size}
+
+- 类型: `int`
+- 默认值: `0` (若为 0 且使用的是 PostgresSQL/MySQL 外部关系型数据库，SQLAlchemy 内部的底层池连接数将自动退回到默认的 `5` 个连接)
+- 描述: 设置 SQLAlchemy 数据库连接池中保持的长连接的最大容量上限（仅对 PostgresSQL/MySQL 等非 SQLite 的外部数据库生效）。
+
+#### `DATABASE_POOL_MAX_OVERFLOW` {#database_pool_max_overflow}
+
+- 类型: `int`
+- 默认值: `0` (若为 0 且使用的是 PostgresSQL/MySQL 外部关系型数据库，SQLAlchemy 的溢出容量将退回默认的 `10` 个连接)
+- 描述: 设置当连接池满载且当前有爆发请求时，允许额外临时创建和使用最大超出容量的连接数。这些临时溢出的连接一旦闲置并在超时后会被销毁释放。
+
+#### `DATABASE_POOL_TIMEOUT` {#database_pool_timeout}
+
+- 类型: `int` (秒)
+- 默认值: `30`
+- 描述: 设置在连接池被耗尽、全负荷运转时，新来的查询请求在等待并试图获得可用连接之前的最大等待挂起时间。若在此时间内仍无连接返回，将引发 `TimeoutError` 报错。
+
+#### `DATABASE_POOL_RECYCLE` {#database_pool_recycle}
+
+- 类型: `int` (秒)
+- 默认值: `0`
+- 描述: 设置数据库连接在池内保持不动的最长回收周期。如果设置为一个正整数（例如 `3600` 秒，即 1 小时），SQLAlchemy 会在此连接到期后强制重新进行底层 TCP 握手。这对于防止服务器或中间防火墙由于连接静默时间过长而单方面强制阻断非常有帮助。
+
+:::tip 池调优推荐
+
+对于高请求量且频繁与 PostgreSQL 数据库交互的部署，如果您的连接数经常耗尽，请增大这些值：
+
+```bash
+DATABASE_POOL_SIZE=30
+DATABASE_POOL_MAX_OVERFLOW=50
+DATABASE_POOL_TIMEOUT=60
+```
+:::
+
+## RAG 引擎配置 {#rag-engine-configuration}
+
+### 导入与分块 {#ingestion-and-chunking}
+
+#### `RAG_TEXT_SPLITTER_CHUNK_SIZE` {#rag_text_splitter_chunk_size}
+
+- 类型: `int`
+- 默认值: `1500`
+- 描述: 设置在进行文档提取并存入向量库时，文本分块的单个字符上限。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_TEXT_SPLITTER_CHUNK_OVERLAP` {#rag_text_splitter_chunk_overlap}
+
+- 类型: `int`
+- 默认值: `100`
+- 描述: 设置相邻分块之间，为了维持上下文平滑度而重叠的字符数量。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_RAG_HYBRID_SEARCH` {#enable_rag_hybrid_search}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用或禁用 RAG 混合检索（Hybrid Search）。混合检索会同时进行向量的语义相似度搜索，以及传统基于词频的关键词匹配（基于 BM25 算法），然后合并并重排它们的结果以极大改善召回率。此混合匹配由 Open WebUI 的 Python 后端本地执行，适用于所有后端向量存储。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_HYBRID_SEARCH_BM25_K1` {#rag_hybrid_search_bm25_k1}
+
+- 类型: `float`
+- 默认值: `1.5`
+- 描述: 设置 BM25 关键词匹配的饱和度因子（`k1`），用于在混合检索中调节关键词词频的影响比重。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_HYBRID_SEARCH_BM25_B` {#rag_hybrid_search_bm25_b}
+
+- 类型: `float`
+- 默认值: `0.75`
+- 描述: 设置 BM25 算法中文档长度的惩罚惩戒因子（`b`），用以消除超长篇幅文本对单纯词频得分的干扰。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_RELEVANCE_THRESHOLD` {#rag_relevance_threshold}
+
+- 类型: `float`
+- 默认值: `0.0`
+- 描述: RAG 模型检索文档的相关度判定阈值（最小相似度得分）。高于此阈值的数据分块才会被最终提交给大语言模型作为上下文。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::tip 合理调整判定阈值
+
+在初次尝试或测试中，如果您觉得在配置了一些过滤重排算法后，大模型无法顺利读取到文档的内容（大模型经常声称“没有可供回答的背景信息”），请先尝试将此变量设置重置为默认值 `0.0` —— 这会向 LLM 完整且不经过滤地吐出最相关的那批分块，以便您校验各个环节是否通畅。
+
+:::
+
+#### `RAG_INTELLIGENT_CHUNK_MERGING_THRESHOLD` {#rag_intelligent_chunk_merging_threshold}
+
+- 类型: `int`（字符数）
+- 默认值: `0`
+- 描述: 智能分块合并机制的字符阈值。当文档分块处理之后产生的一些极细碎切片字符总数低于此阈值时，系统会尝试将其与相邻的前后分块进行智能合并，以避免大面积零散的小碎片干扰向量空间，进而引起相关性丢失或者对嵌入资源的无谓浪费。此功能强制要求必须先在系统中启用 `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER`。设置为 `0` 则表示完全关闭合并。有关本机制的技术收益和配置要点，请查阅我们的 [RAG 手册](/features/chat-conversations/rag#chunking-configuration)。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。

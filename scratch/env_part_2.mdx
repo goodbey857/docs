@@ -1,0 +1,817 @@
+#### `AIOHTTP_POOL_CONNECTIONS_PER_HOST`
+
+- Type: `int`
+- Default: unset (unlimited)
+- Description: Maximum number of concurrent connections to any single host in the shared AIOHTTP pool. When unset, there is no per-host cap. Useful for staying under provider-side rate or connection limits.
+
+#### `AIOHTTP_POOL_DNS_TTL`
+
+- Type: `int`
+- Default: `300`
+- Description: DNS cache TTL in seconds for the shared AIOHTTP pool. Negative or invalid values fall back to `300`. Increase for stable infrastructure; decrease if upstream hosts change IPs frequently.
+
+:::info
+Open WebUI reuses a single long-lived AIOHTTP client session for outbound HTTP traffic, enabling TCP/TLS connection reuse, a shared DNS cache, and bounded concurrency. The three variables above tune this pool; they do not need to be set in typical deployments.
+:::
+
+#### `REQUESTS_VERIFY`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls SSL/TLS verification for synchronous `requests` (e.g., Tika, External Reranker). Set to `False` to bypass certificate verification for self-signed certificates.
+
+### Directories
+
+#### `DATA_DIR`
+
+- Type: `str`
+- Default: `./data`
+- Description: Specifies the base directory for data storage, including uploads, cache, vector database, etc.
+
+#### `FONTS_DIR`
+
+- Type: `str`
+- Description: Specifies the directory for fonts.
+
+#### `FRONTEND_BUILD_DIR`
+
+- Type: `str`
+- Default: `../build`
+- Description: Specifies the location of the built frontend files.
+
+#### `STATIC_DIR`
+
+- Type: `str`
+- Default: `./static`
+- Description: Specifies the directory for static files, such as the favicon.
+
+### Logging
+
+#### `GLOBAL_LOG_LEVEL`
+
+- Type: `str`
+- Default: `INFO`
+- Description: Sets the global logging level for all Open WebUI components. Valid values: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
+
+#### `LOG_FORMAT`
+
+- Type: `str`
+- Default: Not set (plain-text logging)
+- Description: Controls the log output format. Set to `json` to switch all stdout logging to single-line JSON objects, suitable for log aggregators like Loki, Fluentd, CloudWatch, and Datadog. When set to `json`, the ASCII startup banner is also suppressed to keep the log stream parseable. Any other value (or unset) uses the default plain-text format. See the [JSON Logging documentation](/getting-started/advanced-topics/logging#structured-json-logging) for details on log fields and examples.
+
+#### `ENABLE_AUDIT_STDOUT`
+
+- Type: `bool`
+- Default: `False`
+- Description: Controls whether audit logs are output to stdout (console). Useful for containerized environments where logs are collected from stdout.
+
+#### `ENABLE_AUDIT_LOGS_FILE`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether audit logs are written to a file. When enabled, logs are written to the location specified by `AUDIT_LOGS_FILE_PATH`.
+
+#### `AUDIT_LOGS_FILE_PATH`
+
+- Type: `str`
+- Default: `${DATA_DIR}/audit.log`
+- Description: Configures where the audit log file is stored. Enables storing logs in separate volumes or custom locations for better organization and persistence.
+- Example: `/var/log/openwebui/audit.log`, `/mnt/logs/audit.log`
+
+#### `AUDIT_LOG_FILE_ROTATION_SIZE`
+
+- Type: `str`
+- Default: `10MB`
+- Description: Specifies the maximum size of the audit log file before rotation occurs (e.g., `10MB`, `100MB`, `1GB`).
+
+#### `AUDIT_UVICORN_LOGGER_NAMES`
+
+- Type: `str`
+- Default: `uvicorn.access`
+- Description: Comma-separated list of logger names to capture for audit logging. Defaults to Uvicorn's access logger.
+
+#### `AUDIT_LOG_LEVEL`
+
+- Type: `str`
+- Default: `NONE`
+- Options: `NONE`, `METADATA`, `REQUEST`, `REQUEST_RESPONSE`
+- Description: Controls the verbosity level of audit logging. `METADATA` logs basic request info, `REQUEST` includes request bodies, `REQUEST_RESPONSE` includes both requests and responses.
+
+#### `MAX_BODY_LOG_SIZE`
+
+- Type: `int`
+- Default: `2048`
+- Description: Sets the maximum size in bytes for request/response bodies in audit logs. Bodies larger than this are truncated.
+
+#### `AUDIT_EXCLUDED_PATHS`
+
+- Type: `str`
+- Default: `/chats,/chat,/folders`
+- Description: Comma-separated list of URL paths to exclude from audit logging (blacklist mode). Paths are matched without leading slashes against `/api/` and `/api/v1/` prefixed routes. Ignored when `AUDIT_INCLUDED_PATHS` is set.
+
+#### `AUDIT_INCLUDED_PATHS`
+
+- Type: `str`
+- Default: Empty string (disabled)
+- Description: Comma-separated list of URL paths to include in audit logging (whitelist mode). When set, **only** matching paths are audited and `AUDIT_EXCLUDED_PATHS` is ignored. Paths are matched without leading slashes against `/api/` and `/api/v1/` prefixed routes. Auth endpoints (signin, signout, signup) are always logged regardless of filtering mode.
+
+:::tip Whitelist vs Blacklist
+By default, audit logging uses **blacklist mode** — all paths are logged except those in `AUDIT_EXCLUDED_PATHS`. If you set `AUDIT_INCLUDED_PATHS`, it switches to **whitelist mode** — only the specified paths are logged. If both are set, whitelist mode takes precedence and a warning is logged at startup.
+:::
+
+
+### Ollama
+
+#### `ENABLE_OLLAMA_API`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables the use of Ollama APIs.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `OLLAMA_BASE_URL` (`OLLAMA_API_BASE_URL` is deprecated) {#ollama_base_url}
+
+- Type: `str`
+- Default: `http://localhost:11434`
+- Docker Default:
+  - If `K8S_FLAG` is set: `http://ollama-service.open-webui.svc.cluster.local:11434`
+  - If `USE_OLLAMA_DOCKER=True`: `http://localhost:11434`
+  - Else `http://host.docker.internal:11434`
+- Description: Configures the Ollama backend URL.
+
+#### `OLLAMA_BASE_URLS`
+
+- Type: `str`
+- Description: Configures load-balanced Ollama backend hosts, separated by `;`. See
+[`OLLAMA_BASE_URL`](#ollama_base_url). Takes precedence over[`OLLAMA_BASE_URL`](#ollama_base_url).
+- Example: `http://host-one:11434;http://host-two:11434`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `USE_OLLAMA_DOCKER`
+
+- Type: `bool`
+- Default: `False`
+- Description: Builds the Docker image with a bundled Ollama instance.
+
+#### `K8S_FLAG`
+
+- Type: `bool`
+- Default: `False`
+- Description: If set, assumes Helm chart deployment and sets [`OLLAMA_BASE_URL`](#ollama_base_url) to `http://ollama-service.open-webui.svc.cluster.local:11434`
+
+### OpenAI
+
+#### `ENABLE_OPENAI_API`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables the use of OpenAI APIs.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `OPENAI_API_BASE_URL`
+
+- Type: `str`
+- Default: `https://api.openai.com/v1`
+- Description: Configures the OpenAI base API URL.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `OPENAI_API_BASE_URLS`
+
+- Type: `str`
+- Description: Supports balanced OpenAI base API URLs, semicolon-separated.
+- Example: `http://host-one:11434;http://host-two:11434`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `OPENAI_API_KEY`
+
+- Type: `str`
+- Description: Sets the OpenAI API key.
+- Example: `sk-124781258123`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning Provider Key Scope (Important)
+For OpenAI-compatible backends and proxies (including LiteLLM), configure least-privilege keys for regular user traffic whenever possible.
+
+Do not use provider management/master keys unless your deployment explicitly requires that trust level.
+:::
+
+#### `OPENAI_API_KEYS`
+
+- Type: `str`
+- Description: Supports multiple OpenAI API keys, semicolon-separated.
+- Example: `sk-124781258123;sk-4389759834759834`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_OPENAI_API_PASSTHROUGH`
+
+- Type: `bool`
+- Default: `False`
+- Description: When enabled, the OpenAI proxy's catch-all endpoint (`/{path:path}`) forwards any request to the upstream OpenAI-compatible API using the admin-configured API key and without additional access control. When disabled (default), the catch-all returns `403 Forbidden`. Other routers (Ollama, Responses) do not have catch-all proxies.
+
+:::danger
+
+**Keep this disabled unless you explicitly need it.** The catch-all proxy forwards requests to the upstream API using the admin's API key with no model-level access control. Any authenticated user can reach any upstream endpoint — including endpoints not natively handled by Open WebUI — using the admin's credentials. Only enable this if you understand and accept these implications.
+
+:::
+
+### Tasks
+
+#### `TASK_MODEL`
+
+- Type: `str`
+- Description: The default model to use for tasks such as title and web search query generation
+when using Ollama models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TASK_MODEL_EXTERNAL`
+
+- Type: `str`
+- Description: The default model to use for tasks such as title and web search query generation
+when using OpenAI-compatible endpoints.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TITLE_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Description: Prompt to use when generating chat titles.
+- Default: The value of `DEFAULT_TITLE_GENERATION_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_TITLE_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Generate a concise, 3-5 word title with an emoji summarizing the chat history.
+
+### Guidelines:
+- The title should clearly represent the main theme or subject of the conversation.
+- Use emojis that enhance understanding of the topic, but avoid quotation marks or special formatting.
+- Write the title in the chat's primary language; default to English if multilingual.
+- Prioritize accuracy over excessive creativity; keep it clear and simple.
+
+### Output:
+JSON format: { "title": "your concise title here" }
+
+### Examples:
+- { "title": "📉 Stock Market Trends" },
+- { "title": "🍪 Perfect Chocolate Chip Recipe" },
+- { "title": "Evolution of Music Streaming" },
+- { "title": "Remote Work Productivity Tips" },
+- { "title": "Artificial Intelligence in Healthcare" },
+- { "title": "🎮 Video Game Development Insights" }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:2}}
+</chat_history>
+```
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_FOLLOW_UP_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables follow up generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Description: Prompt to use for generating several relevant follow-up questions.
+- Default: The value of `DEFAULT_FOLLOW_UP_GENERATION_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Suggest 3-5 relevant follow-up questions or prompts that the user might naturally ask next in this conversation as a **user**, based on the chat history, to help continue or deepen the discussion.
+
+### Guidelines:
+- Write all follow-up questions from the user’s point of view, directed to the assistant.
+- Make questions concise, clear, and directly related to the discussed topic(s).
+- Only suggest follow-ups that make sense given the chat content and do not repeat what was already covered.
+- If the conversation is very short or not specific, suggest more general (but relevant) follow-ups the user might ask.
+- Use the conversation's primary language; default to English if multilingual.
+- Response must be a JSON array of strings, no extra text or formatting.
+
+### Output:
+JSON format: { "follow_ups": ["Question 1?", "Question 2?", "Question 3?"] }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>"
+```
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Description: Prompt to use when calling tools.
+- Default: The value of `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
+
+```
+Available Tools: {{TOOLS}}
+
+Your task is to choose and return the correct tool(s) from the list of available tools based on the query. Follow these guidelines:
+
+- Return only the JSON object, without any additional text or explanation.
+
+- If no tools match the query, return an empty array:
+   {
+     "tool_calls": []
+   }
+
+- If one or more tools match the query, construct a JSON response containing a "tool_calls" array with objects that include:
+   - "name": The tool's name.
+   - "parameters": A dictionary of required parameters and their corresponding values.
+
+The format for the JSON response is strictly:
+{
+  "tool_calls": [
+    {"name": "toolName1", "parameters": {"key1": "value1"}},
+    {"name": "toolName2", "parameters": {"key2": "value2"}}
+  ]
+}
+```
+
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Code Execution
+
+#### `ENABLE_CODE_EXECUTION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_ENGINE`
+
+- Type: `str`
+- Default: `pyodide`
+- Description: Specifies the code execution engine to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_JUPYTER_URL`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Jupyter URL to use for code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_JUPYTER_AUTH`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Jupyter authentication method to use for code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_JUPYTER_AUTH_TOKEN`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Jupyter authentication token to use for code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_JUPYTER_AUTH_PASSWORD`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the Jupyter authentication password to use for code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_EXECUTION_JUPYTER_TIMEOUT`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the timeout for Jupyter code execution.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Code Interpreter
+
+#### `ENABLE_CODE_INTERPRETER`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_ENGINE`
+
+- Type: `str`
+- Default: `pyodide`
+- Description: Specifies the code interpreter engine to use.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_BLACKLISTED_MODULES`
+
+- Type: `str` (comma-separated list of module names)
+- Default: None
+- Description: Specifies a comma-separated list of Python modules that are blacklisted and cannot be imported or used within the code interpreter. This enhances security by preventing access to potentially sensitive or system-level functionalities.
+
+#### `CODE_INTERPRETER_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Default: `None`
+- Description: Specifies the prompt template to use for code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_JUPYTER_URL`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Jupyter URL to use for code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Jupyter authentication method to use for code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH_TOKEN`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Jupyter authentication token to use for code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_JUPYTER_AUTH_PASSWORD`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the Jupyter authentication password to use for code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `CODE_INTERPRETER_JUPYTER_TIMEOUT`
+
+- Type: `str`
+- Default: Empty string (' '), since `None` is set as default.
+- Description: Specifies the timeout for the Jupyter code interpreter.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Direct Connections (OpenAPI/MCPO Tool Servers)
+
+#### `ENABLE_DIRECT_CONNECTIONS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables direct connections.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TOOL_SERVER_CONNECTIONS`
+
+- Type: `str` (JSON array)
+- Default: `[]`
+- Description: Specifies a JSON array of tool server connection configurations. Each connection should define the necessary parameters to connect to external tool servers that implement the OpenAPI/MCPO protocol. For mcpo-backed routes, `path` should point at the mounted tool route. The JSON must be properly formatted or it will fallback to an empty array.
+- Field reference:
+  - `url`: the server base URL.
+  - `path`: the specific tool route exposed by the server.
+  - `auth_type`: the authentication mode for the connection.
+  - `key`: the API key or token used by the selected auth mode.
+  - `config`: per-connection configuration object, such as `{ "enable": true }`.
+  - `info`: optional metadata shown in the UI, such as the connection name and description.
+  - `spec_type` / `spec`: OpenAPI spec location details when the connection is backed by a spec URL or file.
+- Example: 
+```json
+[
+  {
+    "type": "openapi",
+    "url": "example-url",
+    "spec_type": "url",
+    "spec": "",
+    "path": "openapi.json",
+    "auth_type": "none",
+    "key": "",
+    "config": { "enable": true },
+    "info": {
+      "id": "",
+      "name": "example-server",
+      "description": "MCP server description."
+    }
+  }
+]
+```
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::warning
+
+The JSON data structure of `TOOL_SERVER_CONNECTIONS` might evolve over time as new features are added.
+
+:::
+
+### Terminal Server
+
+#### `TERMINAL_SERVER_CONNECTIONS`
+
+- Type: `str` (JSON array)
+- Default: `[]`
+- Description: Specifies a JSON array of terminal server connection configurations. Each connection defines the parameters needed to connect to an [Open Terminal](/features/open-terminal) instance or a [Terminals orchestrator](/features/open-terminal/terminals/). Unlike user-level tool server connections, these are admin-configured and proxied through Open WebUI, which means the terminal URL and API key are never exposed to the browser. Supports group-based access control via `access_grants`.
+- Example (direct Open Terminal connection):
+```json
+[
+  {
+    "id": "unique-id",
+    "url": "http://open-terminal:8000",
+    "key": "your-api-key",
+    "name": "Dev Terminal",
+    "auth_type": "bearer",
+    "config": {
+      "access_grants": []
+    }
+  }
+]
+```
+- Example (Terminals orchestrator connection):
+```json
+[
+  {
+    "id": "terminals",
+    "url": "http://terminals-orchestrator:8080",
+    "key": "your-api-key",
+    "name": "Terminals",
+    "auth_type": "bearer",
+    "config": {
+      "access_grants": [
+        {"principal_type": "user", "principal_id": "*", "permission": "read"}
+      ]
+    }
+  }
+]
+```
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::tip Helm chart auto-configuration
+When deploying on Kubernetes with the Open WebUI Helm chart and `terminals.enabled: true`, this variable is set automatically to point at the in-cluster orchestrator service. See the [Terminals (Orchestrator) guide](/features/open-terminal/terminals/) for details.
+:::
+
+:::warning
+
+The JSON data structure of `TERMINAL_SERVER_CONNECTIONS` might evolve over time as new features are added.
+
+:::
+
+#### `TERMINAL_PROXY_HEADERS`
+
+- Type: `str` (JSON object)
+- Default: `{}`
+- Description: Custom HTTP response headers to inject into responses returned by the terminal proxy. The terminal proxy strips a fixed set of hop-by-hop and security-sensitive headers from the upstream response; entries in this object are merged in afterward and take precedence on conflicts, so admins can set deployment-specific headers on proxied terminal content without touching the application. Invalid JSON falls back to `{}` with no headers added.
+
+  **Security note.** The default of `{}` means the proxy forwards upstream content (HTML, JS, anything) verbatim under the Open WebUI same origin. This is intentional — many legitimate open-terminal use cases (dev servers, internal tooling, web UIs the admin runs through the terminal) depend on JavaScript executing in the proxy response. For multi-user deployments where mutually-trusted users share a single terminal-server connection, this is fine. For deployments where users in the same trust group should be additionally isolated from each other's proxied content (or where the terminal-server feature is exposed to less-trusted users on top of the documented [multi-user setup tiers](/features/open-terminal/advanced/multi-user)), set this to a sandbox CSP that locks proxied JS into an opaque origin while still allowing it to run for legitimate workflows:
+
+  ```bash
+  TERMINAL_PROXY_HEADERS='{"Content-Security-Policy": "sandbox allow-scripts; default-src '\''none'\''; img-src '\''self'\'' data:; style-src '\''unsafe-inline'\''", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}'
+  ```
+
+  Note: do **not** add `allow-same-origin` to the `sandbox` directive. That keyword nullifies the origin-isolation that makes the sandbox effective against `localStorage` exfiltration. The example above intentionally omits it.
+
+### Autocomplete
+
+#### `ENABLE_AUTOCOMPLETE_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables autocomplete generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When enabling `ENABLE_AUTOCOMPLETE_GENERATION`, ensure that you also configure `AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH` and `AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE` accordingly.
+
+:::
+
+#### `AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`
+
+- Type: `int`
+- Default: `-1`
+- Description: Sets the maximum input length for autocomplete generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Default: The value of the `DEFAULT_AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+You are an autocompletion system. Continue the text in `<text>` based on the **completion type** in `<type>` and the given language.
+
+### **Instructions**:
+1. Analyze `<text>` for context and meaning.
+2. Use `<type>` to guide your output:
+   - **General**: Provide a natural, concise continuation.
+   - **Search Query**: Complete as if generating a realistic search query.
+3. Start as if you are directly continuing `<text>`. Do **not** repeat, paraphrase, or respond as a model. Simply complete the text.
+4. Ensure the continuation:
+   - Flows naturally from `<text>`.
+   - Avoids repetition, overexplaining, or unrelated ideas.
+5. If unsure, return: `{ "text": "" }`.
+
+### **Output Rules**:
+- Respond only in JSON format: `{ "text": "<your_completion>" }`.
+
+### **Examples**:
+
+#### Example 1:
+Input:
+<type>General</type>
+<text>The sun was setting over the horizon, painting the sky</text>
+Output:
+{ "text": "with vibrant shades of orange and pink." }
+
+#### Example 2:
+Input:
+<type>Search Query</type>
+<text>Top-rated restaurants in</text>
+Output:
+{ "text": "New York City for Italian cuisine." }
+
+---
+
+### Context:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+<type>{{TYPE}}</type>
+<text>{{PROMPT}}</text>
+
+#### Output:
+```
+
+- Description: Sets the prompt template for autocomplete generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### Evaluation Arena Model
+
+#### `ENABLE_EVALUATION_ARENA_MODELS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables evaluation arena models.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_MESSAGE_RATING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables message rating feature.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `ENABLE_COMMUNITY_SHARING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether users can share content with the Open WebUI Community and access community resources. When enabled, this setting shows the following UI elements across the application:
+  - **Prompts Workspace**: "Made by Open WebUI Community" section with a link to discover community prompts, and a "Share" button in the prompt menu dropdown
+  - **Tools Workspace**: "Made by Open WebUI Community" section with a link to discover community tools, and a "Share" button in the tool menu dropdown
+  - **Models Workspace**: "Made by Open WebUI Community" section with a link to discover community model presets, and a "Share" button in the model menu dropdown
+  - **Functions Admin**: "Made by Open WebUI Community" section with a link to discover community functions
+  - **Share Chat Modal**: "Share to Open WebUI Community" button when sharing a chat conversation
+  - **Evaluation Feedbacks**: "Share to Open WebUI Community" button for contributing feedback history to the community leaderboard
+  - **Stats Sync Modal**: Enables syncing usage statistics with the community
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+When `ENABLE_COMMUNITY_SHARING` is set to `False`, all community sharing buttons and community resource discovery sections will be hidden from the UI. Users will still be able to export content locally, but the option to share directly to the Open WebUI Community will not be available.
+
+:::
+
+### Tags Generation
+
+#### `ENABLE_TAGS_GENERATION`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables or disables tag generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+#### `TAGS_GENERATION_PROMPT_TEMPLATE`
+
+- Type: `str`
+- Default: The value of `DEFAULT_TAGS_GENERATION_PROMPT_TEMPLATE` environment variable.
+
+`DEFAULT_TAGS_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Generate 1-3 broad tags categorizing the main themes of the chat history, along with 1-3 more specific subtopic tags.
+
+### Guidelines:
+- Start with high-level domains (e.g., Science, Technology, Philosophy, Arts, Politics, Business, Health, Sports, Entertainment, Education)
+- Consider including relevant subfields/subdomains if they are strongly represented throughout the conversation
+- If content is too short (less than 3 messages) or too diverse, use only ["General"]
+- Use the chat's primary language; default to English if multilingual
+- Prioritize accuracy over specificity
+
+### Output:
+JSON format: { "tags": ["tag1", "tag2", "tag3"] }
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+- Description: Sets the prompt template for tag generation.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+### API Key Endpoint Restrictions
+
+#### `ENABLE_API_KEYS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables the API key creation feature, allowing users to generate API keys for programmatic access to Open WebUI.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This variable replaces the deprecated `ENABLE_API_KEY` environment variable.
+
+:::
+
+:::info
+
+For API Key creation (and the API keys themselves) to work:
+1. Enable API keys globally using this setting (`ENABLE_API_KEYS`)
+2. For non-admin users, grant the "API Keys" permission via Default Permissions or User Groups
+
+**Note:** Administrators can generate API keys whenever `ENABLE_API_KEYS` is enabled, even without `features.api_keys`.
+
+:::
+
+#### `ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables API key endpoint restrictions for added security and configurability, allowing administrators to limit which endpoints can be accessed using API keys.
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::info
+
+This variable replaces the deprecated `ENABLE_API_KEY_ENDPOINT_RESTRICTIONS` environment variable.
+
+:::
+
+#### `API_KEYS_ALLOWED_ENDPOINTS`
+
+- Type: `str`
+- Description: Specifies a comma-separated list of allowed API endpoints when API key endpoint restrictions are enabled.
+- Example: `/api/v1/messages,/api/v1/channels,/api/v1/chat/completions`
+- Persistence: This environment variable is a `PersistentConfig` variable.
+
+:::note
+
+The value of `API_KEYS_ALLOWED_ENDPOINTS` should be a comma-separated list of endpoint URLs, such as `/api/v1/messages, /api/v1/channels`.
+
+:::
+
+:::info
+
+This variable replaces the deprecated `API_KEY_ALLOWED_ENDPOINTS` environment variable.
+
+:::
+
+#### `CUSTOM_API_KEY_HEADER`
+
+- Type: `str`
+- Default: `x-api-key`
+- Description: Name of the HTTP header the auth middleware checks for API-key credentials. Useful when Open WebUI sits behind a reverse proxy or API gateway that consumes the `Authorization` header for its own authentication — set this to a distinct header (for example `X-OpenWebUI-Key`) so clients can deliver their Open WebUI API key without colliding with the proxy's own auth.
+- Read at startup from the process environment (not a `PersistentConfig`).
+
+**How the auth middleware picks up a credential**, in order:
+
+1. `Authorization: Bearer <token>` (most common — API key or JWT)
+2. `token` cookie (Bearer — used by the WebUI itself)
+3. The header named by `CUSTOM_API_KEY_HEADER` (default `x-api-key`)
+
+If none of the three is present, the request falls through as anonymous.
+
+:::tip Behind a proxy that eats `Authorization`?
+Many corporate gateways (basic auth, mutual TLS adapters, SSO sidecars) consume the `Authorization` header and never forward it upstream. In that case, point your clients at the custom header instead:
+
+```bash
+curl -H "X-OpenWebUI-Key: sk-..." http://openwebui.internal/api/models
+```
+
+And set on the Open WebUI container:
+
+```
+CUSTOM_API_KEY_HEADER=X-OpenWebUI-Key
+```
+
+The header name is matched case-insensitively by the ASGI layer, so pick whatever fits your naming convention.
+:::
+

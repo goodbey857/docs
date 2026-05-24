@@ -30,7 +30,7 @@ Feel free to contribute to make it up to date again, by submitting a PR: [https:
 
 ## How to integrate Langfuse with Open WebUI
 
-![Langfuse Integration](https://langfuse.com/images/docs/openwebui-integration.gif)
+![Langfuse Integration](/img/docs/img_docs_efba40cc_openwebui-integration.gif)
 *Langfuse integration steps*
 
 [Pipelines](https://github.com/open-webui/pipelines/) in Open WebUI is an UI-agnostic framework for OpenAI API plugins. It enables the injection of plugins that intercept, process, and forward user prompts to the final LLM, allowing for enhanced control and customization of prompt handling.
@@ -58,7 +58,7 @@ In the *Admin Settings*, create and save a new connection of type OpenAI API wit
 - **URL:** http://host.docker.internal:9099 (this is where the previously launched Docker container is running).
 - **Password:** 0p3n-w3bu! (standard password)
 
-![Open WebUI Settings](https://langfuse.com/images/docs/openwebui-setup-settings.png)
+![Open WebUI Settings](/img/docs/img_docs_d1d7a5bd_openwebui-setup-settings.png)
 
 ### Step 4: Adding the Langfuse Filter Pipeline
 
@@ -84,7 +84,7 @@ You can now interact with your Open WebUI application and see the traces in Lang
 
 [Example trace](https://cloud.langfuse.com/project/cloramnkj0002jz088vzn1ja4/traces/904a8c1f-4974-4f8f-8a2f-129ae78d99c5?observation=fe5b127b-e71c-45ab-8ee5-439d4c0edc28) in the Langfuse UI:
 
-![Open WebUI Example Trace in Langfuse](https://langfuse.com/images/docs/openwebui-example-trace.png)
+![Open WebUI Example Trace in Langfuse](/img/docs/img_docs_1fc17877_openwebui-example-trace.png)
 
 ## Learn more
 

@@ -1,0 +1,198 @@
+---
+sidebar_position: 100
+title: "网络拓扑图"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+常见部署拓扑的直观 C4 架构图，展示了 Open WebUI, Ollama 和 Docker 是如何通信的。可用于排查连接问题或规划架构。
+
+<Tabs groupId="os-platform">
+  <TabItem value="macos-windows" label="macOS / Windows" default>
+
+  <Tabs groupId="macos-topology">
+    <TabItem value="host-ollama-mac" label="主机 Ollama" default>
+
+#### 主机上的 Ollama，容器中的 Open WebUI {#ollama-on-host-open-webui-in-container}
+
+`Ollama` 直接在宿主机上运行，而 `Open WebUI` 在 Docker 容器内运行。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - macOS/Windows") {
+   Person(user, "用户")
+   Boundary(b1, "Docker Desktop 的 Linux VM") {
+      Component(openwebui, "Open WebUI", "监听端口 8080")
+   }
+   Component(ollama, "Ollama", "监听端口 11434")
+}
+Rel(openwebui, ollama, "通过 Docker 代理进行 API 调用", "http://host.docker.internal:11434")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="compose-stack-mac" label="Compose 栈">
+
+#### Compose 技术栈中的 Ollama 和 Open WebUI {#ollama-and-open-webui-in-compose-stack}
+
+`Ollama` 和 `Open WebUI` 配置在同一个 Docker Compose 技术栈中，从而简化了网络通信。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - macOS/Windows") {
+   Person(user, "用户")
+   Boundary(b1, "Docker Desktop 的 Linux VM") {
+      Boundary(b2, "Compose 栈") {
+         Component(openwebui, "Open WebUI", "监听端口 8080")
+         Component(ollama, "Ollama", "监听端口 11434")
+      }
+   }
+}
+Rel(openwebui, ollama, "通过容器间网络进行 API 调用", "http://ollama:11434")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="separate-networks-mac" label="独立网络">
+
+#### 独立网络中的 Ollama 和 Open WebUI {#ollama-and-open-webui-separate-networks}
+
+`Ollama` 和 `Open WebUI` 部署在独立的 Docker 网络中。这会导致连接失败。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - macOS/Windows") {
+   Person(user, "用户")
+   Boundary(b1, "Docker Desktop 的 Linux VM") {
+      Boundary(b2, "网络 A") {
+         Component(openwebui, "Open WebUI", "监听端口 8080")
+      }
+      Boundary(b3, "网络 B") {
+         Component(ollama, "Ollama", "监听端口 11434")
+      }
+   }
+}
+Rel(openwebui, ollama, "无法连接")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="host-network-mac" label="主机网络">
+
+#### 主机网络中的 Open WebUI {#open-webui-in-host-network}
+
+`Open WebUI` 使用了主机网络（host network），这会影响它在某些环境中的连接能力。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - macOS/Windows") {
+   Person(user, "用户")
+   Boundary(b1, "Docker Desktop 的 Linux VM") {
+      Component(openwebui, "Open WebUI", "监听端口 8080")
+   }
+}
+Rel(user, openwebui, "无法连接，主机网络其实是 VM 的网络")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+  </Tabs>
+
+  </TabItem>
+  <TabItem value="linux" label="Linux">
+
+  <Tabs groupId="linux-topology">
+    <TabItem value="host-ollama-linux" label="主机 Ollama" default>
+
+#### 主机上的 Ollama，容器中的 Open WebUI {#ollama-on-host-open-webui-in-container-linux}
+
+`Ollama` 在宿主机上运行，而 `Open WebUI` 部署在 Docker 容器内部。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - Linux") {
+   Person(user, "用户")
+   Boundary(b1, "容器网络") {
+      Component(openwebui, "Open WebUI", "监听端口 8080")
+   }
+   Component(ollama, "Ollama", "监听端口 11434")
+}
+Rel(openwebui, ollama, "通过 Docker 代理进行 API 调用", "http://host.docker.internal:11434")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="compose-stack-linux" label="Compose 栈">
+
+#### Compose 技术栈中的 Ollama 和 Open WebUI {#ollama-and-open-webui-in-compose-stack-linux}
+
+`Ollama` 和 `Open WebUI` 均位于同一个 Docker Compose 技术栈内，实现直接的网络连接。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - Linux") {
+   Person(user, "用户")
+   Boundary(b1, "容器网络") {
+      Boundary(b2, "Compose 栈") {
+         Component(openwebui, "Open WebUI", "监听端口 8080")
+         Component(ollama, "Ollama", "监听端口 11434")
+      }
+   }
+}
+Rel(openwebui, ollama, "通过容器间网络进行 API 调用", "http://ollama:11434")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="separate-networks-linux" label="独立网络">
+
+#### 独立网络中的 Ollama 和 Open WebUI {#ollama-and-open-webui-separate-networks-linux}
+
+`Ollama` 和 `Open WebUI` 位于不同的 Docker 网络中，这可能会阻碍连接。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - Linux") {
+   Person(user, "用户")
+   Boundary(b2, "容器网络 A") {
+      Component(openwebui, "Open WebUI", "监听端口 8080")
+   }
+   Boundary(b3, "容器网络 B") {
+      Component(ollama, "Ollama", "监听端口 11434")
+   }
+}
+Rel(openwebui, ollama, "无法连接")
+Rel(user, openwebui, "通过暴露的端口 -p 3000:8080 发起请求", "http://localhost:3000")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+    <TabItem value="host-network-linux" label="主机网络">
+
+#### 主机网络中的 Open WebUI，主机上的 Ollama {#open-webui-in-host-network-ollama-on-host}
+
+`Open WebUI` 和 `Ollama` 均使用宿主机的网络，从而能够进行无缝交互。
+
+```mermaid
+C4Context
+Boundary(b0, "宿主机 - Linux") {
+   Person(user, "用户")
+   Component(openwebui, "Open WebUI", "监听端口 8080")
+   Component(ollama, "Ollama", "监听端口 11434")
+}
+Rel(openwebui, ollama, "通过 localhost 进行 API 调用", "http://localhost:11434")
+Rel(user, openwebui, "通过监听端口发起请求", "http://localhost:8080")
+UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
+```
+
+    </TabItem>
+  </Tabs>
+
+  </TabItem>
+</Tabs>

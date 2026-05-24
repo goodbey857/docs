@@ -1,0 +1,817 @@
+#### `RAG_TEXT_SPLITTER` {#rag_text_splitter}
+
+- 类型: `str`
+- 可用选项:
+  - `character`
+  - `token`
+- 默认值: `character`
+- 描述: 设置 RAG 模型的文本分块器（Text Splitter）。使用 `character` 会使用 RecursiveCharacterTextSplitter，使用 `token` 则使用基于 Tiktoken 的 TokenTextSplitter。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` {#enable_markdown_header_text_splitter}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用 Markdown 标题文本分块作为进行字符或 Token 划分之前的预处理步骤。启用后，系统会先按照 Markdown 的标题层级（h1-h6）对文档进行第一层物理划分，然后将切出的各片文档段落进一步送入配置好的主文本分块器（`RAG_TEXT_SPLITTER`）中。这可以最大程度地在数据块中保留文档原始的层级结构与语境上下文。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+**从原有的 `markdown_header` TEXT_SPLITTER 迁移说明**
+
+`markdown_header` 选项已从 `RAG_TEXT_SPLITTER` 中彻底移除。Markdown 标题分块现已演进为一个预处理步骤，并由 `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` 进行控制。如果您之前配置了 `RAG_TEXT_SPLITTER=markdown_header`，请将主分块器切换为 `character` 或 `token`，并确保 `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` 被设置为 True（默认已自动启用）。
+
+:::
+
+#### `TIKTOKEN_CACHE_DIR` {#tiktoken_cache_dir}
+
+- 类型: `str`
+- 默认值: `{CACHE_DIR}/tiktoken`
+- 描述: 指定 Tiktoken 的本地缓存目录。
+
+#### `TIKTOKEN_ENCODING_NAME` {#tiktoken_encoding_name}
+
+- 类型: `str`
+- 默认值: `cl100k_base`
+- 描述: 指定 Tiktoken 的 Token 编码规则名称。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `PDF_EXTRACT_IMAGES` {#pdf_extract_images}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 在加载 PDF 文档时，利用 OCR 提取并处理文档中内嵌的图片。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `PDF_LOADER_MODE` {#pdf_loader_mode}
+
+- 类型: `str`
+- 可用选项:
+  - `page` - 每一页生成一片独立文档（默认行为）。
+  - `single` - 将所有页面合并为单篇文档，以便于更顺畅地跨页边界进行分块。
+- 默认值: `page`
+- 描述: 在使用**内置默认内容提取引擎**（PyPDFLoader）加载和划分 PDF 文档时，控制其分块组织模式。页（page）模式会为每页纸创建独立的文档对象，而单（single）模式则将全部页面内容拼接为整篇大文本，以便在段落跨页分布时切出质量更高的分块。在使用第三方外部提取引擎（如 Tika、Docling、Document Intelligence、MinerU 或 Mistral OCR）时，此设置没有任何作用，因为那些引擎拥有各自专用的文档处理和分块分派逻辑。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_FILE_MAX_SIZE` {#rag_file_max_size}
+
+- 类型: `int`
+- 描述: 限制用户用于文档导入上传的单文件最大体积上限（单位：MB）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_FILE_MAX_COUNT` {#rag_file_max_count}
+
+- 类型: `int`
+- 描述: 限制用户进行文档导入上传时，一次能同时选择上传的最大文件数量。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_ALLOWED_FILE_EXTENSIONS` {#rag_allowed_file_extensions}
+
+- 类型: `list` of `str`
+- 默认值: `[]` (即代表无任何额外限制，系统原生支持的所有文档格式均可上传)
+- 描述: 以白名单列表形式，显式指定系统仅允许上传的特定文件扩展名。
+- 格式示例:
+```json
+["pdf,docx,txt"]
+```
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+在配置 `RAG_FILE_MAX_SIZE` 和 `RAG_FILE_MAX_COUNT` 时，请务必设置合理的阈值，以避免由于用户上传超大规模文件或超多文件而将服务带宽及 CPU 计算资源消耗完毕。
+
+:::
+
+### 嵌入引擎配置 {#embedding-engine-configuration}
+
+#### 通用嵌入设置 {#general-embedding-settings}
+
+#### `RAG_EMBEDDING_BATCH_SIZE` {#rag_embedding_batch_size}
+
+- 类型: `int`
+- 默认值: `1`
+- 描述: 当使用第三方外部嵌入服务商（Ollama, OpenAI, 或 Azure OpenAI）生成 Embeddings 时，控制在单次 API 请求中打包发送的文本块数量。将其调大（如 20-100+，最大推荐不超过 16000）可以通过合并请求来加速文档嵌入进度，但部分第三方服务商并不支持批量处理或者对单次提交的批次体积有强限制。在这种情况下，必须保持默认的 `1` 才能正常工作。此参数不对系统内置的 SentenceTransformers 离线嵌入起效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+在调整此参数前，请首先查阅您的 API 供应商及对应嵌入模型的手册，验证其是否完整支持 Batch 批量接口。
+仅当确认支持时才建议将此数值调大，否则会频繁触发未预料的 API 报错。
+
+:::
+
+#### `ENABLE_ASYNC_EMBEDDING` {#enable_async_embedding}
+
+- 类型: `bool`
+- 默认值: `true`
+- 描述: 开启异步且并行的文本嵌入处理，以压榨最大吞吐性能。目前仅对 Ollama, OpenAI 和 Azure OpenAI 端点生效，离线 sentence-transformers 方案不受此变量影响。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::tip
+
+当同时服务很多活跃用户且开启了本异步快速处理时，如果频繁由于线程等待引发错误，您可能需要相应调大主服务的 `THREAD_POOL_SIZE`。
+
+:::
+
+:::warning
+
+开启此功能可能会在极短时间内（数秒）对外部服务商 API 发送数千次高频的并发请求。
+如果您在本地自主运行嵌入服务器，请确保该硬件可以扛住并发洪峰，否则建议关闭此功能以退回至单线程串行处理模式（虽然慢，但极为稳健）。
+如果使用第三方云端服务，请确保您的 API 账户拥有足够充裕的并发速率配额（Rate Limits）。
+(通常，即使是最低档的 OpenAI API 也能应对每分钟数千次的并发嵌入请求)。
+
+:::
+
+#### `RAG_EMBEDDING_CONCURRENT_REQUESTS` {#rag_embedding_concurrent_requests}
+
+- 类型: `int`
+- 默认值: `0`
+- 描述: 当开启了异步嵌入时，用于限制最大出站 API 请求的并发数目。内部通过 asyncio 信号量来实现并发限流与削峰。设置为 `0` 则表示完全没有任何额外限制（默认行为），设置为正整数则可强制限制最大并发，这对于遵守云端供应商的速率配额或给本地低配嵌入服务器减负非常实用。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::tip
+
+如果您在使用外部嵌入服务时频繁遭遇 Rate Limit 限流熔断（收到 HTTP 429 报错），请将其设置为一个可以平滑处于当前 API 档位之下的安全值（例如 `5` 或 `10`）。这在使用包含大量切片的超长文档生成 Embeddings 时效果尤为显著。
+
+:::
+
+#### `RAG_EMBEDDING_TIMEOUT` {#rag_embedding_timeout}
+
+- 类型: `int` (秒)
+- 默认值: `None` (无超时时间限制)
+- 描述: 设置进行文档提取嵌入时的超时时间（秒）。如果设置，所有超过此时长仍未成功返回的嵌入任务都会被系统强行熔断并报出超时错误。当不进行设置时（默认），嵌入处理将无限制时间一直挂起运行。此设置主要影响使用内置 **SentenceTransformers** 本地离线引擎的环境，因为在本地低配硬件（如 CPU）上运行 Embeddings 往往极为耗时。外部云服务（Ollama, OpenAI, Azure OpenAI）内置了其专属的超时策略，一般不受此项控制。
+
+:::info
+
+此环境变量是与 **Uvicorn Worker 在大文件文档上传期间被意外 Kill 掉的 Bug 修复** 一起引入系统的。在早先版本中，本地 SentenceTransformers 的计算会彻底霸占整个主事件循环的线程，如果计算周期过长，会使得 Uvicorn 以为服务已经假死（触发默认的 5 秒心跳健康检查超时）并直接重启主进程。目前，底层的并发问题已通过使用 `run_coroutine_threadsafe` 将其分发至隔离线程运行来从根本上得以解决，这确保了事件循环对健康检查响应的敏锐度。因此，此超时参数仅作为一个纯粹用于终止异常超长任务的安全性指标，其存在不再会干扰 Worker 正常的健康检测。
+
+:::
+
+#### `RAG_EMBEDDING_CONTENT_PREFIX` {#rag_embedding_content_prefix}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 在将文本块送入嵌入模型生成向量之前，为该文本内容添加的全局前缀前置字符。一部分嵌入模型（如著名 nomic-embed-text）采取了特定任务导向的训练，要求在存储背景文档时和在查询搜索问题时，使用不同类型的前置提示符来进行物理特征区隔。针对 nomic-embed-text，存储文档内容时，应将本变量指定为：`search_document: `。仅当您的模型官方文档中明确提出了此要求时才需要设置。
+
+#### `RAG_EMBEDDING_QUERY_PREFIX` {#rag_embedding_query_prefix}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 在对用户的提问进行向量转换时，为该搜索问题添加的全局前缀前置字符。此为 `RAG_EMBEDDING_CONTENT_PREFIX` 对应的查询端镜像。针对 nomic-embed-text，查询端的前缀应配置为：`search_query: `。仅当您的模型官方文档中明确提出了此要求时才需要设置。
+
+#### `RAG_EMBEDDING_PREFIX_FIELD_NAME` {#rag_embedding_prefix_field_name}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 明确指定在请求嵌入 API 的 JSON 请求体中，用于传递上述前缀字符串的字段键名。如果设置了此键名且前缀不为空，系统将不会直接拼接前缀到文本头部，而是将前缀作为一个独立的 JSON 属性在 API 请求中传递给第三方服务。这对于要求前缀作为专用 API 参数传入、而非直接包含在文本行内的嵌入服务至关重要。
+
+#### OpenAI Embeddings {#openai-embeddings}
+
+#### `RAG_OPENAI_API_BASE_URL` {#rag_openai_api_base_url}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_BASE_URL}`
+- 描述: 设置用于 RAG 嵌入的 OpenAI 基础 API URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_OPENAI_API_KEY` {#rag_openai_api_key}
+
+- 类型: `str`
+- 默认值: `${OPENAI_API_KEY}`
+- 描述: 设置用于 RAG 嵌入的 OpenAI API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_EMBEDDING_OPENAI_BATCH_SIZE` {#rag_embedding_openai_batch_size}
+
+- 类型: `int`
+- 默认值: `1`
+- 描述: 设置用于 OpenAI 嵌入的 Batch 批处理体积。
+
+#### Azure OpenAI Embeddings {#azure-openai-embeddings}
+
+#### `RAG_AZURE_OPENAI_BASE_URL` {#rag_azure_openai_base_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 当使用 Azure 托管的 OpenAI 实例做嵌入时，指定该服务的 Endpoint Base URL，格式应当为：`https://{your-resource-name}.openai.azure.com`。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_AZURE_OPENAI_API_KEY` {#rag_azure_openai_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 当使用 Azure 托管的 OpenAI 实例做嵌入时，配置对应的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_AZURE_OPENAI_API_VERSION` {#rag_azure_openai_api_version}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 当使用 Azure 托管的 OpenAI 实例做嵌入时，指定目标 API 的版本号，例如 `2023-05-15`, `2023-12-01-preview` 或 `2024-02-01`。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### Ollama Embeddings {#ollama-embeddings}
+
+#### `RAG_OLLAMA_BASE_URL` {#rag_ollama_base_url}
+
+- 类型: `str`
+- 描述: 设置用于 RAG 嵌入的 Ollama 基础 API 连接 URL。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_OLLAMA_API_KEY` {#rag_ollama_api_key}
+
+- 类型: `str`
+- 描述: 设置用于 RAG 嵌入的 Ollama 连接凭据 API Key（如适用）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 重排 {#reranking}
+
+#### `RAG_RERANKING_ENGINE` {#rag_reranking_engine}
+
+- 类型: `str`
+- 可用选项: `external`（使用外部重排服务），或者保留为空白以代表使用本地 Sentence-Transformer CrossEncoder 离线模型。
+- 默认值: 空字符串 (使用本地离线重排)
+- 描述: 指定重排（Reranking）运算所采纳的引擎。若设置为 `external`，必须相应提供 `RAG_EXTERNAL_RERANKER_URL`；保留空白则使用本地部署的 CrossEncoder 离线模型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_RERANKING_MODEL` {#rag_reranking_model}
+
+- 类型: `str`
+- 描述: 指定具体的重排模型名称。在本地模式下，代表所下载的 Sentence-Transformer 路径或 Hugging Face id。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_RERANKING_BATCH_SIZE` {#rag_reranking_batch_size}
+
+- 类型: `int`
+- 默认值: `32`
+- 描述: 在本地运行 CrossEncoder 重排时，控制单个批次（Batch）内同时进行评分排序的“问题-文档”对数量。较大的数值会带来更饱满的 GPU 利用率和更佳的并行加速，但也会急剧消耗显存（VRAM）。此配置直接对本地 ColBERT/CrossEncoder 重排模型中的 `predict()` 函数参数生效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SENTENCE_TRANSFORMERS_CROSS_ENCODER_SIGMOID_ACTIVATION_FUNCTION` {#sentence_transformers_cross_encoder_sigmoid_activation_function}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 启用时（默认行为），会对本地 CrossEncoder 重排输出的预测得分应用 Sigmoid 归一化，强制将其概率分布限定在 `0` 至 `1` 之间。这非常关键，因为可以让全局的“检索相关度判定阈值”稳定针对像 MS MARCO 等吐出原始未经过滤 Logits 数值的模型起效。
+
+#### `RAG_EXTERNAL_RERANKER_TIMEOUT` {#rag_external_reranker_timeout}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 设置向外部重排服务商 API 发送请求时的最长超时时间（秒）。留空则使用底层的默认长连接超时规则。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_EXTERNAL_RERANKER_URL` {#rag_external_reranker_url}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 指定外部云端重排 API 接口的**完整 Endpoint 链接路径**。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::warning
+
+在此您**必须**提供完整的接口完整路径，包括服务商自身的 API 路由终点（例如 `https://api.yourprovider.com/v1/rerank`）。系统在发送请求时，**绝不会**自作聪明地在您的链接末尾拼接 `/v1/rerank` 或者其他路径参数。
+
+:::
+
+#### `RAG_EXTERNAL_RERANKER_API_KEY` {#rag_external_reranker_api_key}
+
+- 类型: `str`
+- 默认值: 空字符串 (' ')
+- 描述: 配置外部云端重排 API 的连接鉴权凭据 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 查询生成 {#query-generation}
+
+#### `ENABLE_RETRIEVAL_QUERY_GENERATION` {#enable_retrieval_query_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 开启或关闭在检索背景信息时，由系统大模型自动对用户输入的问题进行提炼优化，生成 1 到 3 个检索查询词的功能。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_QUERIES_CACHE` {#enable_queries_cache}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 启用在一个用户请求生命周期内，对大模型生成的网页搜索查询词进行局部缓存。启用后，系统为当前请求执行 Web Search 而生成出来的优质查询词，会被系统**自动拦截缓存**并在稍后的知识库/本地文档检索中**复用**。这会**彻底消除重复的 LLM 调用**，在网页搜索与文档 RAG 共同激活时，**大幅缩短整体响应延时且节约了宝贵的 API Input Token**。在大规模并发或团队部署环境中，我们高度建议开启此项。
+
+#### `QUERY_GENERATION_PROMPT_TEMPLATE` {#query_generation_prompt_template}
+
+- 类型: `str`
+- 默认值: `DEFAULT_QUERY_GENERATION_PROMPT_TEMPLATE` 环境变量的值。
+
+`DEFAULT_QUERY_GENERATION_PROMPT_TEMPLATE`:
+
+```
+
+### Task:
+Analyze the chat history to determine the necessity of generating search queries, in the given language. By default, **prioritize generating 1-3 broad and relevant search queries** unless it is absolutely certain that no additional information is required. The aim is to retrieve comprehensive, updated, and valuable information even with minimal uncertainty. If no search is unequivocally needed, return an empty list.
+
+### Guidelines:
+- Respond **EXCLUSIVELY** with a JSON object. Any form of extra commentary, explanation, or additional text is strictly prohibited.
+- When generating search queries, respond in the format: { "queries": ["query1", "query2"] }, ensuring each query is distinct, concise, and relevant to the topic.
+- If and only if it is entirely certain that no useful results can be retrieved by a search, return: { "queries": [] }.
+- Err on the side of suggesting search queries if there is **any chance** they might provide useful or updated information.
+- Be concise and focused on composing high-quality search queries, avoiding unnecessary elaboration, commentary, or assumptions.
+- Today's date is: {{CURRENT_DATE}}.
+- Always prioritize providing actionable and broad queries that maximize informational coverage.
+
+### Output:
+Strictly return in JSON format:
+{
+  "queries": ["query1", "query2"]
+}
+
+### Chat History:
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+```
+
+- 描述: 设置用于检索查询词生成的 Prompt 模板。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 文档智能 (Azure) {#document-intelligence-azure}
+
+:::warning
+
+Document Intelligence 目前不由 Open WebUI 团队官方主动维护。它是由社区添加并由社区负责维护的。
+如果您想使用 Document Intelligence，在升级 Open WebUI 时请务必小心（做好备份和快照以备回滚），以防 Open WebUI 的内部改动导致其损坏崩溃。
+
+:::
+
+#### `DOCUMENT_INTELLIGENCE_ENDPOINT` {#document_intelligence_endpoint}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure Document Intelligence (原 Form Recognizer) 服务的 Endpoint 端点链接。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `DOCUMENT_INTELLIGENCE_KEY` {#document_intelligence_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 Azure Document Intelligence 服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `DOCUMENT_INTELLIGENCE_MODEL` {#document_intelligence_model}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定在分析提取文档时所选定的 Azure Document Intelligence 识别模型。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### 高级设置 {#advanced-settings}
+
+#### `BYPASS_EMBEDDING_AND_RETRIEVAL` {#bypass_embedding_and_retrieval}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 绕过生成向量与检索的完整环节。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_FULL_CONTEXT` {#rag_full_context}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 设定在执行 RAG 检索时，是否一股脑向模型吐出完整的整篇上下文。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `RAG_SYSTEM_CONTEXT` {#rag_system_context}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 开启后，系统会将所检索出的 RAG 上下文背景内容，直接注入在 **系统消息 (System Message)** 中，而不是附着在用户的用户消息内。这对于针对原生完整支持 **KV 缓存复用 (KV prefix caching)** 或者 **提示词缓存 (Prompt Caching)** 功能的模型环境优化系统延时至关重要。这涵盖了各大主流本地离线推理端（如 Ollama, llama.cpp, vLLM）以及头部公有云大模型供应商（如 OpenAI, Vertex AI 等）。由于将庞大的文档背景固定放置在对话的最顶端系统栏内，后续多轮对话的上下文可以最大程度利用模型缓存，**显著减免重复计算负担并缩短首字延迟**。而在不开启本设置（默认行为）时，文档背景是附加在瞬息万变的用户提问末尾，每一轮新的追问都会引起缓存彻底失效并触发完全重新计算。
+
+#### `ENABLE_RAG_LOCAL_WEB_FETCH` {#enable_rag_local_web_fetch}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 设定网页检索模块在通过网络抓取网站内容时，是否被准许请求指向局域网、内网、私有网络或本地网络 IP 段的链接。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+在不开启此设置的默认情况下，Open WebUI 会主动拦截所有试图访问私有 IP 网段的抓取操作，涵盖：
+
+- 常见的 IPv4 私有网段 (`10.x.x.x`, `172.16.x.x`–`172.31.x.x`, `192.168.x.x`, `127.x.x.x` 等环回地址)
+- 对应的 IPv6 局域网私有网段
+
+这构成了系统层面的 **服务端请求伪造 (SSRF) 安全性深度防护机制**。如果不实施这一层主动限制，别有用心的恶意用户只需输入看似外网但实际解析指向内网的 URL 链接，即可轻松渗透并刺探您局域网内暴露的未授权敏感微服务、云主机元数据端点或者其他极其机密的系统内网资产。
+
+:::warning
+
+**仅**当您部署的 Open WebUI 服务处于完全受控受信任的私有隔离域，且整个系统的所有注册用户均 100% 绝对可靠，且您迫切需要系统抓取提取您企业内网私有百科（如 Confluence 知识库或内网 wiki）时，方可谨慎开启本设置！在任何多租户、对公网公开暴露或者包含低信任级用户的部署环境中激活此项，都意味着将您的内网基础架构彻底暴露在极高风险的 SSRF 漏洞下！
+
+:::
+
+### Google Drive {#google-drive}
+
+#### `ENABLE_GOOGLE_DRIVE_INTEGRATION` {#enable_google_drive_integration}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 开启或关闭 Google Drive 网盘文件导入集成。如果设为 true 且同时配置了合法的 `GOOGLE_DRIVE_CLIENT_ID` 和 `GOOGLE_DRIVE_API_KEY`，Google Drive 就会作为一种全新的网盘上传选项展现在聊天框的文件上传栏中。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+在启用 `GOOGLE_DRIVE_INTEGRATION` 时，请务必细致校验并正确配置 `GOOGLE_DRIVE_CLIENT_ID` 与 `GOOGLE_DRIVE_API_KEY` 变量，并且您已熟知并遵守 Google 的相关授权条款及网盘接入规范。
+
+:::
+
+#### `GOOGLE_DRIVE_CLIENT_ID` {#google_drive_client_id}
+
+- 类型: `str`
+- 描述: 设置连接 Google Drive 接口的 Client ID（对应的客户端接口凭证必须已开通 Drive API 和 Picker API 调用权限）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `GOOGLE_DRIVE_API_KEY` {#google_drive_api_key}
+
+- 类型: `str`
+- 描述: 设置连接 Google Drive 网盘的文件选择器专用 API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+### OneDrive {#onedrive}
+
+:::info
+
+关于极细致的一步步集成接入教程，请翻阅我们的官方专题手册：[微软 OneDrive 与 SharePoint 云端服务整合配置](https://docs.openwebui.com/tutorials/integrations/onedrive-sharepoint/)。
+
+:::
+
+#### `ENABLE_ONEDRIVE_INTEGRATION` {#enable_onedrive_integration}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 在系统全局开启或关闭 Microsoft OneDrive 网盘接入。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::warning
+
+OneDrive 的成功接入配置流程相对繁琐，强制要求您必须首先前往 Azure 平台创建并精细配置您的 Application App Registration。
+且在用户端点击链接时的登录流程极度依赖于浏览器的弹窗回调。请务必提醒并确保您用户的浏览器没有拦截您 Open WebUI 域名下的 Popup 新窗口弹窗，否则微软的登录授权及文件检索页面将无法正常展出。
+
+:::
+
+#### `ENABLE_ONEDRIVE_PERSONAL` {#enable_onedrive_personal}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 设定在文件上传框中，是否向用户展示“个人版 OneDrive”这一上传子选项。此菜单选项仅会在系统相应配置了 `ONEDRIVE_CLIENT_ID_PERSONAL` (或旧版的 `ONEDRIVE_CLIENT_ID`) 时才会出现 —— 如果没有提供任何客户端 ID，即使您将其设置为 `True`，该菜单项也会聪明地保持隐藏以防止干扰用户。
+- 持久化: 此环境变量 is a `PersistentConfig` 变量。
+
+#### `ENABLE_ONEDRIVE_BUSINESS` {#enable_onedrive_business}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 设定在文件上传框中，是否向用户展示“工作/学校版 (商业版) OneDrive”这一上传子选项。此菜单选项仅会在系统相应配置了 `ONEDRIVE_CLIENT_ID_BUSINESS` (或旧版的 `ONEDRIVE_CLIENT_ID`) 时才会出现 —— 如果没有提供任何客户端 ID，即使您将其设置为 `True`，该菜单项也会保持隐藏。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ONEDRIVE_CLIENT_ID` {#onedrive_client_id}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 通用的旧版 OneDrive 客户端 ID 环境变量。在当下版本中，我们强烈推荐您细分并使用更专用的 `ONEDRIVE_CLIENT_ID_PERSONAL` 或 `ONEDRIVE_CLIENT_ID_BUSINESS` 变量。此变量仅作为保持向后兼容的旧版过渡备选项。
+
+#### `ONEDRIVE_CLIENT_ID_PERSONAL` {#onedrive_client_id_personal}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 专门用于配置 **个人版 OneDrive** 的 Application (Client) ID。这要求您在 Azure 注册时开通支持个人 Microsoft 账号鉴权的专用 App Registration。**请切记不要在此处误填商业版 OneDrive 证书！**
+
+#### `ONEDRIVE_CLIENT_ID_BUSINESS` {#onedrive_client_id_business}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 专门用于配置 **工作/学校版 (商业版) OneDrive** 的 Application (Client) ID。这要求您在 Azure 注册中开通对应的商用账号服务。**请切记不要在此处误填个人版网盘证书！**
+
+:::info
+
+您所获取到的这个 Client ID (亦称 Application ID)，应当是从您 Microsoft Entra ID (即早先的 Azure AD) 租户的 App 注册页面中完整拷贝出的。
+而在 Azure 端配置此 App 的回调权限时，重定向链接 (Redirect URI) 必须严丝合缝地指向您 Open WebUI 服务的公共 URL，且该集成鉴权必须将其配置为 **单页应用 (SPA)** 验证模式，否则鉴权机制将报错拒签。
+
+:::
+
+#### `ONEDRIVE_SHAREPOINT_URL` {#onedrive_sharepoint_url}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 当集成商用/教育版网盘时，指定您公司或学校的 SharePoint 根站点路径，例如 `https://companyname.sharepoint.com`。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+此变量是打通工作/学校版云盘对接不可或缺的核心指标。它指示了您企业租户对应的 SharePoint 根服务器地址，以便于系统抓取并读取关联的 SharePoint 文档库。
+
+:::
+
+#### `ONEDRIVE_SHAREPOINT_TENANT_ID` {#onedrive_sharepoint_tenant_id}
+
+-   类型: `str`
+-   默认值: `None`
+-   描述: 指定微软企业工作/学校账号所关联的租户 ID（Tenant ID），亦称 Directory ID。通常需要在您的商用级 Azure App Registration 面板中进行获取。
+-   持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+本 Tenant ID 对于企业/学校版对接至关重要。您可以极为轻松地在微软 Entra ID / Azure 门户中，在您所创建的 App 注册项目的主页概览（Overview）中定位并拷贝到这一串 UUID。
+
+:::
+
+## 网页搜索 {#web-search}
+
+#### `ENABLE_WEB_SEARCH` {#enable_web_search}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 开启或关闭网页搜索（Web Search）的总开关。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `ENABLE_SEARCH_QUERY_GENERATION` {#enable_search_query_generation}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 此参数**仅**对已被废弃且系统不再主动技术维护的 `默认函数调用 (Default Function Calling)` 历史模式起作用。若开启：大模型会试图根据上下文语境自动精简提炼出一段适合搜索引擎的检索短语。若关闭：系统将一股脑把用户最后发出的一整条消息不做任何改动直接送往搜索引擎。当下的系统主流推荐机制为 `原生智能体工具链 (Native Mode)`，系统会在模型进行 `search_web` 的原生 Tool Call 时自动完成调度，此设置对主流 Native 机制毫无影响。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_SEARCH_TRUST_ENV` {#web_search_trust_env}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 控制网页搜索模块在向外网请求数据时，是否主动读取并服从系统环境变量中定义的网络代理设置（即 `http_proxy` 和 `https_proxy`）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_FETCH_FILTER_LIST` {#web_fetch_filter_list}
+
+- 类型: `string` (以逗号分隔的过滤白名单与黑名单规则)
+- 默认值: `""` (留空，但系统底层的默认安全拦截黑名单会始终强制处于激活态)
+- 描述: 对网页搜索爬虫及外网数据提取逻辑配置更细致的主动拦截/放行规则，以筑牢安全防线并防止服务端请求伪造（SSRF）网络攻击。系统在底层打包并强制开启了一组高危的内置黑名单，会自动拦截任何试图刺探云厂商内部元数据端点（包括 AWS, Google Cloud, Azure, 阿里云等高敏资产）的意图。
+
+  本过滤串中：不带有 `!` 前缀的条目将被解释为**白名单**（系统将只被准许抓取这些域名之下的网页），而带有 `!` 前缀的条目则会被加入**黑名单**（系统将永远拒绝访问这些域名下的网页）。
+
+  系统底层的强制高危黑名单拦截包括了：`!169.254.169.254`, `!fd00:ec2::254`, `!metadata.google.internal`, `!metadata.azure.com`, 以及 `!100.100.100.200`。您在下方配置的自定义规则会与这些底层黑名单进行平滑合并。
+
+:::info 自定义规则配置示例：
+
+- **添加额外的内网安全黑名单：**
+  `WEB_FETCH_FILTER_LIST="!internal.company.com,!192.168.1.1"`
+- **实施极严苛的仅放行指定信任域名：**
+  `WEB_FETCH_FILTER_LIST="example.com,trusted-site.org"`
+:::
+
+#### `WEB_SEARCH_DOMAIN_FILTER_LIST` {#web_search_domain_filter_list}
+
+- 类型: `list` of `str`
+- 默认值: `[]`
+- 描述: 配置以逗号分隔的搜索引擎结果域名过滤表。以 `!` 开头的域名将被无情过滤拉黑（不再展示在搜索结果中），而不带前缀的域名则构成白名单。
+- 示例: `wikipedia.org,github.com,!malicious-site.com`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_SEARCH_RESULT_COUNT` {#web_search_result_count}
+
+- 类型: `int`
+- 默认值: `3`
+- 描述: 设定单次网页检索中，向爬虫抛出的最大网页爬取数量。在 Native / Agentic 架构的原生 Tool Call 下，这亦是当模型在调用 `search_web` 忘记提供 `count` 时，系统自动采用的默认值，同时构成当模型提供超大 `count` 时，系统予以强制封顶拦截的物理容量天花板。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_SEARCH_CONCURRENT_REQUESTS` {#web_search_concurrent_requests}
+
+- 类型: `int`
+- 默认值: `0`
+- 描述: 限制对特定搜索引擎供应商 API 接口的瞬时最大并发调用数。设为 `0` 代表没有任何额外并发限制（默认）。针对一些对并发数限制极度严苛或者使用免费档位的供应商（例如 Brave 搜索的免费 Tier 限制了 QPS 必须小于 1），我们强烈建议将其设为 `1` 从而强行开启单通道串行排队请求，这能杜绝高频访问产生大面积 429 报错。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_FETCH_MAX_CONTENT_LENGTH` {#web_fetch_max_content_length}
+
+- 类型: `int`
+- 默认值: None (即无任何截断限制，抓回多少便向模型吐出多少)
+- 描述: 限制从外部抓取网页内容时，允许返回的最大字符长度。一旦设定，超出此长度的部分将被强行丢弃截断。此前在老版本系统中，此限制被无差别死锁在硬编码的 50,000 字符。将此项留空或不进行配置则重新恢复无限制抓取。这在面对大型文档网页、防止大文本直接撑爆大模型有限的 Context Window 上下文窗口上扮演着非常关键的阻断角色。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `WEB_LOADER_CONCURRENT_REQUESTS` {#web_loader_concurrent_requests}
+
+- 类型: `int`
+- 默认值: `10`
+- 描述: 指定网页加载爬虫从搜索引擎返回的那批结果链接里，同时并发多线程拉取和提取具体网页内容时的并发数。此数值的高低直接影响多张网页同步抓取的吞吐速度。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info 警惕历史遗留的同名变量冲突
+
+"WEB_LOADER_CONCURRENT_REQUESTS" 变量在早期版本里其实是被命名为 "WEB_SEARCH_CONCURRENT_REQUESTS"。
+在当下版本中，"WEB_SEARCH_CONCURRENT_REQUESTS" 已经被精细重塑，被用于专门针对搜索引擎供应商 API 的调用并发数进行精准限制（参见上面参数说明）。
+如果您今天迫切希望调整**网页加载爬虫多线程并发拉取**的效率，您**必须**将变量名更新并使用最新的 "WEB_LOADER_CONCURRENT_REQUESTS"。
+
+:::
+
+#### `WEB_SEARCH_ENGINE` {#web_search_engine}
+
+- 类型: `str`
+- 可用选项:
+  - `searxng` - 使用开源隐私的 [SearXNG](https://github.com/searxng/searxng) 搜索引擎。
+  - `google_pse` - 使用 [Google 谷歌自定义可编程搜索引擎 (PSE)](https://programmablesearchengine.google.com/about/)。
+  - `brave` - 使用 [Brave 官方搜索引擎 API](https://brave.com/search/api/)。
+  - `brave_llm_context` - 使用 Brave 提供的专门针对大模型优化的 [LLM Context API](https://brave.com/search/api/) 服务端路径（`/res/v1/llm/context`）。该接口会自动在微软/Brave 侧执行高精度内容提取并直接返回经过相关性打分筛选后的精简文本片段，使得 Open WebUI 可以完全跳过本地抓取及解析网页的高延时阶段。该通道与普通 `brave` 搜索引擎复用同一个 API 密钥并共享配额速率。
+  - `kagi` - 使用 [Kagi 搜索引擎](https://www.kagi.com/)。
+  - `mojeek` - 使用 [Mojeek 搜索引擎](https://www.mojeek.com/)。
+  - `bocha` - 使用 Bocha 博查搜索引擎。
+  - `serpstack` - 使用 [Serpstack 搜索代理服务](https://serpstack.com/)。
+  - `serper` - 使用 [Serper 快速谷歌搜索服务](https://serper.dev/)。
+  - `serply` - 使用 [Serply 搜索代理服务](https://serply.io/)。
+  - `searchapi` - 使用 [SearchAPI 搜索适配服务](https://www.searchapi.io/)。
+  - `serpapi` - 使用 [SerpApi 搜索适配服务](https://serpapi.com/)。
+  - `duckduckgo` - 使用完全免费且内置的 [DuckDuckGo 搜索引擎](https://duckduckgo.com/)（通过内置的 python ddgs 客户端，极其简单好用，通常为开箱即用首选）。
+  - `tavily` - 使用专注于 AI 搜索研发的 [Tavily 搜索引擎](https://tavily.com/)。
+  - `jina` - 使用针对大模型文本检索精妙调优的 [Jina AI 检索服务](https://jina.ai/)。
+  - `bing` - 使用 [微软 Bing 搜索服务 API](https://www.bing.com/)。
+  - `exa` - 使用针对大模型知识搜索原生训练的 [Exa 神经网络搜索引擎](https://exa.ai/)。
+  - `perplexity` - 使用 [Perplexity API](https://www.perplexity.ai/)，向其发出提问并直接借由 Perplexity 高超的联网大模型吐出完整的检索综合总结回答。
+  - `perplexity_search` - 使用 [Perplexity Search API](https://www.perplexity.ai/)，与上一项调用其推理模型不同，此配置仅将 Perplexity 当作底层的搜索引擎来单纯拉取检索到的网页链接及 Snippets 片段。
+  - `sougou` - 使用搜狗搜索引擎。
+  - `ollama_cloud` - 使用 [Ollama Cloud 搜索服务](https://ollama.com/blog/web-search)。
+  - `azure_ai_search` - 使用 Azure AI Search 搜索服务。
+  - `yacy` - 使用 YaCy 搜索引擎。
+  - `yandex` - 使用俄罗斯 [Yandex 搜索引擎服务](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search)。
+  - `youcom` - 使用 You.com 推出的 YDC 专门针对 AI 网页搜索的索引服务。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `DDGS_BACKEND` {#ddgs_backend}
+
+- 类型: `str`
+- 默认值: `auto`
+- 可用选项: `auto` (自动随机分配), `bing`, `brave`, `duckduckgo`, `google`, `grokipedia`, `mojeek`, `wikipedia`, `yahoo`, `yandex`.
+- 描述: 明确指定免费的 DuckDuckGo 搜索引擎底层具体复用哪一家供应商的搜索后端（可以在 **系统后台面板 > 网页搜索 > DDGS Backend** 中在选择 DDGS 做主引擎时进行挑选）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL` {#bypass_web_search_embedding_and_retrieval}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 彻底绕过对网页搜索内容执行向量嵌入及相似性语义过滤重排的完整阶段。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BYPASS_WEB_SEARCH_WEB_LOADER` {#bypass_web_search_web_loader}
+
+- 类型: `bool`
+- 默认值: `False`
+- 描述: 开启后，系统在获取到搜索结果后将完全放弃多线程网页加载和内容爬取提取，改为一股脑将搜索引擎自身返回的那一小段基础 Snippets 段落摘要直接吐给大模型使用。这能让网络加载耗时呈断崖式缩减，但也意味着大模型能获取到的信息丰富度大大降低。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SEARXNG_QUERY_URL` {#searxng_query_url}
+
+- 类型: `str`
+- 描述: 用于连接您自建 [SearXNG 搜索引擎 API](https://docs.searxng.org/dev/search_api.html) 且要求支持 JSON 格式导出的完整链接。链接字符串中的 `<query>` 占位符会在执行搜索时自动被系统替换为用户的实际检索词。
+- 链接示例: `http://searxng.local/search?q=<query>`
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SEARXNG_LANGUAGE` {#searxng_language}
+
+- 类型: `str`
+- 默认值: `all`
+- 描述: 用于向 SearXNG 接口发包时，指定 "search language" 检索语言入参字段（对应参数名 "language"）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `GOOGLE_PSE_API_KEY` {#google_pse_api_key}
+
+- 类型: `str`
+- 描述: 指定谷歌可编程自定义搜索引擎 (PSE) 服务的 API 调用 Key 凭证。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `GOOGLE_PSE_ENGINE_ID` {#google_pse_engine_id}
+
+- 类型: `str`
+- 描述: 指定您在谷歌 PSE 控制台中创建的自定义搜索引擎的 Engine ID (Cx ID)。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BRAVE_SEARCH_API_KEY` {#brave_search_api_key}
+
+- 类型: `str`
+- 描述: 配置 Brave Search API 接口的鉴权 Key 密钥。对普通的 `brave` 引擎和 `brave_llm_context` 智能总结引擎均同时生效。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+:::info
+
+Brave 的官方免费档 API QPS 速率配额死锁在仅有每秒 1 次。为了防止高频搜索引发系统爆出 HTTP 429 速率受限报错，Open WebUI 内部对 Brave 进行了智能补偿延迟重试。如果您只在使用免费档，我们高度建议您将 `WEB_SEARCH_CONCURRENT_REQUESTS` 设为 `1` 以强行锁定单通道顺序排队调用。关于 Brave 更多实战配置信息，请查阅我们的 [Brave 搜索指南](/features/chat-conversations/web-search/providers/brave)。
+
+:::
+
+#### `BRAVE_SEARCH_CONTEXT_TOKENS` {#brave_search_context_tokens}
+
+- 类型: `int`
+- 默认值: `8192`
+- 描述: 当 `WEB_SEARCH_ENGINE=brave_llm_context` 时，设定针对每一次搜索，允许从 Brave 端获取的文本数据最大 Token 总数上限。该值会作为 `maximum_number_of_tokens` 字段被系统传递给 Brave API。支持的合法配置区间为 `1024` 至 `32768`。更高的数值能拉取到极大丰富的提取页面，但也会剧烈加重 API 计费额度的耗损；较小值则能保持返回结果极度干练。可以通过 **后台面板 → 网页搜索 → Context Tokens** 进行平滑调整（仅当主引擎切到 `brave_llm_context` 时才会露出该滑块选项）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。内部被持久化存储在数据库 `rag.web.search.brave_search_context_tokens` 键名下。
+
+#### `KAGI_SEARCH_API_KEY` {#kagi_search_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Kagi 搜索服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `MOJEEK_SEARCH_API_KEY` {#mojeek_search_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Mojeek 搜索服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPSTACK_API_KEY` {#serpstack_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Serpstack 检索代发服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPSTACK_HTTPS` {#serpstack_https}
+
+- 类型: `bool`
+- 默认值: `True`
+- 描述: 设定与 Serpstack 的通讯是否采用 HTTPS 安全加密。请特别注意，Serpstack 的免费账户套餐被微软/Serpstack 强制要求只能且必须使用不安全的 HTTP 协议发包。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPER_API_KEY` {#serper_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Serper 快速搜索代理的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPLY_API_KEY` {#serply_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Serply 搜索代理服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SEARCHAPI_API_KEY` {#searchapi_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 SearchAPI 搜索引擎接口的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SEARCHAPI_ENGINE` {#searchapi_engine}
+
+- 类型: `str`
+- 描述: 指定 SearchAPI 后端对接的实际搜索引擎名称。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `TAVILY_API_KEY` {#tavily_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Tavily AI 搜索引擎服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `JINA_API_KEY` {#jina_api_key}
+
+- 类型: `str`
+- 描述: 配置连接 Jina 搜索提取服务的 API Key。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `JINA_API_BASE_URL` {#jina_api_base_url}
+
+- 类型: `str`
+- 默认值: `https://s.jina.ai/`
+- 描述: 设定 Jina 搜索接口的 Base URL 链接。这对于希望配置 Jina 私有云或者拉取指定区域代理端点（如 `https://eu-s-beta.jina.ai/`）非常方便（可在 **系统面板 > 网页搜索 > Jina API Base URL** 中进行设置）。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BING_SEARCH_V7_ENDPOINT` {#bing_search_v7_endpoint}
+
+- 类型: `str`
+- 默认值: `https://api.bing.microsoft.com/v7.0/search`
+- 描述: 设置微软 Bing Search V7 搜索引擎服务的 API 端点地址。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BING_SEARCH_V7_SUBSCRIPTION_KEY` {#bing_search_v7_subscription_key}
+
+- 类型: `str`
+- 描述: 设置微软 Bing Search V7 服务接口的 Subscription Key 订阅密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `BOCHA_SEARCH_API_KEY` {#bocha_search_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置连接博查 Bocha 中文 AI 搜索服务接口的 API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `EXA_API_KEY` {#exa_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置连接 Exa AI 搜索服务的 API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPAPI_API_KEY` {#serpapi_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 设置连接 SerpAPI 服务的 API 密钥。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `SERPAPI_ENGINE` {#serpapi_engine}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 指定 SerpAPI 后端要调用的目标底层搜索引擎。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
+
+#### `AZURE_AI_SEARCH_API_KEY` {#azure_ai_search_api_key}
+
+- 类型: `str`
+- 默认值: `None`
+- 描述: 专门用于 Azure AI Search（原 Cognitive Search）搜索服务的 API 密钥（可配置只读 Query Key 或者 Admin Key 进行验证）。当使用 Azure AI Search 作为主网页搜索供应商时为必需参数。
+- 持久化: 此环境变量是 `PersistentConfig` 变量。
