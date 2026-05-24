@@ -1,74 +1,74 @@
 ---
 sidebar_position: 4
-title: "Hardening Open WebUI"
+title: "Open WebUI 安全加固"
 ---
 
-# Hardening Open WebUI
+# Open WebUI 安全加固
 
-Open WebUI is a self-hosted application that gives authenticated users access to model inference, tool execution, code pipelines, and more. Like other self-hosted infrastructure (databases, container registries, CI servers), the deploying organization manages its own environment, network exposure, and configuration. Open WebUI provides the controls described in this guide; how you configure them depends on your environment and threat model.
+Open WebUI 是一个自托管应用程序，可为经过身份验证的用户提供模型推理、工具执行、代码 Pipeline 等功能的访问权限。与其他自托管基础设施（数据库、容器镜像仓库、CI 服务器）类似，部署组织负责管理自己的环境、网络暴露和配置。Open WebUI 提供了本指南中所描述的控制措施；如何配置这些措施取决于您的环境和威胁模型。
 
-This guide covers the configuration options available for hardening your deployment. Each section explains what a setting does, what the default is, and how to change it. It is not an exhaustive security guide, and securing your deployment is ultimately your responsibility. Your environment, compliance requirements, and threat model will determine which of these are relevant to you.
+本指南涵盖了可用于加固部署的配置选项。每个部分都解释了设置的作用、默认值以及如何更改它。这并不是一份详尽的安全指南，确保部署安全最终是您的责任。您的环境、合规性要求和威胁模型将决定哪些设置与您相关。
 
-## Network Placement
+## 网络部署 {#network-placement}
 
-Open WebUI is built for private, trusted networks, similar to other self-hosted infrastructure like databases, container registries, and CI servers. Most deployments run behind a corporate firewall, VPN, or other network boundary where access is limited to known users.
+Open WebUI 是为私有、受信任的网络构建的，类似于其他自托管基础设施，如数据库、容器镜像仓库和 CI 服务器。大多数部署都运行在公司防火墙、VPN 或其他将访问限制在已知用户的网络边界之后。
 
-For organizations where security is a priority, the recommended deployment places Open WebUI behind one or more of the following:
+对于将安全放在首位的组织，推荐的部署方式是将 Open WebUI 部署在以下一个或多个组件之后：
 
-- A VPN (WireGuard, Tailscale)
-- A zero-trust access proxy (Cloudflare Access, Pomerium)
-- A reverse proxy with authentication and IP allowlisting
+- VPN (WireGuard, Tailscale)
+- 零信任访问代理 (Cloudflare Access, Pomerium)
+- 具有身份验证和 IP 白名单的反向代理
 
-DDoS protection and brute-force prevention (rate limiting, connection throttling, fail2ban) should be handled at the proxy or network layer.
+DDoS 防护和暴力破解防范（限流、连接节流、fail2ban）应在代理或网络层进行处理。
 
-If you are deploying Open WebUI for the first time, start with the [Quick Reference](#quick-reference) at the bottom of this page for a prioritized summary, then read the sections relevant to your setup.
-
----
-
-## Secret Key
-
-The `WEBUI_SECRET_KEY` is used to sign JWTs (login tokens) and derive encryption keys for OAuth session data.
-
-**How the default works:**
-
-When running via Docker (`start.sh`) or `open-webui serve`, the application checks whether `WEBUI_SECRET_KEY` is set as an environment variable. If it is not, a random key is generated automatically and saved to `.webui_secret_key` inside the data directory. On subsequent restarts, the saved key is reloaded. This means that for single-instance deployments, no manual configuration is needed.
-
-**When you need to set it explicitly:**
-
-If you run multiple Open WebUI instances behind a load balancer, every instance must share the same key. Otherwise, a token signed by one instance will be rejected by another, causing login failures. Generate a key with `openssl rand -base64 32` and pass it as an environment variable to all replicas.
-
-**Rotation:** Changing the key invalidates all existing sessions. Users will need to sign in again.
+如果您是首次部署 Open WebUI，请从页面底部的[快速参考](#quick-reference)开始，获取按优先级排列的摘要，然后阅读与您的设置相关的章节。
 
 ---
 
-## Authentication and Signup
+## 密钥（Secret Key） {#secret-key}
 
-### Registration
+`WEBUI_SECRET_KEY` 用于对 JWT（登录 Token）进行签名，并派生 OAuth 会话数据的加密密钥。
 
-Signup is open only until the first user registers, who becomes the administrator. After that, signup is automatically disabled. No manual configuration is needed for this behavior.
+**默认机制：**
 
-The default role for new accounts is `pending`, which requires admin approval before a user can access any functionality. If an administrator chooses to re-enable signup (`ENABLE_SIGNUP=true`), the `pending` default ensures that new accounts still cannot access the system until explicitly approved.
+当通过 Docker (`start.sh`) 或 `open-webui serve` 运行时，应用程序会检查是否设置了 `WEBUI_SECRET_KEY` 环境变量。如果未设置，系统会自动生成一个随机密钥，并将其保存到数据目录内的 `.webui_secret_key` 中。在随后的重启中，保存的密钥将被重新加载。这意味着对于单实例部署，不需要手动配置。
+
+**何时需要显式设置：**
+
+如果您在负载均衡器后面运行多个 Open WebUI 实例，则每个实例必须共享相同的密钥。否则，由一个实例签名的 Token 将被另一个实例拒绝，从而导致登录失败。使用 `openssl rand -base64 32` 生成一个密钥，并将其作为环境变量传递给所有副本。
+
+**轮换：** 更改密钥会使所有现有会话失效。用户将需要重新登录。
+
+---
+
+## 身份验证与注册 {#authentication-and-signup}
+
+### 注册 {#registration}
+
+注册仅开放到第一个用户注册为止，该用户将自动成为管理员。在此之后，注册将自动禁用。此行为不需要手动配置。
+
+新账号的默认角色为 `pending`（待定），这需要管理员批准后用户才能访问任何功能。如果管理员选择重新启用注册（`ENABLE_SIGNUP=true`），`pending` 默认值可确保新账号在被显式批准前仍无法访问系统。
 
 ```bash
-# New users are placed in "pending" status until an admin approves them (this is the default)
+# 新用户将被置于 "pending" 状态，直到管理员批准（这是默认设置）
 DEFAULT_USER_ROLE=pending
 ```
 
-### Password validation
+### 密码校验 {#password-validation}
 
-Open WebUI does not enforce password complexity by default. To enable it:
+Open WebUI 默认不强制要求密码复杂度。要启用它：
 
 ```bash
 ENABLE_PASSWORD_VALIDATION=true
 PASSWORD_VALIDATION_REGEX_PATTERN='^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$'
-PASSWORD_VALIDATION_HINT='Minimum 8 characters with uppercase, lowercase, number, and special character.'
+PASSWORD_VALIDATION_HINT='最少 8 个字符，且必须包含大写字母、小写字母、数字和特殊字符。'
 ```
 
-Passwords are hashed with bcrypt before storage. Bcrypt truncates inputs at 72 bytes, and Open WebUI enforces this limit.
+密码在存储前会使用 bcrypt 进行哈希处理。Bcrypt 会截断超过 72 字节的输入，Open WebUI 会强制执行此限制。
 
-### Admin account from environment variables
+### 从环境变量创建管理员账户 {#admin-account-from-environment-variables}
 
-For automated deployments, you can create the admin account at startup:
+对于自动化部署，您可以在启动时创建管理员账户：
 
 ```bash
 WEBUI_ADMIN_EMAIL=admin@yourcompany.com
@@ -76,98 +76,98 @@ WEBUI_ADMIN_PASSWORD=your-strong-password
 WEBUI_ADMIN_NAME=Admin
 ```
 
-This only takes effect when no users exist in the database. Once the admin is created, signup is automatically disabled.
+这仅在数据库中不存在任何用户时生效。一旦创建了管理员，注册就会自动禁用。
 
-### SSO-only environments
+### 仅限 SSO 的环境 {#sso-only-environments}
 
-If all authentication is handled by an OAuth/OIDC provider, you can hide the local login form entirely:
+如果所有身份验证都由 OAuth/OIDC 提供商处理，您可以完全隐藏本地登录表单：
 
 ```bash
 ENABLE_LOGIN_FORM=false
 ```
 
-This removes the email/password form from the UI, steering all users through your SSO flow. You can also disable local password authentication at the backend level:
+这会从 UI 中移除邮箱/密码表单，引导所有用户通过您的 SSO 流程。您还可以在后端层面禁用本地密码身份验证：
 
 ```bash
 ENABLE_PASSWORD_AUTH=false
 ```
 
-If you want to keep login-form behavior separate from account-page password updates, you can hide the password change form in **Settings > Account**:
+如果您希望将登录表单行为与账户页面密码更新分开，可以在 **设置 > 账户** 中隐藏修改密码表单：
 
 ```bash
 ENABLE_PASSWORD_CHANGE_FORM=false
 ```
 
-This is useful for SSO-focused deployments where local password changes should not be presented to users.
+这对于以 SSO 为主的部署非常有用，因为在此类部署中，不应向用户提供本地密码修改功能。
 
 ---
 
-## Session and Cookie Security
+## 会话与 Cookie 安全 {#session-and-cookie-security}
 
-### Cookie settings
+### Cookie 设置 {#cookie-settings}
 
-When serving Open WebUI over HTTPS (see [HTTPS Configuration](/reference/https)), configure cookies accordingly:
+当通过 HTTPS 服务 Open WebUI 时（请参阅 [HTTPS 配置](/reference/https)），请相应地配置 Cookie：
 
 ```bash
 WEBUI_SESSION_COOKIE_SECURE=true
 WEBUI_SESSION_COOKIE_SAME_SITE=strict
 ```
 
-| Variable | Default | What it does |
+| 变量 | 默认值 | 作用 |
 |---|---|---|
-| `WEBUI_SESSION_COOKIE_SECURE` | `false` | When `true`, cookies are only sent over HTTPS connections. |
-| `WEBUI_SESSION_COOKIE_SAME_SITE` | `lax` | Controls whether cookies are sent with cross-site requests. `strict` offers the most protection. |
+| `WEBUI_SESSION_COOKIE_SECURE` | `false` | 当为 `true` 时，Cookie 仅通过 HTTPS 连接发送。 |
+| `WEBUI_SESSION_COOKIE_SAME_SITE` | `lax` | 控制 Cookie 是否随跨站请求一起发送。`strict` 提供了最强的保护。 |
 
-These also apply to OAuth cookies unless overridden with `WEBUI_AUTH_COOKIE_SECURE` and `WEBUI_AUTH_COOKIE_SAME_SITE`.
+这些设置也适用于 OAuth Cookie，除非被 `WEBUI_AUTH_COOKIE_SECURE` 和 `WEBUI_AUTH_COOKIE_SAME_SITE` 覆盖。
 
-### Token expiry
+### Token 有效期 {#token-expiry}
 
-JWTs control how long a user stays logged in. The default is `4w` (4 weeks). You can shorten this:
+JWT 决定了用户保持登录状态的时间。默认值为 `4w`（4 周）。您可以将其缩短：
 
 ```bash
 JWT_EXPIRES_IN=24h
 ```
 
-Setting `JWT_EXPIRES_IN=-1` disables token expiration entirely. Open WebUI will log a warning if this is set.
+设置 `JWT_EXPIRES_IN=-1` 会完全禁用 Token 过期。如果设置了此值，Open WebUI 将记录一条警告。
 
-### Token revocation
+### Token 撤销 {#token-revocation}
 
-:::warning Token Revocation Requires Redis
+:::warning Token 撤销需要 Redis
 
-Without Redis, **signing out does not invalidate a user's token**. The token remains valid and usable until it expires naturally (default: 4 weeks). This means:
+如果没有 Redis，**退出登录不会使用户的 Token 失效**。该 Token 在自然过期之前（默认值：4 周）将一直有效且可用。这意味着：
 
-- A stolen or leaked token cannot be revoked by signing out
-- Changing a user's password does not invalidate their existing sessions
-- Admin-initiated account deactivation does not immediately block access
-- OIDC back-channel logout cannot revoke tokens
+- 丢失或泄露的 Token 无法通过退出登录来撤销
+- 修改用户密码不会使其现有的会话失效
+- 管理员发起的账户停用不会立即阻止其访问
+- OIDC 后端通道退出（back-channel logout）无法撤销 Token
 
-With Redis configured, Open WebUI supports per-token revocation. When a user signs out, changes their password, or is deactivated by an admin, their token is added to a revocation list that auto-expires. This is the intended production behavior.
+配置 Redis 后，Open WebUI 支持单 Token 撤销。当用户退出登录、修改密码或被管理员停用时，他们的 Token 将被添加到一个自动过期的撤销列表中。这是生产环境推荐的行为。
 
-**If you cannot deploy Redis**, shorten `JWT_EXPIRES_IN` (e.g., `1h` or `4h`) to limit the window of exposure. See the [Redis tutorial](/tutorials/integrations/redis) for setup instructions.
+**如果您无法部署 Redis**，请缩短 `JWT_EXPIRES_IN`（例如 `1h` 或 `4h`）以限制暴露时间窗口。有关设置说明，请参阅 [Redis 教程](/tutorials/integrations/redis)。
 
 :::
 
 ---
 
-## CORS
+## CORS {#cors}
 
-Cross-Origin Resource Sharing (CORS) controls which websites can make requests to your Open WebUI API from a browser. For example, if your Open WebUI instance is at `https://chat.yourcompany.com`, CORS determines whether a script running on a different domain can interact with it.
+跨源资源共享（CORS）控制哪些网站可以从浏览器向您的 Open WebUI API 发送请求。例如，如果您的 Open WebUI 实例位于 `https://chat.yourcompany.com`，CORS 将决定在不同域名上运行的脚本是否可以与其进行交互。
 
-The default `CORS_ALLOW_ORIGIN` is `*`, which allows any origin. Open WebUI logs a warning at startup when this is the case.
+默认的 `CORS_ALLOW_ORIGIN` 是 `*`，允许任何源。在这种情况下，Open WebUI 会在启动时记录一条警告。
 
-To restrict it to your domain:
+要将其限制为您的域名：
 
 ```bash
 CORS_ALLOW_ORIGIN=https://chat.yourcompany.com
 ```
 
-Multiple origins are separated with semicolons:
+多个源之间用分号分隔：
 
 ```bash
 CORS_ALLOW_ORIGIN=https://chat.yourcompany.com;https://internal.yourcompany.com
 ```
 
-If you use a desktop app with a custom URL scheme, add it via:
+如果您使用带有自定义 URL 协议（Scheme）的桌面应用，请通过以下方式添加：
 
 ```bash
 CORS_ALLOW_CUSTOM_SCHEME=app
@@ -175,71 +175,67 @@ CORS_ALLOW_CUSTOM_SCHEME=app
 
 ---
 
-## Security Headers
+## 安全响应头（Security Headers） {#security-headers}
 
-Open WebUI includes a `SecurityHeadersMiddleware` that injects HTTP security headers into responses. None are set by default, so you opt in to each one via environment variables.
+Open WebUI 包含一个 `SecurityHeadersMiddleware`，用于在响应中注入 HTTP 安全头。默认情况下未设置任何安全头，因此您需要通过环境变量手动启用每一个。
 
-The following is a recommended starting configuration for production deployments:
+以下是针对生产部署推荐的初始配置：
 
 ```bash
-# HTTP Strict Transport Security: tells browsers to only use HTTPS
+# HTTP Strict Transport Security: 告知浏览器仅使用 HTTPS
 HSTS=max-age=31536000;includeSubDomains
 
-# Prevents the page from being embedded in iframes on other sites
+# 防止页面被嵌入到其他网站的 iframe 中
 XFRAME_OPTIONS=DENY
 
-# Prevents browsers from MIME-type sniffing
+# 防止浏览器进行 MIME 类型嗅探
 XCONTENT_TYPE=nosniff
 
-# Controls how much referrer information is sent with requests
+# 控制请求中发送多少 Referrer 信息
 REFERRER_POLICY=strict-origin-when-cross-origin
 
-# Restricts access to browser features
+# 限制对浏览器功能的访问
 PERMISSIONS_POLICY=camera=(),microphone=(),geolocation=()
 
-# Content Security Policy
+# 内容安全策略 (CSP)
 CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'
 
-# Content Security Policy in report-only mode (logs violations without enforcing)
+# 仅报告模式下的内容安全策略（记录违规行为但不强制执行）
 CONTENT_SECURITY_POLICY_REPORT_ONLY=default-src 'self'; report-uri /csp-report
 
-# Cross-Origin isolation headers
-CROSS_ORIGIN_EMBEDDER_POLICY=require-corp    # Options: unsafe-none, require-corp, credentialless
-CROSS_ORIGIN_OPENER_POLICY=same-origin       # Options: unsafe-none, same-origin-allow-popups, same-origin
-CROSS_ORIGIN_RESOURCE_POLICY=same-origin     # Options: same-site, same-origin, cross-origin
+# 跨源隔离响应头
+CROSS_ORIGIN_EMBEDDER_POLICY=require-corp    # 选项: unsafe-none, require-corp, credentialless
+CROSS_ORIGIN_OPENER_POLICY=same-origin       # 选项: unsafe-none, same-origin-allow-popups, same-origin
+CROSS_ORIGIN_RESOURCE_POLICY=same-origin     # 选项: same-site, same-origin, cross-origin
 
-# Reporting API endpoint configuration
+# 报告 API 端点配置
 REPORTING_ENDPOINTS=default="https://your-report-collector.example/reports"
 ```
 
 :::tip
-
-If you set a Content Security Policy, start permissive and tighten incrementally. An overly strict CSP will break the frontend. Use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to test a policy before enforcing it. Browser dev tools will show you which resources are being blocked.
-
+如果您设置了内容安全策略（CSP），请从宽松的策略开始，逐步收紧。过于严格的 CSP 会破坏前端。在强制执行之前，使用 `CONTENT_SECURITY_POLICY_REPORT_ONLY` 测试策略。浏览器开发人员工具将向您显示哪些资源被阻止了。
 :::
 
-:::warning Cross-Origin Isolation
-
-Setting `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` and `CROSS_ORIGIN_OPENER_POLICY=same-origin` together enables cross-origin isolation. This may break resources loaded from third-party origins (e.g., external images, scripts, or iframes) unless those resources explicitly set appropriate CORS headers. Test thoroughly before deploying.
-
+:::warning 跨源隔离
+同时设置 `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` 和 `CROSS_ORIGIN_OPENER_POLICY=same-origin` 将启用跨源隔离。这可能会破坏从第三方源加载的资源（例如外部图片、脚本或 iframe），除非这些资源显式设置了适当的 CORS 头。在部署前请进行彻底测试。
 :::
 
 ---
 
-## HTTPS and TLS
+## HTTPS 与 TLS {#https-and-tls}
 
-Open WebUI does not terminate TLS itself. Place it behind a reverse proxy (Nginx, Caddy, HAProxy) that handles HTTPS. See the [HTTPS Reference](/reference/https) for step-by-step proxy configurations.
+Open WebUI 自身不终止 TLS。请将其置于处理 HTTPS 的反向代理（Nginx, Caddy, HAProxy）之后。步骤分步代理配置请参阅 [HTTPS 参考](/reference/https)。
 
-Once HTTPS is in place:
+一旦启用了 HTTPS：
 
 ```bash
 WEBUI_SESSION_COOKIE_SECURE=true
 HSTS=max-age=31536000;includeSubDomains
 ```
 
-### Trusted proxy IPs
+### 受信任的代理 IP {#trusted-proxy-ips}
 
-Open WebUI uses `--forwarded-allow-ips` to determine which proxies are trusted to send `X-Forwarded-For` headers. By default, this is set to `*` (trust all), which is appropriate when Open WebUI is on an isolated network behind a single reverse proxy. If your network topology is more complex, restrict it to your proxy's IP:
+Open WebUI 使用 `--forwarded-allow-ips` 来确定哪些代理可以被信任并发送 `X-Forwarded-For` 头。默认情况下，这设置为 `*`（信任所有代理），这在 Open WebUI 处于单个反向代理后面的隔离网络中是合适的。如果您的网络拓扑更为复杂，请将其限制为您代理的 IP：
 
 ```bash
 FORWARDED_ALLOW_IPS=192.168.1.100
@@ -247,23 +243,23 @@ FORWARDED_ALLOW_IPS=192.168.1.100
 
 ---
 
-## OAuth and SSO
+## OAuth 与 SSO {#oauth-and-sso}
 
-If you use an OAuth/OIDC provider for authentication, several options help you control access.
+如果您使用 OAuth/OIDC 提供商进行身份验证，可以通过几个选项来控制访问权限。
 
-### Domain and group restrictions
+### 域名与群组限制 {#domain-and-group-restrictions}
 
 ```bash
-# Only allow users with email addresses from specific domains
+# 仅允许使用特定域名邮箱地址的用户登录
 OAUTH_ALLOWED_DOMAINS=yourcompany.com
 
-# Block specific IdP groups
+# 阻止特定的 IdP 群组
 OAUTH_BLOCKED_GROUPS='["contractors-external", "temp-accounts"]'
 ```
 
-### Role mapping
+### 角色映射 {#role-mapping}
 
-Map IdP roles to Open WebUI roles so access is managed at the identity provider:
+将 IdP 角色映射到 Open WebUI 角色，以便在身份提供商处直接管理访问权限：
 
 ```bash
 ENABLE_OAUTH_ROLE_MANAGEMENT=true
@@ -272,29 +268,29 @@ OAUTH_ADMIN_ROLES=admin,superadmin
 OAUTH_ALLOWED_ROLES=user,admin,superadmin
 ```
 
-### Account merging
+### 账号合并 {#account-merging}
 
 ```bash
 OAUTH_MERGE_ACCOUNTS_BY_EMAIL=false
 ```
 
-When enabled, an OAuth login with an email matching an existing local account will merge the two. **This is not recommended.** It depends on your OAuth provider reliably verifying email addresses. If your provider does not guarantee email verification, a user who controls a matching email could gain access to the existing account — effectively an account takeover. Keep this set to `false` unless you have verified that your provider enforces email verification.
+启用后，如果 OAuth 登录的邮箱与现有本地账号匹配，则会将两者合并。**不建议这样做。** 这取决于您的 OAuth 提供商能够可靠地验证邮箱地址。如果您的提供商不能保证邮箱验证，控制了匹配邮箱的用户就可以获得现有账号的访问权限——实际上这是一种账号劫持。除非您已验证您的提供商强制执行邮箱验证，否则请将此值保持为 `false`。
 
-### Session limits
+### 会话限制 {#session-limits}
 
 ```bash
-# Maximum concurrent OAuth sessions per user per provider (default: 10)
+# 每个用户每个提供商的最大并发 OAuth 会话数 (默认: 10)
 OAUTH_MAX_SESSIONS_PER_USER=5
 
-# Enable IdP-initiated back-channel logout (requires Redis)
+# 启用由 IdP 发起的后端通道退出（需要 Redis）
 ENABLE_OAUTH_BACKCHANNEL_LOGOUT=true
 ```
 
 ---
 
-## Trusted Header Authentication
+## 受信任的请求头身份验证 {#trusted-header-authentication}
 
-If your reverse proxy handles authentication (Authelia, Authentik, oauth2-proxy), you can pass the authenticated identity to Open WebUI via HTTP headers. **This is possible but risky depending on your setup** — incorrect configuration allows any client to authenticate as any user by forging the header:
+如果您的反向代理处理身份验证（Authelia, Authentik, oauth2-proxy），您可以通过 HTTP 头将已验证的身份传递给 Open WebUI。**根据您的设置，这可行但存在风险**——配置不当允许任何客户端通过伪造请求头来伪装成任意用户进行身份验证：
 
 ```bash
 WEBUI_AUTH_TRUSTED_EMAIL_HEADER=X-Forwarded-Email
@@ -302,16 +298,14 @@ WEBUI_AUTH_TRUSTED_NAME_HEADER=X-Forwarded-Name
 ```
 
 :::warning
-
-When using trusted headers, your proxy must strip these headers from incoming client requests before injecting its own values. If the proxy does not strip them, any client can send a forged header and authenticate as any user. This is the most common misconfiguration with trusted header auth. Consult your proxy's documentation for how to strip upstream headers.
-
+使用受信任请求头时，您的反向代理必须在注入自己的值之前，从传入的客户端请求中清除这些请求头。如果代理没有清除它们，任何客户端都可以发送伪造的请求头并伪装成任意用户进行身份验证。这是受信任请求头身份验证中最常见的错误配置。请查阅您的反向代理文档，了解如何清除上游请求头。
 :::
 
 ---
 
-## LDAP
+## LDAP {#ldap}
 
-When using LDAP for authentication, enable TLS to protect credentials in transit:
+使用 LDAP 进行身份验证时，请启用 TLS 以保护传输中的凭据：
 
 ```bash
 ENABLE_LDAP=true
@@ -320,33 +314,33 @@ LDAP_VALIDATE_CERT=true
 LDAP_CA_CERT_FILE=/path/to/ca-cert.pem
 ```
 
-Without TLS, LDAP credentials are transmitted in plaintext. You can restrict cipher suites with `LDAP_CIPHERS` if needed.
+如果不使用 TLS，LDAP 凭据将以明文形式传输。如果需要，您可以通过 `LDAP_CIPHERS` 限制密码套件。
 
 ---
 
-## Database
+## 数据库 {#database}
 
-### PostgreSQL
+### PostgreSQL {#postgresql}
 
-For production deployments, PostgreSQL provides better concurrency and reliability than the default SQLite:
+对于生产部署，PostgreSQL 比默认的 SQLite 提供了更好的并发性和可靠性：
 
 ```bash
 DATABASE_URL=postgresql://user:password@db-host:5432/openwebui
 ```
 
-See the [Scaling Guide](/getting-started/advanced-topics/scaling#step-1--switch-to-postgresql) for migration details. Use strong, unique credentials and keep the database on an internal network.
+迁移详情请参阅 [扩展指南](/getting-started/advanced-topics/scaling#step-1--switch-to-postgresql)。使用强且唯一的凭据，并将数据库保持在内部网络中。
 
-### SQLCipher
+### SQLCipher {#sqlcipher}
 
-For SQLite deployments that need encryption at rest, Open WebUI supports SQLCipher:
+对于需要静态加密的 SQLite 部署，Open WebUI 支持 SQLCipher：
 
 ```bash
 DATABASE_TYPE=sqlite+sqlcipher
 ```
 
-### Connection pool tuning
+### 连接池调优 {#connection-pool-tuning}
 
-For PostgreSQL, tune the connection pool to match your usage:
+对于 PostgreSQL，调优连接池以匹配您的使用情况：
 
 ```bash
 DATABASE_POOL_SIZE=15
@@ -355,33 +349,33 @@ DATABASE_POOL_TIMEOUT=30
 DATABASE_POOL_RECYCLE=3600
 ```
 
-Total connections across your deployment = pool size x number of instances. Keep this below your PostgreSQL `max_connections` limit (default 100).
+整个部署中的总连接数 = 连接池大小 x 实例数量。请将此值保持在您的 PostgreSQL `max_connections` 限制（默认 100）以下。
 
 ---
 
-## API Keys
+## API Key {#api-keys}
 
-API keys provide programmatic access to Open WebUI with the same permissions as the user who created them.
+API Key 为程序提供了与创建该 Key 的用户具有相同权限的 Open WebUI 访问权限。
 
 ```bash
-# Enable API key creation (default: disabled for non-admin users)
+# 启用 API Key 创建 (默认：非管理员用户禁用)
 ENABLE_API_KEYS=true
 ```
 
-### Endpoint restrictions
+### 端点限制 {#endpoint-restrictions}
 
-You can limit which API routes a key is allowed to call:
+您可以限制 API Key 允许调用的 API 路由：
 
 ```bash
 ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS=true
 API_KEYS_ALLOWED_ENDPOINTS=/api/chat/completions,/api/v1/models
 ```
 
-This is useful when distributing keys to external services or automations, where you want to limit what a compromised key can access.
+这在将 Key 分发给外部服务或自动化系统时非常有用，因为您希望在 Key 泄露时限制其访问范围。
 
-### User permissions
+### 用户权限 {#user-permissions}
 
-By default, only admins can create API keys. To allow regular users:
+默认情况下，只有管理员才能创建 API Key。要允许普通用户创建：
 
 ```bash
 USER_PERMISSIONS_FEATURES_API_KEYS=true
@@ -389,65 +383,65 @@ USER_PERMISSIONS_FEATURES_API_KEYS=true
 
 ---
 
-## Access Control
+## 访问控制 {#access-control}
 
-Open WebUI uses a layered permission system with roles, groups, and per-resource access grants.
+Open WebUI 使用分层的权限系统，包含角色、群组和基于单资源的访问授权。
 
-### Roles
+### 角色 {#roles}
 
-| Role | Capabilities |
+| 角色 | 权限 |
 |---|---|
-| `admin` | Full system access, user management, all configuration |
-| `user` | Chat access, permitted models and resources |
-| `pending` | No access until approved by admin |
+| `admin` | 完全系统访问权限、用户管理、所有配置 |
+| `user` | 对话访问权限、许可的模型和资源 |
+| `pending` | 无访问权限，直到被管理员批准 |
 
-### Key settings
+### 关键设置 {#key-settings}
 
 ```bash
-# Default role for new users (default: pending)
+# 新用户的默认角色 (默认: pending)
 DEFAULT_USER_ROLE=pending
 
-# Whether admins bypass resource-level access control (default: true)
+# 管理员是否绕过资源层级的访问控制 (默认: true)
 BYPASS_ADMIN_ACCESS_CONTROL=true
 
-# Whether admins can view all user chats (default: true)
+# 管理员是否可以查看所有用户对话 (默认: true)
 ENABLE_ADMIN_CHAT_ACCESS=true
 
-# Whether all users can access all models regardless of group restrictions (default: false)
+# 所有用户是否可以无视群组限制访问所有模型 (默认: false)
 BYPASS_MODEL_ACCESS_CONTROL=false
 ```
 
-### OpenAI API passthrough
+### OpenAI API 直通（Passthrough） {#openai-api-passthrough}
 
 ```bash
 ENABLE_OPENAI_API_PASSTHROUGH=false
 ```
 
-The OpenAI router includes a catch-all proxy endpoint (`/{path:path}`) that forwards any request to the upstream OpenAI-compatible API using the admin-configured API key. **This is disabled by default and should be kept disabled.** When enabled, any authenticated user can reach any upstream endpoint — including endpoints not natively handled by Open WebUI — using the admin's credentials and without model-level access control. Only enable this if you explicitly need direct passthrough to upstream API endpoints and understand the security implications.
+OpenAI 路由包含一个全匹配的代理端点 (`/{path:path}`)，可使用管理员配置的 API Key 将任何请求转发到上游的 OpenAI 兼容 API。**这在默认情况下是禁用的，且应保持禁用状态。** 启用后，任何经过身份验证的用户都可以使用管理员的凭据，绕过模型层级的访问控制，直接访问任何上游端点——包括 Open WebUI 原生未处理的端点。只有在您明确需要直接直通到上游 API 端点且了解其安全影响时，才启用此项。
 
-### Data sharing and export
+### 数据共享与导出 {#data-sharing-and-export}
 
-Several features control how data can be shared or exported:
+有几项功能可以控制如何共享或导出数据：
 
 ```bash
-# Allow users to share chats with other authenticated users (default: true)
+# 允许用户与其他经过身份验证的用户共享对话 (默认: true)
 ENABLE_COMMUNITY_SHARING=true
 
-# Allow admins to bulk export all user chats from the database (default: true)
+# 允许管理员从数据库批量导出所有用户对话 (默认: true)
 ENABLE_ADMIN_EXPORT=true
 
-# Allow users to connect directly to model providers with their own API keys,
-# bypassing the server-side proxy (default: false)
+# 允许用户使用自己的 API Key 在浏览器中直接连接模型提供商，
+# 绕过服务器端的代理 (默认: false)
 ENABLE_DIRECT_CONNECTIONS=false
 ```
 
-`ENABLE_COMMUNITY_SHARING` lets users generate share links for their chats. Any authenticated user with the link can view the chat. If your deployment contains sensitive conversations, consider setting this to `false`.
+`ENABLE_COMMUNITY_SHARING` 允许用户为对话生成共享链接。任何获得链接的经过身份验证的用户都可以查看该对话。如果您的部署中包含敏感对话，请考虑将此项设置为 `false`。
 
-`ENABLE_DIRECT_CONNECTIONS`, when enabled, allows users to configure their own API keys and model endpoints in the browser. These connections are made from the backend, so the user's API key is sent to the Open WebUI server. This is off by default.
+`ENABLE_DIRECT_CONNECTIONS` 启用后，允许用户在浏览器中配置自己的 API Key 和模型端点。这些连接是由后端建立的，因此用户的 API Key 会被发送到 Open WebUI 服务器。这在默认情况下是关闭的。
 
-### Workspace permissions
+### 工作区（Workspace）权限 {#workspace-permissions}
 
-These settings control what regular users can do in the shared workspace:
+这些设置控制普通用户在共享工作区中可以执行的操作：
 
 ```bash
 USER_PERMISSIONS_WORKSPACE_MODELS_ACCESS=false
@@ -456,59 +450,59 @@ USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS=false
 USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS=false
 ```
 
-All default to `false`. Group-level overrides can enable specific permissions for specific user groups.
+全部默认为 `false`。群组层级的覆盖可以为特定的用户群组启用特定的权限。
 
 ---
 
-## Audit Logging
+## 审计日志（Audit Logging） {#audit-logging}
 
-Audit logging records API activity for compliance, debugging, and usage analysis. It is disabled by default.
+审计日志记录 API 活动，用于合规、调试和使用分析。默认情况下是禁用的。
 
 ```bash
 AUDIT_LOG_LEVEL=METADATA
 ```
 
-| Level | What is logged |
+| 级别 | 记录的内容 |
 |---|---|
-| `NONE` | Nothing (default) |
-| `METADATA` | User, IP, user agent, method, URL, timestamp |
-| `REQUEST` | Metadata plus request body |
-| `REQUEST_RESPONSE` | Metadata plus request and response bodies |
+| `NONE` | 不记录 (默认) |
+| `METADATA` | 用户、IP、User-Agent、方法、URL、时间戳 |
+| `REQUEST` | 元数据加上请求体 |
+| `REQUEST_RESPONSE` | 元数据加上请求和响应体 |
 
-### Output configuration
+### 输出配置 {#output-configuration}
 
 ```bash
-# Write to a file (default path: /app/backend/data/audit.log)
+# 写入到文件 (默认路径: /app/backend/data/audit.log)
 ENABLE_AUDIT_LOGS_FILE=true
 AUDIT_LOGS_FILE_PATH=/app/backend/data/audit.log
 AUDIT_LOG_FILE_ROTATION_SIZE=10MB
 
-# Also send to stdout, useful for log aggregators
+# 同时发送到 stdout，对日志收集器很有用
 ENABLE_AUDIT_STDOUT=true
 
-# Maximum bytes captured per request/response body (default: 2048)
+# 每个请求/响应体捕获的最大字节数 (默认: 2048)
 MAX_BODY_LOG_SIZE=2048
 ```
 
-### Path filtering
+### 路径过滤 {#path-filtering}
 
 ```bash
-# Only audit specific paths (whitelist mode)
+# 仅审计特定路径 (白名单模式)
 AUDIT_INCLUDED_PATHS=auths,users,configs
 
-# Exclude specific paths (blacklist mode, default)
+# 排除特定路径 (黑名单模式，默认)
 AUDIT_EXCLUDED_PATHS=/chats,/chat,/folders
 ```
 
-Authentication endpoints (signin, signout, signup) are always audited regardless of path exclusions. Passwords in request bodies are automatically redacted.
+身份验证端点（登录、退出登录、注册）始终会被审计，无论路径是否被排除。请求体中的密码会自动被遮蔽。
 
 ---
 
-## Network and Outbound Requests
+## 网络与出站请求 {#network-and-outbound-requests}
 
-### Outbound TLS
+### 出站 TLS {#outbound-tls}
 
-Open WebUI makes outbound HTTPS requests to model APIs, embedding providers, tool servers, and web search services. Certificate verification is on by default:
+Open WebUI 向模型 API、向量化（Embedding）提供商、Tool 服务器和网络搜索服务发起出站 HTTPS 请求。证书校验在默认情况下是开启的：
 
 ```bash
 REQUESTS_VERIFY=true
@@ -517,133 +511,133 @@ AIOHTTP_CLIENT_SESSION_TOOL_SERVER_SSL=true
 ENABLE_WEB_LOADER_SSL_VERIFICATION=true
 ```
 
-### Offline mode
+### 离线模式 {#offline-mode}
 
-For air-gapped environments:
+对于物理隔离（Air-gapped）的环境：
 
 ```bash
 OFFLINE_MODE=true
 ```
 
-This disables HuggingFace Hub downloads, version update checks, and other outbound calls. Models and embeddings must be available locally.
+这会禁用 HuggingFace Hub 下载、版本更新检查和其他出站调用。模型和向量化模型必须在本地可用。
 
-### SSRF prevention
+### SSRF 防范 {#ssrf-prevention}
 
-The RAG web loader can fetch content from URLs. By default, it cannot access local network addresses:
+RAG Web 加载器（Web Loader）可以从 URL 获取内容。默认情况下，它无法访问本地网络地址：
 
 ```bash
 ENABLE_RAG_LOCAL_WEB_FETCH=false
 ```
 
-Setting this to `true` allows the web loader to fetch content from private IP ranges, which may be necessary in some environments but introduces SSRF risk.
+将此项设置为 `true` 会允许 Web 加载器从私有 IP 范围获取内容，这在某些环境中可能是必要的，但会带来 SSRF 风险。
 
-Open WebUI also blocks cloud provider metadata endpoints by default (AWS `169.254.169.254`, GCP `metadata.google.internal`, Azure `metadata.azure.com`, and Alibaba Cloud `100.100.100.200`). You can extend this blocklist with additional domains or IPs:
+Open WebUI 默认还会阻止云服务商的元数据端点（AWS `169.254.169.254`、GCP `metadata.google.internal`、Azure `metadata.azure.com` 以及阿里云 `100.100.100.200`）。您可以使用其他域名或 IP 扩展此阻止列表：
 
 ```bash
 WEB_FETCH_FILTER_LIST=!internal.yourcompany.com,!10.0.0.0/8
 ```
 
-Prefix entries with `!` to block them.
+在条目前加上 `!` 以阻止它们。
 
-Outbound HTTP requests also do not follow `3xx` redirects by default. Without this gate, an attacker-supplied URL can pass the allowlist check on the originally-submitted host and then `302`-redirect to an internal address (RFC 1918, `127.0.0.1`, the cloud-metadata IP) that is reached without re-validation. The default closes that bypass across the RAG web loader, image loading, OAuth pre-flight, code-interpreter login, and tool-server execution. Keep the default unless you have a specific need (e.g. shortlink URLs) and other SSRF protections are in place:
+出站 HTTP 请求默认也不会重定向（`3xx`）。如果没有这种限制，攻击者提供的 URL 可以通过对最初提交的主机的白名单检查，然后通过 `302` 重定向到内网地址（RFC 1918、`127.0.0.1`、云服务商元数据 IP），而无需重新校验。默认设置在 RAG Web 加载器、图像加载、OAuth 预检、代码解释器登录和 Tool 服务器执行中关闭了这种绕过方式。除非您有特定需求（例如短链接 URL）且已部署其他 SSRF 保护措施，否则请保持默认设置：
 
 ```bash
 AIOHTTP_CLIENT_ALLOW_REDIRECTS=false
 ```
 
-### Profile image URL forwarding
+### 头像 URL 转发 {#profile-image-url-forwarding}
 
-The user and model profile-image endpoints can issue a `302 Found` redirect to whatever origin is stored in `profile_image_url` so that externally-hosted avatars (e.g. Gravatar via an upstream identity provider) display in the UI. That redirect causes the user's browser to make a request directly to the external origin, leaking client IP, User-Agent, and Referer headers — and an account whose `profile_image_url` was set to an attacker-controlled host can use that to deanonymize anyone who renders their avatar.
+用户和模型头像的端点可以发起 `302 Found` 重定向到存储在 `profile_image_url` 中的任何源，以便在 UI 中显示外部托管的头像（例如通过上游身份提供商的 Gravatar）。该重定向会导致用户的浏览器直接向外部源发起请求，从而泄漏客户端 IP、User-Agent 和 Referer 响应头——如果某个账号的 `profile_image_url` 被设置为攻击者控制的主机，攻击者就可以利用这一点去匿名化任何渲染了该头像的人。
 
-To suppress the redirect entirely and serve the bundled default image instead:
+要完全压制此类重定向并改为提供捆绑的默认图像：
 
 ```bash
 ENABLE_PROFILE_IMAGE_URL_FORWARDING=false
 ```
 
-Default is `true` so existing deployments relying on external avatars keep working. Data URIs and same-origin/static images are unaffected by this flag — they continue to render normally.
+默认值为 `true`，以确保依赖外部头像的现有部署正常工作。Base64 格式的 Data URI、同源或静态图片不受此标志影响——它们继续正常渲染。
 
-Profile images stored as base64 `data:` URIs are also constrained to a MIME-type allowlist. The default is `image/png,image/jpeg,image/gif,image/webp`; SVG is intentionally excluded because it can carry inline `<script>`. Responses also set `X-Content-Type-Options: nosniff` so the browser cannot sniff a non-image payload into an executable type. To narrow further (e.g. PNG/JPEG only), set:
+存储为 Base64 `data:` URI 的头像还受到 MIME 类型白名单的限制。默认值为 `image/png,image/jpeg,image/gif,image/webp`；SVG 被故意排除在外，因为它可能携带内联 `<script>`。响应还会设置 `X-Content-Type-Options: nosniff`，以便浏览器无法将非图片载荷嗅探为可执行类型。如需进一步缩小范围（例如仅限 PNG/JPEG），请设置：
 
 ```bash
 PROFILE_IMAGE_ALLOWED_MIME_TYPES=image/png,image/jpeg
 ```
 
-### Iframe content-security-policy
+### iframe 内容安全策略（CSP） {#iframe-content-security-policy}
 
-Open WebUI renders LLM-generated and user-uploaded HTML inside `srcdoc` iframes for Artifacts, code/HTML previews, file previews, and citation modals. The `sandbox` attribute on those iframes provides the baseline isolation. For deployments that want a stronger limit on what the rendered HTML can do — particularly outbound network requests — set a CSP that is injected into every iframe document:
+对于 Artifacts、代码/HTML 预览、文件预览和引用模态框，Open WebUI 会在 `srcdoc` iframe 中渲染 LLM 生成的以及用户上传的 HTML。这些 iframe 上的 `sandbox` 属性提供了基础隔离。对于希望对所渲染 HTML 的行为（尤其是出站网络请求）进行更强限制的部署，可以设置注入到每个 iframe 文档中的 CSP：
 
 ```bash
 IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
 ```
 
-The example above lets inline scripts run inside the sandbox (needed for most artifacts) but blocks all `fetch`/`XMLHttpRequest`/`WebSocket` traffic — useful when you do not want a model to be able to exfiltrate session data through a generated artifact. Tighten or relax as appropriate; an overly strict policy will break legitimate artifacts.
+上述示例允许内联脚本在沙箱内运行（这是大多数 Artifacts 所需的），但阻止了所有的 `fetch`/`XMLHttpRequest`/`WebSocket` 流量——当您不希望模型能够通过生成的 Artifact 外泄会话数据时，这非常有用。您可以根据需要进行收紧或放宽；过于严格的策略将破坏合法的 Artifacts。
 
-### File upload limits
+### 文件上传限制 {#file-upload-limits}
 
-By default, there are no size or count limits on uploaded files. To prevent storage exhaustion:
+默认情况下，对上传的文件没有大小或数量限制。要防止存储耗尽：
 
 ```bash
-# Maximum file size in MB (no default limit)
+# 单文件最大大小 (单位: MB, 默认无限制)
 RAG_FILE_MAX_SIZE=50
 
-# Maximum number of files per upload operation (no default limit)
+# 单次上传操作的最大文件数量 (默认无限制)
 RAG_FILE_MAX_COUNT=10
 
-# Restrict allowed file extensions (empty = all allowed)
+# 限制允许的文件扩展名 (留空 = 允许所有)
 RAG_ALLOWED_FILE_EXTENSIONS=.pdf,.txt,.md,.docx,.csv
 ```
 
 ---
 
-## Tools, Functions, and Pipelines
+## Tool、Function 与 Pipeline {#tools-functions-and-pipelines}
 
-Tools and Functions run arbitrary Python code on your server with the same access as the Open WebUI process. This is fundamental to how they work, and it means they can read files, make network requests, access environment variables, and interact with the database.
+Tool（工具）和 Function（函数）在您的服务器上运行任意 Python 代码，其访问权限与 Open WebUI 进程相同。这是它们工作原理的核心，这意味着它们可以读取文件、发起网络请求、访问环境变量以及与数据库进行交互。
 
-For details on the security model, see the [Security Policy](/security/security-policy#tools-functions-and-pipelines-security).
+有关安全模型的详细信息，请参阅 [安全政策](/security/security-policy#tools-functions-and-pipelines-security)。
 
-Because Tools and Functions execute server-side code, any user with permission to create or import them effectively has the same level of access as the Open WebUI process itself. This is inherent to how extensibility works. By default, only administrators can create and import Tools and Functions. The settings below control these permissions.
+由于 Tool 和 Function 执行服务器端代码，因此任何拥有创建或导入权限的用户实际上都拥有与 Open WebUI 进程本身相同的访问级别。这是可扩展性工作原理所固有的。默认情况下，只有管理员可以创建和导入 Tool 和 Function。以下设置控制这些权限。
 
-### Code execution
+### 代码执行 {#code-execution}
 
-Open WebUI has two code execution features enabled by default:
+Open WebUI 默认启用了两项代码执行功能：
 
 ```bash
-# Allows code blocks in chat responses to be executed (default: true, engine: pyodide)
+# 允许执行对话回复中的代码块 (默认: true, 引擎: pyodide)
 ENABLE_CODE_EXECUTION=true
 CODE_EXECUTION_ENGINE=pyodide
 
-# Allows the model to run code as part of its reasoning (default: true, engine: pyodide)
+# 允许模型将运行代码作为其推理的一部分 (默认: true, 引擎: pyodide)
 ENABLE_CODE_INTERPRETER=true
 CODE_INTERPRETER_ENGINE=pyodide
 ```
 
-The default engine is `pyodide`, which runs Python in the browser via WebAssembly and does not execute code on the server. If you switch to Jupyter (`jupyter`), code runs on the Jupyter server, which has server-side access. Secure the Jupyter instance accordingly if using this engine.
+默认引擎为 `pyodide`，它通过 WebAssembly 在浏览器中运行 Python，不会在服务器上执行代码。如果您切换到 Jupyter (`jupyter`)，代码将在 Jupyter 服务器上运行，该服务器具有服务器端访问权限。如果使用此引擎，请相应地保护 Jupyter 实例的安全。
 
-### Safe Mode
+### 安全模式（Safe Mode） {#safe-mode}
 
-If a Function causes problems at startup, you can deactivate all Functions by starting in Safe Mode:
+如果某个 Function 在启动时引发问题，您可以通过在安全模式下启动来停用所有 Function：
 
 ```bash
 SAFE_MODE=true
 ```
 
-This lets you access the admin panel and disable the problematic function.
+这使您能够访问管理员面板并禁用有问题的 Function。
 
-### Dependency installation
+### 依赖安装 {#dependency-installation}
 
-Tools and Functions can declare Python dependencies in their frontmatter. By default, these are installed automatically via pip:
+Tool 和 Function 可以在其 Frontmatter 中声明 Python 依赖。默认情况下，这些依赖会通过 pip 自动安装：
 
 ```bash
-# Set to false to prevent automatic pip installs from tool/function frontmatter
+# 设置为 false 以阻止从 tool/function 的 frontmatter 自动进行 pip 安装
 ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false
 ```
 
-Disabling this prevents uploaded Tools from pulling in arbitrary packages at runtime. In production deployments, especially those where non-admin users can create Tools, this should be set to `false`.
+禁用此项可防止上传的 Tool 在运行时拉取任意依赖包。在生产部署中，特别是那些允许非管理员用户创建 Tool 的部署中，此项应设置为 `false`。
 
-### Workspace access
+### 工作区访问 {#workspace-access}
 
-Control who can create, import, and share Tools and Functions:
+控制谁可以创建、导入和共享 Tool 与 Function：
 
 ```bash
 USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS=false
@@ -651,54 +645,54 @@ USER_PERMISSIONS_WORKSPACE_TOOLS_IMPORT=false
 USER_PERMISSIONS_WORKSPACE_SKILLS_ACCESS=false
 ```
 
-All default to `false`, meaning only administrators can manage Tools and Functions. Keep these restrictive unless you have a specific need and trust the users being granted access.
+全部默认为 `false`，这意味着只有管理员才能管理 Tool 和 Function。除非您有特定需求且信任被授予访问权限的用户，否则请保持这些限制。
 
 ---
 
-## Container Hardening
+## 容器加固 {#container-hardening}
 
-### Base image
+### 基础镜像 {#base-image}
 
-The default Dockerfile uses `python:3.11-slim-bookworm`. If your organization requires a hardened or approved base image, you can swap it by modifying the `FROM` line in the Dockerfile. This is common in enterprise environments that mandate minimal, vulnerability-scanned base images.
+默认的 Dockerfile 使用 `python:3.11-slim-bookworm`。如果您的组织需要加固或经过批准的基础镜像，您可以通过修改 Dockerfile 中的 `FROM` 行来替换它。这在强制使用最小化、经过漏洞扫描的基础镜像的企业环境中非常常见。
 
-### Non-root execution
+### 非 root 用户执行 {#non-root-execution}
 
-The Dockerfile supports running as a non-root user:
+Dockerfile 支持作为非 root 用户运行：
 
 ```bash
 docker build --build-arg UID=1000 --build-arg GID=1000 .
 ```
 
-### OpenShift compatibility
+### OpenShift 兼容性 {#openshift-compatibility}
 
-For environments that run containers with arbitrary UIDs (OpenShift):
+对于以任意 UID 运行容器的环境（如 OpenShift）：
 
 ```bash
 docker build --build-arg USE_PERMISSION_HARDENING=true .
 ```
 
-### Data directory
+### 数据目录 {#data-directory}
 
-The data directory (`/app/backend/data`) contains the database, uploaded files, cached plugins, and the auto-generated secret key. Protect this directory with appropriate filesystem permissions and include it in your backup strategy.
+数据目录（`/app/backend/data`）包含数据库、上传的文件、缓存的插件以及自动生成的密钥。请使用适当的文件系统权限保护此目录，并将其纳入您的备份策略中。
 
-### Development features
+### 开发功能 {#development-features}
 
-The Docker image sets `ENV=prod` by default, which disables the Swagger/OpenAPI documentation UI at `/docs`. If running manually, set `ENV=prod` to ensure these endpoints are not exposed.
+Docker 镜像默认设置 `ENV=prod`，这将禁用位于 `/docs` 的 Swagger/OpenAPI 文档 UI。如果手动运行，请设置 `ENV=prod` 以确保这些端点不会暴露。
 
 ---
 
-## Observability
+## 可观测性 {#observability}
 
-### Structured logging
+### 结构化日志 {#structured-logging}
 
 ```bash
 LOG_FORMAT=json
 GLOBAL_LOG_LEVEL=INFO
 ```
 
-JSON logging is designed for log aggregators like ELK, Datadog, or Splunk.
+JSON 日志是为 ELK、Datadog 或 Splunk 等日志收集器设计的。
 
-### OpenTelemetry
+### OpenTelemetry {#opentelemetry}
 
 ```bash
 ENABLE_OTEL=true
@@ -706,13 +700,13 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://your-collector:4317
 OTEL_SERVICE_NAME=open-webui
 ```
 
-For complete setup, see [Monitoring](/reference/monitoring) and [Logging Open WebUI](/getting-started/advanced-topics/logging).
+有关完整设置，请参阅 [监控](/reference/monitoring) 和 [Open WebUI 日志记录](/getting-started/advanced-topics/logging)。
 
 ---
 
-## SCIM Provisioning
+## SCIM 自动配置（Provisioning） {#scim-provisioning}
 
-SCIM 2.0 allows your identity provider to automatically manage user accounts:
+SCIM 2.0 允许您的身份提供商自动管理用户账户：
 
 ```bash
 ENABLE_SCIM=true
@@ -720,104 +714,104 @@ SCIM_TOKEN=your-bearer-token
 SCIM_AUTH_PROVIDER=oidc
 ```
 
-The SCIM token is a static bearer token that grants full user management access. Treat it with the same care as admin credentials, rotate it periodically, and only transmit it over HTTPS.
+SCIM Token 是一个静态 Bearer Token，它授予完全的用户管理访问权限。请像对待管理员凭据一样对待它，定期轮换，且仅通过 HTTPS 传输。
 
 ---
 
-## Keeping Open WebUI Updated
+## 保持 Open WebUI 更新 {#keeping-open-webui-updated}
 
-Running the latest version of Open WebUI helps keep your deployment up to date with the most recent security patches and fixes. Check the [changelog](https://github.com/open-webui/open-webui/releases) for security-related updates and apply them promptly.
+运行最新版本的 Open WebUI 有助于让您的部署与最新的安全补丁和修复保持同步。检查 [变更日志 (Changelog)](https://github.com/open-webui/open-webui/releases) 获取安全相关的更新并及时应用。
 
-For Docker deployments, pull the latest image and recreate the container:
+对于 Docker 部署，拉取最新镜像并重新创建容器：
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main
 ```
 
-For multi-replica deployments, follow the [rolling update procedure](/troubleshooting/multi-replica#updates-and-migrations) to avoid downtime.
+对于多副本部署，请遵循 [滚动更新流程](/troubleshooting/multi-replica#updates-and-migrations) 以避免停机。
 
 ---
 
-## Quick Reference
+## 快速参考 {#quick-reference}
 
-The table below summarizes the key hardening actions covered in this guide. Each row links to the relevant section for details.
+下表总结了本指南中涵盖的关键加固行动。每一行都链接到相关章节以获取详细信息。
 
-| Action | Default | Recommended for production |
+| 行动 | 默认值 | 生产环境推荐 |
 |---|---|---|
-| [Keep on private network](#network-placement) | No restriction | VPN, firewall, or zero-trust proxy |
-| [Serve over HTTPS](#https-and-tls) | HTTP | HTTPS via reverse proxy |
-| [Set `WEBUI_SECRET_KEY`](#secret-key) (multi-replica) | Auto-generated | Explicit shared key |
-| [Review signup policy](#registration) | Disabled after first user | Keep disabled or use `pending` role |
-| [Enable password validation](#password-validation) | Disabled | `ENABLE_PASSWORD_VALIDATION=true` |
-| [Secure cookies](#cookie-settings) | `Secure=false`, `SameSite=lax` | `Secure=true`, `SameSite=strict` |
-| [Enable token revocation](#token-revocation) | No revocation (no Redis) | Configure Redis or shorten `JWT_EXPIRES_IN` |
-| [Restrict CORS](#cors) | `*` | Your specific domain(s) |
-| [Set security headers](#security-headers) | None | HSTS, X-Frame-Options, CSP, Cross-Origin policies |
-| [Restrict OAuth domains](#domain-and-group-restrictions) | All allowed | `OAUTH_ALLOWED_DOMAINS=yourdomain.com` |
-| [Enable audit logging](#audit-logging) | `NONE` | `METADATA` or higher |
-| [Restrict API key endpoints](#endpoint-restrictions) | All endpoints | `ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS=true` |
-| [Keep API passthrough disabled](#openai-api-passthrough) | Disabled | Keep `ENABLE_OPENAI_API_PASSTHROUGH=false` |
-| [Disable auto pip install](#dependency-installation) | Enabled | `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false` |
-| [Review community sharing](#data-sharing-and-export) | `true` | Disable if sensitive data |
-| [Review direct connections](#data-sharing-and-export) | `false` | Keep disabled unless needed |
-| [Use PostgreSQL](#postgresql) | SQLite | PostgreSQL |
-| [Verify outbound TLS](#outbound-tls) | Enabled | Keep enabled |
-| [Enable offline mode](#offline-mode) | Disabled | `OFFLINE_MODE=true` for air-gapped environments |
-| [Structured logging](#structured-logging) | Text | `LOG_FORMAT=json` |
-| [Keep updated](#keeping-open-webui-updated) | N/A | Latest stable release |
+| [保持在私有网络中](#network-placement) | 无限制 | VPN、防火墙或零信任代理 |
+| [通过 HTTPS 服务](#https-and-tls) | HTTP | 通过反向代理启用 HTTPS |
+| [设置 `WEBUI_SECRET_KEY`](#secret-key) (多副本) | 自动生成 | 显式共享密钥 |
+| [审查注册政策](#registration) | 首个用户注册后禁用 | 保持禁用或使用 `pending` 角色 |
+| [启用密码验证](#password-validation) | 禁用 | `ENABLE_PASSWORD_VALIDATION=true` |
+| [安全 Cookie](#cookie-settings) | `Secure=false`, `SameSite=lax` | `Secure=true`, `SameSite=strict` |
+| [启用 Token 撤销](#token-revocation) | 无撤销 (无 Redis) | 配置 Redis 或缩短 `JWT_EXPIRES_IN` |
+| [限制 CORS](#cors) | `*` | 您的特定域名 |
+| [设置安全响应头](#security-headers) | 无 | HSTS、X-Frame-Options、CSP、跨源策略 |
+| [限制 OAuth 域名](#domain-and-group-restrictions) | 允许所有 | `OAUTH_ALLOWED_DOMAINS=yourdomain.com` |
+| [启用审计日志](#audit-logging) | `NONE` | `METADATA` 或更高 |
+| [限制 API Key 端点](#endpoint-restrictions) | 所有端点 | `ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS=true` |
+| [保持 API 直通禁用](#openai-api-passthrough) | 禁用 | 保持 `ENABLE_OPENAI_API_PASSTHROUGH=false` |
+| [禁用自动 pip 安装](#dependency-installation) | 启用 | `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false` |
+| [审查社区共享](#data-sharing-and-export) | `true` | 若涉及敏感数据则禁用 |
+| [审查直接连接](#data-sharing-and-export) | `false` | 除非需要，否则保持禁用 |
+| [使用 PostgreSQL](#postgresql) | SQLite | PostgreSQL |
+| [验证出站 TLS](#outbound-tls) | 启用 | 保持启用 |
+| [启用离线模式](#offline-mode) | 禁用 | 物理隔离环境使用 `OFFLINE_MODE=true` |
+| [结构化日志](#structured-logging) | 文本 | `LOG_FORMAT=json` |
+| [保持更新](#keeping-open-webui-updated) | 无 | 最新稳定版本 |
 
 ---
 
-## Security-First Deployment
+## 安全至上的部署实践 {#security-first-deployment}
 
-For organizations where security is a priority, the following practices define the recommended deployment baseline. Each item addresses a distinct layer of the deployment, and together they provide defense in depth. Each item links to the relevant section above for detailed configuration.
+对于将安全放在首位的组织，以下实践定义了推荐的部署基线。每一项都针对部署的不同层级，共同提供深度防御。每一项都链接到上文的相关章节以获取详细配置。
 
-### Network and Transport
+### 网络与传输 {#network-and-transport}
 
-1. **Place Open WebUI behind a VPN, reverse proxy, or zero-trust access layer with rate limiting and IP allowlisting.** Open WebUI is built for private, trusted networks. Do not expose it directly to the public internet without an additional access control layer in front of it. Configure your proxy to throttle connection rates, limit repeated authentication attempts, restrict access to known IP ranges, and use tools like fail2ban to block abusive sources. Restrict `--forwarded-allow-ips` to your proxy's IP to prevent header spoofing. [Details](#network-placement)
+1. **将 Open WebUI 部署在具有限流和 IP 白名单的 VPN、反向代理或零信任访问层之后。** Open WebUI 是为私有、受信任的网络构建的。在没有额外访问控制层保护的情况下，切勿将其直接暴露在公网上。配置您的反向代理以限制连接速率、限制重复的身份验证尝试、限制对已知 IP 范围的访问，并使用 fail2ban 等工具阻止恶意源。将 `--forwarded-allow-ips` 限制为您代理的 IP，以防止请求头伪造。[详情](#network-placement)
 
-2. **Serve all traffic over HTTPS and enable all security headers.** Use a reverse proxy that terminates TLS. Configure session cookies with `Secure=true` and `SameSite=strict`. Never serve Open WebUI over plain HTTP in production. Enable HSTS, Content Security Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy. Do not leave CORS set to `*`; restrict it to only the exact domains that need access. [Details](#https-and-tls)
+2. **通过 HTTPS 传输所有流量并启用所有安全响应头。** 使用终止 TLS 的反向代理。配置会话 Cookie 属性为 `Secure=true` 和 `SameSite=strict`。切勿在生产环境里通过纯 HTTP 协议服务 Open WebUI。启用 HSTS、内容安全策略 (CSP)、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 和 Permissions-Policy。不要将 CORS 保持为 `*`，请将其限制在需要访问的精确域名上。[详情](#https-and-tls)
 
-### Authentication and Access Control
+### 身份验证与访问控制 {#authentication-and-access-control}
 
-3. **Keep registration disabled.** Open WebUI automatically disables signup after the first user registers. The default role for any new account is `pending`, which requires explicit admin approval before the account can access any functionality. Do not re-enable open registration on instances that are accessible beyond a trusted network. [Details](#registration)
+3. **保持注册功能关闭。** Open WebUI 会在首个用户注册后自动关闭注册。任何新账号的默认角色为 `pending`，这需要管理员显式批准才能访问任何功能。在受信任网络之外可访问的实例上，切勿重新开启开放注册。[详情](#registration)
 
-4. **Use SSO with your identity provider and disable local authentication.** Integrate with your organization's OAuth/OIDC or LDAP provider. Restrict access to specific email domains and IdP groups, map IdP roles to Open WebUI roles, and disable the local login form and password authentication entirely. Limit concurrent sessions per user, enable backchannel logout with Redis so sessions are revoked immediately when users are deprovisioned, and do not enable OAuth account merging unless your provider guarantees email verification. [Details](#oauth-and-sso)
+4. **与您的身份提供商使用 SSO 并禁用本地身份验证。** 与您组织的 OAuth/OIDC 或 LDAP 提供商集成。限制对特定邮箱域名和 IdP 群组的访问，将 IdP 角色映射到 Open WebUI 角色，并完全禁用本地登录表单和密码身份验证。限制每个用户的并发会话，使用 Redis 启用后端通道退出，以便在用户停用时立即撤销会话，且除非您的提供商保证邮箱验证，否则不要启用 OAuth 账号合并。[详情](#oauth-and-sso)
 
-5. **Enforce password complexity and shorten session lifetime.** If local accounts are used, enable password validation. Reduce the default JWT expiration from 4 weeks to a shorter duration appropriate for your environment (e.g., 8 to 24 hours). Do not disable token expiration in production. [Details](#password-validation)
+5. **强制执行密码复杂度并缩短会话生命周期。** 如果使用本地账号，请启用密码验证。将默认的 JWT 有效期从 4 周缩短为适合您环境的更短持续时间（例如 8 至 24 小时）。切勿在生产环境里禁用 Token 过期。[详情](#password-validation)
 
-6. **Review user accounts and permissions periodically.** Remove inactive accounts, audit group memberships, and verify that workspace permissions remain appropriate. Use SCIM provisioning to automate account lifecycle management through your identity provider. [Details](#access-control)
+6. **定期审查用户账号和权限。** 移除不活跃账号，审计群组成员关系，并验证工作区权限是否保持合适。使用 SCIM 自动配置来通过您的身份提供商自动化账号生命周期管理。[详情](#access-control)
 
-### Tools, Functions, and Extensions
+### Tool、Function 与扩展 {#tools-functions-and-extensions}
 
-7. **Keep Tool and Function creation restricted to administrators and review all code before importing.** By default, only administrators can create, import, and manage Tools and Functions. Do not grant workspace permissions to untrusted users. Treat third-party Tools with the same scrutiny as any code running on your infrastructure. Never import Tools without reviewing their source code first. [Details](#tools-functions-and-pipelines)
+7. **将 Tool 和 Function 的创建权限限制为仅限管理员，并在导入前审查所有代码。** 默认情况下，只有管理员才能创建、导入和管理 Tool 和 Function。不要向不受信任的用户授予工作区权限。像对待运行在您基础设施上的任何代码一样审慎对待第三方 Tool。切勿在未经源代码审查前导入 Tool。[详情](#tools-functions-and-pipelines)
 
-8. **Disable automatic dependency installation and disable code execution if not needed.** Set `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false` to prevent Tools from pulling in arbitrary packages at runtime. If your deployment does not require in-chat code execution, disable it entirely. If it is needed, keep the default `pyodide` engine, which runs in the browser, not on the server. Do not switch to the Jupyter engine without securing the Jupyter instance. Keep direct connections and direct tool servers disabled. [Details](#dependency-installation)
+8. **禁用自动依赖项安装，并在不需要时禁用代码执行。** 设置 `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false` 以防止 Tool 在运行时拉取任意包。如果您的部署不需要在对话中执行代码，请完全禁用它。如果需要，请保持默认的 `pyodide` 引擎，它是在浏览器中运行的，而不是在服务器上。切勿在未对 Jupyter 实例进行安全保护的情况下切换到 Jupyter 引擎。保持直接连接和直接 Tool 服务器禁用。[详情](#dependency-installation)
 
-### Data Protection
+### 数据保护 {#data-protection}
 
-9. **Restrict data sharing, file uploads, and API key access.** Set maximum file sizes, file count limits, and restrict allowed file extensions. Disable community sharing (`ENABLE_COMMUNITY_SHARING=false`) and admin bulk export (`ENABLE_ADMIN_EXPORT=false`) if not operationally needed. Keep API key creation restricted to administrators and enable endpoint restrictions to limit which routes each key can access. [Details](#data-sharing-and-export)
+9. **限制数据共享、文件上传和 API Key 访问。** 设置最大文件大小、文件数量限制，并限制允许的文件扩展名。如果业务上不需要，请禁用社区共享 (`ENABLE_COMMUNITY_SHARING=false`) 和管理员批量导出 (`ENABLE_ADMIN_EXPORT=false`)。保持 API Key 的创建限制为仅限管理员，并启用端点限制以限制每个 Key 可以访问的路由。[详情](#data-sharing-and-export)
 
-10. **Encrypt data at rest and maintain regular backups.** For SQLite, use SQLCipher. For PostgreSQL, use disk-level or Transparent Data Encryption. Maintain regular backups, store them in a separate security domain, and periodically test your restore procedure. [Details](#sqlcipher)
+10. **对静态数据进行加密并保持定期备份。** 对于 SQLite，请使用 SQLCipher。对于 PostgreSQL，请使用磁盘级或透明数据加密（TDE）。保持定期备份，将它们存储在独立的安全域中，并定期测试您的还原流程。[详情](#sqlcipher)
 
-### Outbound Network Controls
+### 出站网络控制 {#outbound-network-controls}
 
-11. **Keep SSRF protections, outbound TLS verification, and network restrictions enabled.** Do not enable local web fetch. The default configuration blocks access to private IP ranges and cloud provider metadata endpoints; extend the blocklist to include internal domains specific to your environment. Do not disable certificate verification for outbound connections. For air-gapped environments, enable offline mode to disable all outbound calls. [Details](#ssrf-prevention)
+11. **保持 SSRF 保护、出站 TLS 校验和网络限制开启。** 不要启用本地网页获取（Local Web Fetch）。默认配置会阻止访问私有 IP 范围和云服务商元数据端点；请将阻止列表扩展到包含您环境特有的内部域名。切勿禁用出站连接的证书校验。对于物理隔离的环境，启用离线模式以禁用所有出站调用。[详情](#ssrf-prevention)
 
-### Supply Chain and Change Management
+### 供应链与变更管理 {#supply-chain-and-change-management}
 
-12. **Use official container images, or build from source.** Pull images from `ghcr.io/open-webui/open-webui` or `openwebui/open-webui` on Docker Hub. For full supply chain control, build directly from [source](https://github.com/open-webui/open-webui) using the provided Dockerfile. Do not use unofficial or third-party images. [Details](#container-hardening)
+12. **使用官方容器镜像，或从源码构建。** 从 Docker Hub 上的 `ghcr.io/open-webui/open-webui` 或 `openwebui/open-webui` 拉取镜像。为了完全控制供应链，请使用提供的 Dockerfile 直接从[源码](https://github.com/open-webui/open-webui)进行构建。切勿使用非官方或第三方镜像。[详情](#container-hardening)
 
-13. **Pin to a specific release version and validate updates before deploying.** Use a tagged release rather than `:main` or `:latest`. Review changelogs before upgrading. Validate new versions in a staging environment before rolling them out to production, and maintain the ability to roll back. Do not auto-update production deployments. [Details](#keeping-open-webui-updated)
+13. **固定到特定的发布版本，并在部署前验证更新。** 使用带标签的 Release 版本，而不是 `:main` 或 `:latest`。在升级前审查变更日志。在将新版本推广到生产环境前，先在预发（Staging）环境中进行验证，并保持回滚能力。切勿自动更新生产部署。[详情](#keeping-open-webui-updated)
 
-### Container and Infrastructure
+### 容器与基础设施 {#container-and-infrastructure}
 
-14. **Run as non-root with minimal capabilities on a segmented network.** Use a non-root UID/GID, read-only filesystem mounts where possible, drop all unnecessary Linux capabilities, and set `--security-opt=no-new-privileges`. Apply restrictive permissions (e.g., `0700`) to the data directory. Use PostgreSQL with strong credentials on a separate network segment, not accessible from the public internet. [Details](#non-root-execution)
+14. **在分段网络上以非 root 用户和最小权限运行。** 使用非 root UID/GID，尽可能使用只读文件系统挂载，丢弃所有不必要的 Linux 功能，并设置 `--security-opt=no-new-privileges`。对数据目录应用限制性权限（例如 `0700`）。在独立的网络段上使用具有强凭据的 PostgreSQL，不可从公网访问。[详情](#non-root-execution)
 
-### Observability and Incident Response
+### 可观测性与事件响应 {#observability-and-incident-response}
 
-15. **Enable audit logging at METADATA level or higher and forward to your SIEM.** Always audit authentication endpoints. Configure retention and forward logs to your organization's log aggregation infrastructure. Use JSON log format and enable OpenTelemetry for distributed tracing if supported. [Details](#audit-logging)
+15. **启用 METADATA 级别或更高的审计日志，并转发到您的 SIEM。** 始终审计身份验证端点。配置保留策略并将日志转发到您组织的日志收集基础设施。使用 JSON 日志格式，如果支持，请启用 OpenTelemetry 进行分布式追踪。[详情](#audit-logging)
 
-16. **Monitor for anomalies.** Track CPU, memory, network, and disk usage. Integrate with your alerting infrastructure to detect unexpected compute usage, outbound network activity, or storage consumption early. [Details](#observability)
+16. **监控异常情况。** 跟踪 CPU、内存、网络和磁盘使用情况。与您的告警基础设施集成，以及早检测异常的计算使用量、出站网络活动或存储消耗。[详情](#observability)
 
-17. **Maintain an incident response plan.** Define procedures for compromised accounts, unauthorized access, and unexpected resource consumption. Know how to disable user accounts, revoke sessions (requires Redis), rotate the secret key, and review audit logs.
+17. **制定事件响应计划。** 定义针对账户被盗用、未经授权的访问以及意外资源消耗的处理流程。了解如何禁用用户账户、撤销会话（需要 Redis）、轮换密钥以及审查审计日志。

@@ -1,115 +1,115 @@
 ---
 sidebar_position: 40
-title: "Firefox Sidebar"
+title: "Firefox 侧边栏"
 ---
 
-## 🦊 Firefox AI Chatbot Sidebar
+## 🦊 Firefox AI 聊天机器人侧边栏 {#firefox-ai-chatbot-sidebar}
 
-# Integrating Open WebUI as a Local AI Chatbot Browser Assistant in Mozilla Firefox
+# 在 Mozilla Firefox 中将 Open WebUI 集成为本地 AI 聊天机器人浏览器助手
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-Before integrating Open WebUI as a AI chatbot browser assistant in Mozilla Firefox, ensure you have:
+在 Mozilla Firefox 中将 Open WebUI 集成为 AI 聊天机器人浏览器助手之前，请确保您已具备：
 
-- Open WebUI instance URL (local or domain)
-- Firefox browser installed
+- Open WebUI 实例 URL（本地或域名）
+- 已安装 Firefox 浏览器
 
-## Enabling AI Chatbot in Firefox
+## 在 Firefox 中启用 AI 聊天机器人 {#enabling-ai-chatbot-in-firefox}
 
-1. Click on the hamburger button (three horizontal lines button at the top right corner, just below the `X` button)
-2. Open up Firefox settings
-3. Click on the `Firefox Labs` section
-4. Toggle on `AI Chatbot`
+1. 点击汉堡菜单按钮（右上角的三个水平线按钮，就在 `X` 关闭按钮下方）
+2. 打开 Firefox 设置
+3. 点击 `Firefox Labs` 部分
+4. 开启 `AI Chatbot` 选项
 
-Alternatively, you can enable AI Chatbot through the `about:config` page (described in the next section).
+或者，您也可以通过 `about:config` 页面启用 AI 聊天机器人（在下一节中说明）。
 
-## Configuring about:config Settings
+## 配置 about:config 设置 {#configuring-aboutconfig-settings}
 
-1. Type `about:config` in the Firefox address bar
-2. Click `Accept the Risk and Continue`
-3. Search for `browser.ml.chat.enabled` and toggle it to `true` if it's not already enabled through Firefox Labs
-4. Search for `browser.ml.chat.hideLocalhost` and toggle it to `false`
+1. 在 Firefox 地址栏中输入 `about:config`
+2. 点击“接受风险并继续”
+3. 搜索 `browser.ml.chat.enabled`，如果尚未通过 Firefox Labs 启用，请将其切换为 `true`
+4. 搜索 `browser.ml.chat.hideLocalhost` 并将其切换为 `false`
 
-### browser.ml.chat.prompts.{#}
+### `browser.ml.chat.prompts.<index>` {#browsermlchatprompts}
 
-To add custom prompts, follow these steps:
+要添加自定义提示词（prompts），请执行以下步骤：
 
-1. Search for `browser.ml.chat.prompts.{#}` (replace `{#}` with a number, e.g., `0`, `1`, `2`, etc.)
-2. Click the `+` button to add a new prompt
-3. Enter the prompt label, value, and ID (e.g., `{"id":"My Prompt", "value": "This is my custom prompt.", "label": "My Prompt"}`)
-4. Repeat the process to add more prompts as desired
+1. 搜索 `browser.ml.chat.prompts.<index>`（将 `{#}` 替换为数字，例如 `0`、`1`、`2` 等）
+2. 点击 `+` 按钮以添加新的提示词
+3. 输入提示词的标签、值和 ID（例如：`{"id":"My Prompt", "value": "This is my custom prompt.", "label": "My Prompt"}`）
+4. 根据需要重复此过程以添加更多提示词
 
-### browser.ml.chat.provider
+### browser.ml.chat.provider {#browsermlchatprovider}
 
-1. Search for `browser.ml.chat.provider`
-2. Enter your Open WebUI instance URL, including any optional parameters (e.g., `https://my-open-webui-instance.com/?model=browser-productivity-assistant&temporary-chat=true&tools=jina_web_scrape`)
+1. 搜索 `browser.ml.chat.provider`
+2. 输入您的 Open WebUI 实例 URL，包括任何可选参数（例如：`https://my-open-webui-instance.com/?model=browser-productivity-assistant&temporary-chat=true&tools=jina_web_scrape`）
 
-## URL Parameters for Open WebUI
+## Open WebUI 的 URL 参数 {#url-parameters-for-open-webui}
 
-The following URL parameters can be used to customize your Open WebUI instance:
+以下 URL 参数可用于自定义您的 Open WebUI 实例：
 
-### Models and Model Selection
+### 模型与模型选择 {#models-and-model-selection}
 
-- `models`: Specify multiple models (comma-separated list) for the chat session (e.g., `/?models=model1,model2`)
-- `model`: Specify a single model for the chat session (e.g., `/?model=model1`)
+- `models`：为聊天会话指定多个模型（逗号分隔的列表）（例如：`/?models=model1,model2`）
+- `model`：为聊天会话指定单个模型（例如：`/?model=model1`）
 
-### YouTube Transcription
+### YouTube 视频转录 {#youtube-transcription}
 
-- `youtube`: Provide a YouTube video ID to transcribe the video in the chat (e.g., `/?youtube=VIDEO_ID`)
+- `youtube`：提供 YouTube 视频 ID 以在聊天中转录该视频（例如：`/?youtube=VIDEO_ID`）
 
-### Web Search
+### 网页搜索 {#web-search}
 
-- `web-search`: Enable web search functionality by setting this parameter to `true` (e.g., `/?web-search=true`)
+- `web-search`：通过将此参数设置为 `true` 来启用网页搜索功能（例如：`/?web-search=true`）
 
-### Tool Selection
+### 工具选择 {#tool-selection}
 
-- `tools` or `tool-ids`: Specify a comma-separated list of tool IDs to activate in the chat (e.g., `/?tools=tool1,tool2` or `/?tool-ids=tool1,tool2`)
+- `tools` 或 `tool-ids`：指定要在聊天中激活的工具 ID 列表（逗号分隔）（例如：`/?tools=tool1,tool2` 或 `/?tool-ids=tool1,tool2`）
 
-### Call Overlay
+### 通话悬浮层 {#call-overlay}
 
-- `call`: Enable a video or call overlay in the chat interface by setting this parameter to `true` (e.g., `/?call=true`)
+- `call`：通过将此参数设置为 `true`，在聊天界面中启用视频或通话悬浮层（例如：`/?call=true`）
 
-### Initial Query Prompt
+### 初始查询提示词 {#initial-query-prompt}
 
-- `q`: Set an initial query or prompt for the chat (e.g., `/?q=Hello%20there`)
+- `q`：设置聊天的初始查询或提示词（例如：`/?q=Hello%20there`）
 
-### Temporary Chat Sessions
+### 临时会话 {#temporary-chat-sessions}
 
-- `temporary-chat`: Mark the chat as a temporary session by setting this parameter to `true` (e.g., `/?temporary-chat=true`)
-  - *Note: Document processing is frontend-only in temporary chats. Complex files requiring backend parsing may not work.*
+- `temporary-chat`：通过将此参数设置为 `true`，将聊天标记为临时会话（例如：`/?temporary-chat=true`）
+  - *注意：在临时会话中，文档处理仅在前端进行。需要后端解析的复杂文件可能无法工作。*
 
-See https://docs.openwebui.com/features/chat-conversations/chat-features/url-params for more info on URL parameters and how to use them.
+有关 URL 参数及其使用方法的更多信息，请参阅 https://docs.openwebui.com/features/chat-conversations/chat-features/url-params。
 
-## Additional about:config Settings
+## 其他 about:config 设置 {#additional-aboutconfig-settings}
 
-The following `about:config` settings can be adjusted for further customization:
+可以调整以下 `about:config` 设置进行进一步的自定义：
 
-- `browser.ml.chat.shortcuts`: Enable custom shortcuts for the AI chatbot sidebar
-- `browser.ml.chat.shortcuts.custom`: Enable custom shortcut keys for the AI chatbot sidebar
-- `browser.ml.chat.shortcuts.longPress`: Set the long press delay for shortcut keys
-- `browser.ml.chat.sidebar`: Enable the AI chatbot sidebar
-- `browser.ml.checkForMemory`: Check for available memory before loading models
-- `browser.ml.defaultModelMemoryUsage`: Set the default memory usage for models
-- `browser.ml.enable`: Enable the machine learning features in Firefox
-- `browser.ml.logLevel`: Set the log level for machine learning features
-- `browser.ml.maximumMemoryPressure`: Set the maximum memory pressure threshold
-- `browser.ml.minimumPhysicalMemory`: Set the minimum physical memory required
-- `browser.ml.modelCacheMaxSize`: Set the maximum size of the model cache
-- `browser.ml.modelCacheTimeout`: Set the timeout for model cache
-- `browser.ml.modelHubRootUrl`: Set the root URL for the model hub
-- `browser.ml.modelHubUrlTemplate`: Set the URL template for the model hub
-- `browser.ml.queueWaitInterval`: Set the interval for queue wait
-- `browser.ml.queueWaitTimeout`: Set the timeout for queue wait
+- `browser.ml.chat.shortcuts`：启用 AI 聊天机器人侧边栏的自定义快捷键
+- `browser.ml.chat.shortcuts.custom`：为 AI 聊天机器人侧边栏启用自定义快捷键
+- `browser.ml.chat.shortcuts.longPress`：设置快捷键的长按延迟时间
+- `browser.ml.chat.sidebar`：启用 AI 聊天机器人侧边栏
+- `browser.ml.checkForMemory`：在加载模型前检查可用内存
+- `browser.ml.defaultModelMemoryUsage`：设置模型的默认内存使用量
+- `browser.ml.enable`：在 Firefox 中启用机器学习（machine learning）功能
+- `browser.ml.logLevel`：设置机器学习功能的日志级别
+- `browser.ml.maximumMemoryPressure`：设置最大内存压力阈值
+- `browser.ml.minimumPhysicalMemory`：设置所需的最小物理内存
+- `browser.ml.modelCacheMaxSize`：设置模型缓存的最大容量
+- `browser.ml.modelCacheTimeout`：设置模型缓存的超时时间
+- `browser.ml.modelHubRootUrl`：设置模型枢纽（model hub）的根 URL
+- `browser.ml.modelHubUrlTemplate`：设置模型枢纽的 URL 模板
+- `browser.ml.queueWaitInterval`：设置队列等待间隔
+- `browser.ml.queueWaitTimeout`：设置队列等待超时时间
 
-## Accessing the AI Chatbot Sidebar
+## 访问 AI 聊天机器人侧边栏 {#accessing-the-ai-chatbot-sidebar}
 
-To access the AI chatbot sidebar, use one of the following methods:
+要访问 AI 聊天机器人侧边栏，请使用以下方法之一：
 
-- Press `CTRL+B` to open the bookmarks sidebar and switch to AI Chatbot
-- Press `CTRL+Alt+X` to open the AI chatbot sidebar directly
+- 按 `CTRL+B` 打开书签侧边栏，然后切换到 AI Chatbot
+- 按 `CTRL+Alt+X` 直接打开 AI 聊天机器人侧边栏

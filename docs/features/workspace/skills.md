@@ -4,181 +4,182 @@ title: "Skills"
 sidebar_label: "Skills"
 ---
 
-# 🧩 Skills
+# 🧩 Skills 技能 {#skills}
 
-**Teach your AI how to approach a task with plain-text instructions.**
+**通过纯文本指令，教导您的 AI 如何完成一项任务。**
 
-Skills are reusable, markdown-based instruction sets that you attach to models or invoke on-the-fly in chat. Unlike [Tools](/features/extensibility/plugin/tools) (executable Python scripts), Skills are plain-text instructions: code review guidelines, writing style rules, troubleshooting playbooks, data analysis workflows. The model reads them and follows them.
+技能（Skills）是可重用的、基于 Markdown 的指令集，您可以将其绑定到模型上，也可以在聊天对话中即时进行调用。不同于需要编写 Python 可执行脚本的[工具（Tools）](/features/extensibility/plugin/tools)，技能（Skills）是纯文本形式的指令库：例如代码审查指南、特定写作风格规范、故障排除排查手册以及数据分析工作流。模型在收到后便会遵循它们开展工作。
 
-Mention a skill with `$` in chat to inject its full content immediately. Or bind skills to a model so they're always available, loaded on-demand to keep the context window efficient.
-
----
-
-## Why Skills?
-
-### Instructions without code
-
-Write guidelines in Markdown. No Python, no API calls, no deployment. If you can write a document, you can create a skill.
-
-### On-demand context loading
-
-Model-attached skills use lazy loading. Only a lightweight manifest (name + description) is injected by default. The model loads the full instructions only when it needs them via the `view_skill` tool.
-
-### Reusable across models
-
-Create one "Code Review Guidelines" skill and attach it to every coding model. Update the skill once, and every model gets the new version.
-
-### Composable with tools
-
-Pair a skill with [Open Terminal](/features/open-terminal) or any tool server. The skill teaches the model *how* to use the tool (check exit codes, handle errors, use streaming for long-running commands), while the tool provides the *capability*.
+在聊天中通过键入 `$` 提及某项技能，即可在当前消息中即时注入其完整内容。或者，您可以将多项技能直接绑定到某个模型 preset 上，从而使其随时处于就绪状态，并通过按需加载的方式来保证上下文窗口的最佳能效。
 
 ---
 
-## Key Features
+## 为什么选择 Skills？ {#why-skills}
+
+### 无需编写代码的指令 {#instructions-without-code}
+
+仅需在 Markdown 中编写您的业务指南即可。不需要编写 Python、不需要进行 API 调用、也不需要执行任何复杂的部署。只要您能撰写文档，您就拥有创建技能的能力。
+
+### 按需加载上下文 {#on-demand-context-loading}
+
+绑定到模型的技能采用延迟加载（lazy loading）机制。默认情况下，只会在系统提示词中注入一份轻量级的清单（包含技能名称与描述）。只有当模型分析确定需要使用这些指令时，它才会通过调用内置的 `view_skill` 工具来实时加载其完整指令。
+
+### 可跨模型复用 {#reusable-across-models}
+
+只需创建一份“代码审查指南”技能，便能直接将其附加到所有相关的编程模型上。未来仅需在这一个地方更新技能，所有的模型都将自动应用最新版的审查标准。
+
+### 可与工具随心组合 {#composable-with-tools}
+
+可以将技能与 [Open Terminal](/features/open-terminal) 或任何外部工具服务器完美结合。技能负责教导模型*如何*使用这些工具（例如如何检查退出状态码、如何处理报错、针对长耗时命令如何启用流式输出等），而工具则负责提供真实的*操作能力*。
+
+---
+
+## 核心功能 {#key-features}
 
 | | |
 | :--- | :--- |
-| 📝 **Markdown content** | Write instructions in plain Markdown |
-| ⚡ **$ mention in chat** | Type `$` to inject a skill's full content into the current message |
-| 🤖 **Model binding** | Attach skills to models so they're always available |
-| 📦 **Lazy loading** | Model-attached skills inject only a manifest; full content loads on-demand |
-| 📥 **Import/Export** | Import `.md` files with YAML frontmatter; export as JSON |
-| 🔒 **Access control** | Private by default, shareable with users or groups |
-| 🔀 **Active/Inactive toggle** | Deactivate skills without deleting them |
+| 📝 **Markdown 内容格式** | 使用纯 Markdown 语法撰写指令 |
+| ⚡ **聊天中通过 $ 提及** | 键入 `$` 在聊天输入框中，即可即时将技能的完整内容注入到当前会话中 |
+| 🤖 **绑定到模型** | 将技能绑定到模型上，使其随时随地开箱可用 |
+| 📦 **延迟加载 (Lazy Loading)** | 绑定到模型的技能默认仅注入清单；只有在确有需要时才按需加载完整内容 |
+| 📥 **导入/导出** | 支持导入带有 YAML Frontmatter 的 `.md` 文件；支持导出为 JSON |
+| 🔒 **访问控制** | 默认私有，支持精细共享给特定的个人用户或用户组 |
+| 🔀 **激活/未激活开关** | 无需删除即可快速将某个技能暂时搁置停用 |
 
 ---
 
-## How Skills Work
+## 技能的工作原理 {#how-skills-work}
 
-### User-selected skills ($ mention)
+### 用户选择的技能 ($ 提及触发) {#user-selected-skills-mention}
 
-Type `$` in the chat input to open the skill picker. Select a skill, and its **full content is injected directly** into the system prompt. The model has immediate access to the complete instructions.
+在聊天输入栏中键入 `$`，便会弹出技能选择器。选中某项技能后，其**完整指令内容会直接被注入**到当前的系统提示词中。模型将拥有对整篇业务规范的即时且完全的阅读能力。
 
-### Model-attached skills
+### 绑定到模型的技能 {#model-attached-skills}
 
-Skills bound to a model use lazy loading:
+绑定到模型的技能采用延迟加载机制：
 
-1. **Manifest injection** - Only the skill's name and description are added to the system prompt.
-2. **On-demand loading** - The model receives a `view_skill` builtin tool. When it determines it needs a skill's full instructions, it calls `view_skill(skill_name)` to load them.
+1. **注入清单**：仅将技能名称与描述追加到系统提示词中。
+2. **按需加载**：模型会同时获得一个内置的 `view_skill` 工具。当模型在交互过程中研判自己需要参考某项技能的完整内容时，它将自主调用 `view_skill(skill_name)` 来将其读取出来。
 
-This means many skills can be attached to a model without consuming context window space until actually needed.
+这就意味着，您可以将十几种技能同时绑定到一个模型上，而不需要担心它们会在平时吞噬和挤占宝贵的上下文窗口空间。
 
 ---
 
-## Creating a Skill
+## 创建技能 {#creating-a-skill}
 
-Navigate to **Workspace > Skills** and click **+ New Skill**.
+导航至 **Workspace > Skills**，然后点击 **+ New Skill**（新建技能）。
 
-| Field | Description |
+| 字段 | 描述 |
 | :--- | :--- |
-| **Name** | Human-readable display name (e.g., "Code Review Guidelines") |
-| **Skill ID** | Unique slug, auto-generated from the name. Editable during creation, read-only afterwards |
-| **Description** | Short summary shown in the manifest. For model-attached skills, the model uses this to decide whether to load the full instructions |
-| **Content** | Full skill instructions in Markdown |
+| **Name** | 易于阅读的友好显示名称（例如 “代码审查指南”） |
+| **Skill ID** | 唯一的短路径（Slug），基于名称自动生成。可在创建时自定义修改，创建完成后只读 |
+| **Description** | 展示在轻量级清单中的简短摘要。对于绑定模型的技能，模型会基于它来决定是否调用 `view_skill` 工具 |
+| **Content** | 使用 Markdown 编写的完整技能指令库 |
 
-### Importing from Markdown
+### 从 Markdown 文件导入 {#importing-from-markdown}
 
-Click **Import** and select a `.md` file. If the file contains YAML frontmatter with `name` and/or `description` fields, those values are auto-populated:
+点击 **Import** 并选择一个 `.md` 文件。如果该文件最开始包含了带有 `name` 和/或 `description` 字段的 YAML Frontmatter，这些值会被自动识别并填充到表单中：
 
 ```yaml
 ---
 name: code-review-guidelines
-description: Step-by-step instructions for thorough code reviews
+description: 详尽的代码审查指南步骤
 ---
 
-# Code Review Guidelines
+# 代码审查指南
 
-1. Check for correctness...
+1. 检查代码正确性...
 ```
 
 ---
 
-## Binding Skills to a Model
+## 将技能绑定到模型 {#binding-skills-to-a-model}
 
-1. Go to **Workspace > Models**.
-2. Edit a model and scroll to the **Skills** section.
-3. Check the skills you want this model to always have access to.
-4. Click **Save**.
+1. 转到 **Workspace > Models**。
+2. 编辑需要绑定的模型，向下滑动到 **Skills** 章节。
+3. 勾选您希望该模型在运行时随时能够参考的所有技能。
+4. 点击 **Save**（保存）。
 
-The selected skills' manifests are automatically injected, and the model can load full content on-demand via `view_skill`.
+所选技能的清单会自动与模型结合，模型将在交互中根据需要调用 `view_skill` 延迟加载其完整文本。
 
 ---
 
-## Skill Management
+## 技能管理 {#skill-management}
 
-From the Skills workspace list, use the ellipsis menu (**...**):
+在技能工作区列表中，点击任何项右侧的省略号菜单（**...**）：
 
-| Action | Description |
+| 操作 | 描述 |
 | :--- | :--- |
-| **Edit** | Modify content, name, or description |
-| **Clone** | Create a copy with `-clone` appended to the ID |
-| **Export** | Download as JSON |
-| **Delete** | Permanently remove (Shift+Click for quick deletion) |
+| **Edit** | 修改内容、名称或描述 |
+| **Clone** | 克隆该技能（副本的 ID 会自动加上 `-clone` 后缀） |
+| **Export** | 下载为 JSON 格式配置文件 |
+| **Delete** | 永久删除该技能（配合 Shift + 点击可以跳过二次确认直接快速删除） |
 
-**Bulk export**: Click the **Export** button at the top of the Skills page to export all accessible skills as a single JSON file.
+**批量导出**：点击技能页面顶部的 **Export** 按钮，可以一键将您有权访问的所有技能打包导出为一个 JSON 文件。
 
-**Active/Inactive toggle**: Inactive skills are excluded from manifests and cannot be loaded by the model, even if bound to one or mentioned in chat.
+**激活/未激活开关**：被设置为未激活的技能会被完全排除在清单之外，即使之前已被绑定或在聊天中输入 `$` 也将无法被模型加载参考。
 
 ---
 
-## Access Control
+## 访问控制 {#access-control}
 
-Skills use the same [Access Control](/features/authentication-access/rbac) system as other workspace resources:
+技能与平台上的其他工作区资源一样，均遵循统一的 [角色访问控制（RBAC）](/features/authentication-access/rbac) 系统：
 
-- **Private by default**: Only the creator can see and edit a new skill.
-- **Share with users or groups**: Grant `read` or `write` access via the **Access** button.
-- **Read-only access**: Users with read access can view but not edit. The editor shows a "Read Only" badge.
+- **默认私有**：新创建的技能默认仅对创建者本人可见、可用和可编辑。
+- **共享给个人或用户组**：通过点击 **Access** 按钮，可以对特定的用户或用户组授予 `read`（读取）或 `write`（写入）权限。
+- **只读访问**：获得只读访问权限的用户只能参考该技能，但无权编辑，其编辑器界面会显示 “Read Only” 徽章。
 
-:::caution Attached skills still require user access
-Attaching a skill to a model does **not** bypass access control. When a user chats with the model, Open WebUI checks whether that user has read access to each attached skill. Skills the user can't access are silently excluded.
+:::caution 被绑定的技能依然受制于用户的访问权限
 
-**Example**: An admin creates a private skill and attaches it to a shared model. Regular users chatting with this model will not get the skill because they don't have read access.
+将某项技能绑定到模型上**并不能**绕过系统的访问控制机制。当用户与模型对话时，Open WebUI 会严格检查该用户是否拥有该模型下每一项绑定技能的 read（读取）权限。如果用户无权访问某项绑定的技能，系统会将其静默排除。
 
-**Solution**: Make sure users who need the model's skills also have read access to each skill (via access grants, group permissions, or by making the skill public).
+**例如**：管理员创建了一个只有自己可见的私有技能，并将其绑定到了全员共享的模型上。普通用户在使用该模型聊天时，将无法享受该技能的好处，因为他们在权限校验中被默默排除在外了。
+
+**解决方案**：确保需要使用该模型技能的所有用户，同时也已被授予了对各单项技能的 read 权限（可以通过精细授权、赋予用户组权限、或将技能设为公开可见来解决）。
 :::
 
-### Required permissions
+### 必需的权限配置 {#required-permissions}
 
-| Permission | What it controls |
+| 权限 | 控制的内容 |
 | :--- | :--- |
-| **Workspace > Skills Access** | Access the Skills workspace and create/manage skills |
-| **Sharing > Share Skills** | Share skills with individual users or groups |
-| **Sharing > Public Skills** | Make skills publicly accessible |
+| **Workspace > Skills Access** | 访问技能工作区以及创建/管理技能的权限 |
+| **Sharing > Share Skills** | 与特定的个人或用户组共享技能的权限 |
+| **Sharing > Public Skills** | 将技能发布并设为全员公开可见/可用的权限 |
 
-See [Permissions](/features/authentication-access/rbac/permissions) for configuration details.
-
----
-
-## Use Cases
-
-### Code review standards
-
-Write your team's review checklist as a skill: naming conventions, error handling patterns, test coverage requirements. Attach it to your coding models so every review follows the same bar.
-
-### Writing style guide
-
-Document tone, formatting rules, and terminology in a skill. Attach it to content-writing models. Every draft follows your brand voice.
-
-### Troubleshooting playbooks
-
-Encode your runbook for common issues: "check logs first, verify config, test connectivity, escalate if X." The model follows the same diagnostic steps your senior engineers would.
-
-### Tool usage instructions
-
-Pair a skill with Open Terminal to teach the model *how* to use it well. "Always check exit codes. Use `set -e` in scripts. Stream output for commands that take more than 10 seconds."
+关于详细的配置说明，请参阅 [Permissions 文档](/features/authentication-access/rbac/permissions)。
 
 ---
 
-## Limitations
+## 使用场景 {#use-cases}
 
-### Plain text only
+### 代码审查标准 {#code-review-standards}
 
-Skills are instructions, not executable code. For actions that require computation, API calls, or system access, use [Tools](/features/extensibility/plugin/tools) instead.
+将您团队的审查 Checklist 写成一个技能：例如命名规范、常见错误处理模式、测试覆盖率底线等。将其绑定到研发模型上，确保每一次生成的审查建议都对标相同的严格质量水平。
 
-### Context window with $ mention
+### 撰写风格指南 {#writing-style-guide}
 
-When injected via `$` mention, the full skill content goes into the system prompt. A very long skill attached to a model with a small context window may crowd out conversation history.
+在技能中规范语气、排版格式要求和专业名词拼写。将其绑定到文案创作模型上。这样生成的每一篇草稿都能完美传递您专属的品牌调性。
 
-### Lazy loading requires function calling
+### 故障排查手册 {#troubleshooting-playbooks}
 
-Model-attached skills depend on the `view_skill` builtin tool, which requires [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) to be enabled. Without it, the model receives only the manifest and cannot load the full instructions.
+将解决常见问题的故障排查流程写成技能：“优先排查日志、确认配置文件、测试网络连通性、在 X 条件下进行问题上报。” 使得模型能遵循如同资深系统架构师般的专业诊断步骤。
+
+### 工具使用操作指南 {#tool-usage-instructions}
+
+将技能与 Open Terminal 相结合，教导模型*如何*更好地在终端开展工作。“始终要检查退出状态码。在 shell 脚本中使用 `set -e`。对于执行超过 10 秒的命令，务必采用流式输出。”
+
+---
+
+## 局限性 {#limitations}
+
+### 仅限纯文本 {#plain-text-only}
+
+技能本质上是操作规程指令，而不是可以直接在后台运行的物理代码。对于任何需要执行实际计算、发起网络 API 调用、或需要深入操作系统层面的动作，请使用[工具（Tools）](/features/extensibility/plugin/tools)替代。
+
+### $ 提及方式下的上下文窗口 {#context-window-with-mention}
+
+当通过键入 `$` 在对话中提及某项技能时，技能的完整内容会被全量注入到系统提示词中。如果技能极为冗长，且所绑定的模型上下文窗口较小，可能会迅速挤占并磨灭掉较早的会话历史记录。
+
+### 延迟加载（Lazy Loading）需要函数调用支持 {#lazy-loading-requires-function-calling}
+
+绑定到模型的延迟加载技能高度依赖内置的 `view_skill` 工具，这需要在系统中开启了 [原生函数调用（Native Function Calling）](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) 模式。如果未启用函数调用模式，模型仅会收到一份干瘪的清单，而无法实际加载和阅读其内部的完整业务指令。

@@ -1,42 +1,42 @@
 ---
 sidebar_position: 3
-title: "📦 Archived Chats"
+title: "📦 归档对话"
 ---
 
-Open WebUI allows you to archive conversations to declutter your sidebar while preserving them for future reference. The **Archived Chats** dashboard lets you manage all your archived conversations in one place.
+Open WebUI 允许您归档对话以整理和清空侧边栏，同时将其保留供未来参考。**归档对话（Archived Chats）** 控制板允许您在一个地方统一管理所有已归档的对话。
 
-## Accessing Archived Chats
+## 访问归档对话 {#accessing-archived-chats}
 
-1. Click on your **profile name** or avatar in the bottom-left corner of the sidebar.
-2. Select **Settings** from the menu.
-3. Navigate to the **Data Controls** tab.
-4. Locate the **Archived Chats** row and click the **Manage** button.
+1. 点击侧边栏左下角的 **个人头像/用户名**。
+2. 从菜单中选择 **设置（Settings）**。
+3. 导航到 **数据控制（Data Controls）** 标签页。
+4. 找到 **归档对话（Archived Chats）** 行，并点击 **管理（Manage）** 按钮。
 
-## Dashboard Features
+## 控制板功能 {#dashboard-features}
 
-The **Archived Chats** modal provides tools to manage your archived conversations:
+**归档对话（Archived Chats）** 弹窗提供了管理已归档对话的工具：
 
-- **Search**: Quickly find archived chats by title using the search bar.
-- **Restore**: Bring an archived chat back to your main sidebar.
-- **Delete**: Permanently remove an archived chat from your account.
+- **搜索**：使用搜索栏通过标题快速查找已归档的对话。
+- **恢复**：将已归档的对话带回您的主侧边栏。
+- **删除**：从您的帐户中永久删除已归档的对话。
 
-## Bulk Operations
+## 批量操作 {#bulk-operations}
 
-From the Data Controls tab, you can also perform bulk operations:
+在“数据控制”标签页中，您还可以执行批量操作：
 
-- **Archive All Chats**: Move all your current conversations to the archive at once. This is useful for periodic cleanup.
-- **Delete All Chats**: Permanently remove all conversations (both active and archived). 
+- **归档所有对话（Archive All Chats）**：一次性将您当前的所有对话移动到归档中。这对于定期清理非常有用。
+- **删除所有对话（Delete All Chats）**：永久删除所有对话（包括活动对话和归档对话）。
   - :::warning
-    This action cannot be undone. All chat history will be permanently deleted.
+    此操作无法撤销。所有对话历史记录都将被永久删除。
     :::
 
-## FAQ
+## 常见问题解答 {#faq}
 
-**Q: Can I search within archived chats?**  
-**A:** The archive dashboard searches by chat title. To search within message content, you would need to restore the chat first.
+**问：我可以在归档对话内搜索吗？**  
+**答：** 归档控制板仅支持通过对话标题进行搜索。如果您需要搜索消息具体内容，则需要先恢复该对话。
 
-**Q: Is there a limit to how many chats I can archive?**  
-**A:** There is no hard limit. The scalability depends on your database configuration.
+**问：我可以归档的对话数量有限制吗？**  
+**答：** 没有硬性限制。可扩展性取决于您的数据库配置。
 
-**Q: Do archived chats still use storage?**  
-**A:** Yes. Archived chats remain in your database. To free up space, you must permanently delete them.
+**问：归档的对话还会占用存储空间吗？**  
+**答：** 会。归档对话仍保留在您的数据库中。要释放空间，您必须永久删除它们。

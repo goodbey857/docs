@@ -5,70 +5,70 @@ title: "Exa AI"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，不属于 Open WebUI 团队的官方支持范围。它仅用于演示如何针对特定用例自定义 Open WebUI。想要贡献？请查看贡献教程。
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+有关与 Web Search 相关的所有环境变量的完整列表（包括并发设置、结果数量等），请参阅 [Environment Configuration 环境变量配置文档](/reference/env-configuration#web-search)。
 
 :::
 
-:::tip Troubleshooting
+:::tip 故障排除
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+在网页搜索时遇到问题？请参阅 [Web Search Troubleshooting Guide 网页搜索故障排除指南](/troubleshooting/web-search) 以获取常见问题的解决方案，例如代理配置、连接超时和空内容。
 
 :::
 
-# Exa AI Web Search Integration
+# Exa AI 网页搜索集成 {#exa-ai-web-search-integration}
 
-This guide provides instructions on how to integrate [Exa AI](https://exa.ai/), a modern AI-powered search engine, with Open WebUI for web search capabilities.
+本指南将指导您如何将现代 AI 驱动的搜索引擎 [Exa AI](https://exa.ai/) 与 Open WebUI 集成，以启用网页搜索功能。
 
-## Overview
+## 概述 {#overview}
 
-Exa AI is a search engine designed for AI applications, providing a suite of tools through its API, including web search, website crawling, and deep research functionalities. By integrating Exa AI with Open WebUI, you can leverage its powerful search capabilities directly within your chat interface.
+Exa AI 是专为 AI 应用设计的搜索引擎，通过其 API 提供了一套工具，包括网页搜索、网站爬取和深度研究功能。通过将 Exa AI 与 Open WebUI 集成，您可以在聊天界面中直接利用其强大的搜索能力。
 
-## Pricing Model
+## 定价模型 {#pricing-model}
 
-Exa AI operates on a credit-based, pay-as-you-go pricing model. It is not a permanently free service, but it offers a trial for new users to evaluate the API.
+Exa AI 采用基于信用额度的现付现用（pay-as-you-go）定价模型。它不是一项永久免费的服务，但为新用户提供试用额度以评估 API。
 
-- **Initial Free Credits:** New users receive an initial grant of $10 worth of credits to test the API.
-- **Pay-as-you-go:** Once the initial credits are depleted, you must move to a paid plan to continue using the service. The free tier is intended for evaluation purposes only and does not include a fixed monthly allowance.
+- **初始免费额度**：新用户在注册时将获得价值 $10 的初始额度，用于测试 API。
+- **现付现用**：一旦初始额度用尽，您必须升级为付费计划才能继续使用该服务。免费额度仅用于评估，不包含固定的月度免费额度。
 
-For detailed and up-to-date pricing information, please visit the [Exa AI pricing page](https://exa.ai/pricing).
+有关详细且最新的定价信息，请访问 [Exa AI 定价页面](https://exa.ai/pricing)。
 
-## Configuration Steps
+## 配置步骤 {#configuration-steps}
 
-### 1. Obtain an Exa AI API Key
+### 1. 获取 Exa AI API Key {#1-obtain-an-exa-ai-api-key}
 
-First, you need to sign up for an Exa AI account and get an API key.
+首先，您需要注册一个 Exa AI 账户并获取 API Key。
 
-1.  **Sign Up:** Go to the [Exa AI website](https://exa.ai/) and create a new account.
-2.  **Navigate to API Keys:** Once you have signed up and logged in, navigate to the **API Keys** page in your user dashboard.
-3.  **Copy Your API Key:** On the API Keys page, you will find your unique API key. Copy this key to your clipboard, as you will need it to configure Open WebUI.
+1.  **注册**：访问 [Exa AI 网站](https://exa.ai/) 并创建一个新账户。
+2.  **导航至 API Keys**：注册并登录后，导航至用户控制面板中的 **API Keys** 页面。
+3.  **复制您的 API Key**：在 API Keys 页面上，您将找到您专属的 API Key。将此密钥复制到剪贴板，因为配置 Open WebUI 时会用到它。
 
-### 2. Configure Open WebUI
+### 2. 配置 Open WebUI {#2-configure-open-webui}
 
-Next, you need to configure the Exa AI integration in the Open WebUI admin settings.
+接下来，您需要在 Open WebUI 的管理员设置中配置 Exa AI 集成。
 
-1.  **Log in as an Administrator:** Access your Open WebUI instance and log in with an administrator account.
-2.  **Navigate to Web Search Settings:** Go to the **Admin Panel**, then click on **Settings** > **Web Search**.
-3.  **Select Exa as the Search Engine:** In the "Web Search Engine" dropdown menu, select **Exa**.
-4.  **Enter Your API Key:** In the **Exa API Key** input field that appears, paste the API key you copied from the Exa AI dashboard.
-5.  **Save Changes:** Scroll down and click the **Save** button to apply the changes.
+1.  **以管理员身份登录**：访问您的 Open WebUI 实例并使用管理员账户登录。
+2.  **导航至网页搜索设置**：前往 **Admin Panel**（管理面板），然后点击 **Settings**（设置） > **Web Search**（网页搜索）。
+3.  **选择 Exa 作为搜索引擎**：在“Web Search Engine”下拉菜单中选择 **Exa**。
+4.  **输入您的 API Key**：在出现的 **Exa API Key** 输入框中，粘贴您从 Exa AI 控制面板复制的 API Key。
+5.  **保存更改**：向下滚动并点击 **Save**（保存）按钮应用更改。
 
-### 3. (Optional) Environment Variable Configuration
+### 3. （可选）环境变量配置 {#3-optional-environment-variable-configuration}
 
-Alternatively, you can configure the Exa AI integration using an environment variable. This is particularly useful for Docker-based deployments.
+或者，您也可以通过环境变量来配置 Exa AI 集成。这对于基于 Docker 的部署非常有用。
 
-Set the following environment variable for your Open WebUI instance:
+为您的 Open WebUI 实例设置以下环境变量：
 
-- `EXA_API_KEY`: Your Exa AI API key.
+- `EXA_API_KEY`：您的 Exa AI API Key。
 
-When this environment variable is set, the "Exa API Key" field in the admin settings will be automatically populated.
+设置此环境变量后，管理设置中的“Exa API Key”输入框将自动填充。
 
-**Example Docker `run` command:**
+**Docker `run` 命令示例：**
 
 ```bash
 docker run -d \\
@@ -78,6 +78,6 @@ docker run -d \\
   ghcr.io/open-webui/open-webui:main
 ```
 
-## Verify the Integration
+## 验证集成 {#verify-the-integration}
 
-Once you have configured the API key, you can test the integration by enabling the web search feature in a chat and asking a question that requires up-to-date information from the web. If the integration is successful, Open WebUI will use Exa AI to fetch search results and provide an informed response.
+配置好 API Key 后，您可以在聊天中启用网页搜索功能，并提出一个需要从网上获取最新信息的问题来测试集成。如果集成成功，Open WebUI 将使用 Exa AI 来抓取搜索结果并提供基于信息的回答。

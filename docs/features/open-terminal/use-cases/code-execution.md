@@ -3,88 +3,86 @@ sidebar_position: 1
 title: "Code Execution"
 ---
 
-# Code Execution
+# 代码执行 {#code-execution}
 
-Open Terminal allows the AI to write, execute, and debug code in real time. It handles the full cycle — writing the script, running it, reading errors, and iterating until the result is correct.
+Open Terminal 允许 AI 实时编写、执行和调试代码。它涵盖了完整的开发周期 —— 编写脚本、运行它、读取错误信息，并不断进行迭代直到结果正确。
 
 ---
 
-## Data visualization
+## 数据可视化 {#data-visualization}
 
-> **You:** Create a chart showing the top 10 most populated countries.
+> **您：** 创建一个展示人口最多的前 10 个国家的图表。
 
-The AI writes a Python script, executes it, and saves the output. Results are available in the file browser.
+AI 会编写一个 Python 脚本并执行它，随后保存输出。结果将自动显示在文件浏览器中。
 
 ![AI creating and running a Python script with output](/images/open-terminal-ai-code-execution.png)
 
 ---
 
-## Downloading and processing files
+## 下载与处理文件 {#downloading-and-processing-files}
 
-> **You:** Download the images from this webpage and sort them by size.
+> **您：** 下载该网页中的图片并按大小排序。
 
-The AI installs required packages, writes the script, downloads files, and organizes them:
+AI 会安装所需的软件包、编写脚本、下载文件并组织它们：
 
 ![AI installing a library and running a script](/images/open-terminal-ai-install-run.png)
 
-:::tip Automatic dependency installation
-In Docker mode, the AI can install packages as needed. If a task requires a library that isn't pre-installed, it installs it automatically before proceeding.
+:::tip 依赖项自动安装
+在 Docker 模式下，AI 可以根据需要安装软件包。如果任务需要尚未预装的库，AI 会在继续执行任务前自动进行安装。
 :::
 
 ---
 
-## Self-correcting errors
+## 错误自我修正 {#self-correcting-errors}
 
-When code fails, the AI reads the error output and adjusts:
+当代码执行失败时，AI 会读取错误输出并进行调整：
 
-> **You:** Scrape all the article titles from this news website.
+> **您：** 抓取该新闻网站上的所有文章标题。
 
-The AI writes a scraper, hits an unexpected page layout, reads the `AttributeError` traceback, adjusts the CSS selectors, and re-runs successfully.
+AI 编写了抓取脚本，但遇到了意料之外的页面布局，接着读取了 `AttributeError` 堆栈追踪信息，调整了 CSS 选择器，并重新运行且最终成功。
 
 ![AI detecting an error, fixing the script, and running it successfully](/images/open-terminal-ai-debug-fix.png)
 
 ---
 
-## Multi-step project scaffolding
+## 多步骤项目脚手架 {#multi-step-project-scaffolding}
 
-> **You:** Create a to-do list app with a web interface and a database.
+> **您：** 创建一个带有网页界面和数据库的待办事项（To-Do List）应用。
 
-The AI:
-1. Creates project files (HTML, CSS, JavaScript, Python backend)
-2. Installs dependencies
-3. Sets up the database
-4. Starts the server
-5. Verifies the result in the web preview
+AI 将：
+1. 创建项目文件（HTML、CSS、JavaScript、Python 后端）
+2. 安装依赖项
+3. 设置数据库
+4. 启动服务器
+5. 在网页预览（web preview）中验证结果
 
 ![AI listing files and describing the project structure](/images/open-terminal-ai-file-listing.png)
 
-
-
 ---
 
-## System queries
+## 系统查询 {#system-queries}
 
-> **You:** Check what's using the most disk space.
+> **您：** 检查是什么占用了最多的磁盘空间。
 
 ![AI analyzing disk usage and identifying large files](/images/open-terminal-ai-disk-usage.png)
 
 ---
 
-## Available languages
+## 可用语言 {#available-languages}
 
-| Language | Status |
+| 语言 | 状态 |
 | :--- | :--- |
-| Python | Pre-installed |
-| JavaScript (Node.js) | Pre-installed |
-| Bash | Always available |
-| Ruby | Pre-installed |
-| C / C++ | Compiler pre-installed |
+| Python | 已预装 |
+| JavaScript (Node.js) | 已预装 |
+| Bash | 始终可用 |
+| Ruby | 已预装 |
+| C / C++ | 编译器已预装 |
 
-Additional languages (Rust, Go, Java, etc.) can be installed on the fly.
+您也可以实时安装其他语言环境（如 Rust、Go、Java 等）。
 
-## Related
+## 相关内容 {#related}
 
-- **[Software development →](./software-development)** — repos, tests, debugging, refactoring
-- **[Document & data analysis →](./file-analysis)** — spreadsheets, PDFs, Word docs
-- **[Web development →](./web-development)** — build and preview websites
-- **[System automation →](./system-automation)** — file management, backups, batch operations
+- **[软件开发 →](./software-development)** — 仓库、测试、调试、重构、Git
+- **[文档与数据分析 →](./file-analysis)** — 电子表格、PDF、Word 文档
+- **[Web 开发 →](./web-development)** — 构建和预览网站
+- **[系统自动化 →](./system-automation)** — 文件管理、备份、批量操作

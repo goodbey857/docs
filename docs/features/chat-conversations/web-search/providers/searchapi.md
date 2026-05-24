@@ -5,40 +5,40 @@ title: "SearchApi"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+有关与 Web Search 相关的所有环境变量的完整列表（包括并发设置、结果数量等），请参考 [Environment Configuration 文档](/reference/env-configuration#web-search)。
 
 :::
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Web Search 遇到问题？请参考 [Web Search 问题排查指南](/troubleshooting/web-search)以获取代理配置、连接超时和空内容等常见问题的解决方案。
 
 :::
 
-## SearchApi API
+## SearchApi API {#searchapi-api}
 
-[SearchApi](https://searchapi.io) is a collection of real-time SERP APIs. Any existing or upcoming SERP engine that returns `organic_results` is supported. The default web search engine is `google`, but it can be changed to `bing`, `baidu`, `google_news`, `bing_news`, `google_scholar`, `google_patents`, and others.
+[SearchApi](https://searchapi.io) 是一系列实时 SERP API 的集合。支持任何现有的或即将推出的、返回 `organic_results` 的 SERP 引擎。默认的 Web 搜索引擎为 `google`，但也可以更改为 `bing`、`baidu`、`google_news`、`bing_news`、`google_scholar`、`google_patents` 等。
 
-### Setup
+### 设置 {#setup}
 
-1. Go to [SearchApi](https://searchapi.io), and log on or create a new account.
-2. Go to `Dashboard` and copy the API key.
-3. With `API key`, open `Open WebUI Admin panel` and click `Settings` tab, and then click `Web Search`.
-4. Enable `Web search` and set `Web Search Engine` to `searchapi`.
-5. Fill `SearchApi API Key` with the `API key` that you copied in step 2 from [SearchApi](https://www.searchapi.io/) dashboard.
-6. [Optional] Enter the `SearchApi engine` name you want to query. Example, `google`, `bing`, `baidu`, `google_news`, `bing_news`, `google_videos`, `google_scholar` and `google_patents.` By default, it is set to `google`.
-7. Click `Save`.
+1. 访问 [SearchApi](https://searchapi.io)，登录或创建新账户。
+2. 进入 `Dashboard` 并复制 API 密钥。
+3. 获取 `API key` 后，打开 `Open WebUI Admin panel`，点击 `Settings` 选项卡，然后点击 `Web Search`。
+4. 启用 `Web search` 并将 `Web Search Engine` 设置为 `searchapi`。
+5. 在 `SearchApi API Key` 中填入您在步骤 2 中从 [SearchApi](https://www.searchapi.io/) 控制面板复制的 `API key`。
+6. [可选] 输入您想要查询的 `SearchApi engine` 名称。例如，`google`、`bing`、`baidu`、`google_news`、`bing_news`、`google_videos`、`google_scholar` 和 `google_patents`。默认情况下，它设置为 `google`。
+7. 点击 `Save`。
 
 ![Open WebUI Admin panel](/images/tutorial_searchapi_search.png)
 
-#### Note
+#### 注意 {#note}
 
-You have to enable `Web search` in the prompt field, using plus (`+`) button to search the web using [SearchApi](https://www.searchapi.io/) engines.
+您必须在提示词输入栏中使用加号（`+`）按钮启用 `Web search`，才能使用 [SearchApi](https://www.searchapi.io/) 引擎搜索网络。
 
 ![enable Web search](/images/enable_web_search.png)

@@ -1,40 +1,40 @@
 ---
 sidebar_position: 1
-title: "Chat Features"
+title: "对话功能"
 ---
 
-# Chat Features Overview
+# 对话功能概述 {#chat-features-overview}
 
-Open WebUI provides a comprehensive set of chat features designed to enhance your interactions with AI models. This page provides an overview of the key chat capabilities, with links to dedicated pages for more detailed information.
+Open WebUI 提供了全面的对话功能，旨在增强您与 AI 模型的交互。本页面提供了关键对话功能的概述，并附有指向专用页面的链接以获取更详细的信息。
 
-## Core Chat Features
+## 核心对话功能 {#core-chat-features}
 
-- **[📁 Folders & Projects](./conversation-organization.md)**: Transform folders into powerful project workspaces with custom system prompts and attached knowledge bases.
+- **[📁 文件夹与项目](./conversation-organization.md)**：将文件夹转化为强大的项目工作区，支持自定义 System Prompt 和关联知识库。
 
-- **[🔗 URL Parameters](./url-params.md)**: Configure chat sessions through URL parameters, enabling quick setup of models, tools, and other features.
+- **[🔗 URL 参数](./url-params.md)**：通过 URL 参数配置对话会话，实现模型、工具和其他功能的快速设置。
 
-- **[⚙️ Chat Parameters](./chat-params.md)**: Control system prompts and advanced parameters at different levels (per-chat, per-account, or per-model).
+- **[⚙️ 对话参数](./chat-params.md)**：在不同层级（按对话、按账户或按模型）控制 System Prompt 和高级参数。
 
-- **[✨ Autocomplete](./autocomplete.md)**: AI-powered text prediction that helps you write prompts faster using a task model.
+- **[✨ 自动补全](./autocomplete.md)**：由 AI 驱动的文本预测，利用 task model 帮助您更快地编写 Prompt。
 
-- **[🗨️ Chat Sharing](./chatshare.md)**: Share conversations locally or via the Open WebUI Community platform with controllable privacy settings.
+- **[🗨️ 对话分享](./chatshare.md)**：在本地或通过 Open WebUI Community（社区）平台分享对话，并可自定义隐私设置。
 
-- **[🔍 History & Search](./history-search.mdx)**: Navigate and search your previous conversations, or allow models to search them autonomously via native tools.
+- **[🔍 历史与搜索](./history-search.mdx)**：浏览和搜索您之前的对话，或允许模型通过原生工具自主搜索它们。
 
-- **[🕒 Temporal Awareness](./temporal-awareness.mdx)**: How models understand time and date, including native tools for precise time calculations.
+- **[🕒 时间感知](./temporal-awareness.mdx)**：模型如何理解时间和日期，包括用于精确时间计算的原生工具。
 
-- **🎙️ Voice Mode**: Start a hands-free voice conversation with your model using the Voice Mode button. The overlay includes a mute/unmute toggle to temporarily silence your microphone without ending the session — useful in noisy or public environments.
+- **🎙️ 语音模式**：使用语音模式按钮开始与模型的免手持语音对话。悬浮窗包含静音/取消静音切换，可在不结束会话的情况下暂时关闭麦克风 —— 这在嘈杂或公共环境中非常实用。
 
-- **[🧠 Reasoning & Thinking Models](./reasoning-models.mdx)**: Specialized support for models that generate internal chains of thought using thinking tags.
+- **[🧠 推理与思考模型](./reasoning-models.mdx)**：针对使用思考标签生成内部思维链（Chains of Thought）的模型提供专门支持。
 
-- **[💬 Follow-Up Prompts](./follow-up-prompts.md)**: Automatic generation of suggested follow-up questions after model responses.
+- **[💬 追问建议](./follow-up-prompts.md)**：在模型回复后自动生成后续问题建议。
 
-- **[⏱️ Automations](./automations.mdx)**: Schedule prompts to run automatically (hourly/daily/weekly/monthly/custom RRULE) and manage recurring runs.
+- **[⏱️ 自动化任务](./automations.mdx)**：安排 Prompt 自动运行（按小时/天/周/月/自定义 RRULE），并管理循环运行。
 
-- **[✅ Task Management](./task-management.mdx)**: Let agentic models keep a structured task/todo list in chat for multi-step workflows and transparent progress tracking.
+- **[✅ 任务管理](./task-management.mdx)**：让 Agentic 模型在对话中维护结构化的任务/待办列表，以便进行多步骤工作流和透明的进度跟踪。
 
-- **Skill Mentions**: Use `$` in the chat input to mention and activate [Skills](/features/workspace/skills) on-the-fly, injecting their manifests into the conversation.
+- **Skill 提及（Mentions）**：在对话输入框中使用 `$` 实时提及并激活 [Skills](/features/workspace/skills)，将其配置清单（Manifests）注入对话中。
 
-- **Writing & Content Blocks**: Responses from models that include colon-fence blocks (e.g., `:::writing`, `:::code_execution`, `:::search_results`) are automatically rendered as formatted content in a styled container with a copy button. This is commonly used by newer OpenAI models to distinguish different types of output (prose, code results, search results) from the main response text.
+- **写作与内容块（Writing & Content Blocks）**：来自模型且包含冒号分隔块（例如 `:::writing`、`:::code_execution`、`:::search_results`）的回复会自动在带复制按钮的样式容器中渲染为格式化内容。这通常被较新的 OpenAI 模型使用，用以区分主要回复文本与不同类型的输出（散文、代码执行结果、搜索结果）。
 
-- **Structured Response Editing**: Clicking the edit icon on an assistant response that contains tool calls, reasoning blocks, or code-interpreter output opens a structured editor instead of a plain textarea — each output item (text, thought, tool call, code block, web/file/computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. Reasoning/thinking blocks are editable here too — the previous textarea editor reduced them to a non-editable `<details>` placeholder. Plain text-only responses keep the original textarea behavior. Editing rewrites the message's `output` array; Open WebUI re-derives the displayed `content` (including `<details>` blocks for thoughts and tool calls) on save, so the rendered message stays consistent.
+- **结构化回复编辑（Structured Response Editing）**：点击包含工具调用（Tool Calls）、推理块或代码解释器输出的助手回复上的编辑图标，将打开一个结构化编辑器，而不是普通的文本框 —— 每个输出项（文本、思考、工具调用、代码块、网页/文件/计算机搜索）都会成为自己专属的可折叠字段，并且可以通过 **JSON** 切换器暴露底层 [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) 负载以进行直接编辑。推理/思考块在此处也是可编辑的 —— 之前的文本框编辑器将其缩减为不可编辑的 `<details>` 占位符。纯文本回复保留原有的文本框行为。编辑会重写消息的 `output` 数组；Open WebUI 会在保存时重新导出显示的 `content`（包括用于思考和工具调用的 `<details>` 块），从而使渲染的消息保持一致。

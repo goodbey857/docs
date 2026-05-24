@@ -3,27 +3,27 @@ sidebar_position: 3
 title: "ComfyUI"
 ---
 
-:::warning
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+:::warning 警告
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对您特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 :::
 
-ComfyUI is a powerful and modular node-based GUI for Stable Diffusion. It gives users a high degree of control over the image generation process. Learn more or download it from its [GitHub page](https://github.com/comfyanonymous/ComfyUI).
+ComfyUI 是一个用于 Stable Diffusion 的强大且模块化的基于节点的 GUI。它赋予了用户对图像生成过程的高度控制权。了解更多信息或从其 [GitHub 页面](https://github.com/comfyanonymous/ComfyUI) 下载。
 
-To run ComfyUI and make it accessible to Open WebUI, you must start it with the `--listen` flag to bind to `0.0.0.0`. This allows it to accept connections from other computers on your network.
+要在运行 ComfyUI 的同时使其对 Open WebUI 可用，您必须启动它时加上 `--listen` 参数以绑定到 `0.0.0.0`。这允许它接受来自您网络上其他计算机的连接。
 
-Once running, the ComfyUI interface will be available at `http://<your_comfyui_ip>:8188`.
+一旦运行，ComfyUI 界面将可通过 `http://<your_comfyui_ip>:8188` 访问。
 
 ![Screenshot of the ComfyUI server startup command with the --listen flag highlighted.](/images/image-generation-and-editing/comfyui-listen-flag.png)
 
-## Connecting ComfyUI to Open WebUI
+## 将 ComfyUI 连接到 Open WebUI {#connecting-comfyui-to-open-webui}
 
-Since Open WebUI typically runs inside Docker, you must ensure the container can reach the host-based ComfyUI application via `host.docker.internal`.
+由于 Open WebUI 通常运行在 Docker 容器内部，您必须确保容器能够通过 `host.docker.internal` 访问宿主机上运行的 ComfyUI 应用程序。
 
-1. **Host Binding Check:** Ensure ComfyUI is running with the `--listen 0.0.0.0` flag (Step 5).
-2. **Firewall Check:** If the host firewall (UFW) is active, ensure port 8188 is allowed (`sudo ufw allow 8188/tcp`).
+1. **主机绑定检查：** 确保 ComfyUI 运行时使用了 `--listen 0.0.0.0` 参数（第 5 步）。
+2. **防火墙检查：** 如果主机的防火墙（UFW）处于激活状态，确保允许端口 8188 的流量（`sudo ufw allow 8188/tcp`）。
 
-3. **Docker Run Command (Linux Native Docker):**
-For Linux users not running Docker Desktop, you must explicitly map the host gateway when running the Open WebUI container.
+3. **Docker 运行命令（Linux 原生 Docker）：**
+对于未运行 Docker Desktop 的 Linux 用户，在运行 Open WebUI 容器时，您必须显式地映射宿主机网关。
 
 ```docker
 docker run -d -p 3000:8080 \
@@ -36,138 +36,138 @@ docker run -d -p 3000:8080 \
   ghcr.io/open-webui/open-webui:main
 ```
 
-Once you have ComfyUI installed and running, you can connect it to Open WebUI from the admin settings.
+一旦您安装并运行了 ComfyUI，您就可以从管理员设置将其连接到 Open WebUI。
 
-## Image Prompt Generation
+## 图像提示词生成 {#image-prompt-generation}
 
-This feature uses a language model to automatically generate more detailed and creative prompts based on your initial input, which can lead to better image results.
+此功能使用语言模型，根据您的初始输入自动生成更详细、更具创意的提示词，从而获得更好的图像生成效果。
 
-The **Image Prompt Generation** toggle is located in **Admin Panel > Settings > Images** under the "Image Generation" section, **before** selecting the image generation engine.
+**Image Prompt Generation**（图像提示词生成）开关位于 **Admin Panel > Settings > Images**（管理员面板 > 设置 > 图像）的 “Image Generation”（图像生成）部分下，在选择图像生成引擎**之前**。
 
-To customize the prompt template used for generation, go to **Admin Panel > Settings > Interface > Tasks**.
+要自定义生成提示词时所使用的提示词模板，请前往 **Admin Panel > Settings > Interface > Tasks**（管理员面板 > 设置 > 界面 > 任务）。
 
 ![Screenshot showing the Image Prompt Generation toggle location in Images settings](/images/image-generation-and-editing/image-prompt-generation-toggle.png)
 
-## Create Image (Image Generation)
+## 创建图像（图像生成） {#create-image-image-generation}
 
-1. **Navigate to Image Settings:** In Open WebUI, go to the **Admin Panel** > **Settings** > **Images**.
+1. **导航至图像设置：** 在 Open WebUI 中，前往 **Admin Panel** > **Settings** > **Images**（管理员面板 > 设置 > 图像）。
 
-2. **Enable and Configure ComfyUI:**
-    - Ensure the **Image Generation** toggle at the top of the page is enabled.
-    - Under the **Create Image** section, set the **Image Generation Engine** to `ComfyUI`.
-    - **Model**: Select the base model to be used for generating the image.
-    - **Image Size**: Defines the resolution of the generated image (e.g., 512x512, 1024x1024).
-    - **Steps**: The number of sampling steps; higher values can improve image quality but take longer to process.
-    - In the **ComfyUI Base URL** field, enter the address of your running ComfyUI instance (e.g., `http://host.docker.internal:8188/`).
-    - Click the **refresh icon** (🔄) next to the URL field to verify the connection. A success message should appear.
-    - If your ComfyUI instance requires an API key, enter it in the **ComfyUI API Key** field.
+2. **启用并配置 ComfyUI：**
+    - 确保页面顶部的 **Image Generation**（图像生成）开关已启用。
+    - 在 **Create Image**（创建图像）部分下，将 **Image Generation Engine**（图像生成引擎）设置为 `ComfyUI`。
+    - **Model**（模型）：选择用于生成图像的基础模型。
+    - **Image Size**（图像尺寸）：定义生成图像的分辨率（例如 512x512, 1024x1024）。
+    - **Steps**（步数）：采样步数；较高的值可以提高图像质量，但需要更长的处理时间。
+    - 在 **ComfyUI Base URL** 字段中，输入您正在运行的 ComfyUI 实例地址（例如 `http://host.docker.internal:8188/`）。
+    - 点击 URL 字段旁边的**刷新图标**（🔄）以验证连接。此时应该会出现成功消息。
+    - 如果您的 ComfyUI 实例需要 API 密钥，请在 **ComfyUI API Key** 字段中输入它。
 
     ![Screenshot of the Open WebUI Images settings page with ComfyUI selected for image generation.](/images/image-generation-and-editing/comfyui-generation-settings.png)
 
-3. **Upload Your ComfyUI Workflow:**
-    - First, you need to export a workflow from ComfyUI in the correct format. In the ComfyUI interface, click the ComfyUI logo at the top left and click **Settings**. Then search for and toggle on the **"Dev Mode"** option with a description that states **"Enable dev mode options (API save, etc.)"**.
+3. **上传您的 ComfyUI 工作流：**
+    - 首先，您需要从 ComfyUI 中以正确的格式导出工作流。在 ComfyUI 界面中，点击左上角的 ComfyUI 标志并点击 **Settings**（设置）。然后搜索并开启 **"Dev Mode"**（开发模式）选项，该选项的描述为 **"Enable dev mode options (API save, etc.)"**（启用开发模式选项，如 API 保存等）。
 
     ![Screenshot of the ComfyUI settings with the "Dev Mode" toggle highlighted.](/images/image-generation-and-editing/comfyui-dev-mode.png)
 
-    - While still in ComfyUI, load the **image generation** workflow you want to use, and then click the **"Export (API)"** button found in the **File** sub-menu after clicking on the ComfyUI logo. This will prompt you to name the file. Name it something memorable and download it.
+    - 仍在 ComfyUI 中时，加载您想要使用的**图像生成**工作流，然后点击点击 ComfyUI 标志后在 **File** 子菜单中找到的 **"Export (API)"**（导出 (API)）按钮。系统会提示您为文件命名。给它起一个好记的名字并下载。
 
     ![Screenshot of the "Save (API Format)" button in the ComfyUI interface.](/images/image-generation-and-editing/comfyui-save-api-format.png)
-    - Back in Open WebUI, under the **ComfyUI Workflow** section, click **Upload**. Select the JSON workflow file you just downloaded.
+    - 回到 Open WebUI，在 **ComfyUI Workflow** 部分下，点击 **Upload**（上传）。选择您刚刚下载的 JSON 工作流文件。
 
     ![Screenshot of the ComfyUI Workflow section in Open WebUI, showing the upload button.](/images/image-generation-and-editing/comfyui-workflow-upload.png)
 
-4. **Map Workflow Nodes:**
-    After the workflow is imported, you must map the node IDs from your workflow to the corresponding fields in Open WebUI. Each parameter has two fields:
+4. **映射工作流节点：**
+    导入工作流后，您必须将工作流中的节点 ID 映射到 Open WebUI 中对应的字段。每个参数有两个字段：
 
-    - **Key (left field):** The input parameter name in the workflow (e.g., `text`, `ckpt_name`, `seed`)
-    - **Node Ids (right field):** The comma-separated node ID(s) that contain this input
+    - **Key (左侧字段)：** 工作流中的输入参数名称（例如 `text`, `ckpt_name`, `seed`）
+    - **Node Ids (右侧字段)：** 包含此输入的节点 ID（多个 ID 用逗号分隔）
 
-    The UI displays six configurable parameters for image generation:
+    UI 显示了六个用于图像生成的可配置参数：
 
-    | Parameter | Default Key | Required | Description |
+    | 参数 | 默认键名 (Key) | 是否必填 | 描述 |
     |-----------|-------------|----------|-------------|
-    | Prompt* | `text` | Yes | Positive prompt text |
-    | Model | `ckpt_name` | No | Checkpoint model name |
-    | Width | `width` | No | Output image width |
-    | Height | `height` | No | Output image height |
-    | Steps | `steps` | No | Sampling steps |
-    | Seed | `seed` | No | Random seed for reproducibility |
+    | Prompt* | `text` | 是 | 正向提示词文本 |
+    | Model | `ckpt_name` | 否 | Checkpoint 模型名称 |
+    | Width | `width` | 否 | 输出图像宽度 |
+    | Height | `height` | 否 | 输出图像高度 |
+    | Steps | `steps` | 否 | 采样步数 |
+    | Seed | `seed` | 否 | 用于复现的随机种子 |
 
-    **Note:** Required parameters are marked with an asterisk (*). Only the prompt node ID is strictly required.
+    **注意：** 必填参数标有星号 (*)。只有 prompt（提示词）节点 ID 是严格必填的。
 
-    You can find the node ID by clicking on a node in ComfyUI and viewing its details.
+    您可以通过在 ComfyUI 中点击某个节点并查看其属性详情来找到该节点的 ID。
 
     ![Screenshot of the ComfyUI Workflow Nodes section in Open WebUI, showing the mapping fields.](/images/image-generation-and-editing/comfyui-node-mapping.png)
 
-    :::info
-    You may need to adjust a `Key` within Open WebUI's `ComfyUI Workflow Nodes` section to match a node in your workflow. For example, the default `seed` key might need to be changed to `noise_seed` depending on your workflow's structure.
+    :::info 信息
+    您可能需要调整 Open WebUI 的 `ComfyUI Workflow Nodes` 部分中的某个 `Key`，以匹配您工作流中的节点。例如，根据您的工作流结构，默认的 `seed` 键可能需要更改为 `noise_seed`。
     :::
 
-    :::tip
-    Some workflows, such as ones that use any of the Flux models, may utilize multiple node IDs that are necessary to fill in for their node entry fields within Open WebUI. If a node entry field requires multiple IDs, the node IDs should be comma separated (e.g., `1` or `1, 2`).
+    :::tip 提示
+    某些工作流（例如使用任何 Flux 模型的工作流）可能会使用多个节点 ID，这些 ID 是填入 Open WebUI 中其节点输入字段所必需的。如果节点输入字段需要多个 ID，则节点 ID 应以逗号分隔（例如 `1` 或 `1, 2`）。
     :::
 
-5. **Save Configuration:**
-    - Click the **Save** button at the bottom of the page to finalize the configuration. You can now use ComfyUI for image generation in Open WebUI.
+5. **保存配置：**
+    - 点击页面底部的 **Save**（保存）按钮以最终确定配置。您现在可以在 Open WebUI 中使用 ComfyUI 进行图像生成了。
 
 ![Screenshot of an image being generated in the chat using ComfyUI.](/images/image-generation-and-editing/comfyui-create-image-in-chat.png)
 
-## Edit Image
+## 编辑图像 {#edit-image}
 
-Open WebUI also supports image editing through ComfyUI, allowing you to modify existing images.
+Open WebUI 还支持通过 ComfyUI 进行图像编辑，允许您修改现有的图像。
 
-1. **Navigate to Image Settings:** In Open WebUI, go to the **Admin Panel** > **Settings** > **Images**.
+1. **导航至图像设置：** 在 Open WebUI 中，前往 **Admin Panel** > **Settings** > **Images**（管理员面板 > 设置 > 图像）。
 
-2. **Configure Image Editing:**
-    - Under the **Edit Image** section, set the **Image Edit Engine** to `ComfyUI`.
-    - **Model**: Select the model to be used for the editing task.
-    - **Image Size**: Specify the desired resolution for the output image.
-    - **ComfyUI Base URL** and **API Key**: These fields are shared with the image generation settings.
-    - **ComfyUI Workflow**: Upload a separate workflow file specifically designed for image editing tasks. The process is the same as for image generation.
-    - **Map Workflow Nodes**: Image editing has five configurable parameters with different defaults than generation:
+2. **配置图像编辑：**
+    - 在 **Edit Image**（编辑图像）部分下，将 **Image Edit Engine**（图像编辑引擎）设置为 `ComfyUI`。
+    - **Model**（模型）：选择用于编辑任务的模型。
+    - **Image Size**（图像尺寸）：指定输出图像所需的 resolution。
+    - **ComfyUI Base URL** 和 **API Key**：这些字段与图像生成设置共享。
+    - **ComfyUI Workflow**：上传专为图像编辑任务设计的独立工作流文件。过程与图像生成相同。
+    - **映射工作流节点**：图像编辑有五个可配置参数，其默认值与生成有所不同：
 
-    | Parameter | Default Key | Required | Description |
+    | 参数 | 默认键名 (Key) | 是否必填 | 描述 |
     |-----------|-------------|----------|-------------|
-    | Image* | `image` | Yes | Input image to edit |
-    | Prompt* | `prompt` | Yes | Edit prompt text |
-    | Model | `unet_name` | No | Diffusion model name |
-    | Width | `width` | No | Output image width |
-    | Height | `height` | No | Output image height |
+    | Image* | `image` | 是 | 待编辑的输入图像 |
+    | Prompt* | `prompt` | 是 | 编辑提示词文本 |
+    | Model | `unet_name` | 否 | 扩散模型名称 |
+    | Width | `width` | 否 | 输出图像宽度 |
+    | Height | `height` | 否 | 输出图像高度 |
 
-    **Note:** Unlike image generation, editing does not support negative prompts, steps, seed, or batch size parameters.
+    **注意：** 与图像生成不同，编辑不支持负向提示词、步数、种子或批次大小（batch size）参数。
 
     ![Screenshot of the Open WebUI Images settings page with ComfyUI selected for image editing.](/images/image-generation-and-editing/comfyui-editing-settings.png)
 
 ![Screenshot of an image being edited in the chat using ComfyUI.](/images/image-generation-and-editing/comfyui-edit-image-in-chat.png)
 
-### Deeper Dive: Mapping ComfyUI Nodes to Open WebUI
+### 深入剖析：将 ComfyUI 节点映射到 Open WebUI {#deeper-dive-mapping-comfyui-nodes-to-open-webui}
 
-Understanding the node ID mapping is often the biggest hurdle in integrating ComfyUI with an external service like Open WebUI. Integrating ComfyUI via API requires mapping Open WebUI's generic controls (e.g., "Model," "Width," "Prompt") to specific node inputs within your static ComfyUI workflow JSON.
+理解节点 ID 映射通常是将 ComfyUI 与外部服务（如 Open WebUI）集成时遇到的最大障碍。通过 API 集成 ComfyUI 需要将 Open WebUI 的通用控件（例如 “Model”、“Width”、“Prompt”）映射到静态 ComfyUI 工作流 JSON 内部的特定节点输入。
 
-#### Mapping Workflow Nodes to Open WebUI
+#### 将工作流节点映射到 Open WebUI {#mapping-workflow-nodes-to-open-webui}
 
-Open WebUI's **ComfyUI Workflow Nodes** section lets you map generic controls to specific node inputs in your static ComfyUI workflow JSON. Each row has two fields:
+Open WebUI 的 **ComfyUI Workflow Nodes** 部分允许您将通用控件映射到静态 ComfyUI 工作流 JSON 中的特定节点输入。每一行有两个字段：
 
-| Field | Description | Example |
+| 字段 | 描述 | 示例 |
 |-------|-------------|---------|
-| **Key** (left) | The input parameter name from the node's `inputs` block | `text`, `ckpt_name`, `seed` |
-| **Node Ids** (right) | Comma-separated node IDs to target | `6` or `1, 2, 3` |
+| **Key** (左侧) | 节点 `inputs` 块中的输入参数名称 | `text`, `ckpt_name`, `seed` |
+| **Node Ids** (右侧) | 要映射的目标节点 ID，多个用逗号分隔 | `6` 或 `1, 2, 3` |
 
-#### Identifying Node IDs and Input Keys in ComfyUI
+#### 在 ComfyUI 中识别节点 ID 与输入键 {#identifying-node-ids-and-input-keys-in-comfyui}
 
-Before configuring Open WebUI, you must examine your exported workflow JSON files directly in a text editor. The Node ID is the unique number ComfyUI uses to identify the node in the JSON structure. The top-level keys in the JSON object are the node IDs.
+在配置 Open WebUI 之前，您必须直接在文本编辑器中检查导出的工作流 JSON 文件。节点 ID 是 ComfyUI 用于在 JSON 结构中唯一标识该节点的数字。JSON 对象中的顶级键就是节点 ID。
 
 ![Screenshot of the ComfyUI interface with a node selected, highlighting the node ID in the properties panel.](/images/image-generation-and-editing/comfyui-node-mapping.png)
 
-**Identify the Input Key (The Parameter Name)**
+**识别输入键 (参数名称)**
 
-The Key is the exact parameter name within that node's JSON structure that you need to change (e.g., `seed`, `width`, `ckpt_name`).
+Key 是该节点的 JSON 结构内部您需要控制的精确变量名称（例如 `seed`, `width`, `ckpt_name`）。
 
-1. **Examine the JSON**: Look at your API workflow JSON (`workflow_api.json`).
-2. **Find the Node ID**: Locate the section corresponding to the node's ID (e.g., `"37"`).
-3. **Identify the Key**: Within the `"inputs"` block, find the variable you want to control.
+1. **检查 JSON**：查看您的 API 工作流 JSON（`workflow_api.json`）。
+2. **寻找节点 ID**：定位到对应节点 ID 的部分（例如 `"37"`）。
+3. **识别键名 (Key)**：在 `"inputs"` 块中，找到您想要控制的变量。
 
-**Example: CheckpointLoaderSimple Node (ID 37)**
+**示例：CheckpointLoaderSimple 节点 (ID 37)**
 
 ```json
 "37": {
@@ -181,7 +181,7 @@ The Key is the exact parameter name within that node's JSON structure that you n
 },
 ```
 
-**Example: KSampler Node (ID 3)**
+**示例：KSampler 节点 (ID 3)**
 
 ```json
 "3": {
@@ -202,74 +202,74 @@ The Key is the exact parameter name within that node's JSON structure that you n
 
 ![Screenshot of the ComfyUI interface with the KSampler node selected, highlighting the node ID and the 'seed' and 'steps' input fields.](/images/image-generation-and-editing/comfyui-unet-name-node.png)
 
-#### Default Key Values by Task Type
+#### 按任务类型划分的默认键值 {#default-key-values-by-task-type}
 
-**Image Generation:**
-- Prompt: `text`
-- Model: `ckpt_name`
-- Width: `width`
-- Height: `height`
-- Steps: `steps`
-- Seed: `seed`
+**图像生成：**
+- Prompt (提示词): `text`
+- Model (模型): `ckpt_name`
+- Width (宽度): `width`
+- Height (高度): `height`
+- Steps (步数): `steps`
+- Seed (种子): `seed`
 
-**Image Editing:**
-- Image: `image`
-- Prompt: `prompt`
-- Model: `unet_name`
-- Width: `width`
-- Height: `height`
+**图像编辑：**
+- Image (图像): `image`
+- Prompt (提示词): `prompt`
+- Model (模型): `unet_name`
+- Width (宽度): `width`
+- Height (高度): `height`
 
-#### Example: Mapping KSampler Seed
+#### 示例：映射 KSampler 种子 {#example-mapping-ksampler-seed}
 
-Let's say you want to control the `seed` in your KSampler node, which has an ID of `3`. In the `Seed` section of the Open WebUI settings:
+假设您想控制 KSampler 节点中的 `seed`，该节点的 ID 为 `3`。在 Open WebUI 设置的 `Seed` 部分：
 
-| Key | Node Ids |
+| 键名 (Key) | 节点 ID (Node Ids) |
 |-----|----------|
 | `seed` | `3` |
 
-#### Handling Multiple Node IDs
+#### 处理多个节点 ID {#handling-multiple-node-ids}
 
-If multiple nodes need the same value (e.g., seed applied to multiple samplers), provide comma-separated IDs:
+如果多个节点需要相同的值（例如，种子应用到多个采样器），请提供以逗号分隔的 ID：
 
-| Key | Node Ids |
+| 键名 (Key) | 节点 ID (Node Ids) |
 |-----|----------|
 | `seed` | `3, 15, 22` |
 
-#### Handling Complex/Multimodal Nodes (Qwen Example)
+#### 处理复杂/多模态节点（以 Qwen 为例） {#handling-complexmultimodal-nodes-qwen-example}
 
-For specialized nodes, the Key may not be a simple text.
+对于专业化节点，Key 可能不是简单的 text（文本）。
 
-| Parameter | Key | Node Ids | Note |
+| 参数 | 键名 (Key) | 节点 ID (Node Ids) | 备注 |
 |-----------|-----|----------|------|
-| **Prompt** | `text` or `prompt` | `76` | Depends on node type (CLIPTextEncode vs TextEncodeQwen) |
-| **Model** | `ckpt_name` | `37` | Used for CheckpointLoaderSimple |
-| **Model** | `unet_name` | varies | Used for UNETLoader in some workflows |
-| **Image Input** | `image` | `78` | The key passes the filename to the LoadImage node |
+| **Prompt** | `text` 或 `prompt` | `76` | 取决于节点类型 (CLIPTextEncode 还是 TextEncodeQwen) |
+| **Model** | `ckpt_name` | `37` | 用于 CheckpointLoaderSimple |
+| **Model** | `unet_name` | 视工作流而定 | 在某些工作流中用于 UNETLoader |
+| **Image Input** | `image` | `78` | 该键将文件名传递给 LoadImage 节点 |
 
-#### Troubleshooting Mismatch Errors
+#### 排除不匹配错误 {#troubleshooting-mismatch-errors}
 
-If ComfyUI stalls or gives a validation error, consult the log and the JSON structure:
+如果 ComfyUI 停滞或给出校验错误，请查阅日志和 JSON 结构：
 
-| Error Type | Cause & Debugging | Solution |
+| 错误类型 | 原因与调试 | 解决方案 |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Value not in list: ckpt_name: 'xyz.safetensors'` | You mapped the correct node ID (e.g., 37), but the value being passed (e.g., `xyz.safetensors`) is not a valid model name for that node type (e.g., accidentally sending a VAE model to a checkpoint loader). | Correct the model name set in Open WebUI for either image generation or editing, ensuring both model names match the type of model the ComfyUI node is expecting. |
-| `Missing input <key>` | Your workflow requires an input (e.g., `cfg` or `sampler_name`), but Open WebUI did not send a value because the field was not mapped. | Either hardcode the value in the workflow JSON, or map the required input key to the correct node ID. |
+| `Value not in list: ckpt_name: 'xyz.safetensors'` | 您映射了正确的节点 ID（例如 37），但传入的值（例如 `xyz.safetensors`）对于该节点类型而言不是有效的模型名称（例如，不小心将 VAE 模型发送给了 checkpoint 加载器）。 | 纠正在 Open WebUI 中为图像生成或编辑设置的模型名称，确保两个模型名称与 ComfyUI 节点所期待的模型类型相匹配。 |
+| `Missing input <key>` | 您的工作流需要输入（例如 `cfg` 或 `sampler_name`），但 Open WebUI 没有发送值，因为该字段未被映射。 | 要么在工作流 JSON 中硬编码该值，要么将所需的输入键映射到正确的节点 ID。 |
 
-By meticulously matching the Node ID and the specific Key, you ensure Open WebUI correctly overwrites the default values in your workflow JSON before submitting the prompt to ComfyUI.
+通过细致地匹配节点 ID 和特定 Key，您可以确保 Open WebUI 在向 ComfyUI 提交提示词之前，能够正确重写工作流 JSON 中的默认值。
 
-## Example Setup: Qwen Image Generation and Editing
+## 示例设置：Qwen 图像生成与编辑 {#example-setup-qwen-image-generation-and-editing}
 
-This section provides a supplementary guide on setting up the Qwen models for both image generation and editing.
+本节提供关于设置 Qwen 模型进行图像生成和编辑的辅助指南。
 
-### Qwen Image Generation
+### Qwen 图像生成 {#qwen-image-generation}
 
-#### Model Download
+#### 模型下载 {#model-download}
 
-- **Diffusion Model**: [qwen_image_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors)
-- **Text Encoder**: [qwen_2.5_vl_7b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors)
+- **扩散模型 (Diffusion Model)**: [qwen_image_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors)
+- **文本编码器 (Text Encoder)**: [qwen_2.5_vl_7b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors)
 - **VAE**: [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors)
 
-#### Model Storage Location
+#### 模型存储位置 {#model-storage-location}
 
 ```
 📂 ComfyUI/
@@ -282,22 +282,22 @@ This section provides a supplementary guide on setting up the Qwen models for bo
 │       └── qwen_2.5_vl_7b_fp8_scaled.safetensors
 ```
 
-#### Workflow Node Mapping for Qwen Generation
+#### Qwen 生成的工作流节点映射 {#workflow-node-mapping-for-qwen-generation}
 
-| Parameter | Key | Node Ids |
+| 参数 | 键名 (Key) | 节点 ID (Node Ids) |
 |-----------|-----|----------|
-| Prompt | `prompt` | (depends on your workflow) |
-| Model | `ckpt_name` | (checkpoint loader node ID) |
+| Prompt | `prompt` | (取决于您的工作流) |
+| Model | `ckpt_name` | (checkpoint 加载器节点 ID) |
 
-### Qwen Image Editing
+### Qwen 图像编辑 {#qwen-image-editing}
 
-#### Model Download
+#### 模型下载（编辑） {#model-download-1}
 
-- **Diffusion Model**: [qwen_image_edit_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_edit_fp8_e4m3fn.safetensors)
-- **Text Encoder**: [qwen_2.5_vl_7b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors)
+- **扩散模型 (Diffusion Model)**: [qwen_image_edit_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_edit_fp8_e4m3fn.safetensors)
+- **文本编码器 (Text Encoder)**: [qwen_2.5_vl_7b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors)
 - **VAE**: [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors)
 
-#### Model Storage Location
+#### 模型存储位置（编辑） {#model-storage-location-1}
 
 ```
 📂 ComfyUI/
@@ -310,28 +310,28 @@ This section provides a supplementary guide on setting up the Qwen models for bo
 │       └── qwen_2.5_vl_7b_fp8_scaled.safetensors
 ```
 
-#### Workflow Node Mapping for Qwen Editing
+#### Qwen 编辑的工作流节点映射 {#workflow-node-mapping-for-qwen-editing}
 
-| Parameter | Key | Node Ids |
+| 参数 | 键名 (Key) | 节点 ID (Node Ids) |
 |-----------|-----|----------|
-| Image | `image` | (load image node ID) |
-| Prompt | `prompt` | (text encoder node ID) |
-| Model | `unet_name` | (UNET loader node ID) |
+| Image | `image` | (加载图像节点 ID) |
+| Prompt | `prompt` | (文本编码器节点 ID) |
+| Model | `unet_name` | (UNET 加载器节点 ID) |
 
-## Example Setup: FLUX.1 Image Generation
+## 示例设置：FLUX.1 图像生成 {#example-setup-flux-1-image-generation}
 
-This section provides a supplementary guide on setting up the FLUX.1 models for image generation.
+本节提供关于设置 FLUX.1 模型进行图像生成的辅助指南。
 
-### FLUX.1 Dev
+### FLUX.1 Dev {#flux-1-dev}
 
-#### Model Download
+#### 模型下载 {#model-download-2}
 
-- **Diffusion Model**: [flux1-dev.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-dev/resolve/main/flux1-dev.safetensors)
-- **Text Encoder 1**: [clip_l.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors?download=true)
-- **Text Encoder 2**: [t5xxl_fp16.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors?download=true) (Recommended when your VRAM is greater than 32GB)
+- **扩散模型 (Diffusion Model)**: [flux1-dev.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-dev/resolve/main/flux1-dev.safetensors)
+- **文本编码器 1 (Text Encoder 1)**: [clip_l.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors?download=true)
+- **文本编码器 2 (Text Encoder 2)**: [t5xxl_fp16.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors?download=true) (推荐在您的 VRAM 大于 32GB 时使用)
 - **VAE**: [ae.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/ae.safetensors?download=true)
 
-#### Model Storage Location
+#### 模型存储位置 {#model-storage-location-2}
 
 ```
 📂 ComfyUI/
@@ -345,16 +345,16 @@ This section provides a supplementary guide on setting up the FLUX.1 models for 
 │       └── t5xxl_fp16.safetensors
 ```
 
-### FLUX.1 Schnell
+### FLUX.1 Schnell {#flux-1-schnell}
 
-#### Model Download
+#### 模型下载 {#model-download-3}
 
-- **Diffusion Model**: [flux1-schnell.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/flux1-schnell.safetensors)
-- **Text Encoder 1**: [clip_l.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors?download=true)
-- **Text Encoder 2**: [t5xxl_fp8_e4m3fn.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn.safetensors?download=true) (Recommended when your VRAM is greater than 32GB)
+- **扩散模型 (Diffusion Model)**: [flux1-schnell.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/flux1-schnell.safetensors)
+- **文本编码器 1 (Text Encoder 1)**: [clip_l.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors?download=true)
+- **文本编码器 2 (Text Encoder 2)**: [t5xxl_fp8_e4m3fn.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn.safetensors?download=true) (推荐在您的 VRAM 大于 32GB 时使用)
 - **VAE**: [ae.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/ae.safetensors?download=true)
 
-#### Model Storage Location
+#### 模型存储位置 {#model-storage-location-3}
 
 ```
 📂 ComfyUI/
@@ -368,11 +368,11 @@ This section provides a supplementary guide on setting up the FLUX.1 models for 
 │       └── t5xxl_fp8_e4m3fn.safetensors
 ```
 
-## Configuring with SwarmUI
+## 与 SwarmUI 一起配置 {#configuring-with-swarmui}
 
-SwarmUI utilizes ComfyUI as its backend. In order to get Open WebUI to work with SwarmUI you will have to append `ComfyBackendDirect` to the `ComfyUI Base URL`. Additionally, you will want to setup SwarmUI with LAN access. After aforementioned adjustments, setting up SwarmUI to work with Open WebUI will be the same as the steps for ComfyUI image generation outlined above.
+SwarmUI 使用 ComfyUI 作为其后端。为了使 Open WebUI 能与 SwarmUI 配合工作，您必须将 `ComfyBackendDirect` 附加到 `ComfyUI Base URL` 后面。此外，您需要配置 SwarmUI 启用局域网（LAN）访问。完成上述调整后，设置 SwarmUI 与 Open WebUI 协同工作的步骤将与上文所述的 ComfyUI 图像生成步骤完全相同。
 ![Install SwarmUI with LAN Access](/img/docs/img_docs_208de61a_a6567e13-1ced-4743-8d8e-be5262.png)
 
-### SwarmUI API URL
+### SwarmUI API URL {#swarmui-api-url}
 
-The address you will input as the ComfyUI Base URL will look like: `http://<your_swarmui_address>:7801/ComfyBackendDirect`
+您将输入的作为 ComfyUI Base URL 的地址将类似于：`http://<your_swarmui_address>:7801/ComfyBackendDirect`

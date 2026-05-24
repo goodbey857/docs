@@ -1,122 +1,114 @@
 ---
 sidebar_position: 3
-title: "Chat Sharing"
+title: "聊天会话共享"
 ---
 
-### Enabling Community Sharing
+### 启用社区共享功能 {#enabling-community-sharing}
 
-To enable community sharing, follow these steps:
+要启用社区共享功能，请按照以下步骤操作：
 
-1. Navigate to the **Admin Panel** page as an **Admin**.
-2. Click on the **Settings** tab.
-3. Toggle on **Enable Community Sharing** within the **General** settings tab.
-
-:::note
-
-**Note:** Only Admins can toggle the **Enable Community Sharing** option. If this option is toggled off, users and Admins will not see the **Share to Open WebUI Community** option for sharing their chats. Community sharing must be enabled by an Admin for users to share chats to the Open WebUI community.
-
-:::
-
-This will enable community sharing for all users on your Open WebUI instance.
-
-### Sharing Chats
-
-To share a chat:
-
-1. Select the chat conversation you want to share.
-2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat.
-3. Then click on the **Share** option.
-4. Select either **Share to Open WebUI Community** (if **Enable Community Sharing** is toggled on by an **Admin**) or **Copy Link**.
-
-:::info Sharing scope is controlled by RBAC
-
-After generating a share link, the modal shows an **Access Control** selector for who can open it. The **Public** option (anyone with the link, including unauthenticated visitors) is gated by the **Chats Public Sharing** permission — when disabled, non-admin users only see options to grant access to specific users or groups. Admins always retain access to all options. See [RBAC Permissions](/features/authentication-access/rbac/permissions) and [`USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_chat_allow_public_sharing) for configuration.
-
-:::
-
-#### Sharing to Open WebUI Community
-
-When you select `Share to Open WebUI Community`:
-
-- A new tab will open, allowing you to upload your chat as a snapshot to the Open WebUI community website (https://openwebui.com/chats/upload).
-- You can control who can view your uploaded chat by choosing from the following access settings:
-  - **Private**: Only you can access this chat.
-  - **Public**: Anyone on the internet can view the messages displayed in the chat snapshot.
-  - **Public, Full History**: Anyone on the internet can view the full regeneration history of your chat.
+1. 以**管理员**身份导航至 **管理员面板 (Admin Panel)** 页面。
+2. 点击 **设置 (Settings)** 选项卡。
+3. 在 **通用 (General)** 设置选项卡中，开启 **启用社区共享 (Enable Community Sharing)**。
 
 :::note
-
-Note: You can change the permission level of your shared chats on the community platform at any time from your openwebui.com account.
-
-**Currently, shared chats on the community website cannot be found through search. However, future updates are planned to allow public chats to be discoverable by the public if their permission is set to `Public` or `Public, Full History`.**
-
+**注意**：只有管理员才能开启或关闭 **启用社区共享** 选项。如果关闭此选项，普通用户和管理员在共享聊天时将看不到 **共享到 Open WebUI 社区** 的选项。只有管理员在全局启用社区共享后，用户才能将聊天共享到 Open WebUI 官方社区。
 :::
 
-#### Copying a Share Link
+这将为您的 Open WebUI 实例上的所有用户启用社区共享功能。
 
-When you select `Copy Link`, a unique share link is generated that can be shared with others.
+### 共享聊天会话 {#sharing-chats}
 
-**Important Considerations:**
+要共享聊天会话：
 
-- The shared chat will only include messages that existed at the time the link was created. Any new messages sent within the chat after the link is generated will not be included, unless the link is deleted and updated with a new link.
-- The generated share link acts as a static snapshot of the chat at the time the link was generated.
-- To view the shared chat, users must:
-  1. Have an account on the Open WebUI instance where the link was generated.
-  2. Be signed in to their account on that instance.
-- If a user tries to access the shared link without being signed in, they will be redirected to the login page to log in before they can view the shared chat.
+1. 选择您想要共享的聊天对话。
+2. 将鼠标指针悬停在所选聊天上方，点击弹出的 3 个点（更多选项图标）。
+3. 点击 **共享 (Share)** 选项。
+4. 选择 **共享到 Open WebUI 社区 (Share to Open WebUI Community)**（如果管理员已开启 **启用社区共享** 选项）或选择 **复制链接 (Copy Link)**。
 
-### Viewing Shared Chats
+:::info 共享范围受 RBAC 控制
+在生成共享链接后，弹窗中会显示一个**访问控制**选择器，用于决定谁可以打开它。**公开 (Public)** 选项（即任何拥有链接的人均可访问，包括未登录的游客）受到 **聊天公开共享 (Chats Public Sharing)** 权限控制——若此项被禁用，非管理员用户将只能看到授予特定用户或分组访问权限的选项。管理员则始终保留所有选项的完整权限。配置细节请参阅 [RBAC 权限说明](/features/authentication-access/rbac/permissions) 和 [`USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_chat_allow_public_sharing)。
+:::
 
-To view a shared chat:
+#### 共享至 Open WebUI 社区 {#sharing-to-open-webui-community}
 
-1. Ensure you are signed in to an account on the Open WebUI instance where the chat was shared.
-2. Click on the shared link provided to you.
-3. The chat will be displayed in a read-only format.
-4. If the Admin of the Open WebUI instance from which the shared link was shared has Text-to-Speech set up, there may be an audio button for messages to be read aloud to you (situational).
+当您选择 `共享到 Open WebUI 社区` 时：
 
-### Updating Shared Chats
-
-To update a shared chat:
-
-1. Select the chat conversation you want to share.
-2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat.
-3. Click on the **Share** option.
-4. The **Share Chat** Modal should look different if you've shared a chat before.
-
-The **Share Chat** Modal includes the following options:
-
-- **before**: Opens a new tab to view the previously shared chat from the share link.
-- **delete this link**: Deletes the shared link of the chat and presents the initial share chat modal.
-- **Share to Open WebUI Community**: Opens a new tab for https://openwebui.com/chats/upload with the chat ready to be shared as a snapshot.
-- **Update and Copy Link**: Updates the snapshot of the chat of the previously shared chat link and copies it to your device's clipboard.
-
-### Deleting Shared Chats
-
-To delete a shared chat link:
-
-1. Select the chat conversation you want to delete the shared link for.
-2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat.
-3. Click on the **Share** option.
-4. The **Share Chat** Modal should look different if you've shared a chat before.
-5. Click on **delete this link**.
-
-Once deleted, the shared link will no longer be valid, and users will not be able to view the shared chat.
+- 系统将打开一个新标签页，允许您将聊天的快照上传到 Open WebUI 社区官方网站 (https://openwebui.com/chats/upload)。
+- 您可以通过选择以下访问权限设置来控制谁可以查看您上传的聊天：
+  - **私有 (Private)**：仅您自己可以访问此聊天。
+  - **公开 (Public)**：互联网上的任何人都可以查看此聊天快照中显示的消息。
+  - **公开且保留完整历史 (Public, Full History)**：互联网上的任何人都可以查看此聊天的完整重新生成历史记录。
 
 :::note
+注意：您随时可以通过您的 openwebui.com 账户，在社区平台上修改您已共享聊天的权限级别。
 
-**Note:** Chats shared to the community platform cannot be deleted. To change the access level of a chat shared to the community platform:
-
+**目前，在社区网站上共享的聊天无法通过搜索直接找到。不过，未来的更新计划允许将权限设置为 `Public` 或 `Public, Full History` 的公开聊天能够被公众搜索发现。**
 :::
 
-1. Log in to your Open WebUI account on openwebui.com.
-2. Click on your account username at the top right of the website.
-3. Click on **Chats**.
-4. Click on the chat you wish to change permission access for.
-5. Scroll to the bottom of the chat and update its permission level.
-6. Click the **Update Chat** button.
+#### 复制共享链接 {#copying-a-share-link}
 
-### Managing Shared Chats
+当您选择 `复制链接` 时，系统将生成一个唯一的共享链接，您可以将其发送给他人。
 
-Open WebUI provides a centralized dashboard to manage every chat conversation you have shared. From there you can search through your shared history, re-copy links, or revoke access instantly.
+**重要注意事项：**
 
-For details on the management dashboard, see [Shared Chats Management](/features/chat-conversations/data-controls/shared-chats).
+- 已共享的聊天将仅包含**创建链接时**已存在的消息。在链接生成后，在该聊天中发送的任何新消息都将**不会**被包含在内，除非您删除该链接并重新生成一个新链接。
+- 生成的共享链接是该聊天在生成链接那一刻的**静态快照**。
+- 要查看已共享的聊天，用户必须满足以下条件：
+  1. 在生成该链接的 Open WebUI 实例上拥有账户。
+  2. 已登录到该实例上的账户。
+- 如果用户在未登录状态下尝试访问共享链接，他们将被重定向到登录页面进行登录，登录后才能查看已共享的聊天。
+
+### 查看共享聊天 {#viewing-shared-chats}
+
+要查看已共享的聊天：
+
+1. 确保您已登录生成该共享聊天的 Open WebUI 实例账户。
+2. 点击提供给您的共享链接。
+3. 聊天内容将以**只读**格式显示。
+4. 如果该 Open WebUI 实例的管理员配置了文本转语音 (TTS) 功能，部分消息旁边可能会显示一个音频按钮，用于为您朗读文本（视具体配置而定）。
+
+### 更新已共享的聊天 {#updating-shared-chats}
+
+要更新已共享的聊天：
+
+1. 选择您想要共享的聊天对话。
+2. 将鼠标指针悬停在所选聊天上方，点击弹出的 3 个点。
+3. 点击 **共享 (Share)** 选项。
+4. 如果您之前已经共享过此聊天，**共享聊天 (Share Chat)** 弹窗界面将有所不同。
+
+**共享聊天** 弹窗包括以下选项：
+
+- **查看前一版本 (before)**：打开一个新标签页，通过当前的共享链接查看之前已共享的聊天。
+- **删除此链接 (delete this link)**：删除此聊天的共享链接，并返回初始的共享聊天弹窗。
+- **共享到 Open WebUI 社区 (Share to Open WebUI Community)**：打开一个新标签页访问 https://openwebui.com/chats/upload，并准备好将聊天作为快照进行社区分享。
+- **更新并复制链接 (Update and Copy Link)**：更新先前共享的聊天链接对应的快照内容，并将其复制到您设备的剪贴板。
+
+### 删除共享聊天链接 {#deleting-shared-chats}
+
+要删除已共享的聊天链接：
+
+1. 选择您想要删除共享链接 of 聊天的聊天对话。
+2. 将鼠标指针悬停在所选聊天上方，点击弹出的 3 个点。
+3. 点击 **共享 (Share)** 选项。
+4. 如果您之前共享过此聊天，**共享聊天** 弹窗界面将会有所不同。
+5. 点击 **删除此链接 (delete this link)**。
+
+删除后，原先生成的共享链接将立即失效，其他用户将无法再查看该共享聊天。
+
+:::note
+**注意**：共享到社区官方平台的聊天无法通过此方式删除。要修改上传至社区平台的聊天的访问级别，请执行以下步骤：
+:::
+
+1. 登录您在 openwebui.com 上的 Open WebUI 社区账户。
+2. 点击网站右上角您的账户用户名。
+3. 点击 **Chats**。
+4. 点击您想要修改访问权限的聊天。
+5. 滚动到聊天底部，更新其权限级别。
+6. 点击 **Update Chat** 按钮。
+
+### 管理已共享的聊天 {#managing-shared-chats}
+
+Open WebUI 提供了集中的管理面板来统一维护您共享过的所有聊天对话。在管理面板中，您可以快速搜索共享历史、重新复制链接或立即撤销共享访问权限。
+
+关于共享管理面板的详细信息，请参阅 [已共享聊天管理](/features/chat-conversations/data-controls/shared-chats)。

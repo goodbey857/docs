@@ -4,21 +4,21 @@ title: "Image Router"
 ---
 
 :::warning
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 :::
 
-Open WebUI also supports image generation through the **Image Router APIs**. Image Router is an [open source](https://github.com/DaWe35/image-router) image generation proxy that unifies most popular models into a single API.
+Open WebUI 还支持通过 **Image Router API** 进行图像生成。Image Router 是一个[开源](https://github.com/DaWe35/image-router)图像生成代理，它将最流行的模型统一到一个单一的 API 中。
 
-### Initial Setup
+### 初始设置 {#initial-setup}
 
-1. Obtain an [API key](https://imagerouter.io/api-keys) from Image Router.
+1. 从 Image Router 获取 [API key](https://imagerouter.io/api-keys)。
 
-### Configuring Open WebUI
+### 配置 Open WebUI {#configuring-open-webui}
 
-1. In Open WebUI, navigate to the **Admin Panel** > **Settings** > **Images** menu.
-2. Set the `Image Generation Engine` field to `Open AI` (Image Router uses the same syntax as OpenAI).
-3. Change the API endpoint URL to `https://api.imagerouter.io/v1/openai`
-4. Enter your Image Router API key.
-5. Enter the model you wish to use. Do not use the dropdown to select models, enter the model name instead. For more information, [see all models](https://imagerouter.io/models).
+1. 在 Open WebUI 中，导航至 **Admin Panel** > **Settings** > **Images** 菜单。
+2. 将 `Image Generation Engine` 字段设置为 `Open AI`（Image Router 使用与 OpenAI 相同的语法）。
+3. 将 API 端点 URL 更改为 `https://api.imagerouter.io/v1/openai`。
+4. 输入您的 Image Router API key。
+5. 输入您希望使用的模型。请勿使用下拉菜单选择模型，而是手动输入模型名称。欲了解更多信息，请[查看所有模型](https://imagerouter.io/models)。
 
-![Screenshot of the Open WebUI Images settings page with Open AI selected and the API endpoint URL, API key, and model fields highlighted for Image Router configuration.](/images/image-generation-and-editing/image-router-settings.png)
+![在 Open AI 处于选中状态，且 API 端点 URL、API key 和模型字段均已高亮显示以进行 Image Router 配置的 Open WebUI 图像设置页面截图。](/images/image-generation-and-editing/image-router-settings.png)

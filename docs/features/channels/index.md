@@ -1,153 +1,153 @@
 ---
 sidebar_position: 1000
-title: "Channels"
+title: "频道 (Channels)"
 ---
 
-# 💬 Channels
+# 💬 频道 (Channels)
 
-**Where your team and AI think together, in real time.**
+**人与 AI 在此实时并肩思考、共创未来。**
 
-Channels are persistent, shared spaces where humans and AI models participate in the same conversation. Unlike standard chats, which are personal and isolated, Channels let multiple users and multiple models interact in a single timeline. Every exchange, whether human or AI, becomes shared context that the whole team can build on.
+频道 (Channels) 是持久且共享的对话空间，人类与 AI 模型可以在这里共同参与同一个对话。与个人且孤立的传统聊天会话不同，频道支持多个用户和多个模型在单条时间线上进行交流互动。无论是人还是 AI，每次交流的内容都会转化为共享的上下文背景，为整个团队的脑力激荡提供养料。
 
-Open WebUI is where knowledge is found, created, and shared. Channels make that collaborative.
-
----
-
-## Why Channels?
-
-### AI as a participant, not a separate tool
-
-Tag `@gpt-4o` to draft a plan, then tag `@claude` to critique it. Your whole team sees both responses in the same timeline with full context. No tab-switching, no copy-pasting between tools.
-
-### Persistent shared context
-
-Every message becomes part of the record. When someone asks a question next week, the AI can draw on everything discussed before. Channels are living knowledge bases, not disposable threads.
-
-### Multiple models, one conversation
-
-Use one model for code review, another for writing, a third for data analysis, all in the same channel. Chain them together for richer answers than any single model could produce.
-
-### Real-time collaboration
-
-Instant updates, emoji reactions, threaded replies, pinned messages, and unread indicators.
+Open WebUI 是知识被发现、被创造以及被共享的阵地，而频道功能让这一切更具协作性。
 
 ---
 
-## Key Features
+## 为什么选择频道功能？ {#why-channels}
 
-| | |
+### AI 作为参与者，而非孤立工具 {#ai-as-a-participant-not-a-separate-tool}
+
+在频道里，您可以随时 @ 某个模型（例如 `@gpt-4o`）来拟定一份计划，接着再 @ 另一个模型（例如 `@claude`）对该计划进行评估。您的团队成员都可以在同一个时间线和完整的上下文环境中看到这两个模型的回答。无需切换标签页，也无需在不同的工具之间来回复制粘贴。
+
+### 持久化的共享上下文 {#persistent-shared-context}
+
+每一条消息都会永久记录在频道里。当下周有人提出新问题时，AI 可以检索并参考之前讨论过的所有内容。频道是活生生的、动态更新的知识库，而不是一次性即用即弃的临时对话。
+
+### 多个模型，同个对话 {#multiple-models-one-conversation}
+
+在同一个频道中，您可以调用一个模型进行代码审查，调用另一个模型进行文案写作，调用第三个模型进行数据分析。将它们串联在一起使用，可以获得比任何单一模型都要丰富得多的答案。
+
+### 实时协作 {#real-time-collaboration}
+
+支持即时更新、Emoji 表情回应、盖楼回复 (Threads)、消息置顶以及未读指示器。
+
+---
+
+## 核心功能特性 {#key-features}
+
+| 功能特性 | 描述 |
 | :--- | :--- |
-| 🤖 **`@model` tagging** | Summon any AI model into the conversation on demand |
-| 👥 **Shared context** | Every message, human or AI, builds the collective knowledge |
-| 🧵 **Threads & reactions** | Keep discussions organized with replies, pins, and emoji reactions |
-| 📎 **File sharing** | Drop images, documents, and code. AI can see and process them |
-| 🔒 **Access control** | Public, private, group-based, and direct message channels |
-| 🧠 **AI channel awareness** | Models can search and synthesize across channels autonomously |
+| 🤖 **`@model` 提及标记** | 随时按需将任何 AI 模型召集到对话中 |
+| 👥 **共享上下文** | 无论是人类还是 AI 的每一条消息，都在共同构建集体智慧 |
+| 🧵 **盖楼回复与表情回应** | 通过回复、置顶和 Emoji 回应让讨论井然有序 |
+| 📎 **文件共享** | 拖放图片、文档和代码。AI 能够阅读并处理这些文件 |
+| 🔒 **访问控制** | 支持公开、私有、基于用户组以及单聊/群聊频道 |
+| 🧠 **AI 频道感知能力** | 模型可以自主在各个频道间进行搜索和信息合成 |
 
 ---
 
-## Channel Types
+## 频道类型 {#channel-types}
 
-| Type | Best for |
+| 频道类型 | 适用场景 |
 |------|----------|
-| **Standard** | Topic-based rooms (`#engineering`, `#marketing-strategy`), public or private |
-| **Group** | Team-scoped spaces with explicit membership and user-group sync |
-| **Direct Message** | Private 1:1 or small-group conversations with online/offline status |
+| **标准频道 (Standard)** | 基于主题的话题讨论室（如 `#engineering`、`#marketing-strategy`），可公开或私有 |
+| **群组频道 (Group)** | 拥有明确成员列表并支持与用户组同步的团队专属空间 |
+| **私聊频道 (Direct Message)** | 私密的 1:1 或多人小群聊，支持在线/离线状态显示 |
 
 ---
 
-## How It Works
+## 工作原理 {#how-it-works}
 
-### Talking to AI
+### 与 AI 对话 {#talking-to-ai}
 
-Channels are **passive by default**. AI doesn't jump into every conversation. When you need input from a model, just tag it:
+在默认情况下，频道是**被动触发**的。AI 并不会擅自加入讨论。只有当您需要模型给出答复时，直接在输入框中 @ 提及它即可：
 
-> **You:** `@gpt-4o` Here's our Q3 revenue data. What trends stand out?
+> **您：** `@gpt-4o` 这是我们第三季度的营收数据，有哪些明显的趋势？
 >
-> *(GPT-4o analyzes the data and responds with key insights)*
+> *(GPT-4o 分析数据并给出核心洞察)*
 >
-> **You:** `@claude` Do you agree with that analysis? What's missing?
+> **您：** `@claude` 你同意上述分析吗？还有什么遗漏吗？
 
-This means your team can discuss freely without AI interrupting, and call on exactly the right model when it's needed.
+这意味着您的团队成员可以自由地畅所欲言，而不必担心 AI 的无端打扰，并且能在需要时随时召唤最合适的模型来帮忙。
 
-### Full chat-completion pipeline
+### 完整的聊天生成流水线 {#full-chat-completion-pipeline}
 
-Mentioning a model in a channel runs through the same chat-completion pipeline as a standard chat. The reply is **streamed in real time** as the model generates it, and the model has access to the full set of capabilities its configuration grants:
+在频道中提及某个模型会经过与标准单聊完全一致的聊天生成流水线。随着模型的生成，其回复将**实时流式输出**，并且该模型拥有其配置所赋予的完整能力：
 
-| Capability | What it enables in a channel |
+| 关联能力 | 在频道中实现的效果 |
 |------------|------------------------------|
-| **Native and default function calling** | Tool calls resolve and execute mid-message |
-| **Built-in tools** | Web search, image generation, code interpreter, calendar |
-| **User tools and MCP tools** | Whatever the model is configured to call, it can call |
-| **Filters** | Inlet/outlet/stream filters apply just like in chats |
-| **Knowledge (RAG)** | Knowledge bases attached to the model are queried and injected |
+| **原生和默认函数调用** | 在消息生成的过程中动态解析并执行工具调用 |
+| **内置系统工具** | 网页搜索、图片生成、代码解释器、日历日程 |
+| **用户自定义工具与 MCP 工具** | 凡是为该模型配置了调用权限的工具，它都可以调用 |
+| **过滤器 (Filters)** | 像普通聊天一样，输入 (Inlet)/输出 (Outlet)/流式 (Stream) 过滤器均正常生效 |
+| **知识库 (RAG)** | 模型关联的知识库会被自动检索并注入上下文 |
 
-In other words, a channel-summoned model is a fully-equipped agent — not a one-shot completion.
+换句话说，在频道中被唤醒的模型是一个全副武装的智能体 —— 而非仅仅进行一问一答的接口。
 
-### Tagging people and linking channels
+### @ 成员与关联频道 {#tagging-people-and-linking-channels}
 
-Use `@username` to notify teammates. Use `#channel-name` to create clickable cross-references between conversations.
+使用 `@username` 来通知其他团队成员。使用 `#channel-name` 来在不同的对话之间建立起可直接点击的交叉链接。
 
-### Message interactions
+### 消息交互 {#message-interactions}
 
-Hover any message to react with emoji, pin it for reference, reply inline, or start a threaded side conversation.
+将鼠标悬停在任何消息上即可使用 Emoji 做出回应、置顶供后续参考、进行盖楼回复或开启线下的分叉讨论。
 
 ---
 
-## AI Channel Awareness
+## AI 频道感知 {#ai-channel-awareness}
 
-With [**native function calling**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models can navigate your channels autonomously:
+在启用了[**原生函数调用**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)的模式下，AI 模型可以自主在您的各个频道中穿梭：
 
-- **Search channels** by name or description
-- **Search messages** across all accessible channels
-- **Read threads** to understand full discussion context
+- 根据名称或描述**搜索频道**
+- 跨所有可访问的频道**检索历史消息**
+- **阅读盖楼回复 (Threads)** 以理解完整的讨论上下文背景
 
-> **You:** What was decided in `#dev-team` about the migration timeline?
+> **您：** 关于迁移的时间线，大家在 `#dev-team` 频道里是怎么决定的？
 >
-> *(The AI searches the channel, reads the relevant thread, and gives you a synthesized answer, all without you leaving your current chat.)*
+> *(AI 会搜索该频道，读取相关线索，并给您一个整合后的答案，整个过程您无需离开当前的聊天窗口。)*
 
-This removes the need to manually bridge information between private chats and shared channels. The AI does it for you.
+这消除了您在私密对话与共享频道之间手动倒腾信息的繁琐。AI 会自动替您完成。
 
-:::tip Community action: Forward to Channel
-If you want a one-click path from a chat message into a channel, the community **[Forward to Channel](https://openwebui.com/posts/b60c1f03-e29c-47c0-862c-3741a382616e)** action adds a button to each assistant message that posts the reply (or a selection) into a channel of your choice. Useful for promoting good answers from private chats into team-visible spaces without copy-paste.
+:::tip 社区操作：转发至频道
+如果您想提供一键将私聊消息发送到频道中的路径，可以使用社区开发的 **[Forward to Channel](https://openwebui.com/posts/b60c1f03-e29c-47c0-862c-3741a382616e)** 动作，它会在助理发送的每条消息下添加一个按钮，允许您将回答（或选中的一部分）直接转发到您选择的频道中。这非常有助于将私聊中的精彩回答沉淀到团队共享空间中。
 :::
 
 ---
 
-## Getting Started
+## 快速开始 {#getting-started}
 
-:::info Beta Feature
-Channels is currently in **Beta** and must be enabled by an administrator.
+:::info Beta 测试功能
+频道功能目前处于 **Beta** 阶段，必须由系统管理员手动开启。
 :::
 
-1. Navigate to **Admin Panel > Settings > General**
-2. Toggle **Channels (Beta)** on and save
-3. Channels appear in the sidebar. Click **(+)** to create your first one
+1. 导航至 **Admin Panel > Settings > General**
+2. 开启 **Channels (Beta)** 开关并保存设置
+3. 侧边栏中会出现“频道”入口。点击 **(+)** 按钮创建您的第一个频道
 
-Channel creation is restricted to administrators by default. Channels support granular permissions including read-only access, write access, and feature-level toggles via environment variables or group permissions.
-
----
-
-## Use Cases
-
-### Team knowledge hub (`#engineering`)
-
-Your team discusses architecture decisions throughout the week. Someone tags `@claude` to evaluate tradeoffs. The AI's analysis becomes part of the permanent record: searchable, referenceable, and available to every future conversation in that channel.
-
-### Multi-model war room (`#incident-response`)
-
-Paste logs and error traces. Tag `@gpt-4o` to analyze the stack trace. Tag `@deepseek-coder` to suggest a fix. Tag `@claude` to draft the postmortem. Three models, one shared context, one timeline.
-
-### Project strategy (`#product-launch`)
-
-Twenty messages of human brainstorming. Then: `@gpt-4o` Read the conversation above and create a prioritized action plan with owners and deadlines. The AI synthesizes everything discussed into a structured deliverable.
-
-### Creative collaboration (`#story-mode`)
-
-Long-running narrative projects where multiple "character" models interact in the same timeline. Switch between personas without losing context.
+默认情况下，创建频道的权限仅限系统管理员。您可以通过环境变量或组权限来控制频道的细粒度权限，包括只读访问、读写权限以及功能特性级别的开关。
 
 ---
 
-:::warning Privacy
-Public channels are visible to all users on your instance. Do not share API keys, passwords, or sensitive data in public channels.
+## 使用场景 {#use-cases}
+
+### 团队知识枢纽 (#engineering) {#team-knowledge-hub-engineering}
+
+您的团队在周中讨论架构设计。有人 tagging 了 `@claude` 来对方案的利弊权衡进行评估。AI 的分析将沉淀为该频道中的永久记录：可搜索、可引用，并为该频道中后续的所有讨论提供上下文背景。
+
+### 多模型应急作战室 (#incident-response) {#multi-model-war-room-incident-response}
+
+在这里粘贴系统日志和报错堆栈。tag `@gpt-4o` 协助分析调用链路，tag `@deepseek-coder` 提供修复建议，tag `@claude` 起草事后复盘报告。三个模型，一个共享上下文，一条高效的时间线。
+
+### 项目战略制定 (#product-launch) {#project-strategy-product-launch}
+
+前面由人类团队进行了二十条消息的头脑风暴。紧接着输入：`@gpt-4o` 阅读上述所有的对话，制定一份包含负责人和截止日期的优先级行动计划。AI 会将大家脑力震荡的所有火花聚拢起来，梳理成一份结构清晰的可行性交付方案。
+
+### 创意协同创作 (#story-mode) {#creative-collaboration-story-mode}
+
+适合长期的叙事性共创项目，在这里您可以让多个“扮演不同角色”的模型在同一条故事时间线上进行精彩的对手戏互动。无需丢失上下文便可轻松切换扮演的人设。
+
+---
+
+:::warning 隐私安全
+公开频道对您当前实例上的所有用户均是可见的。请勿在公开频道中分享 API 密钥、个人密码或任何高敏感度数据。
 :::

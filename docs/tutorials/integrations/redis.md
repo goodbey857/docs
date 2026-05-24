@@ -1,143 +1,143 @@
 ---
 sidebar_position: 50
-title: "Redis Websocket Support"
+title: "Redis WebSocket 支持"
 ---
 
-# 🔗 Redis Websocket Support
+# 🔗 Redis WebSocket 支持
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要做出贡献？请查看贡献教程。
 
 :::
 
-## Overview
+## Overview {#overview}
 
-This documentation page outlines the steps required to integrate Redis with Open WebUI for websocket support. By following these steps, you will be able to enable websocket functionality in your Open WebUI instance, allowing for real-time communication and updates between clients and your application.
+本篇文档概述了将 Redis 与 Open WebUI 集成以支持 WebSocket 的必要步骤。通过遵循这些步骤，您将能够在您的 Open WebUI 实例中启用 WebSocket 功能，从而实现客户端与应用程序之间的实时通信和更新。
 
-## When is Redis Required?
+## When is Redis Required? {#when-is-redis-required}
 
-Redis serves two distinct purposes in Open WebUI, and understanding when it's required is crucial for proper deployment. For a high-level overview of all scaling requirements (PostgreSQL, Redis, vector DB, storage), see the [Scaling Open WebUI](/getting-started/advanced-topics/scaling) guide.
+Redis 在 Open WebUI 中服务于两个不同的目的，理解何时需要它对于正确部署至关重要。有关所有扩缩容要求（PostgreSQL、Redis、向量数据库、存储）的高级概述，请参阅 [扩展 Open WebUI (Scaling Open WebUI)](/getting-started/advanced-topics/scaling) 指南。
 
-### Single Instance Deployments
+### Single Instance Deployments {#single-instance-deployments}
 
-If you're running Open WebUI as a **single instance** with `UVICORN_WORKERS=1` (the default), Redis is **not required for basic functionality**. The application will function normally without it for most operations.
+如果您将 Open WebUI 作为**单实例**运行，且 `UVICORN_WORKERS=1`（默认值），那么 Redis **对于基础功能不是必需的**。在没有它的情况下，应用程序的绝大多数操作仍能正常运行。
 
-:::warning Security: Token Revocation Requires Redis
+:::warning 安全提示：令牌吊销需要 Redis
 
-Without Redis, **signing out does not invalidate a user's JWT token**. The token remains valid and usable until it expires naturally (default: 4 weeks). Password changes and admin-initiated account deactivation also cannot revoke existing tokens without Redis.
+在没有 Redis 的情况下，**退出登录并不会使用户的 JWT 令牌失效**。该令牌在自然过期之前（默认：4 周）将一直有效且可用。在没有 Redis 的情况下，修改密码和管理员发起的账户停用也无法吊销现有令牌。
 
-For production-facing deployments, either configure Redis or shorten `JWT_EXPIRES_IN` to limit the window of exposure. See the [Hardening guide](/getting-started/advanced-topics/hardening#token-revocation) for details.
+对于面向生产环境的部署，请配置 Redis 或缩短 `JWT_EXPIRES_IN` 以限制暴露窗口。有关详细信息，请参阅 [安全加固 (Hardening) 指南](/getting-started/advanced-topics/hardening#token-revocation)。
 
 :::
 
-### Multi-Worker and Multi-Instance Deployments
+### Multi-Worker and Multi-Instance Deployments {#multi-worker-and-multi-instance-deployments}
 
-Redis becomes **mandatory** in the following scenarios:
+在以下场景中，Redis 变得**必不可少**：
 
-1. **Multiple Uvicorn Workers** (`UVICORN_WORKERS > 1`)
-   - Running multiple worker processes on a single host
-   - Requires Redis to share session state and application configuration between workers
+1. **多个 Uvicorn Workers** (`UVICORN_WORKERS > 1`)
+   - 在单台主机上运行多个工作进程 (worker processes)
+   - 需要 Redis 在各个 worker 之间共享会话状态和应用程序配置
 
-2. **Multi-Node Deployments**
-   - Kubernetes clusters with multiple pods
-   - Docker Swarm with multiple replicas
-   - Load-balanced setups with multiple Open WebUI instances
-   - Requires Redis to coordinate state across all instances
+2. **多节点部署 (Multi-Node Deployments)**
+   - 拥有多个 Pod 的 Kubernetes 集群
+   - 拥有多个副本的 Docker Swarm
+   - 具有多个 Open WebUI 实例的负载均衡设置
+   - 需要 Redis 来协调所有实例之间的状态
 
-3. **High Availability Setups**
-   - Any deployment pattern where multiple Open WebUI processes run simultaneously
-   - Requires Redis for session management, websocket coordination, and state synchronization
+3. **高可用设置 (High Availability Setups)**
+   - 多个 Open WebUI 进程同时运行的任何部署模式
+   - 需要 Redis 进行会话管理、WebSocket 协调和状态同步
 
 :::warning
 
-**Critical Requirement**
+**关键要求**
 
-Without Redis in multi-worker or multi-instance scenarios, you will experience:
+在多 worker 或多实例场景中，如果没有配置 Redis，您将遇到：
 
-- Session management failures across workers
-- Inconsistent application state between instances
-- Non-functional websocket connections
-- Intermittent authentication failures
-- Loss of real-time chat updates
+- 跨 worker 的会话管理失败
+- 实例之间的应用程序状态不一致
+- 无法正常工作的 WebSocket 连接
+- 断断续续的身份验证失败
+- 实时聊天更新丢失
 
 :::
 
-### Prerequisites
+### Prerequisites {#prerequisites}
 
-- A valid Open WebUI instance (running version 1.0 or higher)
-- A Redis container (we will use `docker.io/valkey/valkey:8.0.1-alpine` in this example, which is based on the latest Redis 7.x release)
-- Docker Composer (version 2.0 or higher) installed on your system
-- A Docker network for communication between Open WebUI and Redis
-- Basic understanding of Docker, Redis, and Open WebUI
+- 一个有效的 Open WebUI 实例（运行版本为 1.0 或更高）
+- 一个 Redis 容器（在本示例中，我们将使用 `docker.io/valkey/valkey:8.0.1-alpine`，它基于最新的 Redis 7.x 版本）
+- 系统上已安装 Docker Compose（版本为 2.0 或更高）
+- 用于 Open WebUI 与 Redis 之间通信的 Docker 网络
+- 对 Docker、Redis 和 Open WebUI 的基本理解
 
-### Critical: Redis Server Configuration
+### Critical: Redis Server Configuration {#critical-redis-server-configuration}
 
 :::danger
 
-**Prevent "Max Number of Clients Reached" Errors**
+**防止出现“达到最大客户端数量 (Max Number of Clients Reached)”错误**
 
-Before configuring Open WebUI to use Redis, you **must** ensure your Redis server itself is properly configured. A common misconfiguration causes connections to accumulate over time, eventually exhausting the connection limit and causing **complete authentication failure** (500 Internal Server Error for all users).
+在将 Open WebUI 配置为使用 Redis 之前，您**必须**确保您的 Redis 服务器本身配置正确。常见的错误配置会导致连接随着时间的推移而不断累积，最终耗尽连接限制，从而导致**完全的身份验证失败**（所有用户都会遇到 500 内部服务器错误）。
 
-**The Problem:**
+**问题所在：**
 
-Open WebUI uses Redis for:
-- Token validation/revocation checking (every authenticated request)
-- WebSocket management (real-time updates)
-- Session storage (if `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled)
+Open WebUI 使用 Redis 进行：
+- 令牌验证/吊销检查（针对每个已验证的请求）
+- WebSocket 管理（实时更新）
+- 会话存储（如果启用了 `ENABLE_STAR_SESSIONS_MIDDLEWARE`）
 
-With default Redis settings on some distributions (`maxclients 1000`, `timeout 0`), connections are never closed. Over days or weeks, they accumulate silently until the limit is reached. Then, suddenly, no one can log in.
+在某些发行版上，使用默认的 Redis 设置（`maxclients 1000`, `timeout 0`）时，连接永远不会关闭。数天或数周后，它们会默默地累积，直到达到上限。然后，突然之间，所有人都会无法登录。
 
-**The Symptoms:**
-- Application works fine for days/weeks
-- Suddenly, all users get 500 Internal Server Error on login
-- Error in logs: `redis.exceptions.ConnectionError: max number of clients reached`
-- May temporarily "fix itself" as old connections eventually die, then fail again
+**症状：**
+- 应用程序在数天/数周内运行良好
+- 突然之间，所有用户在登录时都会收到 500 内部服务器错误
+- 日志中的错误：`redis.exceptions.ConnectionError: max number of clients reached`
+- 随着旧连接最终断开，可能会暂时“自行修复”，但随后会再次失败
 
-**The Solution:**
+**解决方案：**
 
-Add these settings to your Redis configuration:
+将以下设置添加到您的 Redis 配置中：
 
 ```conf
-# Allow sufficient concurrent connections
+# 允许足够的并发连接
 maxclients 10000
 
-# Close idle connections after 30 minutes (1800 seconds)
-# This does NOT affect session validity — only the TCP connection to Redis
+# 关闭空闲超过 30 分钟（1800 秒）的连接
+# 这并不会影响会话有效性 —— 仅关闭到 Redis 的 TCP 连接
 timeout 1800
 ```
 
-**For Docker deployments**, add to your Redis command:
+**对于 Docker 部署**，请在您的 Redis 启动命令中添加：
 
 ```yml
 services:
   redis:
     image: docker.io/valkey/valkey:8.0.1-alpine
     command: "valkey-server --save 30 1 --maxclients 10000 --timeout 1800"
-    # ... rest of config
+    # ... 其他配置
 ```
 
-**Why `timeout 1800` is safe:**
+**为什么 `timeout 1800` 是安全的：**
 
-The timeout only affects idle Redis TCP connections, not user sessions. When a connection times out:
-- The user's JWT token remains valid
-- Their session is not affected
-- The next request simply opens a new Redis connection (adds ~1-5ms, imperceptible)
+该超时时间仅影响空闲的 Redis TCP 连接，不影响用户会话。当连接超时关闭时：
+- 用户的 JWT 令牌依然有效
+- 他们的会话不受影响
+- 下一次请求只需重新打开一个 Redis 连接（增加约 1-5ms 延迟，完全无感）
 
-**Monitoring:**
+**监控：**
 
-Check current connection count:
+检查当前连接数：
 ```bash
 redis-cli INFO clients | grep connected_clients
 ```
 
-With proper `timeout` configuration, this number should fluctuate naturally (rising during active hours, falling during quiet periods) rather than climbing indefinitely.
+在配置了正确的 `timeout` 后，这个数字应该自然波动（在活跃时间内上升，在空闲时间内下降），而不是无限攀升。
 
 :::
 
-## Setting up Redis
+## Setting up Redis {#setting-up-redis}
 
-To set up Redis for websocket support, you will need to create a `docker-compose.yml` file with the following contents:
+要为 WebSocket 支持设置 Redis，您需要创建一个具有以下内容的 `docker-compose.yml` 文件：
 
 ```yml
 version: '3.9'
@@ -179,39 +179,39 @@ networks:
 
 :::info
 
-Notes
+**配置说明**
 
-The `ports` directive is not included in this configuration, as it is not necessary in most cases. The Redis service will still be accessible from within the Docker network by the Open WebUI service. However, if you need to access the Redis instance from outside the Docker network (e.g., for debugging or monitoring purposes), you can add the `ports` directive to expose the Redis port (e.g., `6379:6379`).
+在此配置中未包含 `ports` 指令，因为在大多数情况下这并非必需。Open WebUI 服务依然可以通过 Docker 网络内部访问 Redis 服务。但是，如果您需要从 Docker 网络外部访问 Redis 实例（例如，为了调试或监控目的），您可以添加 `ports` 指令来公开 Redis 端口（例如 `6379:6379`）。
 
-The above configuration sets up a Redis container named `redis-valkey` and mounts a volume for data persistence. The `healthcheck` directive ensures that the container is restarted if it fails to respond to the `ping` command. The `--save 30 1` command option saves the Redis database to disk every 30 minutes if at least 1 key has changed.
+上述配置设置了一个名为 `redis-valkey` 的 Redis 容器，并挂载了一个用于数据持久化的数据卷。`healthcheck` 指令可确保在容器无法响应 `ping` 命令时重启容器。`--save 30 1` 命令选项表示如果至少有 1 个键发生更改，则每 30 分钟将 Redis 数据库保存到磁盘一次。
 
-**Important:** The `--maxclients 10000 --timeout 1800` flags prevent connection exhaustion. See the "Critical: Redis Server Configuration" section above for details.
+**重要提示：** `--maxclients 10000 --timeout 1800` 标志可以防止连接耗尽。详情请参见上方的“关键：Redis 服务器配置”部分。
 
 :::
 
-To create a Docker network for communication between Open WebUI and Redis, run the following command:
+要创建用于 Open WebUI 与 Redis 之间通信的 Docker 网络，请运行以下命令：
 
 ```bash
 docker network create openwebui-network
 ```
 
-## Configuring Open WebUI
+## Configuring Open WebUI {#configuring-open-webui}
 
-To enable Redis support in Open WebUI, you need to configure different environment variables depending on your deployment type.
+要在 Open WebUI 中启用 Redis 支持，您需要根据部署类型配置不同的环境变量。
 
-### Basic Configuration (All Deployments)
+### Basic Configuration (All Deployments) {#basic-configuration-all-deployments}
 
-For **all deployments** using Redis (single or multi-instance), set the following base environment variable:
+对于**所有使用 Redis 的部署模式**（单实例或多实例），请设置以下基础环境变量：
 
 ```bash
 REDIS_URL="redis://redis-valkey:6379/0"
 ```
 
-This variable configures the primary Redis connection for application state management, session storage, and coordination between instances.
+此变量为应用程序状态管理、会话存储和实例间协调配置了主 Redis 连接。
 
-### Websocket Configuration
+### WebSocket Configuration {#websocket-configuration}
 
-To enable websocket support specifically, add these additional environment variables:
+要专门启用 WebSocket 支持，请添加以下附加环境变量：
 
 ```bash
 ENABLE_WEBSOCKET_SUPPORT="true"
@@ -219,69 +219,67 @@ WEBSOCKET_MANAGER="redis"
 WEBSOCKET_REDIS_URL="redis://redis-valkey:6379/1"
 ```
 
-:::danger Critical: Configure CORS for WebSocket Connections
+:::danger 关键：为 WebSocket 连接配置 CORS
 
-A very common and difficult-to-debug issue with WebSocket connections is a misconfigured Cross-Origin Resource Sharing (CORS) policy. If your Open WebUI instance is accessed from a different domain or port than the backend (e.g., behind a reverse proxy), you **must** set the `CORS_ALLOW_ORIGIN` environment variable. This variable tells the server which origins are permitted to access its resources.
+WebSocket 连接中一个非常常见且难以调试的问题是跨源资源共享 (CORS) 策略配置错误。如果您的 Open WebUI 实例是从与后端不同的域名或端口进行访问的（例如，在反向代理后面），您 **必须** 设置 `CORS_ALLOW_ORIGIN` 环境变量。此变量告诉服务器哪些源 (origins) 被允许访问其资源。
 
-Failure to configure this correctly will cause WebSocket connections to fail silently or with cryptic browser errors and forgetting to set this variable is a common cause of WebSocket connection issues.
+如果未正确配置，将导致 WebSocket 连接默默失败或抛出含糊的浏览器错误，忘记设置此变量是 WebSocket 连接问题的常见原因。
 
-**Example:**
-If you access your UI at `https://my-open-webui.com`, you must set:
+**示例：**
+如果您通过 `https://my-open-webui.com` 访问您的 UI，您必须设置：
 
 ```bash
 CORS_ALLOW_ORIGIN="https://my-open-webui.com"
 ```
 
-You can also provide a semicolon-separated list of allowed domains. **Do not skip this step in a production or reverse-proxied setup.**
+您还可以提供以分号分隔的允许域名列表。**请勿在生产环境或反向代理设置中跳过此步骤。**
 
 :::
 
 :::info
 
-**Redis Database Numbers**
+**Redis 数据库编号**
 
-Notice the different database numbers (`/0` vs `/1`) in the URLs:
+注意 URL 中不同的数据库编号（`/0` 与 `/1`）：
 
-- `REDIS_URL` uses database `0` for general application state
-- `WEBSOCKET_REDIS_URL` uses database `1` for websocket-specific data
+- `REDIS_URL` 使用数据库 `0` 存放通用应用程序状态
+- `WEBSOCKET_REDIS_URL` 使用数据库 `1` 存放 WebSocket 特定的数据
 
-This separation helps isolate different types of data. You can use the same database number for both if preferred, but using separate databases is recommended for better organization and potential performance optimization.
+这种分离有助于隔离不同类型的数据。如果需要，您也可以在两个变量中使用相同的数据库编号，但推荐使用不同的数据库，以便更好地组织数据并实现潜在的性能优化。
 
 :::
 
-### Optional Configuration
+### Optional Configuration {#optional-configuration}
 
 ```bash
 REDIS_KEY_PREFIX="open-webui"
 ```
 
-The `REDIS_KEY_PREFIX` allows multiple Open WebUI instances to share the same Redis instance without key conflicts. In Redis cluster mode, the prefix is formatted as `{prefix}:` (e.g., `{open-webui}:config:*`) to enable multi-key operations on configuration keys within the same hash slot.
+`REDIS_KEY_PREFIX` 允许开发人员让多个 Open WebUI 实例共享同一个 Redis 实例，而不会发生键名冲突。在 Redis 集群模式下，前缀格式化为 `{prefix}:`（例如，`{open-webui}:config:*`），以对同一哈希槽内的配置键启用多键操作。
 
-### Sentinel Failover Configuration
+### Sentinel Failover Configuration {#sentinel-failover-configuration}
 
-:::danger Critical: Socket Timeout for Sentinel Deployments
+:::danger 关键：Sentinel 部署的套接字超时
 
-Redis Sentinel setups require explicit socket connection timeout configuration to ensure proper failover behavior. Without a timeout, the application can hang indefinitely when a Redis master node goes offline—potentially preventing even application restarts.
+Redis Sentinel 设置需要显式配置套接字连接超时，以确保正确的故障转移行为。如果在没有超时的情况下，当 Redis 主节点 (master node) 下线时，应用程序可能会无限挂起 —— 甚至可能会阻止应用程序的重启。
 
-**Symptoms of missing timeout configuration:**
-- Application becomes completely unresponsive during failover
-- Application hangs on startup if the first Sentinel host is unreachable  
-- Recovery takes minutes instead of seconds after master failover
+**缺少超时配置的症状：**
+- 在故障转移期间，应用程序变得完全没有响应
+- 如果第一个 Sentinel 主机不可达，应用程序在启动时挂起
+- 在主节点故障转移后，恢复需要数分钟而不是数秒
 
-**Required configuration:**
+**必需的配置：**
 ```bash
 REDIS_SOCKET_CONNECT_TIMEOUT=5
 ```
 
-This sets a 5-second timeout for socket connection attempts to Redis/Sentinel nodes, allowing the application to fail over gracefully.
+这为与 Redis/Sentinel 节点的套接字连接尝试设置了 5 秒的超时时间，使应用程序能够优雅地进行故障转移。
 
 :::
 
-:::warning
+:::warning 如果使用 WEBSOCKET_REDIS_OPTIONS
 
-**If using WEBSOCKET_REDIS_OPTIONS**
-
-When you explicitly set `WEBSOCKET_REDIS_OPTIONS`, `REDIS_SOCKET_CONNECT_TIMEOUT` does not automatically apply to websocket connections. You must include the timeout in both places:
+当您显式设置 `WEBSOCKET_REDIS_OPTIONS` 时，`REDIS_SOCKET_CONNECT_TIMEOUT` 不会自动应用于 WebSocket 连接。您必须在两个地方都包含超时设置：
 ```bash
 REDIS_SOCKET_CONNECT_TIMEOUT=5
 WEBSOCKET_REDIS_OPTIONS='{"socket_connect_timeout": 5}'
@@ -289,39 +287,39 @@ WEBSOCKET_REDIS_OPTIONS='{"socket_connect_timeout": 5}'
 
 :::
 
-#### Retry and Reconnect Logic
+#### Retry and Reconnect Logic {#retry-and-reconnect-logic}
 
-To enhance resilience during Sentinel failover—the window when a new master is being elected and promoted—you can configure retry behavior to prevent the application from exhausting its reconnection attempts too quickly.
+为了在 Sentinel 故障转移期间（即新主节点正在选举和提升的窗口期）增强韧性，您可以配置重试行为，以防止应用程序过快地耗尽其重连尝试次数。
 
-- **`REDIS_SENTINEL_MAX_RETRY_COUNT`**: Sets the maximum number of retries for Redis operations when using Sentinel (Default: `2`).
-- **`REDIS_RECONNECT_DELAY`**: Adds an optional delay in **milliseconds** between retry attempts (e.g., `REDIS_RECONNECT_DELAY=500`). This prevents tight retry loops that may otherwise overwhelm the event loop or block the application before a new master is ready.
+- **`REDIS_SENTINEL_MAX_RETRY_COUNT`**：在使用 Sentinel 时，设置 Redis 操作的最大重试次数（默认值：`2`）。
+- **`REDIS_RECONNECT_DELAY`**：在重试尝试之间添加一个可选的延迟（以**毫秒**为单位，例如 `REDIS_RECONNECT_DELAY=500`）。这可以防止过于紧密的重试循环，从而避免在新的主节点就绪之前拖垮事件循环或阻塞应用程序。
 
-#### Connection Health Checks
+#### Connection Health Checks {#connection-health-checks}
 
-If your Redis server has a `timeout` configured (recommended — see above), pooled connections that sit idle longer than that timeout will be reaped server-side. Without health checks, the next request that grabs one of those dead sockets will fail with `ConnectionError: Connection reset by peer`.
+如果您的 Redis 服务器配置了超时时间（推荐做法 —— 见上文），那么处于空闲状态的时间超过该超时时间的连接池连接将在服务器端被回收。如果没有健康检查，下一个获取这些死套接字的请求将失败，并抛出 `ConnectionError: Connection reset by peer`。
 
-- **`REDIS_HEALTH_CHECK_INTERVAL`**: How often (in seconds) redis-py should PING an idle pooled connection before reusing it (e.g., `REDIS_HEALTH_CHECK_INTERVAL=60`). The value must be **shorter** than your Redis server's `timeout` and any firewall/load balancer idle timeout on the path to Redis. Set to `0` or leave empty to disable.
-- **`REDIS_SOCKET_KEEPALIVE`**: Enables TCP `SO_KEEPALIVE` on all Redis client sockets (e.g., `REDIS_SOCKET_KEEPALIVE=True`). When enabled, the OS kernel sends TCP keepalive probes on idle connections, detecting half-closed sockets caused by silent firewall/load balancer resets or network flaps at the TCP level.
+- **`REDIS_HEALTH_CHECK_INTERVAL`**：redis-py 在重用空闲的连接池连接之前，应该每隔多久（以秒为单位）PING 一下该连接（例如 `REDIS_HEALTH_CHECK_INTERVAL=60`）。该值必须**短于**您的 Redis 服务器的 `timeout`，以及连接到 Redis 的路径上的任何防火墙/负载均衡器的空闲超时。设置为 `0` 或留空以禁用。
+- **`REDIS_SOCKET_KEEPALIVE`**：在所有 Redis 客户端套接字上启用 TCP `SO_KEEPALIVE`（例如 `REDIS_SOCKET_KEEPALIVE=True`）。启用后，操作系统内核会在空闲连接上发送 TCP 保活探测，检测由无声防火墙/负载均衡器重置或 TCP 层面的网络抖动引起的半开套接字。
 
-These two mechanisms are complementary:
-- `REDIS_HEALTH_CHECK_INTERVAL` works at the **application level** — redis-py PINGs idle connections on checkout, validating the socket and resetting the server's idle timer.
-- `REDIS_SOCKET_KEEPALIVE` works at the **TCP level** — the kernel detects dead peers even when no application-level traffic is flowing.
+这两种机制是互补的：
+- `REDIS_HEALTH_CHECK_INTERVAL` 工作在**应用程序级别** —— redis-py 在签出连接时 PING 空闲连接，从而验证套接字并重置服务器的空闲计时器。
+- `REDIS_SOCKET_KEEPALIVE` 工作在**TCP/内核级别** —— 即使没有应用层流量流动，内核也能检测到死掉的对端。
 
-:::tip Recommended pairing
+:::tip 推荐配对
 
-For robust production deployments, configure all three layers together:
+为了获得健壮的生产环境部署，建议将这三个层面配置在一起：
 
-| Mechanism | Level | Covers | Example |
+| 机制 | 层面 | 涵盖范围 | 作用说明 |
 |-----------|-------|--------|---------|
-| `timeout 1800` (redis.conf) | Server | Reaps leaked/orphaned connections the app forgot about | Safety net |
-| `REDIS_HEALTH_CHECK_INTERVAL=60` | Application | Detects dead sockets before real commands use them; keeps pooled connections alive | Active protection |
-| `REDIS_SOCKET_KEEPALIVE=True` | TCP/Kernel | Detects half-closed sockets from silent network resets (firewalls, LBs, NIC flaps) | Network-level protection |
+| `timeout 1800` (redis.conf) | 服务器端 | 回收应用程序遗忘的泄漏/孤立连接 | 安全网 |
+| `REDIS_HEALTH_CHECK_INTERVAL=60` | 应用程序级别 | 在实际命令使用连接前检测死套接字；保持连接池活跃 | 主动防护 |
+| `REDIS_SOCKET_KEEPALIVE=True` | TCP/内核级别 | 检测因网络静默重置（防火墙、负载均衡器、网卡抖动）引起的半开套接字 | 网络级防护 |
 
 :::
 
-### Redis Cluster Mode
+### Redis Cluster Mode {#redis-cluster-mode}
 
-For deployments using Redis Cluster (including managed services like **AWS Elasticache Serverless**), enable cluster mode with the following configuration:
+对于使用 Redis 集群（包括托管服务如 **AWS Elasticache Serverless**）的部署，请使用以下配置启用集群模式：
 
 ```bash
 REDIS_URL="redis://your-cluster-endpoint:6379/0"
@@ -330,81 +328,81 @@ REDIS_CLUSTER="true"
 
 :::info
 
-**Key Configuration Notes**
+**关键配置说明**
 
-- `REDIS_CLUSTER` enables cluster-aware connection handling
-- The `REDIS_URL` should point to your cluster's configuration endpoint
-- This option has no effect if `REDIS_SENTINEL_HOSTS` is defined (Sentinel takes precedence)
-- When using cluster mode, the `REDIS_KEY_PREFIX` is automatically formatted as `{prefix}:` to ensure multi-key operations target the same hash slot
+- `REDIS_CLUSTER` 启用了感知集群的连接处理
+- `REDIS_URL` 应该指向您集群的配置端点
+- 如果定义了 `REDIS_SENTINEL_HOSTS`，此选项将不起作用（Sentinel 具有更高优先级）
+- 当使用集群模式时，`REDIS_KEY_PREFIX` 会自动格式化为 `{prefix}:`，以确保多键操作指向相同的哈希槽
 
 :::
 
-#### AWS Elasticache Serverless
+#### AWS Elasticache Serverless {#aws-elasticache-serverless}
 
-For AWS Elasticache Serverless deployments, use the following configuration:
+对于 AWS Elasticache Serverless 部署，请使用以下配置：
 
 ```bash
 REDIS_URL="rediss://your-elasticache-endpoint.serverless.use1.cache.amazonaws.com:6379/0"
 REDIS_CLUSTER="true"
 ```
 
-Note the `rediss://` scheme (with double 's') which enables TLS, required for Elasticache Serverless.
+注意带有双“s”的 `rediss://` 协议方案，它启用了 TLS，这是 Elasticache Serverless 所必需的。
 
-#### OpenTelemetry Support
+#### OpenTelemetry Support {#opentelemetry-support}
 
-Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When `ENABLE_OTEL` is enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance, Redis Sentinel, or Redis Cluster mode.
+Redis 集群模式与 OpenTelemetry 工具完全兼容。当启用 `ENABLE_OTEL` 时，无论您使用的是单个 Redis 实例、Redis Sentinel 还是 Redis 集群模式，Redis 操作都会被正确追踪。
 
-### Complete Example Configuration
+### Complete Example Configuration {#complete-example-configuration}
 
-Here's a complete example showing all Redis-related environment variables:
+这里是一个完整的示例，展示了所有与 Redis 相关的环境变量：
 ```bash
-# Required for multi-worker/multi-instance deployments
+# 多 worker/多实例部署必需
 REDIS_URL="redis://redis-valkey:6379/0"
 
-# Required for websocket support
+# WebSocket 支持必需
 ENABLE_WEBSOCKET_SUPPORT="true"
 WEBSOCKET_MANAGER="redis"
 WEBSOCKET_REDIS_URL="redis://redis-valkey:6379/1"
 
-# Recommended for Sentinel deployments (prevents failover hangs)
+# 推荐用于 Sentinel 部署（防止故障转移挂起）
 REDIS_SOCKET_CONNECT_TIMEOUT=5
 REDIS_SENTINEL_MAX_RETRY_COUNT=5
 REDIS_RECONNECT_DELAY=1000
 
-# Recommended: detect stale pooled connections (must be < Redis server timeout)
+# 推荐：检测陈旧的连接池连接（必须 < Redis 服务器超时时间）
 REDIS_HEALTH_CHECK_INTERVAL=60
 
-# Recommended: enable TCP keepalive for dead-peer detection at the kernel level
+# 推荐：启用 TCP 保活以在内核级别检测死亡对端
 REDIS_SOCKET_KEEPALIVE=True
 
-# Optional
+# 可选
 REDIS_KEY_PREFIX="open-webui"
 ```
 
-For Redis Sentinel deployments specifically, ensure `REDIS_SOCKET_CONNECT_TIMEOUT` is set to prevent application hangs during master failover.
+对于 Redis Sentinel 部署，请务必确保设置了 `REDIS_SOCKET_CONNECT_TIMEOUT`，以防止在主节点故障转移期间应用程序挂起。
 
-#### Redis Cluster Mode Example
+#### Redis Cluster Mode Example {#redis-cluster-mode-example}
 
-For Redis Cluster deployments (including AWS Elasticache Serverless):
+对于 Redis 集群部署（包括 AWS Elasticache Serverless）：
 
 ```bash
-# Required for Redis Cluster
+# Redis 集群必需
 REDIS_URL="rediss://your-cluster-endpoint:6379/0"
 REDIS_CLUSTER="true"
 
-# Required for websocket support
+# WebSocket 支持必需
 ENABLE_WEBSOCKET_SUPPORT="true"
 WEBSOCKET_MANAGER="redis"
 WEBSOCKET_REDIS_URL="rediss://your-cluster-endpoint:6379/0"
 WEBSOCKET_REDIS_CLUSTER="true"
 
-# Optional
+# 可选
 REDIS_KEY_PREFIX="open-webui"
 ```
 
-### Docker Run Example
+### Docker Run Example {#docker-run-example}
 
-When running Open WebUI using Docker, connect it to the same Docker network and include all necessary Redis variables:
+当使用 Docker 运行 Open WebUI 时，将其连接到相同的 Docker 网络并包含所有必要的 Redis 变量：
 
 ```bash
 docker run -d \
@@ -422,305 +420,305 @@ docker run -d \
 
 :::warning
 
-**Important Note on Service Names**
+**关于服务名称的重要说明**
 
-In the examples above, we use `redis://redis-valkey:6379` because:
+在上面的示例中，我们使用 `redis://redis-valkey:6379`，是因为：
 
-- `redis-valkey` is the container name defined in the docker-compose.yml
-- Docker's internal DNS resolves this name to the correct IP address within the network
-- This is the recommended approach for Docker deployments
+- `redis-valkey` 是 `docker-compose.yml` 中定义的容器名称
+- Docker 的内部 DNS 会将此名称解析为网络内的正确 IP 地址
+- 这是 Docker 部署推荐的方法
 
-Do **not** use `127.0.0.1` or `localhost` when connecting from one container to another - these refer to the container's own localhost, not the Redis container.
+从一个容器连接 to 另一个容器时，**请勿**使用 `127.0.0.1` 或 `localhost` —— 这些指的是容器自身的本地主机，而不是 Redis 容器。
 
 :::
 
-### Multi-Worker Configuration
+### Multi-Worker Configuration {#multi-worker-configuration}
 
-If you're running multiple Uvicorn workers on a single host, add this variable:
+如果您在单台主机上运行多个 Uvicorn workers，请添加此变量：
 
 ```bash
-UVICORN_WORKERS="4"  # Adjust based on your CPU cores
-REDIS_URL="redis://redis-valkey:6379/0"  # Required when UVICORN_WORKERS > 1
+UVICORN_WORKERS="4"  # 根据您的 CPU 核心数进行调整
+REDIS_URL="redis://redis-valkey:6379/0"  # 当 UVICORN_WORKERS > 1 时必需
 ```
 
 :::danger
 
-**Critical: Redis Required for UVICORN_WORKERS > 1**
+**关键：UVICORN_WORKERS > 1 时必需配置 Redis**
 
-If you set `UVICORN_WORKERS` to any value greater than 1, you **must** configure `REDIS_URL`. Failing to do so will cause:
+如果您将 `UVICORN_WORKERS` 设置为大于 1 的任何值，您 **必须** 配置 `REDIS_URL`。否则会导致：
 
-- Session state to be lost between requests
-- Authentication to fail intermittently
-- Application configuration to be inconsistent
-- Websockets to malfunction
+- 会话状态在不同请求之间丢失
+- 身份验证断断续续地失败
+- 应用程序配置不一致
+- WebSocket 发生故障
 
 :::
 
 :::danger
 
-**Critical: Default ChromaDB (SQLite) Not Compatible with Multiple Workers**
+**关键：默认的 ChromaDB (SQLite) 与多 Worker 不兼容**
 
-In addition to Redis, you must also address the **vector database**. The default ChromaDB uses a local SQLite-backed `PersistentClient` that is **not fork-safe**. When uvicorn forks multiple workers, concurrent writes to the same SQLite file will crash workers instantly during document uploads (`Child process died`).
+除了 Redis 之外，您还必须解决**向量数据库**的问题。默认的 ChromaDB 使用本地基于 SQLite 的 `PersistentClient`，它并不是分支安全 (fork-safe) 的。当 Uvicorn 分支成多个 worker 时，在文档上传期间对同一个 SQLite 文件的并发写入会导致 worker 瞬间崩溃（提示 `Child process died`）。
 
-You must either:
-- Switch to a client-server vector database (`VECTOR_DB=pgvector`, `mariadb-vector`, `milvus`, or `qdrant`)
-- Run ChromaDB as a separate HTTP server and set `CHROMA_HTTP_HOST` / `CHROMA_HTTP_PORT`
+您必须选择以下操作之一：
+- 切换到客户端-服务器模式的向量数据库（如 `VECTOR_DB=pgvector`、`mariadb-vector`、`milvus` 或 `qdrant`）
+- 将 ChromaDB 作为独立的 HTTP 服务器运行，并设置 `CHROMA_HTTP_HOST` / `CHROMA_HTTP_PORT`
 
-See the [Scaling & HA guide](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker) for details.
+有关详细信息，请参阅 [扩展与高可用指南 (Scaling & HA guide)](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker)。
 
 :::
 
-## Verification
+## Verification {#verification}
 
-### Verify Redis Connection
+### Verify Redis Connection {#verify-redis-connection}
 
-First, confirm that your Redis instance is running and accepting connections:
+首先，确认您的 Redis 实例正在运行且接受连接：
 
 ```bash
 docker exec -it redis-valkey valkey-cli -p 6379 ping
 ```
 
-This command should output `PONG` if the Redis instance is running correctly.
+如果 Redis 实例正常运行，此命令应输出 `PONG`。
 
-### Verify Open WebUI Configuration
+### Verify Open WebUI Configuration {#verify-open-webui-configuration}
 
-After starting your Open WebUI instance with the proper Redis configuration, check the logs to confirm successful integration:
+在使用正确的 Redis 配置启动 Open WebUI 实例后，请检查日志以确认集成成功：
 
-#### Check for General Redis Connection
+#### Check for General Redis Connection {#check-for-general-redis-connection}
 
-Look for log messages indicating Redis is being used for application state:
+寻找指出 Redis 被用于应用程序状态的日志消息：
 
 ```bash
 docker logs open-webui 2>&1 | grep -i redis
 ```
 
-#### Check for Websocket Redis Connection
+#### Check for Websocket Redis Connection {#check-for-websocket-redis-connection}
 
-If you have enabled websocket support, you should see this specific log message:
+如果您启用了 WebSocket 支持，您应该会看到以下特定的日志消息：
 
 ```
 DEBUG:open_webui.socket.main:Using Redis to manage websockets.
 ```
 
-To check this specifically:
+要专门检查这一点：
 
 ```bash
 docker logs open-webui 2>&1 | grep "Using Redis to manage websockets"
 ```
 
-### Verify Redis Keys
+### Verify Redis Keys {#verify-redis-keys}
 
-You can also verify that Open WebUI is actually writing data to Redis:
+您还可以验证 Open WebUI 是否确实在向 Redis 写入数据：
 
 ```bash
-# List all Open WebUI keys
+# 列出所有 Open WebUI 的键名
 docker exec -it redis-valkey valkey-cli --scan --pattern "open-webui*"
 
-# Or with the default Redis CLI
+# 或者使用默认的 Redis CLI
 docker exec -it redis-valkey redis-cli --scan --pattern "open-webui*"
 ```
 
-If Redis is configured correctly, you should see keys with your configured prefix (e.g., `open-webui:session:*`, `open-webui:config:*`).
+如果 Redis 配置正确，您应该会看到带有您配置的前缀的键名（例如 `open-webui:session:*`、`open-webui:config:*`）。
 
-### Test Multi-Worker Setup
+### Test Multi-Worker Setup {#test-multi-worker-setup}
 
-If you're running with `UVICORN_WORKERS > 1`, test that sessions persist across workers:
+如果您在 `UVICORN_WORKERS > 1` 的情况下运行，请测试会话是否在不同的 worker 之间持久存在：
 
-1. Log in to Open WebUI
-2. Refresh the page multiple times
-3. You should remain logged in consistently
+1. 登录 Open WebUI
+2. 多次刷新页面
+3. 您应该始终保持登录状态
 
-If you're logged out randomly or see authentication errors, Redis is likely not configured correctly.
+如果您被随机登出或看到身份验证错误，这通常意味着 Redis 配置不正确。
 
-## Troubleshooting
+## Troubleshooting {#troubleshooting}
 
-### Common Issues and Solutions
+### Common Issues and Solutions {#common-issues-and-solutions}
 
-#### Issue: "Connection to Redis failed"
+#### Issue: "Connection to Redis failed" {#issue-connection-to-redis-failed}
 
-**Symptoms:**
+**症状：**
 
-- Error messages about Redis connection in logs
-- Application fails to start or crashes
-- Websockets don't work
+- 日志中出现有关 Redis 连接的错误消息
+- 应用程序无法启动或崩溃
+- WebSocket 无法工作
 
-**Solutions:**
+**解决方案：**
 
-1. Verify Redis container is running: `docker ps | grep redis`
-2. Check Redis is healthy: `docker exec -it redis-valkey valkey-cli ping`
-3. Verify network connectivity: `docker network inspect openwebui-network`
-4. Ensure the `REDIS_URL` uses the correct container name, not `127.0.0.1` or `localhost`
-5. Check that both containers are on the same Docker network
+1. 验证 Redis 容器正在运行：`docker ps | grep redis`
+2. 检查 Redis 状态是否健康：`docker exec -it redis-valkey valkey-cli ping`
+3. 验证网络连通性：`docker network inspect openwebui-network`
+4. 确保 `REDIS_URL` 使用的是正确的容器名称，而不是 `127.0.0.1` 或 `localhost`
+5. 检查两个容器是否处于同一个 Docker 网络中
 
-#### Issue: "Session lost after page refresh" (with UVICORN_WORKERS > 1)
+#### Issue: "Session lost after page refresh" (with UVICORN_WORKERS > 1) {#issue-session-lost-after-page-refresh-with-uvicorn_workers-1}
 
-**Symptoms:**
+**症状：**
 
-- Users are logged out randomly
-- Authentication works but doesn't persist
-- Different behavior on each page refresh
+- 用户被随机登出
+- 身份验证可以工作但无法持久保持
+- 每次刷新页面时的行为不一致
 
-**Cause:** `REDIS_URL` is not configured when using multiple workers
+**原因：** 使用多个 worker 时未配置 `REDIS_URL`
 
-**Solution:**
-Add the `REDIS_URL` environment variable:
+**解决方案：**
+添加 `REDIS_URL` 环境变量：
 
 ```bash
 REDIS_URL="redis://redis-valkey:6379/0"
 ```
 
-#### Issue: "Websockets not working"
+#### Issue: "Websockets not working" {#issue-websockets-not-working}
 
-**Symptoms:**
+**症状：**
 
-- Real-time chat updates don't appear
-- Need to refresh page to see new messages
-- Connection errors in browser console
+- 实时聊天更新没有出现
+- 需要刷新页面才能看到新消息
+- 浏览器控制台中出现连接错误
 
-**Solutions:**
+**解决方案：**
 
-1. Verify all websocket environment variables are set:
+1. 验证所有 WebSocket 环境变量均已设置：
    - `ENABLE_WEBSOCKET_SUPPORT="true"`
    - `WEBSOCKET_MANAGER="redis"`
    - `WEBSOCKET_REDIS_URL="redis://redis-valkey:6379/1"`
-2. Check logs for: `DEBUG:open_webui.socket.main:Using Redis to manage websockets.`
-3. Verify Redis is accessible from Open WebUI container
+2. 检查日志中是否包含：`DEBUG:open_webui.socket.main:Using Redis to manage websockets.`
+3. 验证可以从 Open WebUI 容器访问 Redis
 
-#### Issue: "Multiple Open WebUI instances interfering with each other"
+#### Issue: "Multiple Open WebUI instances interfering with each other" {#issue-multiple-open-webui-instances-interfering-with-each-other}
 
-**Symptoms:**
+**症状：**
 
-- Configuration changes affect other instances
-- Sessions conflict between deployments
-- Unexpected behavior when running multiple Open WebUI installations
+- 配置更改会影响其他实例
+- 不同部署之间的会话发生冲突
+- 运行多个 Open WebUI 安装时出现非预期行为
 
-**Solution:**
-Use different `REDIS_KEY_PREFIX` values for each installation:
+**解决方案：**
+为每个安装使用不同的 `REDIS_KEY_PREFIX` 值：
 
 ```bash
-# Instance 1
+# 实例 1
 REDIS_KEY_PREFIX="openwebui-prod"
 
-# Instance 2
+# 实例 2
 REDIS_KEY_PREFIX="openwebui-dev"
 ```
 
-#### Issue: "Redis memory usage growing continuously"
+#### Issue: "Redis memory usage growing continuously" {#issue-redis-memory-usage-growing-continuously}
 
-**Symptoms:**
+**症状：**
 
-- Redis memory usage increases over time
-- Container eventually runs out of memory
+- Redis 内存使用量随着时间的推移而增加
+- 容器最终耗尽内存
 
-**Solutions:**
+**解决方案：**
 
-1. Configure Redis maxmemory policy:
+1. 配置 Redis 的 maxmemory 淘汰策略：
 
 ```yml
    command: "valkey-server --save 30 1 --maxmemory 256mb --maxmemory-policy allkeys-lru"
 ```
 
-2. Monitor Redis memory: `docker exec -it redis-valkey valkey-cli info memory`
-3. Clear old keys if needed: `docker exec -it redis-valkey valkey-cli FLUSHDB`
+2. 监控 Redis 内存：`docker exec -it redis-valkey valkey-cli info memory`
+3. 如果需要，清理旧键：`docker exec -it redis-valkey valkey-cli FLUSHDB`
 
-#### Issue: "max number of clients reached" after days/weeks of operation
+#### Issue: "max number of clients reached" after days/weeks of operation {#issue-max-number-of-clients-reached-after-daysweeks-of-operation}
 
-**Symptoms:**
+**症状：**
 
-- Application worked fine for an extended period, then suddenly fails
-- All login attempts return 500 Internal Server Error
-- Error in logs: `redis.exceptions.ConnectionError: max number of clients reached`
-- May temporarily recover, then fail again
+- 应用程序在很长一段时间内运行良好，然后突然失败
+- 所有登录尝试均返回 500 内部服务器错误
+- 日志中的错误：`redis.exceptions.ConnectionError: max number of clients reached`
+- 可能会暂时恢复，但随后会再次失败
 
-**Cause:** Redis `maxclients` limit reached due to connection accumulation. This happens when:
-- `timeout` is set to `0` (connections never close)
-- `maxclients` is too low for your usage pattern
+**原因：** 由于连接累积达到 Redis 的 `maxclients` 限制。这在以下情况下发生：
+- `timeout` 被设置为 `0`（连接永远不关闭）
+- 对于您的使用模式，`maxclients` 设置得太低
 
-**Solution:**
+**解决方案：**
 
-1. Check current connection count:
+1. 检查当前连接数：
    ```bash
    redis-cli INFO clients | grep connected_clients
    ```
 
-2. Check current settings:
+2. 检查当前设置：
    ```bash
    redis-cli CONFIG GET maxclients
    redis-cli CONFIG GET timeout
    ```
 
-3. Fix the configuration:
+3. 修复配置：
    ```bash
    redis-cli CONFIG SET maxclients 10000
    redis-cli CONFIG SET timeout 1800
    ```
 
-4. Make permanent by adding to `redis.conf` or Docker command:
+4. 通过添加到 `redis.conf` 或 Docker 命令中以使其永久生效：
    ```conf
    maxclients 10000
    timeout 1800
    ```
 
-5. Restart Redis to clear accumulated connections:
+5. 重启 Redis 以清除已累积的连接：
    ```bash
-   # For systemd
+   # 对于 systemd
    sudo systemctl restart redis
    
-   # For Docker
+   # 对于 Docker
    docker restart redis-valkey
    ```
 
-**Prevention:** Always configure `timeout` to a reasonable value (e.g., 1800 seconds). The timeout only affects idle TCP connections, not user sessions — it's safe and recommended. Pair this with `REDIS_HEALTH_CHECK_INTERVAL` on the client side (see below).
+**预防措施：** 务必将 `timeout` 配置为一个合理的值（例如 1800 秒）。超时时间仅影响空闲的 TCP 连接，不影响用户会话 —— 这是安全且推荐的。将此与客户端的 `REDIS_HEALTH_CHECK_INTERVAL` 配对使用（见下文）。
 
-#### Issue: "Connection reset by peer" errors on first request after idle period
+#### Issue: "Connection reset by peer" errors on first request after idle period {#issue-connection-reset-by-peer-errors-on-first-request-after-idle-period}
 
-**Symptoms:**
+**症状：**
 
-- Sporadic `redis.exceptions.ConnectionError: Connection reset by peer` in logs
-- Errors tend to appear after periods of low activity (nights, weekends)
-- The request that triggers the error fails with a 500 Internal Server Error, but subsequent requests succeed
-- More common when Redis server `timeout` is configured (which it should be — see above)
+- 日志中偶尔出现 `redis.exceptions.ConnectionError: Connection reset by peer` 报错
+- 错误倾向于在低活动时期（夜晚、周末）过后出现
+- 触发该错误的请求失败并返回 500 内部服务器错误，但随后的请求可以成功
+- 当配置了 Redis 服务器的 `timeout` 时更为常见（本应如此配置 —— 参见上文）
 
-**Cause:** The Redis server reaped an idle connection (via its `timeout` setting), but the pooled socket in redis-py was not aware it was dead. The next request that grabbed that socket from the pool sent a command to a closed connection.
+**原因：** Redis 服务器回收了空闲连接（通过其 `timeout` 设置），但 redis-py 中的连接池套接字并不知道该连接已死。下一个从连接池中获取该套接字的请求向已关闭的连接发送了命令。
 
-**Solution:**
+**解决方案：**
 
-Set the `REDIS_HEALTH_CHECK_INTERVAL` environment variable to a value **shorter** than your Redis server's `timeout`:
+将 `REDIS_HEALTH_CHECK_INTERVAL` 环境变量设置为 **短于** 您的 Redis 服务器 `timeout` 的值：
 
 ```bash
-# Redis server timeout is 1800s (30 min), so check every 60s
+# Redis 服务器超时时间为 1800 秒 (30 分钟)，因此每 60 秒检查一次
 REDIS_HEALTH_CHECK_INTERVAL=60
 ```
 
-This tells redis-py to PING any pooled connection that has been idle for more than 60 seconds before reusing it. If the connection is dead, it is replaced transparently. The PING also resets the server's idle timer, keeping actively-used connections alive.
+这告诉 redis-py 在重用任何空闲超过 60 秒的连接池连接之前对其进行 PING 检查。如果连接已死，它将被透明地替换。PING 还会重置服务器的空闲计时器，从而使正在使用的连接保持活跃。
 
-**How to choose the right value:**
+**如何选择合适的值：**
 
-| Your Redis `timeout` | Suggested `REDIS_HEALTH_CHECK_INTERVAL` |
+| 您的 Redis `timeout` | 建议的 `REDIS_HEALTH_CHECK_INTERVAL` |
 |-----------------------|-----------------------------------------|
-| 300 (5 min)           | 30                                      |
-| 900 (15 min)          | 60                                      |
-| 1800 (30 min)         | 60                                      |
-| 3600 (1 hour)         | 120                                     |
+| 300 (5 分钟)           | 30                                      |
+| 900 (15 分钟)          | 60                                      |
+| 1800 (30 分钟)         | 60                                      |
+| 3600 (1 小时)         | 120                                     |
 
-The health check interval should also be shorter than any firewall or load balancer idle timeout between the application and Redis.
+健康检查间隔也应该短于应用程序与 Redis 之间的任何防火墙或负载均衡器的空闲超时时间。
 
-### Additional Resources
+### Additional Resources {#additional-resources}
 
-- [Redis Documentation](https://redis.io/docs)
-- [Valkey Documentation](https://valkey.io/docs/)
-- [Docker Compose Documentation](https://docs.docker.com/compose/overview/)
-- [Open WebUI Environment Variables](https://docs.openwebui.com/reference/env-configuration/)
-- [sysctl Documentation](https://man7.org/linux/man-pages/man8/sysctl.8.html)
+- [Redis 官方文档](https://redis.io/docs)
+- [Valkey 官方文档](https://valkey.io/docs/)
+- [Docker Compose 官方文档](https://docs.docker.com/compose/overview/)
+- [Open WebUI 环境变量配置](https://docs.openwebui.com/reference/env-configuration/)
+- [sysctl 官方文档](https://man7.org/linux/man-pages/man8/sysctl.8.html)
 
-### Getting Help
+### Getting Help {#getting-help}
 
-If you continue to experience issues after following this guide:
+如果您在遵循本指南后仍然遇到问题：
 
-1. Check the [Open WebUI GitHub Issues](https://github.com/open-webui/open-webui/issues)
-2. Review your complete configuration for typos
-3. Verify all containers can communicate on the Docker network
-4. Collect relevant logs from both Open WebUI and Redis containers
-5. Join the [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) for community support
+1. 检查 [Open WebUI GitHub Issues](https://github.com/open-webui/open-webui/issues)
+2. 仔细检查您的完整配置是否存在拼写错误
+3. 验证所有容器都可以在 Docker 网络上进行通信
+4. 从 Open WebUI 和 Redis 容器中收集相关日志
+5. 加入 [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) 获取社区支持
 
-By following these steps and troubleshooting tips, you should be able to set up Redis with Open WebUI for both application state management and websocket support, enabling reliable multi-instance deployments and real-time communication between clients and your application.
+通过遵循这些步骤和故障排除提示，您应该能够成功为 Open WebUI 设置 Redis，以用于应用程序状态管理和 WebSocket 支持，从而实现可靠的多实例部署以及客户端与应用程序之间的实时通信。

@@ -1,109 +1,107 @@
 ---
 sidebar_position: 32
-title: "Self-Hosted Gemini Alternative"
+title: "自托管 Gemini 替代方案"
 sidebar_label: "Open WebUI & Gemini"
-description: "Looking for a self-hosted Gemini alternative? Use Google AI models through Open WebUI on your own terms."
+description: "正在寻找自托管的 Gemini 替代方案？根据您自己的需求，通过您自己基础设施上的 Open WebUI 使用 Google AI 模型。"
 keywords: ["Open WebUI vs Gemini", "Gemini alternative", "self-hosted Gemini", "Gemini alternative self-hosted", "Google AI self-hosted", "open webui alternative", "open webui comparison"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use Gemini in Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add your Google AI API key in Settings and Gemini models appear in the model selector."}}, {"@type": "Question", "name": "Can I self-host Gemini?", "acceptedAnswer": {"@type": "Answer", "text": "Not Gemini itself, but you can use Gemini models through Open WebUI via the Google AI API. Open WebUI runs on your infrastructure, though API calls still go to Google."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我可以在 Open WebUI 中使用 Gemini 吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。在设置中添加您的 Google AI API 密钥，Gemini 模型都将显示在模型选择器中。"}}, {"@type": "Question", "name": "我可以自托管 Gemini 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能自托管 Gemini 本身，但您可以通过 Google AI API 在 Open WebUI 中使用 Gemini 模型。Open WebUI 运行在您的基础设施上，但 API 调用仍会发送至 Google。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & Gemini
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[Gemini](https://gemini.google.com/) brings Google's AI research into a consumer product with strong multimodal capabilities (text, vision, audio, code), generous context windows, and natural integration with Google Workspace. Gemini 3.1 Pro is among the strongest models available for code and complex tasks.
+[Gemini](https://gemini.google.com/) 将 Google 优秀的 AI 研究成果转化为消费级产品，具备卓越的多模态能力（文本、视觉、音频、代码）、极大的上下文窗口以及与 Google Workspace 的无缝融合。Gemini 3.1 Pro 是目前处理代码和复杂任务最强大的模型之一。
 
-Commercial · Free tier available
-
----
-
-## What Gemini Does Well
-
-- **Multimodal strength** across text, images, audio, video, and code in a single model
-- **Google Workspace integration** that works naturally with Gmail, Docs, Drive, and other Google tools
-- **Gems** for creating custom AI personas with specific instructions and behavior
-- **NotebookLM** for turning documents into interactive study guides and audio overviews
-- **Deep Research** that conducts multi-step research and produces comprehensive reports
-- **Generous context windows** with Gemini 3.1 Pro handling large documents and codebases
-- **Competitive API pricing** as one of the most cost-effective APIs for high-quality models
-- **Code generation** where Gemini 3.1 Pro is among the strongest for code tasks
-- **Google Search grounding** with responses backed by Google's search infrastructure
-- **Zero setup** and available immediately through your Google account
+商业化 · 提供免费层级
 
 ---
 
-## What Open WebUI Does Well
+## Gemini 的优势 {#what-gemini-does-well}
 
-- **Any model, one interface** so you can use Gemini *alongside* Claude, GPT-5.5, Llama, and local models
-- **Self-hosted** so the platform itself runs on your infrastructure
-- **Knowledge & RAG** for persistent knowledge bases with advanced retrieval
-- **Python extensibility** with custom tools, MCP servers, pipelines, and community extensions
-- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
-- **Open Terminal** providing a full sandboxed computing environment
+- **多模态优势**，单个模型即可处理文本、图像、音频、视频和代码
+- **Google Workspace 集成**，自然地与 Gmail, Docs, Drive 等 Google 工具协同工作
+- **Gems**，用于以特定的指令和行为创建自定义 AI 角色
+- **NotebookLM**，用于将文档转化为交互式学习指南和音频概述（Podcast/Audio Overview）
+- **深度研究（Deep Research）**，可进行多步骤的研究并生成综合报告
+- **超长上下文窗口**，Gemini 3.1 Pro 能够处理海量文档和大型代码库
+- **极具竞争力的 API 定价**，是高画质/高性能模型中最具成本效益的 API 之一
+- **代码生成**，Gemini 3.1 Pro 是目前代码任务最强大的模型之一
+- **Google Search 检索增强**，回答由 Google 的搜索基础设施提供事实支撑（grounding）
+- **零配置**，可通过您的 Google 账号立即使用
 
 ---
 
-## At a Glance
+## Open WebUI 的优势 {#what-open-webui-does-well}
+
+- **任何模型，统一界面**，让您可以将 Gemini 与 Claude、GPT-5.5、Llama 以及本地模型并排使用
+- **自托管**，平台本身完全运行在您的基础设施上
+- **知识库与 RAG**，提供带高级检索功能的持久化知识库
+- **Python 扩展性**，支持自定义工具、MCP 服务器、Pipelines 以及社区扩展
+- **团队平台**，提供 Channels、Notes、Automations、RBAC、SSO/OIDC/LDAP 以及 SCIM 2.0
+- **Open Terminal**，提供完整的沙箱计算环境
+
+---
+
+## 一览 {#at-a-glance}
 
 | | Open WebUI | Gemini |
 | :--- | :--- | :--- |
-| **Models** | Any model from any provider | Gemini model family |
-| **Multimodal** | Depends on connected models | Native text, vision, audio, video, code |
-| **Knowledge & RAG** | 9 vector DBs, 5 extraction engines, hybrid search | Google Search grounding, file uploads |
-| **Ecosystem** | Connects to any API via MCP/OpenAPI | Deep Google Workspace integration |
-| **Data** | Self-hosted, your infrastructure | Cloud-hosted by Google |
-| **Pricing** | Free community edition; Enterprise plans available | Free tier, Advanced (Google One AI Premium) |
+| **模型** | 任何提供商的任何模型 | Gemini 模型家族 |
+| **多模态** | 取决于所连接的模型 | 原生文本、视觉、音频、视频、代码 |
+| **知识库与 RAG** | 9 种向量数据库、5 种提取引擎、混合检索 | Google Search 检索增强、文件上传 |
+| **生态系统** | 通过 MCP/OpenAPI 连接到任何 API | 深度 Google Workspace 集成 |
+| **数据** | 自托管，运行在您的基础设施上 | 由 Google 进行云端托管 |
+| **价格** | 免费社区版；提供 Enterprise 方案 | 免费版、Advanced (Google One AI Premium) 方案 |
 
 ---
 
-## When to Use Each
+## 如何选择 {#when-to-use-each}
 
-**Choose Gemini if** you live in the Google ecosystem and want AI that integrates naturally with Gmail, Docs, Drive, and Search. NotebookLM and Deep Research are standout features with no direct equivalent elsewhere. The API pricing is also among the most competitive.
+**如果您在 Google 生态系统中工作，请选择 Gemini**，因为它能完美融合 Gmail, Docs, Drive 和 Google 搜索。NotebookLM 和 Deep Research 是没有直接同类产品的杀手级功能。其 API 定价也是最具竞争力的之一。
 
-**Choose Open WebUI if** you want to use Gemini alongside other providers, need persistent knowledge bases, or want to self-host. Open WebUI connects to the Google AI API so you still get Gemini's models.
+**如果您想将 Gemini 与其他提供商的模型一并使用、需要持久化知识库或希望进行自托管，请选择 Open WebUI**。Open WebUI 可以连接到 Google AI API，因此您依然可以使用 Gemini 的模型。
 
-**Use both.** Use Gemini directly for Google Workspace integration and NotebookLM. Connect Open WebUI to the Google AI API for Gemini models alongside Claude, OpenAI, and local models in one interface.
-
----
-
-## Use Gemini Through Open WebUI
-
-Gemini models are available through Open WebUI via the Google AI API. You can use Gemini's multimodal capabilities alongside other models you connect.
-
-**How to connect:**
-
-1. Get an API key from [aistudio.google.com](https://aistudio.google.com/)
-2. In Open WebUI, go to **Admin → Settings → Connections**
-3. Add a new connection with the base URL `https://generativelanguage.googleapis.com/v1beta/openai` and your Google AI API key
-4. Gemini models will appear in your model selector
+**两者结合使用。** 直接使用 Gemini 获得 Google Workspace 集成和 NotebookLM 功能。将 Open WebUI 连接到 Google AI API，便能在同一个界面中将 Gemini 模型与 Claude, OpenAI 及本地模型一并使用。
 
 ---
 
-*Gemini brings strong multimodal AI to the Google ecosystem. Open WebUI is one way to use those models alongside others, on your own infrastructure.*
+## 通过 Open WebUI 使用 Gemini {#use-gemini-through-open-webui}
 
-**Ready to try Open WebUI?** [Get started →](/getting-started)
+Gemini 模型可以通过 Google AI API 在 Open WebUI 中使用。您可以将 Gemini 的多模态能力与您所连接的其他模型一并施展。
 
+**如何连接：**
 
-
----
-
-## Frequently Asked Questions
-
-**Can I use Gemini in Open WebUI?**
-Yes. Add your Google AI API key in Settings and Gemini models appear in the model selector.
-
-**Can I self-host Gemini?**
-Not Gemini itself, but you can use Gemini models through Open WebUI via the Google AI API. Open WebUI runs on your infrastructure, though API calls still go to Google.
-
-**Can I use Gemini and Claude together?**
-Yes, Open WebUI supports connecting to multiple providers at once.
+1. 从 [aistudio.google.com](https://aistudio.google.com/) 获取 API key
+2. 在 Open WebUI 中，前往 **Admin → Settings → Connections**
+3. 添加一个新的连接，填入 Base URL `https://generativelanguage.googleapis.com/v1beta/openai` 以及您的 Google AI API key
+4. Gemini 模型将显示在您的模型选择器中
 
 ---
 
-**Related:** [Open WebUI & ChatGPT](/alternatives/chatgpt) · [Open WebUI & Claude](/alternatives/claude) · [Open WebUI & Ollama](/alternatives/ollama)
+*Gemini 为 Google 生态系统带来了强大的多模态 AI。而 Open WebUI 则是您在自己的基础设施上，将这些模型与其他模型协同使用的选择之一。*
+
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
+
+---
+
+## 常见问题解答 {#frequently-asked-questions}
+
+**我可以在 Open WebUI 中使用 Gemini 吗？**
+是的。在设置中添加您的 Google AI API 密钥，Gemini 模型都将显示在模型选择器中。
+
+**我可以自托管 Gemini 吗？**
+不能自托管 Gemini 本身，但您可以通过 Google AI API 在 Open WebUI 中使用 Gemini 模型。Open WebUI 运行在您的基础设施上，但 API 调用仍会发送至 Google。
+
+**我可以同时使用 Gemini 和 Claude 吗？**
+是的，Open WebUI 支持同时连接到多个提供商。
+
+---
+
+**相关阅读：** [Open WebUI & ChatGPT](/alternatives/chatgpt) · [Open WebUI & Claude](/alternatives/claude) · [Open WebUI & Ollama](/alternatives/ollama)

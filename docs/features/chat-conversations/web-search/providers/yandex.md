@@ -5,29 +5,29 @@ title: "Yandex"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+有关与 Web Search 相关的所有环境变量的完整列表（包括并发设置、结果数量等），请参考 [Environment Configuration 文档](/reference/env-configuration#web-search)。
 
 :::
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Web Search 遇到问题？请参考 [Web Search 问题排查指南](/troubleshooting/web-search)以获取代理配置、连接超时和空内容等常见问题的解决方案。
 
 :::
 
-## Yandex Search API 
+## Yandex Search API {#yandex-search-api}
 
-Support for Yandex Web Search is integrated via the [Yandex Cloud Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search).
+对 Yandex Web Search 的支持是通过 [Yandex Cloud Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search) 集成的。
 
-### Docker Compose Setup
+### Docker Compose 设置 {#docker-compose-setup}
 
-Add the following environment variables to your Open WebUI `docker-compose.yaml` file:
+在您的 Open WebUI `docker-compose.yaml` 文件中添加以下环境变量：
 
 ```yaml
 services:
@@ -36,14 +36,14 @@ services:
       ENABLE_WEB_SEARCH: True
       WEB_SEARCH_ENGINE: "yandex"
       YANDEX_WEB_SEARCH_API_KEY: "YOUR_YANDEX_CLOUD_API_KEY"
-      # Optional: Override default search URL
+      # 可选：覆盖默认搜索 URL
       # YANDEX_WEB_SEARCH_URL: "https://searchapi.api.cloud.yandex.net/v2/web/search"
-      # Optional: Custom JSON configuration for Yandex Search API
+      # 可选：自定义 Yandex Search API JSON 配置
       # YANDEX_WEB_SEARCH_CONFIG: '{"query": {"searchType": "SEARCH_TYPE_RU"}}'
 ```
 
-### Configuration Options
+### 配置选项 {#configuration-options}
 
-*   **YANDEX_WEB_SEARCH_URL**: The endpoint for the Yandex Search API. Defaults to `https://searchapi.api.cloud.yandex.net/v2/web/search`.
-*   **YANDEX_WEB_SEARCH_API_KEY**: Your Yandex Cloud API Key.
-*   **YANDEX_WEB_SEARCH_CONFIG**: An optional JSON string to customize the search request. This allows you to set any parameters supported by the Yandex Search API.
+*   **YANDEX_WEB_SEARCH_URL**：Yandex Search API 的终结点（endpoint）。默认值为 `https://searchapi.api.cloud.yandex.net/v2/web/search`。
+*   **YANDEX_WEB_SEARCH_API_KEY**：您的 Yandex Cloud API 密钥。
+*   **YANDEX_WEB_SEARCH_CONFIG**：用于自定义搜索请求的可选 JSON 字符串。这允许您设置 Yandex Search API 支持的任何参数。

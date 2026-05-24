@@ -3,109 +3,114 @@ sidebar_position: 10
 title: "File Browser"
 ---
 
-# The File Browser
+# 文件浏览器 {#the-file-browser}
 
-When Open Terminal is connected, a **file browser** appears in the sidebar of your chat. It works like the file explorer on your computer — you can browse folders, open files, upload things, and download results. Everything the AI creates shows up here automatically.
+当连接 Open Terminal 时，您的聊天侧边栏中会出现一个**文件浏览器**。它的工作方式就像您电脑上的文件资源管理器一样 —— 您可以浏览文件夹、打开文件、上传文件并下载结果。AI 创建的任何内容都会自动显示在这里。
 
 ![Chat interface with the file browser sidebar](/images/open-terminal-file-browser.png)
 
 ---
 
-## Browsing
+## 浏览 {#browsing}
 
-Click folders to navigate, and click files to preview them. A breadcrumb bar at the top shows where you are.
+点击文件夹进行导航，点击文件以进行预览。顶部的面包屑导航条（breadcrumb bar）会显示您当前所在的位置。
 
 ![Browsing a project directory with breadcrumb navigation](/images/open-terminal-file-browser-project.png)
 
-### Sorting
+### 排序 {#sorting}
 
-Use the toolbar above the file list to sort by **Name** or **Date Modified**, ascending or descending. Folders always group ahead of files, so the sort order only reorders entries within each group. Each row shows its modified time next to the size, making it easier to find the latest output the AI just dropped into a working directory.
+使用文件列表上方的工具栏，按 **名称（Name）** 或 **修改日期（Date Modified）** 进行升序或降序排序。文件夹始终排列在文件之前，因此排序只会在各个分组内重新对条目进行排列。每行都会在大小旁显示其修改时间，使您能更轻松地找到 AI 刚刚存入工作目录的最新输出。
 
 ---
 
-## Previewing files
+## 预览文件 {#previewing-files}
 
-Click any file to see a preview. Different file types display differently:
+点击任何文件即可查看预览。不同的文件类型会显示出不同的预览效果：
 
-### Text and code
-Source code and text files are shown with syntax highlighting and line numbers.
+### 文本和代码 {#text-and-code}
+
+源代码和文本文件会以语法高亮和行号的形式显示。
 
 ![Python code with syntax highlighting and line numbers](/images/open-terminal-preview-code.png)
 
-### PDFs
-PDF documents render directly in the browser — you can read them without downloading.
+### PDF {#pdfs}
+
+PDF 文档会直接在浏览器中渲染 —— 您无需下载即可进行阅读。
 
 ![File browser with rendered markdown preview](/images/open-terminal-preview-markdown.png)
 
-### Spreadsheets (CSV, TSV)
-Data files render as **formatted tables** with headers and clean rows — much easier to read than raw comma-separated text.
+### 电子表格 (CSV, TSV) {#spreadsheets-csv-tsv}
+
+数据文件会渲染为**格式化表格**，带有表头和整洁的行 —— 这比原始的逗号分隔文本更容易阅读。
 
 ![CSV data rendered as a clean table](/images/open-terminal-preview-csv.png)
 
-### Markdown
-Markdown files show a **rendered preview** (with formatted headings, links, bold text) and a toggle to switch to raw source.
+### Markdown {#markdown}
+
+Markdown 文件会显示一个**渲染后的预览**（带有格式化的标题、链接、加粗文本），并提供一个切换回原始源码的开关。
 
 ![Rendered markdown with headings, lists, and formatted text](/images/open-terminal-preview-markdown.png)
 
-### Images
-Images display inline at a comfortable size.
+### 图片 {#images}
+
+图片会以舒适的尺寸内联（inline）显示。
 
 ![File browser displaying an image preview](/images/open-terminal-file-browser-home.png)
 
 ---
 
-## Uploading files
+## 上传文件 {#uploading-files}
 
-**Drag and drop** files from your computer directly onto the file browser to upload them. This is how you share data with the AI — drop a spreadsheet, a PDF, an image, or any file you want the AI to work with.
+直接将文件从您的电脑**拖拽**到文件浏览器上即可进行上传。这就是您与 AI 共享数据的方式 —— 拖入一个电子表格、一份 PDF、一张图片，或任何您希望 AI 处理的文件。
 
 ![File browser showing uploaded files with names and sizes](/images/open-terminal-file-browser-home.png)
 
-:::tip Upload to any folder
-Navigate to the folder you want first, then drag and drop. The file uploads to whatever directory you're currently viewing.
+:::tip 上传到任意文件夹
+先导航到您想要的文件夹，然后再拖放文件。文件将上传到您当前正在查看的任意目录中。
 :::
 
 ---
 
-## Downloading files
+## 下载文件 {#downloading-files}
 
-Click the **download button** on any file to save it to your computer. This is how you get results back: after the AI generates a chart, creates a spreadsheet, processes an image, or writes a report, just download it.
+点击任何文件上的**下载按钮**，将其保存到您的电脑。这就是您获取结果的方式：在 AI 生成图表、创建电子表格、处理图片或撰写报告之后，直接下载即可。
 
 ![File browser with download and action buttons](/images/open-terminal-file-browser-project.png)
 
 ---
 
-## Editing files
+## 编辑文件 {#editing-files}
 
-Click the **edit icon** on any text file to open it in an editor. Make your changes and save. This is handy for quick fixes — editing a config value, correcting a typo, or tweaking something the AI generated.
+点击任何文本文件上的**编辑图标**以在编辑器中打开它。修改您的更改并保存。这对于快速修复非常方便 —— 编辑配置值、纠正拼写错误或调整 AI 生成的内容。
 
 ![Editing a file directly in the file browser](/images/open-terminal-preview-code.png)
 
 ---
 
-## Creating and deleting
+## 创建与删除 {#creating-and-deleting}
 
-You can create new files and folders, or delete things you don't need anymore, directly from the file browser.
+您可以直接在文件浏览器中创建新的文件和文件夹，或删除不再需要的东西。
 
 ![File browser action bar with New File, New Folder options](/images/open-terminal-file-browser-home.png)
 
 ---
 
-## Good to know
+## 实用小贴士 {#good-to-know}
 
-:::tip Files update automatically
-When the AI creates or changes files, the file browser refreshes automatically. You don't need to manually reload.
+:::tip 文件自动更新
+当 AI 创建或修改文件时，文件浏览器会自动刷新。您不需要手动重新加载。
 :::
 
-:::tip Remembers where you were
-The file browser remembers which folder you were in, even when you switch between chats or terminals.
+:::tip 记住您的位置
+即使您在不同的聊天或终端之间切换，文件浏览器也会记住您之前所在的文件夹。
 :::
 
-:::tip Multiple terminals
-If you have more than one terminal connected, switching between them in the dropdown updates the file browser to show that terminal's files.
+:::tip 多个终端
+如果您连接了多个终端，在下拉菜单中切换它们将同步更新文件浏览器，以显示该终端下的文件。
 :::
 
-## More things to try
+## 更多尝试 {#more-things-to-try}
 
-- **[Analyze documents & data →](./use-cases/file-analysis)** — drag in a spreadsheet or PDF and ask about it
-- **[Run code from chat →](./use-cases/code-execution)** — the AI creates files you can see here
-- **[Build & preview websites →](./use-cases/web-development)** — the files the AI creates appear in the browser
+- **[分析文档与数据 →](./use-cases/file-analysis)** — 拖入一个电子表格或 PDF 并向 AI 提问
+- **[从聊天中运行代码 →](./use-cases/code-execution)** — AI 创建的文件您可以在这里查看
+- **[构建与预览网站 →](./use-cases/web-development)** — AI 创建的文件将显示在浏览器中

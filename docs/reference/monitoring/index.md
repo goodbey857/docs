@@ -1,102 +1,102 @@
 ---
 sidebar_position: 6
-title: "Monitoring"
+title: "监控指南"
 ---
 
-# 📊 Monitoring
+# 📊 监控指南 {#monitoring}
 
-**Know when something breaks before your users do.**
+**先于您的用户一步发现服务异常。**
 
-Open WebUI exposes health and model endpoints that make it straightforward to wire up uptime monitoring, model connectivity checks, and end-to-end response testing. Whether you're running a single instance or a multi-node deployment, these checks give you confidence that the service is up, models are reachable, and inference is actually working.
-
----
-
-## Why Monitor?
-
-### Catch outages quickly
-
-A health check that runs every 60 seconds means you know about downtime within a minute, not when a user files a complaint.
-
-### Verify model connectivity
-
-Open WebUI can be running fine while your model provider is down. Monitoring the `/api/models` endpoint catches that gap.
-
-### End-to-end confidence
-
-The deepest check sends a real prompt and validates the response. If that passes, you know the entire pipeline works: API, backend, model provider, and inference.
+Open WebUI 提供了健康和模型端点，使得对接在线状态监控、模型连接性检查和端到端响应测试变得非常简单。无论您是运行单个实例还是多节点部署，这些检查都可以让您确信服务处于正常运行状态、模型可正常访问，并且推理流程确实有效。
 
 ---
 
-## Key Features
+## 为什么需要监控？ {#why-monitor}
+
+### 快速发现服务中断 {#catch-outages-quickly}
+
+每 60 秒运行一次的健康检查意味着您可以在一分钟内了解服务中断情况，而不是等待用户提交投诉。
+
+### 验证模型连接性 {#verify-model-connectivity}
+
+有时候 Open WebUI 本身运行正常，但您的模型服务商却发生中断。监控 `/api/models` 端点可以捕获到此类问题。
+
+### 端到端可信度 {#end-to-end-confidence}
+
+最深度的检查是发送一个真实的提示词并验证响应。如果该检查通过，就说明整个 Pipelines 是畅通的：API、后端、模型服务商以及推理过程均正常运转。
+
+---
+
+## 核心功能 {#key-features}
 
 | | |
 | :--- | :--- |
-| ✅ **Health endpoint** | Unauthenticated `/health` check, returns `200` when the service is up |
-| 🔗 **Model connectivity** | Authenticated `/api/models` check verifies provider connections |
-| 🤖 **Deep health check** | Send a real chat completion and validate the response |
-| 🐻 **Uptime Kuma recipes** | Ready-to-use configurations for each monitoring level |
+| ✅ **健康端点** | 无需身份验证的 `/health` 检查，在服务正常运行时返回 `200` |
+| 🔗 **模型连接性** | 需要身份验证的 `/api/models` 检查，用于验证与模型服务商的连接 |
+| 🤖 **深度健康检查** | 发送真实的聊天补全请求并验证响应 |
+| 🐻 **Uptime Kuma 模版** | 为每个监控级别提供开箱即用的配置 |
 
 ---
 
-## Level 1: Basic Health Check
+## 级别 1：基础健康检查 {#level-1-basic-health-check}
 
-The `/health` endpoint is publicly accessible (no authentication required) and returns `200 OK` when the service is running.
+`/health` 端点是公开可访问的（无需身份验证），并在服务运行时返回 `200 OK`。
 
 ```bash
 curl http://your-open-webui-instance:8080/health
 ```
 
-This verifies web server availability, application initialization, and basic database connectivity.
+这可以验证 Web 服务器的可用性、应用程序初始化情况以及基础数据库连接性。
 
-### Uptime Kuma Setup
+### Uptime Kuma 设置 {#uptime-kuma-setup}
 
-1. **Add New Monitor** with type **HTTP(s)**
+1. **新建监控项**，类型选择 **HTTP(s)**
 2. **URL:** `http://your-open-webui-instance:8080/health`
-3. **Interval:** `60 seconds`
-4. **Retries:** `3`
+3. **心跳间隔:** `60 seconds`
+4. **重试次数:** `3`
 
 ---
 
-## Level 2: Model Connectivity Check
+## 级别 2：模型连接性检查 {#level-2-model-connectivity-check}
 
-The `/api/models` endpoint **requires authentication** and confirms that Open WebUI can reach your model providers and list available models.
+`/api/models` 端点**需要身份验证**，用于确认 Open WebUI 是否能够访问您的模型服务商并列出可用的模型。
 
 ```bash
 curl -H "Authorization: Bearer YOUR_API_KEY" \
   http://your-open-webui-instance:8080/api/models
 ```
 
-You'll need an API key. See [API Keys](/features/authentication-access/api-keys) for setup instructions.
+您需要一个 API 密钥。有关设置说明，请参阅 [API 密钥](/features/authentication-access/api-keys)。
 
-:::tip Dedicated Monitoring Account
-Create a **non-admin user** (e.g., `monitoring-bot`), generate an API key from that account, and use it for all monitoring requests. This limits blast radius if the key is ever compromised.
+:::tip 专用监控账户
+创建一个**非管理员用户**（例如：`monitoring-bot`），在该账户下生成一个 API 密钥，并将其用于所有的监控请求。如果密钥意外泄露，这可以限制受影响的范围。
 :::
 
-### Uptime Kuma Setup
+### Uptime Kuma 设置 {#uptime-kuma-setup-1}
 
-1. **Monitor Type:** HTTP(s) - JSON Query
+1. **监控类型:** HTTP(s) - JSON Query
 2. **URL:** `http://your-open-webui-instance:8080/api/models`
-3. **Method:** GET
-4. **Header:** `Authorization: Bearer YOUR_API_KEY`
+3. **请求方法:** GET
+4. **请求头:** `Authorization: Bearer YOUR_API_KEY`
 5. **JSON Query:** `$count(data[*])>0`
-6. **Expected Value:** `true`
-7. **Interval:** `300 seconds` (5 minutes)
+6. **期望值:** `true`
+7. **心跳间隔:** `300 seconds`（5 分钟）
 
-### Advanced JSONata Queries
+### 高级 JSONata 查询 {#advanced-jsonata-queries}
 
-| Goal | Query |
+| 目标 | 查询 |
 | :--- | :--- |
-| At least one Ollama model | `$count(data[owned_by='ollama'])>0` |
-| Specific model exists | `$exists(data[id='gpt-4o'])` |
-| Multiple models exist | `$count(data[id in ['gpt-4o', 'gpt-4o-mini']]) = 2` |
+| 至少存在一个 Ollama 模型 | `$count(data[owned_by='ollama'])>0` |
+| 特定模型存在 | `$exists(data[id='gpt-4o'])` |
+| 多个模型存在 | `$count(data[id in ['gpt-4o', 'gpt-4o-mini']]) = 2` |
 
-Test queries at [jsonata.org](https://try.jsonata.org/) with a sample API response.
+您可以使用样例 API 响应在 [jsonata.org](https://try.jsonata.org/) 测试您的查询。
 
 ---
 
-## Level 3: Deep Health Check
+## 级别 3：深度健康检查 {#level-3-deep-health-check}
 
-Send a real chat completion to verify the entire inference pipeline end-to-end.
+发送一个真实的聊天补全请求，以验证整个端到端的推理流程。
 
 ```bash
 curl -X POST http://your-open-webui-instance:8080/api/chat/completions \
@@ -109,15 +109,15 @@ curl -X POST http://your-open-webui-instance:8080/api/chat/completions \
   }'
 ```
 
-A successful response returns `200 OK` with a chat completion containing "HEALTHY". This catches model loading failures, backend processing errors, and provider-side issues that Levels 1 and 2 would miss.
+成功的响应将返回 `200 OK`，且包含包含 "HEALTHY" 内容的聊天补全。这可以捕捉到模型加载失败、后端处理错误以及服务商侧的问题，而这些问题是级别 1 和级别 2 检查无法发现的。
 
 :::info
-Setting up Level 3 in Uptime Kuma requires an HTTP(s) monitor with a POST body, authentication headers, and a JSON query to validate the response. See [Uptime Kuma docs](https://github.com/louislam/uptime-kuma) for POST monitor configuration.
+在 Uptime Kuma 中设置级别 3 需要一个配置了 POST 请求体、身份验证标头以及用于验证响应的 JSON 查询的 HTTP(s) 监控项。具体请参阅 [Uptime Kuma 文档](https://github.com/louislam/uptime-kuma) 以了解 POST 监控配置。
 :::
 
 ---
 
-## Next Steps
+## 后续步骤 {#next-steps}
 
-- **[OpenTelemetry](/reference/monitoring/otel)** - Distributed tracing, metrics, and logs with Grafana, Prometheus, Jaeger, and more
-- **[API Keys](/features/authentication-access/api-keys)** - Full guide on enabling and generating API keys for programmatic access
+- **[OpenTelemetry](/reference/monitoring/otel)** - 使用 Grafana, Prometheus, Jaeger 等实现的分布式追踪、指标和日志系统
+- **[API 密钥](/features/authentication-access/api-keys)** - 关于启用和生成 API 密钥以进行程序化访问的完整指南

@@ -5,23 +5,23 @@ title: "Hermes Agent"
 
 # Hermes Agent
 
-**Use Open WebUI as the chat frontend for Nous Research's autonomous AI agent.**
+**将 Open WebUI 用作 Nous Research 的自主 AI 智能体（Agent）的聊天前端。**
 
-[Hermes Agent](https://github.com/NousResearch/hermes-agent) by **Nous Research** is an autonomous AI agent with built-in tools: terminal access, file operations, web search, memory, and extensible skills. It exposes an **OpenAI-compatible API server**, so connecting it to Open WebUI takes just a few minutes.
+由 **Nous Research** 提供的 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 是一个内置诸多工具的自主 AI 智能体：终端访问、文件操作、网页搜索、记忆和可扩展的技能。它暴露了一个**兼容 OpenAI 的 API 服务器**，因此将其连接到 Open WebUI 仅需几分钟。
 
-When you send a message through Open WebUI, Hermes Agent receives it, decides which tools to use (if any), executes them, and streams the final response back. You'll see inline progress indicators in real time (e.g., `💻 ls -la`, `🔍 searching...`).
+当您通过 Open WebUI 发送消息时，Hermes Agent 会接收该消息，决定使用哪些工具（如果有），执行它们并流式传输最终响应。您将实时看到内联的进度指示器（例如 `💻 ls -la`，`🔍 正在搜索...`）。
 
-:::info What You'll Need
-- **Hermes Agent** installed on your machine ([quickstart guide](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart))
-- **Open WebUI** running (via Docker, pip, or desktop app)
-- **~10 minutes** to complete this setup
+:::info 前提条件
+- 您的机器上已安装了 **Hermes Agent** ([快速入门指南](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart))
+- **Open WebUI** 正在运行（通过 Docker、pip 或桌面应用）
+- 大约需要 **10 分钟** 来完成此设置
 :::
 
 ---
 
-## Step 1: Install Hermes Agent
+## 步骤 1：安装 Hermes Agent {#step-1-install-hermes-agent}
 
-If you haven't installed Hermes Agent yet, follow the [official quickstart](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart). Once installed, verify it's working:
+如果您还没有安装 Hermes Agent，请遵循[官方快速入门指南](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart)。安装后，验证其是否正常工作：
 
 ```bash
 hermes --version
@@ -29,62 +29,62 @@ hermes --version
 
 ---
 
-## Step 2: Enable the API Server
+## 步骤 2：启用 API 服务器 {#step-2-enable-the-api-server}
 
-Add the following to your Hermes Agent environment file:
+将以下内容添加到您的 Hermes Agent 环境文件中：
 
 ```bash title="~/.hermes/.env"
 API_SERVER_ENABLED=true
 API_SERVER_KEY=your-secret-key
 ```
 
-Replace `your-secret-key` with any strong, random string. This becomes the API key you'll enter in Open WebUI.
+将 `your-secret-key` 替换为任何强随机字符串。这将成为您在 Open WebUI 中要填写的 API Key。
 
-:::tip Optional Configuration
-You can also customize the port and host:
+:::tip 可选配置
+您还可以自定义端口和主机：
 
-| Variable | Default | Description |
+| 变量名 | 默认值 | 描述 |
 |---|---|---|
-| `API_SERVER_PORT` | `8642` | Port the API server listens on |
-| `API_SERVER_HOST` | `127.0.0.1` | Bind address (localhost only by default) |
+| `API_SERVER_PORT` | `8642` | API 服务器监听的端口 |
+| `API_SERVER_HOST` | `127.0.0.1` | 绑定地址（默认仅本地 localhost） |
 :::
 
 ---
 
-## Step 3: Start the Gateway
+## 步骤 3：启动网关 {#step-3-start-the-gateway}
 
 ```bash
 hermes gateway
 ```
 
-You should see output confirming the API server is running:
+您应该会看到确认 API 服务器正在运行的输出：
 
 ```
 [API Server] API server listening on http://127.0.0.1:8642
 ```
 
-:::warning Keep this running
-The gateway must stay running for Open WebUI to communicate with your agent. Consider running it in a terminal multiplexer (`tmux`, `screen`) or as a system service for persistent deployments.
+:::warning 保持其运行
+网关必须保持运行，Open WebUI 才能与您的智能体进行通信。对于持久化部署，可以考虑在终端复用器（如 `tmux`, `screen`）或作为系统服务中运行它。
 :::
 
 ---
 
-## Step 4: Add the Connection in Open WebUI
+## 步骤 4：在 Open WebUI 中添加连接 {#step-4-add-the-connection-in-open-webui}
 
-1. Open Open WebUI in your browser.
-2. Go to ⚙️ **Admin Settings** → **Connections** → **OpenAI**.
-3. Click ➕ **Add Connection**.
-4. Enter the following:
+1. 在浏览器中打开 Open WebUI。
+2. 转到 ⚙️ **管理员设置** → **外部连接** → **OpenAI**。
+3. 点击 ➕ **添加连接**。
+4. 输入以下内容：
 
-| Setting | Value |
+| 设置项 | 值 |
 |---|---|
 | **URL** | `http://localhost:8642/v1` |
-| **API Key** | The `API_SERVER_KEY` you set in Step 2 |
+| **API Key** | 您在步骤 2 中设置的 `API_SERVER_KEY` |
 
-5. Click the ✅ checkmark to verify, then **Save**.
+5. 点击 ✅ 勾选以进行验证，然后点击 **保存**。
 
-:::tip Running Open WebUI in Docker?
-Replace `localhost` with `host.docker.internal`:
+:::tip 在 Docker 中运行 Open WebUI？
+将 `localhost` 替换为 `host.docker.internal`：
 
 ```
 http://host.docker.internal:8642/v1
@@ -93,17 +93,17 @@ http://host.docker.internal:8642/v1
 
 ---
 
-## Step 5: Start Chatting!
+## 步骤 5：开始对话！ {#step-5-start-chatting}
 
-The `hermes-agent` model should now appear in the model dropdown. Select it and start chatting. Your agent has full access to its toolset (terminal, file ops, web search, memory, skills) right through Open WebUI's interface.
+`hermes-agent` 模型现在应该会出现在模型下拉菜单中。选择它并开始对话。您的智能体将能够直接通过 Open WebUI 的界面完全访问其工具集（终端、文件操作、网页搜索、记忆、技能）。
 
-Streaming is enabled by default. You'll see brief inline indicators as tools execute before the agent's final response appears.
+默认启用了流式传输。在智能体的最终响应出现之前，您会看到工具执行的简短内联进度指示。
 
 ---
 
-## Docker Compose Setup
+## Docker Compose 配置 {#docker-compose-setup}
 
-For a more permanent deployment, run Open WebUI pre-configured to connect to Hermes Agent:
+对于更永久的部署，可以运行预先配置好连接 Hermes Agent 的 Open WebUI：
 
 ```yaml title="docker-compose.yml"
 services:
@@ -128,53 +128,53 @@ volumes:
 docker compose up -d
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) and create your admin account.
+然后打开 [http://localhost:3000](http://localhost:3000) 并创建您的管理员账户。
 
 :::note
-Environment variables only take effect on Open WebUI's **first launch**. After that, connection settings are stored in its internal database. To change them later, use the Admin UI or delete the Docker volume and start fresh.
+环境变量仅在 Open WebUI 的**首次启动**时生效。此后，连接设置将被存储在其内部数据库中。如需在以后更改它们，请使用管理员 UI，或删除 Docker 卷重新开始。
 :::
 
 ---
 
-## Troubleshooting
+## 故障排除 {#troubleshooting}
 
-### No models appear in the dropdown
+### 下拉菜单中未出现模型 {#no-models-appear-in-the-dropdown}
 
-- Verify the URL includes `/v1`: `http://localhost:8642/v1` (not just `:8642`)
-- Check the gateway is running: `curl http://localhost:8642/health` → `{"status": "ok"}`
-- Check model listing: `curl http://localhost:8642/v1/models` → should list `hermes-agent`
+- 验证 URL 中是否包含 `/v1`：`http://localhost:8642/v1`（而不仅仅是 `:8642`）
+- 检查网关是否正在运行：`curl http://localhost:8642/health` → 应返回 `{"status": "ok"}`
+- 检查模型列表：`curl http://localhost:8642/v1/models` → 应该列出 `hermes-agent`
 
-### Connection test passes but no models load
+### 连接测试通过但未加载模型 {#connection-test-passes-but-no-models-load}
 
-Almost always the missing `/v1` suffix. Open WebUI's connection test checks basic connectivity, not model discovery.
+这几乎总是由于缺少 `/v1` 后缀引起的。Open WebUI 的连接测试仅检查基本网络连通性，而不会检测模型发现。
 
-### "Invalid API key" errors
+### “Invalid API key” 错误 {#invalid-api-key-errors}
 
-Make sure the **API Key** in Open WebUI matches the `API_SERVER_KEY` in `~/.hermes/.env` exactly.
+确保 Open WebUI 中的 **API Key** 与 `~/.hermes/.env` 中的 `API_SERVER_KEY` 完全一致。
 
-### Response takes a long time
+### 响应时间过长 {#response-takes-a-long-time}
 
-Hermes Agent may be executing multiple tool calls before responding. This is normal for complex queries, as the agent is actually doing work on your behalf.
+Hermes Agent 在做出响应前可能会执行多次工具调用。这对于复杂的查询是正常的，因为智能体实际上是在为您工作。
 
-### Linux Docker (no Docker Desktop)
+### Linux Docker（无 Docker Desktop） {#linux-docker-no-docker-desktop}
 
-`host.docker.internal` doesn't resolve by default on Linux without Docker Desktop:
+在没有 Docker Desktop 的 Linux 系统上，默认情况下无法解析 `host.docker.internal`：
 
 ```bash
-# Option 1: Add host mapping
+# 选项 1：添加主机映射
 docker run --add-host=host.docker.internal:host-gateway ...
 
-# Option 2: Use host networking
+# 选项 2：使用宿主机网络模式
 docker run --network=host -e OPENAI_API_BASE_URL=http://localhost:8642/v1 ...
 
-# Option 3: Use Docker bridge IP
+# 选项 3：使用 Docker 网桥 IP
 docker run -e OPENAI_API_BASE_URL=http://172.17.0.1:8642/v1 ...
 ```
 
 ---
 
-## Learn More
+## 了解更多 {#learn-more}
 
-- [Hermes Agent Documentation](https://hermes-agent.nousresearch.com/docs/) - Full docs, skills, and integrations
-- [Nous Research Discord](https://discord.gg/NousResearch) - Community support
-- [GitHub](https://github.com/NousResearch/hermes-agent) - Source code and issues
+- [Hermes Agent 官方文档](https://hermes-agent.nousresearch.com/docs/) - 完整文档、技能和集成方法
+- [Nous Research Discord](https://discord.gg/NousResearch) - 社区支持
+- [GitHub](https://github.com/NousResearch/hermes-agent) - 源代码与 Issue

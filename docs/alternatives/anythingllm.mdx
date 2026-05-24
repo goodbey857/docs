@@ -2,95 +2,95 @@
 sidebar_position: 9
 title: "Open WebUI vs AnythingLLM"
 sidebar_label: "Open WebUI & AnythingLLM"
-description: "Open WebUI vs AnythingLLM compared. Two of our favorite projects for local AI and document Q&A."
+description: "Open WebUI vs AnythingLLM 对比。我们最喜欢的两个用于本地 AI 和文档问答的项目。"
 keywords: ["Open WebUI vs AnythingLLM", "AnythingLLM alternative", "document QA", "local document AI", "private RAG", "open webui alternative", "open webui comparison", "best document AI", "self-hosted RAG"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do AnythingLLM and Open WebUI compare?", "acceptedAnswer": {"@type": "Answer", "text": "AnythingLLM leans into document Q&A with its workspace model. Open WebUI also has knowledge bases, team features, extensibility, and multi-provider support. They have different strengths."}}, {"@type": "Question", "name": "Is AnythingLLM free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. AnythingLLM is MIT licensed. There's a free desktop app and a self-hosted Docker version."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "AnythingLLM 和 Open WebUI 相比如何？", "acceptedAnswer": {"@type": "Answer", "text": "AnythingLLM 凭借其工作区模式更侧重于文档问答。而 Open WebUI 同样拥有知识库、团队功能、扩展性以及多提供商支持。它们各有侧重。"}}, {"@type": "Question", "name": "AnythingLLM 是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。AnythingLLM 基于 MIT 许可证开源。它提供免费的桌面应用和自托管的 Docker 版本。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & AnythingLLM
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[AnythingLLM](https://anythingllm.com/) by Mintplex Labs is one of our favorite projects in the local AI space. They've made private document Q&A genuinely accessible, the workspace-based approach to organizing knowledge is intuitive, and the team behind it is great. If you're looking for a straightforward way to chat with your documents locally, AnythingLLM is well worth a look.
+Mintplex Labs 开发的 [AnythingLLM](https://anythingllm.com/) 是我们在本地 AI 领域最喜欢的项目之一。他们让私有文档问答变得真正触手可及，其基于工作区组织知识库的方式非常直观，背后的团队也十分优秀。如果您正在寻找一种直接在本地与文档聊天的方法，AnythingLLM 非常值得一试。
 
-[GitHub](https://github.com/Mintplex-Labs/anything-llm) · [MIT License](https://github.com/Mintplex-Labs/anything-llm/blob/master/LICENSE)
-
----
-
-## What AnythingLLM Does Well
-
-- **Document Q&A made simple** so you can upload PDFs, code repos, and websites and start asking questions immediately
-- **Workspace model** providing clean separation of different knowledge bases and conversations
-- **Embedding customization** with control over chunking, overlap, and embedding model selection
-- **Desktop app** for a standalone local experience without Docker or servers
-- **Cloud deployment option** for teams that want hosted document Q&A
-- **Privacy-first** with everything running locally so your documents stay on your machine
-- **Multi-modal support** for handling images and other file types alongside text
-- **Agent support** with built-in capabilities for tool use and web search
-- **Active development** with a responsive team and frequent releases
-- **MIT licensed**
+[GitHub](https://github.com/Mintplex-Labs/anything-llm) · [MIT 许可证](https://github.com/Mintplex-Labs/anything-llm/blob/master/LICENSE)
 
 ---
 
-## What Open WebUI Does Well
+## AnythingLLM 的优势 {#what-anythingllm-does-well}
 
-- **Platform breadth** including Chat, Notes, Channels, Automations, Open Terminal, voice/video calls, and image generation
-- **Advanced RAG pipeline** with 9 vector databases, 5 extraction engines, hybrid BM25 + vector search with cross-encoder reranking, and agentic retrieval
-- **Python extensibility** with custom tools, MCP servers, pipelines, OpenAPI integration, and a community marketplace
-- **Team features** including Channels for real-time collaboration, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
-- **Model agents** that wrap any model with instructions, tools, knowledge, and parameters
-- **Enterprise scale** with Kubernetes, horizontal scaling, Redis-backed sessions, OpenTelemetry, and analytics
+- **文档问答化繁为简**，让您可以上传 PDF、代码仓库和网站并立即开始提问
+- **工作区模型**，提供不同知识库和对话的清晰隔离
+- **Embedding 自定义**，支持控制分块（chunking）、重叠（overlap）以及 Embedding 模型选择
+- **桌面应用**，提供无需 Docker 或服务器的独立本地体验
+- **云部署选项**，适用于需要托管文档问答的团队
+- **隐私优先**，所有内容均在本地运行，因此您的文档将保留在您的机器上
+- **多模态支持**，支持在处理文本的同时处理图像和其他文件类型
+- **Agent 支持**，内置工具调用和网页搜索功能
+- **活跃的开发**，团队响应迅速，发布频繁
+- **MIT 许可证开源**
 
 ---
 
-## At a Glance
+## Open WebUI 的优势 {#what-open-webui-does-well}
+
+- **平台的广度**，包括 Chat、Notes、Channels、Automations、Open Terminal、语音/视频通话以及图像生成
+- **先进的 RAG 流水线**，支持 9 种向量数据库、5 种提取引擎、BM25 + 向量检索的混合检索，结合 cross-encoder 重排（reranking）以及 Agent 检索
+- **Python 扩展性**，支持自定义工具、MCP 服务器、Pipelines、OpenAPI 集成以及社区市场
+- **团队功能**，包括用于实时协作的 Channels、RBAC、SSO/OIDC/LDAP 以及 SCIM 2.0
+- **模型 Agent**，通过系统指令、工具、知识库和参数封装任何模型
+- **企业级规模**，支持 Kubernetes、水平扩展、Redis 缓存会话、OpenTelemetry 以及分析统计
+
+---
+
+## 一览 {#at-a-glance}
 
 | | Open WebUI | AnythingLLM |
 | :--- | :--- | :--- |
-| **Focus** | Full AI platform with knowledge, tools, and team features | Document Q&A and workspace-based RAG |
-| **RAG approach** | 9 vector DBs, 5 extraction engines, hybrid search, reranking | Built-in vector DB with straightforward document ingestion |
-| **Organization** | Folders, tags, knowledge bases, notes, channels | Workspaces with dedicated knowledge |
-| **Multi-provider** | Ollama, OpenAI, Anthropic, Google, Azure, Bedrock, and more | Ollama, OpenAI, Anthropic, and more |
-| **Extensibility** | Python tools, MCP, OpenAPI, pipelines | Agent tools and web search |
-| **Desktop app** | Yes | Yes |
-| **Multi-user** | SSO/OIDC, LDAP, SCIM 2.0, RBAC, groups | Multi-user with permissions |
-| **License** | Open WebUI License | MIT |
+| **核心关注点** | 具备知识库、工具和团队功能的完整 AI 平台 | 文档问答和基于工作区的 RAG |
+| **RAG 方案** | 9 种向量数据库、5 种提取引擎、混合检索、重排 | 内置向量数据库，支持简单直接的文档导入 |
+| **组织管理** | 文件夹、标签、知识库、Notes、Channels | 拥有专用知识库的工作区 |
+| **多提供商** | Ollama, OpenAI, Anthropic, Google, Azure, Bedrock 等 | Ollama, OpenAI, Anthropic 等 |
+| **扩展性** | Python 工具、MCP、OpenAPI、Pipelines | Agent 工具和网页搜索 |
+| **桌面应用** | 是 | 是 |
+| **多用户支持** | SSO/OIDC, LDAP, SCIM 2.0, RBAC, 用户组 | 多用户及权限管理 |
+| **许可证** | Open WebUI License | MIT |
 
 ---
 
-## When to Use Each
+## 如何选择 {#when-to-use-each}
 
-**Choose AnythingLLM if** you mostly want to chat with your documents. The workspace model keeps different projects cleanly separated, and the desktop app makes it easy to get started without any server setup.
+**如果您主要想与文档聊天，请选择 AnythingLLM**。工作区模型可以将不同的项目清晰隔离开来，并且桌面应用使您可以轻松上手，无需任何服务器配置。
 
-**Choose Open WebUI if** you need a broader platform with team collaboration, multi-provider support, extensibility, or enterprise features alongside document Q&A.
+**如果您除了文档问答之外，还需要一个包含团队协作、多提供商支持、扩展性或企业级功能的更广泛的平台，请选择 Open WebUI**。
 
-**They solve different problems.** AnythingLLM focuses on making document Q&A as simple as possible. Open WebUI takes a wider view with chat, knowledge, collaboration, and tools. Both are good at what they do.
-
----
-
-*Two projects making private AI and document Q&A accessible. Different scope, same commitment to keeping your data under your control.*
-
-**Ready to try Open WebUI?** [Get started →](/getting-started)
-
-
+**它们解决不同的问题。** AnythingLLM 专注于使文档问答尽可能简单。Open WebUI 则提供了更广阔的视野，包含聊天、知识、协作和工具。两者在各自的领域都非常出色。
 
 ---
 
-## Frequently Asked Questions
+*这两个项目都致力于使私有 AI 和文档问答变得触手可及。虽然侧重点不同，但对于将数据完全保留在您的控制之下的承诺是一样的。*
 
-**How do AnythingLLM and Open WebUI compare?**
-AnythingLLM leans into document Q&A with its workspace model. Open WebUI also has knowledge bases, team features, extensibility, and multi-provider support. They have different strengths.
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
 
-**Is AnythingLLM free?**
-Yes. AnythingLLM is MIT licensed. There's a free desktop app and a self-hosted Docker version.
 
 
 ---
 
-**Related:** [Open WebUI & LibreChat](/alternatives/librechat) · [Open WebUI & Dify](/alternatives/dify) · [Open WebUI & Ollama](/alternatives/ollama)
+## 常见问题解答 {#frequently-asked-questions}
+
+**AnythingLLM 和 Open WebUI 相比如何？**
+AnythingLLM 凭借其工作区模式更侧重于文档问答。而 Open WebUI 同样拥有知识库、团队功能、扩展性以及多提供商支持。它们各有侧重。
+
+**AnythingLLM 是免费的吗？**
+是的。AnythingLLM 基于 MIT 许可证开源。它提供免费的桌面应用和自托管的 Docker 版本。
+
+
+---
+
+**相关阅读：** [Open WebUI & LibreChat](/alternatives/librechat) · [Open WebUI & Dify](/alternatives/dify) · [Open WebUI & Ollama](/alternatives/ollama)

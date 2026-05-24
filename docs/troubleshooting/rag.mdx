@@ -3,268 +3,259 @@ sidebar_position: 3
 title: "RAG"
 ---
 
-Retrieval-Augmented Generation (RAG) enables language models to reason over external content—documents, knowledge bases, and more—by retrieving relevant info and feeding it into the model. When things don't work as expected (e.g., the model "hallucinates" or misses relevant info), it's often not the model's fault—it's a context issue.
+检索增强生成（Retrieval-Augmented Generation, RAG）允许语言模型根据检索到的相关信息，并将其填充进模型提示词中，从而能够对外部内容（如文档、知识库等）进行推理和问答。当系统表现未达预期（例如模型“胡言乱语”或遗漏了相关内容）时，这通常不是模型本身的问题——而是上下文填充存在偏差。
 
-This page covers the most common RAG problems and their solutions.
-
----
-
-## Recommended Settings by Scenario
-
-RAG performance depends heavily on your model setup. The defaults are conservative to work everywhere, but you will get much better results by tuning them to your specific deployment. All of these are configured in **Admin Panel > Settings > Documents**.
-
-### Local models with constrained context (≤ 8K tokens)
-
-Typical for Ollama models on consumer hardware (Llama 3.1 8B, Qwen 2.5 7B, Gemma 3 4B, Phi-3 Mini, etc.) where context windows are limited.
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Consistent chunk sizes aligned to actual token counts |
-| **Markdown Header Splitting** | **On** | Preserves document structure |
-| **Chunk Size** | `1000` | Smaller chunks so each retrieval result fits comfortably |
-| **Chunk Overlap** | `100` | Standard overlap |
-| **Top K** | `3–5` | Fewer chunks to avoid blowing out your limited context budget |
-| **Full Context Mode** | Off | Cannot afford to send full documents |
-
-:::tip Context budget math
-With a chunk size of 1000 tokens and Top K of 5, RAG will inject roughly 5,000 tokens of retrieved content. Add your system prompt and conversation history — if your model has an 8K context window, that leaves about 2–3K tokens for the conversation itself. Adjust Top K downward if follow-up questions get cut off.
-:::
-
-### Cloud models with large context (32K+ tokens)
-
-Typical for OpenAI (GPT-4o, GPT-5), Anthropic (Claude), Google (Gemini), DeepSeek, and other API providers where context windows are 32K–1M+ tokens.
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Consistent chunk sizes |
-| **Markdown Header Splitting** | **On** | Preserves document structure |
-| **Chunk Size** | `2000` | Larger chunks preserve more surrounding context per hit |
-| **Chunk Overlap** | `200` | More overlap prevents sentence splits |
-| **Top K** | `15–25` | Cast a wide net — you have the context budget for it |
-| **Full Context Mode** | Consider for small docs | If a document is under ~20K tokens, full context can outperform retrieval |
-
-:::tip When to use Full Context Mode
-If you are working with a single small-to-medium document (under ~50 pages) and a large-context model, Full Context Mode often gives better results than chunked retrieval because the model sees everything with no retrieval gaps. Toggle it per-chat in the chat settings.
-:::
-
-### Mixed environment (local + cloud)
-
-If you use both local and cloud models, configure for the lowest common denominator and override per-model or per-chat:
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Works for both |
-| **Markdown Header Splitting** | **On** | Works for both |
-| **Chunk Size** | `1500` | Compromise — not too large for local, not too small for cloud |
-| **Chunk Overlap** | `200` | Safe default |
-| **Top K** | `10` | Moderate — a good middle ground for mixed model usage |
+本页面涵盖了最常见的 RAG 问题及其解决方案。
 
 ---
 
-## Embedding Model Recommendations
+## 针对不同场景的推荐配置 {#recommended-settings-by-scenario}
 
-The embedding model determines retrieval quality. The right choice depends on your deployment:
+RAG 的性能很大程度上取决于您的模型配置。系统的默认值较为保守以确保能够在任何设备上工作，但针对您的特定部署进行微调可以获得极佳的产出质量。所有这些参数都可以在 **Admin Panel（管理员面板） > Settings（设置） > Documents（文档）** 中进行配置。
 
-| Scenario | Recommended | Why |
+### 针对 context 受限（≤ 8K tokens）的本地模型 {#local-models-with-constrained-context--8k-tokens}
+
+这通常适用于在消费级硬件上通过 Ollama 部署的模型（如 Llama 3.1 8B、Qwen 2.5 7B、Gemma 3 4B、Phi-3 Mini 等），这些模型的 context 窗口大小通常有限。
+
+| 设置选项 | 推荐值 | 对应考量与原理 |
+|---------|-------|-----|
+| **Text Splitter** | `token` | 确保切片大小与实际 token 数量保持一致 |
+| **Markdown Header Splitting** | **开启 (On)** | 保留文档原有的段落结构 |
+| **Chunk Size** | `1000` | 较小的切片可以确保召回结果能轻松装入 context 中 |
+| **Chunk Overlap** | `100` | 标准的重叠度 |
+| **Top K** | `3–5` | 较少的切片数，以防撑爆有限的 context 预算 |
+| **Full Context Mode** | 关闭 (Off) | 无法承受直接将整篇文档发送给模型 |
+
+:::tip Context 预算算账
+当切片大小为 1000 个 token、Top K 设置为 5 时，RAG 会往模型里注入大约 5,000 个 token 的召回内容。再算上系统提示词以及历史对话——如果您的模型 context 窗口只有 8K 大小，那这只剩大约 2–3K 留给新的对话交互了。如果发现后续追问被截断，请将 Top K 往下调。
+:::
+
+### 针对拥有大 context（32K+ tokens）的云端模型 {#cloud-models-with-large-context-32k-tokens}
+
+这通常适用于 OpenAI（GPT-4o、GPT-5）、Anthropic（Claude）、Google（Gemini）、DeepSeek 等外部 API 服务商，它们的 context 窗口大小在 32K 至 1M+ tokens。
+
+| 设置选项 | 推荐值 | 对应考量与原理 |
+|---------|-------|-----|
+| **Text Splitter** | `token` | 保持稳定的切片尺寸 |
+| **Markdown Header Splitting** | **开启 (On)** | 保留文档原有的段落结构 |
+| **Chunk Size** | `2000` | 较大的切片尺寸可以在每次召回时保留更多周边的上下文 |
+| **Chunk Overlap** | `200` | 更多的重叠度可以防止长难句被切碎 |
+| **Top K** | `15–25` | 尽可能网罗更全的上下文——毕竟您有足够的 context 预算 |
+| **Full Context Mode** | 针对小文档可考虑开启 | 如果文档在 ~20K tokens 以下，全文本直接注入的效果通常会好于切片召回 |
+
+:::tip 何时使用全文本模式（Full Context Mode）
+当您使用的是一份中小型文档（小于 ~50 页）且配合大 context 模型时，开启全文本模式（Full Context Mode）的产出质量通常比切片检索更好，因为模型能够通读全文，不存在任何检索遗漏。您可以在聊天设置中针对每个对话单独切换此功能。
+:::
+
+### 混合部署环境（本地 + 云端） {#mixed-environment-local--cloud}
+
+如果您同时混用本地和云端模型，请针对兼容性下限进行配置，并在特定模型或特定聊天中单独进行覆盖重写：
+
+| 设置选项 | 推荐值 | 对应考量与原理 |
+|---------|-------|-----|
+| **Text Splitter** | `token` | 兼容两者 |
+| **Markdown Header Splitting** | **开启 (On)** | 兼容两者 |
+| **Chunk Size** | `1500` | 折中方案——对于本地模型不算太大，对于云端模型也不算太小 |
+| **Chunk Overlap** | `200` | 安全的默认值 |
+| **Top K** | `10` | 适中——混合模型架构下的理想平衡点 |
+
+---
+
+## 向量嵌入模型推荐 {#embedding-model-recommendations}
+
+向量嵌入（Embedding）模型直接决定了检索召回的质量。正确的选择取决于您的实际部署：
+
+| 适用部署场景 | 推荐使用模型 | 对应考量与原理 |
 |----------|-------------|-----|
-| **Single user, getting started** | `all-MiniLM-L6-v2` (default) | Runs locally, no setup needed |
-| **Multi-user, Ollama available** | `nomic-embed-text` via Ollama | Offloads to Ollama, frees Open WebUI RAM |
-| **Production, API budget available** | `text-embedding-3-small` via OpenAI | Best retrieval quality per dollar |
-| **Air-gapped / self-hosted** | `nomic-embed-text` or `mxbai-embed-large` via Ollama | No external API calls needed |
+| **单用户，刚入门** | `all-MiniLM-L6-v2`（默认） | 在本地直接运行，无需进行额外设置 |
+| **多用户，配有 Ollama 算力支持** | 通过 Ollama 运行 `nomic-embed-text` | 将计算分担至 Ollama，释放 Open WebUI 服务器的内存 |
+| **生产环境，配有 API 预算** | 通过 OpenAI 运行 `text-embedding-3-small` | 性价比极高的顶级召回质量 |
+| **局域网/纯内网自托管** | 通过 Ollama 运行 `nomic-embed-text` 或 `mxbai-embed-large` | 100% 离线运行，无需发起外部 API 调用 |
 
-After changing your embedding model, **reindex all existing documents** in **Admin Panel > Settings > Documents** for the new embeddings to take effect.
+在更改您的向量嵌入模型后，**请务必重新索引所有现有的文档**（在 **Admin Panel（管理员面板） > Settings（设置） > Documents（文档）** 中操作），以使新的向量数据生效。
 
 ---
 
-## Common RAG Issues and How to Fix Them
+## 常见 RAG 问题及修复方法 {#common-rag-issues-and-how-to-fix-them}
 
-### 1. The Model "Can't See" Your Content
+### 1. 模型“看不到”您的内容 {#1-the-model-cant-see-your-content}
 
-This is the most common problem—and it's typically caused by issues during content ingestion. The model doesn't hallucinate because it's wrong; it hallucinates because it was never given the right content in the first place.
+这是最常见的问题——且它通常是因为在解析和吸纳（ingestion）内容期间出错了。模型开始胡言乱语并不是因为它犯糊涂，而是因为它从一开始就没能拿到正确的上下文。
 
-**Solution:** Check your content extraction settings.
+**解决方案：** 检查您的文档提取设置。
 
-- Navigate to: **Admin Settings > Documents**.
-- Make sure you're using a robust content extraction engine such as:
+- 导航至：**Admin Settings > Documents**。
+- 确保您选用的是更加稳健的外部解析引擎，如：
   - Apache Tika
   - Docling
-  - Custom extractors (depending on your document types)
+  - 自定义提取器（取决于您的文档格式）
 
 :::tip
-
-Try uploading a document and preview the extracted content. If it's blank or missing key sections, you need to adjust your extractor settings or use a different engine.
-
+您可以尝试上传一份文档并点击预览提取出的纯文本内容。如果是空白或缺失了核心段落，您需要调整您的解析器设置或选用其他的引擎。
 :::
 
 ---
 
-### 2. Only a Small Part of the Document is Being Used
+### 2. 仅有文档的极小一部分被使用 {#2-only-a-small-part-of-the-document-is-being-used}
 
-Open WebUI is designed to work with models that have limited context windows by default. For instance, many local models (e.g., Ollama's default models) are limited to 2048 tokens. Because of this, Open WebUI aggressively trims down the retrieved content to fit within the assumed available space.
+Open WebUI 默认被设计为能够兼容那些 context 窗口狭小的模型。例如，许多本地模型（如 Ollama 默认的模型）被限制在 2048 字符的 context 大小。由于这一限制，Open WebUI 会主动裁剪掉大部分检索出来的相关片段，以便其能强行塞入模型中。
 
-**Solutions:**
+**解决方案：**
 
-- Go to **Admin Settings > Documents**
-- Either:
-  - **Enable "Bypass Embedding and Retrieval"** — sends full content directly without applying retrieval filters.
-  - **Toggle on "Full Context Mode"** — injects more comprehensive content into the model prompt.
+- 导航至 **Admin Settings > Documents**。
+- 选择以下操作之一：
+  - **启用 "Bypass Embedding and Retrieval"（绕过向量嵌入与检索）** — 直接将全部的文档内容打包发送，而不运行任何检索过滤。
+  - **启用 "Full Context Mode"（全文本模式）** — 将更全面的原始文档内容直接塞进提示词中。
 
 :::warning
-
-Be mindful of context limits—if your model can't handle more tokens, content will still be truncated.
-
+请务必留意模型自身的 context 限制——如果您的模型本身不支持长提示词，多出来的文本依然会被强行切掉。
 :::
 
 ---
 
-### 3. Token Limit is Too Short
+### 3. Token 限制过短 {#3-token-limit-is-too-short}
 
-Even if retrieval works, your model might still not process all the content it receives—because it simply can't.
+即使检索正常工作，您的模型也可能无法处理其接收到的所有内容——因为它心有余而力不足。
 
-By default, many models (especially Ollama-hosted LLMs) are limited to a 2048-token context window. That means only a fraction of your retrieved data will actually be used.
+在默认情况下，许多模型（特别是通过 Ollama 托管的本地 LLM）被强行限制在 2048 tokens 的 context 窗口。这意味着只有极小一部分召回片段能真正起到效果。
 
-**Why Web Search Especially Needs Larger Context Windows:**
-Web pages are particularly challenging for small context windows because they contain far more content than typical documents. A single web page often includes:
-- Main content (the actual information you want)
-- Navigation menus, headers, and footers
-- Sidebar content and advertisements
-- Comments sections and related links
-- Metadata and embedded scripts
+**为什么网页搜索特别需要大 context 窗口支持：**
+网页在面对狭窄的 context 窗口时尤为吃力，因为网页往往包含了比纯文档臃肿得多的非关键数据。单个网页常常包括：
+- 核心内容（您真正想要的文字信息）
+- 导航菜单栏、页眉和页脚
+- 侧边栏元素和广告内容
+- 评论区域以及相关友情链接
+- 元数据（Metadata）以及内嵌脚本
 
-Even after content extraction and cleaning, web pages easily consume 4,000-8,000+ tokens of context. With a 2048-token limit, you're getting less than half the content, often missing the most relevant information that appears later in the page. Even 4096 tokens is frequently insufficient for comprehensive web content analysis.
+哪怕经过文本净化提取，网页的 token 占用也极其容易飙升至 4,000 到 8,000+。在 2048 tokens 的限制下，您其实连一半的信息都拿不到，甚至会直接漏掉出现在网页中底部的核心答案。甚至 4096 tokens 对于全面的网页文本分析而言也通常是捉襟见肘的。
 
-**Solutions:**
+**解决方案：**
 
-- **For Ollama Models**: Extend the model's context length:
-  - Navigate to: **Admin Panel > Models > Settings** (of the model you want to edit)
-  - Go to **Advanced Parameters**
-  - Modify the context length (e.g., increase to 8192+ or ideally beyond 16000 tokens if supported by your model)
+- **针对 Ollama 模型**：扩大模型的 context 长度参数：
+  - 导航至：**Admin Panel > Models > Settings**（选择您想要编辑的具体模型）
+  - 点击进入 **Advanced Parameters（高级参数）**
+  - 调大 context 长度（例如增大到 8192+，或者如果您的硬件和模型支持，理想情况下增大到 16000 字符以上）
 
-- **For OpenAI and Other Integrated Models**: These models typically have their own context limits that cannot be modified through Open WebUI settings. Ensure you're using a model with sufficient context length.
+- **针对 OpenAI 以及其他集成的外部 API 模型**：这些外部模型通常有其自身固定的 context 上限，无法通过 Open WebUI 设置直接修改。请确保您选用的是本身就支持长 context 的模型版本。
 
-The 2048-token default is a significant limiter for web search. For better RAG results with web content, use at least 8192 tokens, with 16384+ being ideal for complex web pages.
+2048 字符的默认参数是网页搜索极大的性能瓶颈。为了在网页检索中获得更好的 RAG 产出，建议至少设置 8192 tokens，对于复杂的长网页，16384+ tokens 是最佳的配置。
 
-**Alternative:** Use an external LLM with larger context capacity (e.g., GPT-4o, Claude, Gemini with 8k+ context). Comparing results with a large-context model is a good way to isolate whether token limits are the bottleneck.
+**替代方案**：使用具有更大 context 的外部托管 LLM（如 GPT-4o、Claude、Gemini 等，并配以 8K+ context）。对比它与本地模型的召回差异，可以直观地判定 Token 长度限制是否是影响效果的瓶颈。
 
 :::tip
-
-For web search and complex document analysis, stick with models that support 8192+ token contexts in production use cases.
-
+对于网页检索和复杂的文档深度分析，在生产环境下请确保选用支持 8192+ token context 的模型。
 :::
 
 ---
 
-### 4. Embedding Model is Low-Quality or Mismatched
+### 4. 嵌入向量模型质量低下或不匹配 {#4-embedding-model-is-low-quality-or-mismatched}
 
-Bad embeddings = bad retrieval. If the vector representation of your content is poor, the retriever won't pull the right content—no matter how powerful your LLM is.
+糟糕的向量模型 = 糟糕的召回。如果文档内容的向量化映射效果很差，无论您的 LLM 底座有多强，检索器也无法帮您定位到正确的文字片段。
 
-**Solution:**
+**解决方案：**
 
-- Change to a high-quality embedding model (e.g., all-MiniLM-L6-v2, Instructor X, or OpenAI embeddings)
-- Go to: **Admin Settings > Documents**
-- After changing the model, be sure to:
-After changing the model, **reindex all existing documents** so the new embeddings take effect. Embedding quality directly affects what content is retrieved.
+- 换用更高质量的向量模型（例如 `all-MiniLM-L6-v2`、`Instructor X` 或 OpenAI embeddings）
+- 导航至：**Admin Settings > Documents**
+- 切换模型后，请务必执行：**重新索引所有现有的文档（reindex all existing documents）**，以确保新模型对全量数据生效。向量提取的质量高低直接决定了能够召回出什么内容。
 
 ---
 
-### 5. 400: 'NoneType' object has no attribute 'encode'
+### 5. 400: 'NoneType' object has no attribute 'encode' 错误 {#5-400-nonetype-object-has-no-attribute-encode}
 
-This error indicates a misconfigured or missing embedding model. When Open WebUI tries to create embeddings but doesn't have a valid model loaded, it can't process the text—and the result is this cryptic error.
+此错误指明了向量嵌入模型未正确配置或缺失。当 Open WebUI 试图对文本创建向量但未能加载有效的模型时，它将无法处理文本——进而抛出这一晦涩的报错。
 
-**Cause:**
-- Your embedding model isn't set up properly.
-- It might not have downloaded completely.
-- Or if you're using an external embedding model, it may not be accessible.
+**常见诱因：**
+- 您的嵌入模型未配置妥当。
+- 模型文件未完全下载成功。
+- 或者如果您配置的是外部的嵌入模型，可能因为网络原因无法建立连接。
 
-**Solution:**
+**解决方案：**
 
-- Go to: **Admin Settings > Documents > Embedding Model**
-- Save the embedding model again—even if it's already selected. This forces a recheck/download.
-- If you're using a remote/external embedding tool, make sure it's running and accessible to Open WebUI.
+- 导航至：**Admin Settings > Documents > Embedding Model**
+- 重新保存（Save）一次嵌入模型——哪怕它看起来已经被选中了。这会强行触发系统的重检与下载逻辑。
+- 如果您使用的是远程/外部嵌入向量接口，请确保该接口服务运行正常且 Open WebUI 能够与其连通。
 
 :::tip
-
-After fixing the configuration, try re-embedding a document and verify no error is shown in the logs.
-
+修复配置后，尝试重新上传并向量化一份文档，确保在系统日志中不再输出该报错。
 :::
 
 ---
 
-### 6. Upload Limits and Restrictions
+### 6. 上传限制与约束条件 {#6-upload-limits-and-restrictions}
 
-Open WebUI implements various limits to ensure system stability and prevent abuse. It is important to understand how these limits apply to different upload methods:
+Open WebUI 配备了多项限额机制以维护服务器的稳定。请了解这些限额在不同上传渠道下的具体应用：
 
-*   **Chat Uploads:** Subject to global file size and count limits.
-    *   **Max File Size:** Controlled by `RAG_FILE_MAX_SIZE` (default: Unlimited). Configurable in **Admin Panel > Settings > Documents > General > Max Upload Size**.
-    *   **Max File Count:** Controlled by `RAG_FILE_MAX_COUNT` (default: Unlimited). Configurable in **Admin Panel > Settings > Documents > General > Max Upload Count**.
-    *   **Allowed File Extensions:** Controlled by `RAG_ALLOWED_FILE_EXTENSIONS` (default: All). Configurable in **Admin Panel > Settings > Documents > General > Allowed File Extensions**.
-*   **Folder Uploads:** Subject to the `FOLDER_MAX_FILE_COUNT` [environment variable](/reference/env-configuration/#folder_max_file_count) (defaults to 100). This limit applies to the number of files directly associated with a folder.
-*   **Knowledge Base Uploads:**
-    *   **File Limit:** Subject to the same `RAG_FILE_MAX_SIZE` limit as chats, but **not** subject to the `RAG_FILE_MAX_COUNT` limit, allowing for unlimited file uploads.
-    *   **RAG Enforcement:** All files uploaded to a Knowledge Base are automatically indexed. However, similar to chat uploads, Knowledge Bases can also be used in **Full Context Mode** (accessible in chat settings), which feeds the full document content to the model instead of using vector search retrieval.
+*   **对话内上传：** 受到全局文件大小和数量的限制。
+    *   **最大文件大小**：由环境变量 `RAG_FILE_MAX_SIZE` 控制（默认无限制）。可在 **Admin Panel > Settings > Documents > General > Max Upload Size** 中配置。
+    *   **最大文件数**：由环境变量 `RAG_FILE_MAX_COUNT` 控制（默认无限制）。可在 **Admin Panel > Settings > Documents > General > Max Upload Count** 中配置。
+    *   **允许的文件拓展名**：由环境变量 `RAG_ALLOWED_FILE_EXTENSIONS` 控制（默认允许全部）。可在 **Admin Panel > Settings > Documents > General > Allowed File Extensions** 中配置。
+*   **文件夹上传：** 受到 `FOLDER_MAX_FILE_COUNT` [环境变量](/reference/env-configuration/#folder_max_file_count)的强行约束（默认限制为 100）。这会限制直接关联到某个文件夹下的最大文件数量。
+*   **知识库（Knowledge Base）上传：**
+    *   **文件大小限额**：与对话上传一样，受到 `RAG_FILE_MAX_SIZE` 环境变量的约束；但它**不受** `RAG_FILE_MAX_COUNT` 数量的限制，允许无上限地上传文件。
+    *   **RAG 逻辑应用**：上传到知识库中的所有文件都会被自动进行向量化索引。但与对话上传类似，知识库也可以在**全文本模式（Full Context Mode）**下使用（可在聊天设置中找到），从而直接向模型喂入全文，而不走向量检索分流。
 
 :::info
-By separating these limits, administrators can better manage resource usage across different features. For example, you might want to allow larger uploads in a curated Knowledge Base while restricting the number of files in ad-hoc Folder uploads.
+通过分设这些限额，系统管理员可以在不同的功能入口中更细致地管理硬件资源的开销。例如，您可以允许在精心维护的共享“知识库”中上传大型的文档，而对普通用户在对话框内随手发起的临时文件夹上传设置数量上限。
 :::
 
 ---
 
-### 7. Fragmented or Tiny Chunks
+### 7. 碎片化或微小的切片 {#7-fragmented-or-tiny-chunks}
 
-When using the **Markdown Header Splitter**, documents can sometimes be split into very small fragments (e.g., just a table of contents entry or a short sub-header). These tiny chunks often lack enough semantic context for the embedding model to represent them accurately, leading to poor RAG results and unnecessary overhead.
+在使用 **Markdown Header Splitter（Markdown 标题切分器）** 时，有时会把文档碎切成一些极端细小的片段（例如仅包含一个单独的目录项或简短的小标题）。这些袖珍切片因为字数太少，严重缺乏语义逻辑，导致向量模型无法对其生成高质量的语义向量表达，进而拖累 RAG 效果并徒增计算开销。
 
-**Solution:**
+**解决方案：**
 
-- Go to **Admin Settings > Documents**.
-- Increase the **Chunk Min Size Target**.
-- Setting this to a value like `1000` (or ~50-60% of your `CHUNK_SIZE`) merges small fragments with neighboring chunks, resulting in better semantic coherence and fewer total chunks.
-
----
-
-### 8. Slow Follow-up Responses (KV Cache Invalidation)
-
-If your initial response is fast but follow-up questions become increasingly slow, you are likely experiencing **KV Cache invalidation**.
-
-**The Problem**: By default, Open WebUI injects RAG context into the **user message**. As the chat progresses, new messages shift the position of this context, forcing models (like Ollama, llama.cpp, or vLLM) and cloud providers (like OpenAI or Vertex AI) to re-process the entire context for every turn.
-
-**Solution:**
-- Set the environment variable `RAG_SYSTEM_CONTEXT=True`.
-- This injects the RAG context into the **system message**, which stays at a fixed position at the start of the conversation.
-- This allows providers to effectively use **KV prefix caching** or **Prompt Caching**, resulting in nearly instant follow-up responses even with large documents.
+- 导航至 **Admin Settings > Documents**。
+- 调大 **Chunk Min Size Target（切片最小尺寸目标）** 的值。
+- 将其配置为如 `1000`（或大约为您的 `CHUNK_SIZE` 的 50-60% 左右）。系统会将那些极端碎小的段落与相邻的切片智能合并，实现更具语义连贯性的向量表示，并能有效精简切片总数。
 
 ---
 
-| Problem | Fix |
+### 8. 后续追问响应慢（KV 缓存失效） {#8-slow-follow-up-responses-kv-cache-invalidation}
+
+如果您的首条对话响应很快，但随着对话轮次增加，系统的追问响应变得越来越卡顿缓慢，您大概率遇到了 **KV 缓存失效（KV Cache Invalidation）**。
+
+**问题根源**：默认情况下，Open WebUI 会将 RAG 召回出来的上下文直接追加在**用户消息（user message）**中。随着对话进行，后续的新问题会不断把这一上下文的位置往后推移，迫使模型（如 Ollama、llama.cpp 或 vLLM）以及云端提供商（如 OpenAI、Vertex AI）在每一次交互时都必须重新计算这庞大上下文的注意力权重。
+
+**解决方案：**
+- 配置环境变量 `RAG_SYSTEM_CONTEXT=True`。
+- 这会将 RAG 上下文改为注入到**系统消息（system message）**中，因为系统消息在每次交互中都始终雷打不动地处于整个对话的头部。
+- 这样可以允许推理引擎完美利用其 **KV 前缀缓存（prefix caching）**或**提示词缓存（Prompt Caching）**机制，即使在处理几十页的长文档时，也能获得近乎秒回的追问体验。
+
+---
+
+| 遇到的具体问题 | 对应的技术修复方案 |
 |--------|------|
-| 🤔 Model can't "see" content | Check document extractor settings |
-| 🧹 Only part of content used | Enable Full Context Mode or Bypass Embedding |
-| ⏱ Limited by 2048 token cap | Increase model context length or use large-context LLM |
-| 📉 Inaccurate retrieval | Switch to a better embedding model, then reindex |
-| ❌ Upload limits bypass | Use Folder uploads (with `FOLDER_MAX_FILE_COUNT`); Knowledge Base limits are separate |
-| 🧩 Fragmented/Tiny Chunks | Increase **Chunk Min Size Target** to merge small sections |
-| 🐌 Slow follow-up responses | Enable `RAG_SYSTEM_CONTEXT=True` to fix KV cache invalidation |
-| 📄 API returns "empty content" | Wait for file processing to complete before adding to knowledge base |
-| 💥 CUDA OOM during embedding | Reduce batch size, isolate GPU, or restart container |
-| 📷 PDF images not extracted | Use Tika/Docling, enable OCR, or update pypdf |
-| 💀 Worker dies during upload (instant) | Switch away from default ChromaDB (SQLite) in multi-worker setups |
-| 💀 Worker dies during upload (timeout) | Update Open WebUI, or increase `--timeout-worker-healthcheck` |
-| 🧠 Model ignores attached KB | Enable Builtin Tools, add system prompt hints, or disable native function calling |
+| 🤔 模型完全“看不到”内容 | 请检查并优化您的文档解析器（Extractor）设置 |
+| 🧹 只有一小部分内容被读到 | 启用全文本模式（Full Context Mode）或绕过向量检索（Bypass Embedding） |
+| ⏱ 受到 2048 tokens 上限瓶颈制约 | 调大模型的 context 长度参数，或选用更长 context 的 LLM 底座 |
+| 📉 召回极其不准确 | 切换到更高质量的 Embedding 模型，并对现有数据执行 Reindex 重新索引 |
+| ❌ 无法突破文件上传限额限制 | 改用文件夹挂载方式（配合 `FOLDER_MAX_FILE_COUNT`）；或者利用知识库入口上传 |
+| 🧩 召回片段极其碎裂/细小 | 调高 **Chunk Min Size Target** 尺寸以智能合并袖珍段落 |
+| 🐌 越到后面的追问系统响应越慢 | 开启 `RAG_SYSTEM_CONTEXT=True` 环境变量以完美维护 KV 缓存 |
+| 📄 API 接口报 "empty content" 错误 | 在将文件加入知识库之前，请先通过轮询确保异步文件提取已 100% 结束 |
+| 💥 向量化时 CUDA 显存溢出（OOM） | 调小 Batch 尺寸，将其绑定在独立的显卡上，或者重启对应的容器 |
+| 📷 扫描版 PDF 中的文字无法被读取 | 请配置外部的 Tika/Docling 解析引擎，开启 OCR 功能，或升级 pypdf 库 |
+| 💀 Worker 进程在上传时瞬间挂掉崩溃 | 在多 Worker 的部署下，请务必换掉 ChromaDB 默认的本地 SQLite 引擎 |
+| 💀 Worker 进程在上传时因超时挂掉崩溃 | 升级您的 Open WebUI 版本，或者手动调高 `--timeout-worker-healthcheck` 参数 |
+| 🧠 模型完全无视绑在身上的知识库 | 开启系统内置工具（Builtin Tools），在系统提示词中写明规则，或关闭原生工具调用 |
 
 ---
 
-### 9. API File Upload: "The content provided is empty" Error
+### 9. API 上传文件报错 "The content provided is empty" {#9-api-file-upload-the-content-provided-is-empty-error}
 
-When uploading files via the API and immediately adding them to a knowledge base, you may encounter:
+当您通过 API 方式上传文档，并试图立刻将其归入某一知识库中时，可能会触发以下报错：
 
 ```
 400: The content provided is empty. Please ensure that there is text or data present before proceeding.
 ```
 
-**The Problem**: This is a **race condition**, not an actual empty file. By default, file uploads are processed asynchronously—the upload endpoint returns immediately with a file ID while content extraction and embedding computation happen in the background. If you try to add the file to a knowledge base before processing completes, the system sees empty content.
+**问题根源**：这其实是一个**竞态条件（Race Condition）**，而非您的文件真的没有内容。默认情况下，文件的上传解析是异步执行的——上传接口会立即给您返回一个文件 ID，而后台提取文本和创建向量的流程还在悄悄跑着。如果您在后台流程彻底跑完前就把这个文件 ID 丢给知识库，系统就会误判定该文件不包含文本。
 
-✅ **Solution: Wait for Processing to Complete**
+✅ **解决方案：轮询等待后台解析结束**
 
-Before adding a file to a knowledge base, poll the status endpoint until processing is done:
+在将文件归入知识库之前，请对状态查询接口发起轮询，直到状态标记为成功：
 
 ```python
 import requests
@@ -284,240 +275,239 @@ def wait_for_processing(token, file_id, timeout=300):
         elif status == 'failed':
             raise Exception(f"Processing failed: {response.json().get('error')}")
         
-        time.sleep(2)  # Poll every 2 seconds
+        time.sleep(2)  # 每 2 秒轮询一次
     
     raise TimeoutError("File processing timed out")
 ```
 
-**Status Values:**
-| Status | Meaning |
+**对应的状态值字典：**
+| 返回的 Status 值 | 代表的具体业务状态 |
 |--------|---------|
-| `pending` | Still processing |
-| `completed` | Ready to add to knowledge base |
-| `failed` | Processing failed (check error field) |
+| `pending` | 系统依然在后台火热解析中，请继续等待 |
+| `completed` | 解析全部结束！此时可以安全将其塞入知识库 |
+| `failed` | 后台提取报错失败（请查询对应的 error 字段） |
 
 :::tip
-For complete API workflow examples including proper status checking, see the [API Endpoints documentation](/reference/api-endpoints#checking-file-processing-status).
+有关包含完善的状态轮询校验的完整 API 对接示例，请参阅 [API 接口文档](/reference/api-endpoints#checking-file-processing-status)。
 :::
 
 ---
 
-### 10. CUDA Out of Memory During Embedding
+### 10. 向量嵌入时遇到 CUDA 内存溢出（OOM） {#10-cuda-out-of-memory-during-embedding}
 
-When processing large files or many files in sequence, you may encounter CUDA OOM errors like:
+当大批量处理长难文档时，系统日志可能会输出以下 CUDA OOM 报错：
 
 ```
 CUDA out of memory. Tried to allocate X MiB. GPU has a total capacity of Y GiB of which Z MiB is free.
 ```
 
-**Common Causes:**
-- Embedding model competing with chat model for GPU memory
-- PyTorch memory fragmentation from repeated small allocations
-- Large documents creating memory spikes during embedding
+**常见诱因：**
+- 向量模型正在与主聊天对话模型疯狂抢占同一张显卡的显存。
+- PyTorch 频繁分配细小内存而引发了严重的显存碎裂。
+- 极大型的文档在切片向量化时瞬间制造了内存尖峰。
 
-✅ **Solutions:**
+✅ **解决方案：**
 
-1. **Isolate Embedding to a Different GPU** (if available):
-   Set `CUDA_VISIBLE_DEVICES` to pin embedding to a specific GPU separate from your chat model.
+1. **将向量模型绑定在独立的显卡上**（若有多卡资源）：
+   通过配置 `CUDA_VISIBLE_DEVICES` 环境变量，将向量提取任务锁在另一张专用的显卡上，与主对话模型彻底隔开。
 
-2. **Reduce Embedding Batch Size**:
-   Lower `RAG_EMBEDDING_BATCH_SIZE` (e.g., from 32 to 8 or 4) to reduce peak memory usage.
+2. **调小 Batch 批处理尺寸**：
+   降低 `RAG_EMBEDDING_BATCH_SIZE` 的参数（例如从 32 调小到 8 甚至 4），以平抑计算峰值显存。
 
-3. **Enable Expandable Segments**:
-   Set the environment variable to reduce fragmentation:
+3. **启用 Expandable Segments 显存扩展段**：
+   通过配置以下环境变量以极大缓解 PyTorch 显存碎裂：
    ```
    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
    ```
 
-4. **Restart Between Large Ingestion Jobs**:
-   If memory fragmentation builds up, restart the Open WebUI container to clear CUDA contexts.
+4. **大体量吸纳任务完成后重启容器**：
+   如果因为碎裂导致显存无法回收，在大批量上传全部结束后，重启一次 Open WebUI 容器以彻底净化显存上下文。
 
-5. **Use Smaller Embedding Models**:
-   Consider using lighter embedding models for bulk ingestion, then switch to higher-quality models for production queries.
+5. **换用更轻量的向量模型**：
+   在大体量吸纳阶段选用轻量的模型，待全部向量落库后，切换到高质量模型进行生产问答。
 
-6. **Separate Ingestion from Chat**:
-   Don't run the chat model during large ingestion jobs. Load the chat model after embeddings finish.
+6. **实现离线入库与在线对话分流**：
+   在大批量摄取期间暂时不要进行对话，待向量计算全部结束后，再拉起聊天对话模型。
 
 ---
 
-### 10b. 429 Rate Limit Errors During Embedding
+### 10b. 429 请求超限错误 {#10b-429-rate-limit-errors-during-embedding}
 
-When using a **remote/external embedding provider** (OpenAI, Azure OpenAI, etc.) with [`ENABLE_ASYNC_EMBEDDING`](/reference/env-configuration#enable_async_embedding) enabled, you may see HTTP 429 "Too Many Requests" errors in the logs during bulk document ingestion:
+当开启了 [`ENABLE_ASYNC_EMBEDDING`](/reference/env-configuration#enable_async_embedding)（异步向量化）并选用 **远程/外部向量提供商**（如 OpenAI、Azure 等）时，在大批量上传文档期间，系统日志中可能会持续输出 HTTP 429 "Too Many Requests" 报错：
 
 ```
 Error generating embeddings: 429 Rate limit reached
 ```
 
-**The Problem**: With async embedding enabled, Open WebUI sends embedding requests concurrently. If you're ingesting many documents or large documents at once, this can easily exceed your provider's API rate limits — especially on free-tier or lower-tier plans.
+**问题根源**：开启异步向量化后，Open WebUI 会同时发出海量的并发向量化请求。如果您的文档很多或体积庞大，这瞬间的超高并发会极易撑爆提供商给您的账号设定的 API 访问限频（尤其是处于低级套餐或免费额度的账户）。
 
-✅ **Solutions:**
+✅ **解决方案：**
 
-1. **Limit Concurrent Embedding Requests**:
-   Set [`RAG_EMBEDDING_CONCURRENT_REQUESTS`](/reference/env-configuration#rag_embedding_concurrent_requests) to cap the number of simultaneous embedding API calls. For example, set it to `5` or `10` depending on your provider's rate limits:
+1. **给最大并发向量化请求量加锁**：
+   通过设置 [`RAG_EMBEDDING_CONCURRENT_REQUESTS`](/reference/env-configuration#rag_embedding_concurrent_requests) 环境变量，硬性规定同一个时间点能够发起的最大 API 并发数。例如，根据您的账号级别将其配置为 `5` 或 `10`：
    ```yaml
-   # docker-compose.yaml
+   # docker-compose.yaml 示例
    environment:
      RAG_EMBEDDING_CONCURRENT_REQUESTS: 5
    ```
-   Or configure it in the **Admin Panel > Settings > Documents > Concurrent Requests** field. The default of `0` means unlimited concurrency.
+   或者直接在 **Admin Panel > Settings > Documents > Concurrent Requests** 界面表单中配置。默认值为 `0` 代表无上限并发。
 
-2. **Reduce Batch Size**:
-   Lower [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size) to send fewer texts per API call.
+2. **降低 Batch 尺寸**：
+   调小 [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size) 可以在单次 API 请求中发送更少的文本段。
 
-3. **Disable Async Embedding**:
-   If rate limits remain an issue, set `ENABLE_ASYNC_EMBEDDING` to `False` to process embeddings sequentially (slower but avoids rate limit pressure).
-
-### 11. PDF OCR Not Extracting Text from Images
-
-If PDFs containing images with text are returning empty content:
-
-**The Problem**: The default "pypdf" content extractor may struggle with certain PDF formats, especially those containing primarily image-based content.
-
-✅ **Solutions:**
-
-1. **Use a Different Content Extraction Engine**:
-   - Navigate to **Admin Settings > Documents**
-   - Try **Apache Tika** or **Docling** for better OCR support
-
-2. **Enable PDF Image Extraction**:
-   - In **Admin Settings > Documents**, ensure **PDF Extract Images (OCR)** is enabled
-
-3. **Update pypdf** (if using the default engine):
-   Recent pypdf releases (6.0.0+) have improved handling of various PDF formats
-
-4. **Check for Corrupted PDFs**:
-   Verify the PDF opens correctly in a standard PDF viewer before uploading
+3. **暂时关闭异步向量化功能**：
+   如果限频依然顽固，请将 `ENABLE_ASYNC_EMBEDDING` 环境变量强行配为 `False`。虽然这样处理会变慢，但能确保逐条串行入库，彻底免除超额限频的风险。
 
 ---
 
-### 12. Worker Dies During Document Upload
+### 11. PDF OCR 无法提取图像中的文本 {#11-pdf-ocr-not-extracting-text-from-images}
 
-When uploading documents in a **multi-worker** deployment, you may see:
+如果上传的 PDF 中，以图片形式展现的文字无法被正确读取：
+
+**问题根源**：Open WebUI 默认搭载的 "pypdf" 解析引擎对纯图片版 PDF（如扫描件）毫无招架之力，无法从底层的图像数据中抠出文本。
+
+✅ **解决方案：**
+
+1. **切换到更强力的外部文档解析引擎**：
+   - 导航至 **Admin Settings > Documents**
+   - 尝试选用 **Apache Tika** 或 **Docling** 解析引擎，它们能提供极其强大的 OCR 算法支持
+
+2. **确保 PDF 图层识别已开启**：
+   - 在 **Admin Settings > Documents** 界面下，确保 **PDF Extract Images (OCR)** 选项已被勾选并保存
+
+3. **将 pypdf 升级至最新版**（如果您依然坚持想使用默认解析器）：
+   新版的 pypdf 库（6.0.0+）已经对一些特定 PDF 格式的图片提取进行了体验修复
+
+4. **排除损坏的 PDF 原始文件**：
+   在上传之前，请先通过本地的标准阅读器打开该 PDF，以确认文件本身未发生损坏
+
+---
+
+### 12. 上传文档时 Worker 挂掉崩溃 {#12-worker-dies-during-document-upload}
+
+在配置了**多 Worker 进程**的部署环境下，上传文件时，日志中可能会突发输出以下崩溃行：
 
 ```
 INFO:     Waiting for child process [12]
 INFO:     Child process [12] died
 ```
 
-There are **two distinct causes** for this in multi-worker setups:
+在多 Worker 的架构设计下，引发该崩溃的原因其实有 **两种截然不同** 的技术诱因：
 
-#### Cause A: ChromaDB SQLite + Fork (Instant Crash)
+#### 原因 A：ChromaDB SQLite + Fork 派生进程（瞬间崩溃） {#cause-a-chromadb-sqlite--fork-instant-crash}
 
-If you are using the **default ChromaDB** vector database (which uses a local SQLite-backed `PersistentClient`) with `UVICORN_WORKERS > 1`, the crash is caused by SQLite being **not fork-safe**. When uvicorn forks multiple workers, each process inherits the same SQLite database connection. Concurrent writes to the vector database from multiple workers cause an immediate crash — not a timeout, but an instant fatal error.
+如果您在配置 `UVICORN_WORKERS > 1` 的同时，依然在沿用 **ChromaDB 默认的本地模式**（该模式使用的是底层依赖于 SQLite 的 `PersistentClient` 文件锁机制），该崩溃是由于 SQLite 本身**不符合 fork 安全机制**而引发的。当 uvicorn 派生出多个 Worker 进程时，所有的子进程都会强行继承同一个 SQLite 数据连接。只要有多个 Worker 试图在同一个瞬间向向量库写入数据，SQLite 的文件锁就会在多进程间崩溃死锁，进而导致进程被瞬间杀死——没有任何缓冲和超时，崩溃是瞬间触发的致命错误。
 
-You will typically see this pattern all within the same second:
+您通常会在同一秒内看到如下的死锁日志特征：
 ```
 save_docs_to_vector_db:1619 - adding to collection file-id
 INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
 
-**Solution:** You **must** switch away from the default local ChromaDB when using multiple workers:
-- Set [`VECTOR_DB`](/reference/env-configuration#vector_db) to `pgvector`, `mariadb-vector`, `milvus`, or `qdrant`
-- Or run ChromaDB as a separate HTTP server and set [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port)
+**解决方案：** 如果您决定运行多 Worker，您**必须**将 ChromaDB 默认的本地模式换掉：
+- 将 [`VECTOR_DB`](/reference/env-configuration#vector_db) 环境变量配置为专用的 `pgvector`、`mariadb-vector`、`milvus` 或 `qdrant` 架构。
+- 或者将 ChromaDB 以独立的 HTTP 容器方式跑起来，并给 Open WebUI 配置 [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) 以及 [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port)。
 
-See the [Scaling & HA guide](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker) for full details.
+详情请参阅 [多副本与高可用指南](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker)。
 
-#### Cause B: SentenceTransformers Health Check Timeout (Older Versions)
+#### 原因 B：SentenceTransformers 健康检查超时（较旧版本） {#cause-b-sentencetransformers-health-check-timeout-older-versions}
 
-When using the **default SentenceTransformers** embedding engine (local embeddings) with multiple workers, uvicorn monitors worker health via periodic pings. The default health check timeout is just **5 seconds**. In older versions of Open WebUI, the embedding call blocked the event loop entirely — preventing the worker from responding to health checks. Uvicorn then killed the worker as unresponsive.
+当选用 **SentenceTransformers 默认的本地嵌入引擎** 配合多 Worker 运行时，uvicorn 底层会通过周期性 ping 操作来监控各子进程的健康度。系统默认的健康检查超时时长仅仅是短得可怜的 **5 秒**。在较旧的 Open WebUI 版本中，向量计算会把整个主事件循环彻底堵死——导致 Worker 根本无暇顾及并响应 uvicorn 发起的健康检查 ping。于是 uvicorn 就会粗暴地认为该 Worker 已丧失响应能力，强行将其直接杀死。
 
 :::note
+这一技术顽疾在 Open WebUI 的后续更新中已得到了**完美修复**。新的向量计算底座引入了 `run_coroutine_threadsafe` 机制，可以在向量计算执行时完美分流，维持主事件循环畅通无阻，因而无论向量化任务多么庞大耗时，Worker 都绝不会再被健康检查机制误杀。
 
-This issue was **fixed** in Open WebUI. The embedding system now uses `run_coroutine_threadsafe` to keep the main event loop responsive during embedding operations, so workers will no longer be killed during uploads regardless of how long embeddings take.
-
-If you are running a version with this fix and still experiencing worker death, check **Cause A** above (ChromaDB SQLite) first, then ensure your Open WebUI is up to date.
-
+如果您所使用的版本已经包含了此项体验修复但依然遇到进程死掉，请优先排查上面的 **原因 A**（即 ChromaDB 在本地 SQLite 上的锁竞争），并确保您的 Open WebUI 已更新到最新版本。
 :::
 
-**Who is affected:**
-- Only deployments using the **default SentenceTransformers** embedding engine (local embeddings).
-- Only when running **multiple uvicorn workers**. Single-worker deployments don't have health check timeouts.
-- External embedding engines (Ollama, OpenAI, Azure OpenAI) are **not affected** since their API calls don't block the event loop.
+**此问题的典型受影响范围：**
+- 仅当您依然在使用 **SentenceTransformers 默认的本地嵌入引擎** 提取向量时。
+- 仅当您配置了 **多 Worker 运行参数**。单 Worker 部署下不存在此类健康检查超时死锁。
+- 使用外部 API 向量提取提供商（如 Ollama、OpenAI、Azure）的部署**完全不受此问题影响**，因为网络 API 交互本就以异步方式运行，绝不会堵塞主事件循环。
 
-✅ **Solutions (for older versions without the fix):**
+✅ **针对未升级的旧版本的技术规避方案：**
 
-1. **Update Open WebUI** to a version that includes the `run_coroutine_threadsafe` fix.
+1. **升级 Open WebUI** 至包含 `run_coroutine_threadsafe` 修复的高版本。
 
-2. **Increase the health check timeout** as a workaround:
+2. 手动**调大健康检查的超时容忍阈值**作为临时的损害控制：
    ```yaml
-   # docker-compose.yaml
+   # docker-compose.yaml 示例
    command: ["bash", "start.sh", "--workers", "2", "--timeout-worker-healthcheck", "120"]
    ```
 
-3. **Switch to an external embedding engine** to avoid local blocking entirely:
+3. **切换到外部的向量提取服务**，以从根本上杜绝本地内存与主循环的竞争：
    ```
    RAG_EMBEDDING_ENGINE=ollama
    RAG_EMBEDDING_MODEL=nomic-embed-text
    ```
 
-4. **Optionally set a safety timeout** via [`RAG_EMBEDDING_TIMEOUT`](/reference/env-configuration#rag_embedding_timeout) to abort abnormally long embedding operations (does not affect health checks).
+4. 可以考虑通过配置 [`RAG_EMBEDDING_TIMEOUT`](/reference/env-configuration#rag_embedding_timeout) 环境变量，为那些严重偏离正常耗时的异常向量操作强行设定一个保护性中止阈值（该参数不会对健康检查造成干扰）。
 
 ---
 
-### 13. Knowledge Base Attached to Model Not Working
+### 13. 绑定在模型上的知识库未生效 {#13-knowledge-base-attached-to-model-not-working}
 
-You attached a knowledge base to a model in **Workspace > Models > Edit**, but when you chat with the model it doesn't seem to know about the knowledge base content at all.
+您已经在 **Workspace > Models > Edit** 中将一个知识库挂载到了特定的模型上，但在与该模型对话时，它似乎对该知识库的内容一无所知。
 
-**The Problem**: Open WebUI has two distinct RAG modes, and they handle model-attached knowledge bases very differently:
+**问题根源**：Open WebUI 提供了两种截然不同的 RAG 运作模式，它们对模型绑定的知识库的处理机制有着天壤之别：
 
-| Mode | How Knowledge Works |
+| 不同的 RAG 运行模式 | 知识库在此模式下的运作机制 |
 |------|-------------------|
-| **Default (non-native)** | Open WebUI automatically performs RAG — it queries the attached knowledge base, retrieves relevant chunks, and injects them into the conversation context. This happens behind the scenes without the model doing anything. |
-| **Native Function Calling** | Knowledge is **not auto-injected**. Instead, the model receives tools (like `query_knowledge_bases`) and must actively decide to call them. This is **agentic RAG** — the model autonomously searches when it determines it needs information. |
+| **默认（非原生）模式** | Open WebUI 在底层自动替您跑完 RAG 逻辑——系统会自动检索绑定的知识库，提取相关的文本切片，并在生成前直接强行注入到对话上下文（Context）中。这一系列操作属于无感注入，模型自身并不需要知道工具的存在。 |
+| **原生工具调用（Native Function Calling）模式** | 上下文**不会被自动强行注入**。相反，模型会在启动时直接得到专用的检索工具（如 `query_knowledge_bases`），并必须在对话中**自主做出决策**去调用该工具。这属于**智能体化（Agentic）RAG**——由模型决定是否需要检索，以及用什么关键词检索。 |
 
-If you have **Native Function Calling enabled**, the model needs both the **ability** and the **instruction** to use the knowledge tools.
+如果您的模型开启了**原生工具调用（Native Function Calling）**，模型就必须同时具备调用该工具的**能力（Ability）**与明确的**指令引导（Instruction）**。
 
-#### Knowledge Retrieval Behavior Matrix
+#### 知识库检索行为矩阵 {#knowledge-retrieval-behavior-matrix}
 
-| | **KB Attached to Model** | **No KB Attached** |
+| RAG 运行模式分类 | **模型关联了特定知识库** | **模型没有关联任何知识库** |
 |---|---|---|
-| **Default Mode** | Open WebUI auto-injects RAG results from the **attached KB(s) only** | No automatic RAG — user must manually add a knowledge base to the chat via `#` |
-| **Native Function Calling** | Model receives tools scoped to **attached KB(s) only** — must actively call them | Model receives tools with access to **all accessible KBs** (if Builtin Tools enabled) — must actively call them |
+| **默认（非原生）模式** | Open WebUI 在底层自动且强制注入**且仅注入**这些被绑定的知识库里的检索片段 | 没有任何自动检索发生——用户必须手动在对话框里通过敲击 `#` 挂载对应的知识库 |
+| **原生工具调用模式** | 模型获取的查询工具范围**被死死锁定在**这几个绑定的知识库内——模型必须自主调用工具进行查询 | 模型获取的查询工具拥有访问**全量公开知识库**的权限（前提是 Builtin Tools 被开启）——模型必须自主调用工具进行查询 |
 
-Key takeaway: in Native Mode (the supported mode), the model must use its knowledge tools regardless — attaching a KB only restricts *which* KBs are searchable. Default Mode's auto-injection behavior is documented here for legacy deployments only; Default Mode is no longer supported and all models should be on Native Mode.
+核心技术要点：在原生（Native）模式下（官方推荐的未来演进方向），无论如何模型都必须使用其检索工具——将知识库绑定至模型，只是起到限定*哪些*知识库可以被该模型查到的安全隔离作用。默认（非原生）模式下的底层强行注入逻辑此处仅为遗留部署的兼容说明；非原生模式正逐步退出历史舞台，建议所有的模型都切换到原生（Native）模式下运行。
 
-:::tip Preventing Knowledge Base Access in Native Mode
-If you want to prevent a model from accessing **any** knowledge base in native mode, you don't need to disable Builtin Tools entirely. Instead, disable only the **Knowledge Base** category in **Workspace > Models > Edit > Builtin Tools**. This removes all knowledge-related tools while keeping other builtin tools (web search, memory, notes, etc.) active. See [Granular Builtin Tool Categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model) for the full list of categories.
+:::tip 在原生模式下完美隔离知识库读取权限
+如果您想让某个特定模型在原生模式下彻底丧失对**所有**知识库的读取权限，您其实并不需要连带把内置工具（Builtin Tools）一窝端。您只需在 **Workspace > Models > Edit > Builtin Tools** 选项卡下，将 **Knowledge Base** 这一细分分类单独关闭即可。这样处理可以在保留网页搜索、计算器、备忘录等其他内置功能的同时，干净地剥离知识库相关的全部工具权限。
 :::
 
-![Builtin Tools categories in the Model Editor](/images/features/plugin/tools/builtin_tools.png)
+✅ **技术排查步骤（请按顺序诊断）：**
 
-✅ **Solutions (check in order):**
+1. **优先诊断全局模型参数覆盖（Global Model Settings Override）**：
+   - 导航至 **Admin Panel > Settings > Models > ⚙️（齿轮图标）**
+   - 展开 **Model Parameters** 选项，检查 **Function Calling** 字段是否被全局配置为了 `native`
+   - 如果是，这会**霸道地覆盖所有模型**——即便您最初可能并没有想让特定的轻量模型去执行原生调用
+   - 您需要将此全局选项改回 `default`，或者在遇到问题的模型的 **Advanced Params** per-model 高级参数中，显式配置覆盖掉这一全局行为
+   - 同时移步 **Model Capabilities** 部分检查——如果全局把 **File Context**（文件上下文权限）关掉了，那么凡是未显式开启它的模型都将无法进行文件处理
 
-1. **Check Global Model Settings first**:
-   - Go to **Admin Panel > Settings > Models > ⚙️ (gear icon)**
-   - Expand **Model Parameters** and check if **Function Calling** is set to `native`
-   - If it is, this **overrides all models** that don't explicitly set their own `function_calling` parameter — even if you never intended for a specific model to use native mode
-   - Either change the global setting to `default`, or explicitly set `function_calling` in the per-model **Advanced Params** to override the global value
-   - Also check the **Model Capabilities** section — if **File Context** is disabled globally, RAG won't process files for any model that doesn't explicitly enable it
-
-:::warning Global Settings Override
-The most common cause of this issue is a global `Function Calling: native` setting in **Admin Panel > Settings > Models > ⚙️ > Model Parameters**. This silently applies to **every model** that doesn't explicitly set its own `function_calling` parameter. Per-model settings in **Workspace > Models > Edit > Advanced Params** will override the global default, but only if explicitly set — a model that simply doesn't have `function_calling` configured will inherit the global value.
+:::warning 全局设置霸道覆盖提示
+此问题最常见的原因在于管理员在 **Admin Panel > Settings > Models > ⚙️ > Model Parameters** 中配置了全局 `Function Calling: native`。这会在无形中强行绑架**所有的模型**。每个模型的单独设置（位于 **Workspace > Models > Edit > Advanced Params** 下）能够覆盖此全局默认值，但也只有在被显式配置时才会生效——如果一个模型本身未设置此参数，它会直接顺从全局的默认设定。
 :::
 
-2. **Ensure Built-in Tools are enabled for the model** (if using native mode):
-   - Go to **Workspace > Models > Edit** for your model
-   - Under **Builtin Tools**, make sure the **Knowledge Base** category is enabled (it is by default)
-   - If this is disabled, the model has no way to query attached knowledge bases
+2. **确认模型的 Built-in Tools 权限已被下发**（如果您选用的是 native 模式）：
+   - 导航至该模型的 **Workspace > Models > Edit** 界面
+   - 在 **Builtin Tools** 分类列表下，确保 **Knowledge Base** 这一分类确实处于启用状态（默认是开启的）
+   - 如果该细分分类被关闭了，模型将根本无法调度针对任何知识库的查询工具
 
-3. **Add a system prompt hint** (if using native mode):
-   - Some models need explicit guidance to use their tools. Add something like:
+3. **在系统提示词中追加提示（System Prompt Hint）**（如果您选用的是 native 模式）：
+   - 许多底座模型需要清晰的行动指南才知道如何利用它们的工具。建议在其系统提示词中追加如下清晰的指令：
      > "When users ask questions, first use list_knowledge_bases to see what knowledge is available, then use query_knowledge_bases to search for relevant information before answering."
+     > （“当用户提出问题时，请优先调用 list_knowledge_bases 工具来探查有哪些可用的知识库，随后调用 query_knowledge_bases 工具检索出关键的上下文资料，再进行针对性的解答。”）
 
-4. **Or disable Native Function Calling** for that model:
-   - In the model settings, disable Native Function Calling to restore the classic auto-injection RAG behavior from earlier versions
+4. **为该模型降级回传统的非原生模式**：
+   - 如果模型太轻量无法理解工具调用，直接在模型的高级设置中将 Native Function Calling 关掉，以退回到旧版那种由 Open WebUI 底层替它进行 RAG 强行注入的传统模式
 
-5. **Or use Full Context mode**:
-   - Click on the attached knowledge base and select **"Use Entire Document"**
-   - This bypasses RAG entirely and always injects the full content, regardless of native function calling settings
+5. **或者直接在对话里选用全文本模式（Full Context Mode）**：
+   - 在聊天框内点击已挂载的知识库，直接将其使用方式变更为 **"Use Entire Document"（使用整篇文档）**
+   - 这会直接跳过向量检索召回逻辑，无论您的 Native Function Calling 开启与否，都会直接强行将全文打包喂给模型
 
-:::info Why the Change?
-Open WebUI is moving toward **agentic RAG**, where the model autonomously decides when and how to search knowledge bases. This is more powerful than classic RAG because the model can retry searches with different queries if the first attempt didn't yield good results. However, it does require models that are capable of using tools effectively. For smaller or older models that struggle with tool calling, disabling Native Function Calling is the recommended approach.
+:::info 为什么会发生此演进？
+Open WebUI 目前正大力朝向**智能体化 RAG（Agentic RAG）**方向上演化。在这种模式下，模型可以根据第一轮检索出来的片段质量，自主决定是否需要使用不同的关键词进行二次或多次检索，直到其满意为止，这比传统的“由系统底层死板地强行灌入一段内容”具有大得多的应用上限。但这也对模型底座自身的工具调用能力提出了硬性的要求。如果您用的是一些较小或较旧、无法很好理解工具的模型，直接为其关掉 Native Function Calling 将是更务实且能够获取 RAG 效果的策略。
 :::
 
-For the full explanation of how knowledge scoping and retrieval modes work, see the [Knowledge documentation](/features/workspace/knowledge#agentic-knowledge-tools) and [File Context vs Builtin Tools](/features/chat-conversations/rag#file-context-vs-builtin-tools).
+关于知识库检索范围隔离及具体运作模式的深度原理解析，请参阅 [知识库文档](/features/workspace/knowledge#agentic-knowledge-tools) 以及 [文件上下文与内置工具差异解析](/features/chat-conversations/rag#file-context-vs-builtin-tools)。
 
 ---
 
-By optimizing these areas—extraction, embedding, retrieval, and model context—you can dramatically improve how accurately your LLM works with your documents.
+通过在文档提取、向量创建、召回微调以及模型 Context 尺寸这四个维度上进行全面针对性的优化，您可以成倍地改善您的大语言模型在应对业务文档时的准确性表现。

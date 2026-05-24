@@ -1,41 +1,39 @@
 ---
-title: "Workload Identity Authentication"
+title: "Workload Identity 身份验证"
 ---
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
 
-## Overview
+## 概述 {#overview}
 
-This guide explains how to configure Open WebUI on Azure Kubernetes Service (AKS) with Workload Identity authentication for Azure OpenAI.
+本指南介绍了如何在 Azure Kubernetes Service (AKS) 上为 Open WebUI 配置基于 Workload Identity 身份验证的 Azure OpenAI 连接。
 
-Workload Identity allows your AKS pods to authenticate to Azure services using Azure Entra ID (formerly Azure AD) without storing credentials in your cluster. This provides a secure, managed identity solution for accessing Azure OpenAI.
+Workload Identity 允许您的 AKS Pod 使用 Azure Entra ID（前身为 Azure AD）向 Azure 服务进行身份验证，而无需在集群中存储任何凭证。这为访问 Azure OpenAI 提供了一个安全且易于管理的身份解决方案。
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-### OpenWebUI
+### OpenWebUI {#openwebui}
 
-- **Open WebUI**: Version 0.6.30 or later
-- **AKS Cluster Configuration**: your AKS cluster must have the following features enabled
-  - **OIDC Issuer**
-    - See [Microsoft Learn - Create an OpenID Connect provider on Azure Kubernetes Service (AKS)](https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer)
-    - AzureRM Terraform: [`azurerm_kubernetes_cluster.oidc_issuer_enabled`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kubernetes_cluster#oidc_issuer_enabled-1)
+- **Open WebUI**：0.6.30 或更高版本
+- **AKS 集群配置**：您的 AKS 集群必须启用以下特性：
+  - **OIDC 发行商（OIDC Issuer）**
+    - 参见 [Microsoft Learn - 在 Azure Kubernetes Service (AKS) 上创建 OpenID Connect 提供商](https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer)
+    - AzureRM Terraform：[`azurerm_kubernetes_cluster.oidc_issuer_enabled`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kubernetes_cluster#oidc_issuer_enabled-1)
   - **Workload Identity**
-    - See [Microsoft Learn - Use Microsoft Entra Workload ID with Azure Kubernetes Service (AKS)](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview?tabs=dotnet)
-    - AzureRM Terraform: [`azurerm_kubernetes_cluster.workload_identity_enabled`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kubernetes_cluster#workload_identity_enabled-1)
+    - 参见 [Microsoft Learn - 在 Azure Kubernetes Service (AKS) 中使用 Microsoft Entra 工作负载 ID](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview?tabs=dotnet)
+    - AzureRM Terraform：[`azurerm_kubernetes_cluster.workload_identity_enabled`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kubernetes_cluster#workload_identity_enabled-1)
 
-## Terraform Configuration
+## Terraform 配置 {#terraform-configuration}
 
-Below is a complete Terraform configuration for setting up Workload Identity authentication:
+以下是用于设置 Workload Identity 身份验证的完整 Terraform 配置：
 
-### 1. Create a Kubernetes Namespace
-We need to create a Kubernetes namespace first so that we can programmatically assign this to
-our helm deployment but also to our user-assigned identity and federated identity credential 
-in the next steps. 
+### 1. 创建 Kubernetes 命名空间 {#1-create-a-kubernetes-namespace}
+我们首先需要创建一个 Kubernetes Namespace，以便在接下来的步骤中能够以编程方式将其分配给我们的 Helm 部署，以及用户分配的身份和联合身份凭证。
 
 ```hcl
 resource "kubernetes_namespace" "this" {
@@ -45,9 +43,8 @@ resource "kubernetes_namespace" "this" {
 }
 ```
 
-### 2. Create a User Assigned Identity
-We first create a Azure Assigned Identity that your Open WebUI pods will use to
-authenticate to Azure services.
+### 2. 创建用户分配身份 {#2-create-a-user-assigned-identity}
+我们首先创建一个 Azure 用户分配身份（Azure Assigned Identity），您的 Open WebUI Pod 将使用它来向 Azure 服务进行身份验证。
 
 ```hcl
 resource "azurerm_user_assigned_identity" "uai" {
@@ -57,10 +54,8 @@ resource "azurerm_user_assigned_identity" "uai" {
 }
 ```
 
-### 3. Create Federated Identity Credential
-The Federated Identity Credentials establishes a trust relationship between your
-Kubernetes service account and the Azure User Assigned Identity, allowing pods
-to exchange Kubernetes tokens for Azure tokens.
+### 3. 创建联合身份凭证 {#3-create-federated-identity-credential}
+联合身份凭证（Federated Identity Credentials）在您的 Kubernetes 服务账号（Service Account）和 Azure 用户分配身份之间建立信任关系，允许 Pod 将 Kubernetes Token 交换为 Azure Token。
 
 ```hcl
 resource "azurerm_federated_identity_credential" "federated_identity" {
@@ -73,19 +68,15 @@ resource "azurerm_federated_identity_credential" "federated_identity" {
 }
 ```
 
-### 4. Assign RBAC Role for Azure OpenAI Access
-With the trust relationship established between Azure and our User Assigned Identity
-we can now assign this identity a role. In this case we assign it `Cognitive Services OpenAI User`
-but if you want to use other Azure features you could ofcourse add more role assignments in the future.
+### 4. 分配 Azure OpenAI 访问的 RBAC 角色 {#4-assign-rbac-role-for-azure-openai-access}
+随着 Azure 和我们的用户分配身份之间的信任关系建立，我们现在可以为该身份分配一个角色。在这种情况下，我们为其分配 `Cognitive Services OpenAI User`。当然，如果您将来想使用其他 Azure 功能，也可以添加更多的角色分配。
 
 :::note
-By default our User Assigned Identity has no access to anything and will need to
-be given Azure RBAC roles to allow it access to various Azure resources. 
+默认情况下，我们的用户分配身份没有任何访问权限，需要为其授予 Azure RBAC 角色，才能允许其访问各种 Azure 资源。
 :::
 
 :::warning
-Make sure to replace `YOUR_COGNITIVE_ACCOUNT_ID` with the cognitive account id of your
-Azure OpenAI instance.
+请务必将 `YOUR_COGNITIVE_ACCOUNT_ID` 替换为您的 Azure OpenAI 实例的认知服务账号 ID（Cognitive Account ID）。
 :::
 
 ```hcl
@@ -96,8 +87,8 @@ resource "azurerm_role_assignment" "workload_identity_azure_openai" {
 }
 ```
 
-### 5. Deploy Open WebUI via Helm
-This deploys Open WebUI to your AKS cluster with the necessary service account annotations and pod labels to enable Workload Identity authentication.
+### 5. 通过 Helm 部署 Open WebUI {#5-deploy-open-webui-via-helm}
+这会将 Open WebUI 部署到您的 AKS 集群，并附带必要的服务账号注解（Service Account Annotations）和 Pod 标签，以启用 Workload Identity 身份验证。
 
 ```hcl
 resource "helm_release" "openwebui" {
@@ -129,83 +120,83 @@ resource "helm_release" "openwebui" {
 }
 ```
 
-### 6. UI Configuration
+### 6. UI 配置 {#6-ui-configuration}
 
-After deploying Open WebUI you can follow these steps to configure your Azure OpenAI connection:
+部署 Open WebUI 后，您可以按照以下步骤配置您的 Azure OpenAI 连接：
 
-1. Navigate to **Admin Panel** &rarr; **Connections**
-2. Click **Add Connection**
-3. Select **Azure OpenAI** as the provider
-4. Choose **Entra ID** as the authentication type
-5. Configure your Azure OpenAI endpoint and deployment details
-6. Save the connection
+1. 导航到 **管理面板**（Admin Panel）&rarr; **连接**（Connections）
+2. 点击 **添加连接**（Add Connection）
+3. 选择 **Azure OpenAI** 作为提供商（provider）
+4. 选择 **Entra ID** 作为身份验证类型
+5. 配置您的 Azure OpenAI 终结点和部署详细信息
+6. 保存连接
 
-## Key Components Explained
+## 关键组件解释 {#key-components-explained}
 
-### Service Account Annotations
+### Service Account 注解 {#service-account-annotations}
 
-The service account must have the following annotation to link it with the Azure User Assigned Identity:
+服务账号（Service Account）必须包含以下注解，以将其与 Azure 用户分配身份进行关联：
 
 ```yaml
 azure.workload.identity/client-id: <USER_ASSIGNED_IDENTITY_CLIENT_ID>
 ```
 
-### Pod Labels
+### Pod 标签 {#pod-labels}
 
-Pods must include the following label to enable workload identity:
+Pod 必须包含以下标签以启用 Workload Identity：
 
 ```yaml
 azure.workload.identity/use: "true"
 ```
 
-### Federated Identity Credential
+### 联合身份凭证 {#federated-identity-credential}
 
-The federated identity credential creates a trust relationship between:
-- Your AKS cluster's OIDC issuer
-- The Kubernetes service account
-- The Azure User Assigned Identity
+联合身份凭证在以下对象之间创建信任关系：
+- 您的 AKS 集群的 OIDC 发行商（OIDC Issuer）
+- Kubernetes 服务账号（Service Account）
+- Azure 用户分配身份（User Assigned Identity）
 
-The `subject` field follows the format:
+`subject` 字段遵循以下格式：
 ```
 system:serviceaccount:<namespace>:<service-account-name>
 ```
 
-## Troubleshooting
-### Common Issues
+## 故障排除 {#troubleshooting}
+### 常见问题 {#common-issues}
 
-1. **Authentication Failures**
-   - Verify OIDC issuer is enabled on AKS cluster
-   - Check workload identity is enabled on AKS cluster
-   - Confirm federated identity credential subject matches namespace and service account name
+1. **身份验证失败**
+   - 验证 AKS 集群上是否已启用 OIDC 发行商（OIDC Issuer）
+   - 检查 AKS 集群上是否已启用 Workload Identity
+   - 确认联合身份凭证的主体（subject）与命名空间和服务账号名称相匹配
 
-2. **Permission Errors**
-   - Ensure `Cognitive Services OpenAI User` role is assigned to the user-assigned identity
-   - Verify the scope of the role assignment includes your Azure OpenAI resource
+2. **权限错误**
+   - 确保已将 `Cognitive Services OpenAI User` 角色分配给用户分配的身份
+   - 验证角色分配的范围（scope）是否包含您的 Azure OpenAI 资源
 
-3. **Pod Identity Issues**
-   - Check pod has the label `azure.workload.identity/use: "true"`
-   - Verify service account has the correct `azure.workload.identity/client-id` annotation
-   - Confirm the service account name matches the federated credential configuration
+3. **Pod 身份问题**
+   - 检查 Pod 是否具有标签 `azure.workload.identity/use: "true"`
+   - 验证服务账号是否具有正确的 `azure.workload.identity/client-id` 注解
+   - 确认服务账号名称与联合凭证配置相匹配
 
-### Verification Commands
+### 验证命令 {#verification-commands}
 
-Check service account annotations:
+检查服务账号注解：
 ```bash
 kubectl get serviceaccount <service-account-name> -n <namespace> -o yaml
 ```
 
-View pod labels:
+查看 Pod 标签：
 ```bash
 kubectl get pod <pod-name> -n <namespace> -o yaml
 ```
 
-Check workload identity webhook:
+检查 Workload Identity Webhook：
 ```bash
 kubectl get mutatingwebhookconfiguration azure-wi-webhook-controller-manager-mutating-webhook-configuration
 ```
 
-## Additional Resources
+## 其他资源 {#additional-resources}
 
-- [Azure Workload Identity Documentation](https://azure.github.io/azure-workload-identity/)
-- [AKS Workload Identity Overview](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
+- [Azure Workload Identity 文档](https://azure.github.io/azure-workload-identity/)
+- [AKS Workload Identity 概述](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
 - [Open WebUI Helm Chart](https://github.com/open-webui/helm-charts)

@@ -1,101 +1,101 @@
 ---
 sidebar_position: 2
-title: "Scaling Open WebUI"
+title: "Open WebUI 扩展"
 ---
 
-# Scaling Open WebUI
+# Open WebUI 扩展
 
-Open WebUI is designed to scale with your needs — from a single user to organization-wide rollouts across entire enterprises and institutions. The steps below walk you through how to configure your deployment as your needs grow.
+Open WebUI 旨在满足您的扩展需求——从单用户到跨整个企业和机构的组织级部署。下面的步骤将指导您随着需求的增长如何配置部署。
 
-Open WebUI follows a **stateless, container-first architecture**, which means scaling it looks a lot like scaling any modern web application. Whether you're moving from a hobby setup to supporting a department, or growing from hundreds to thousands of users, the same set of building blocks apply.
+Open WebUI 遵循**无状态、容器优先的架构**，这意味着扩展它非常类似于扩展任何现代 Web 应用程序。无论您是从个人兴趣配置过渡到支持一个部门，还是从数百名用户增长到数千名用户，所采用的构建块都是相同的。
 
-This guide walks you through the key concepts and configurations at a high level. For exact environment variable details, see the [Environment Variable Reference](/reference/env-configuration).
-
----
-
-## Understanding the Defaults
-
-Out of the box, Open WebUI runs as a **single container** with:
-
-- An **embedded SQLite database** stored on a local volume
-- An **embedded ChromaDB vector database** (also backed by SQLite) for RAG embeddings
-- A **single Uvicorn worker** process
-- **No external dependencies** (no Redis, no external DB)
-
-This is perfect for personal use, small teams, or evaluation. The scaling journey begins when you outgrow any of these defaults — and crucially, **both SQLite databases** (main and vector) must be replaced before you can safely run multiple processes.
+本指南将从高维度指导您了解核心概念和配置。有关确切的环境变量详细信息，请参阅 [环境变量参考](/reference/env-configuration)。
 
 ---
 
-## Step 1 — Switch to PostgreSQL
+## 理解默认设置 {#understanding-the-defaults}
 
-**When:** You plan to run more than one Open WebUI instance, or you want better performance and reliability for your database. **You should also switch if your SQLite file lives on anything other than a locally-attached SSD/NVMe** — see the callout below.
+在开箱即用状态下，Open WebUI 以**单容器**方式运行，包含：
 
-:::tip You don't need this step if you're a single-replica deployment on local disk
-**Staying on SQLite is fine for:** single-replica deployments, personal use, evaluation, home lab setups, and small teams — **as long as the database file lives on a locally-attached SSD/NVMe and you're not running multiple replicas or workers.** The 0.8 → 0.9 async-backend story only bites when `webui.db` is on network storage; on local disk, SQLite is fast, supported, and a perfectly reasonable default. No migration needed. Skip this step and move on to whichever later step you actually need.
+- 存储在本地卷上的**嵌入式 SQLite 数据库**
+- 用于 RAG 向量的**嵌入式 ChromaDB 向量数据库**（同样由 SQLite 支持）
+- **单个 Uvicorn worker** 进程
+- **无外部依赖**（无 Redis，无外部数据库）
+
+这对于个人使用、小团队或评估非常完美。当您不再满足于这些默认设置时，扩展之旅便开始了——至关重要的一点是，在您安全地运行多个进程之前，**两个 SQLite 数据库**（主数据库和向量数据库）都必须被替换。
+
+---
+
+## 步骤 1 — 切换到 PostgreSQL {#step-1--switch-to-postgresql}
+
+**何时使用：** 您计划运行多个 Open WebUI 实例，或者您希望为主数据库获得更好的并发性能和可靠性。**如果您的 SQLite 文件存放在本地直接挂载的 SSD/NVMe 之外的任何其他存储介质上，您也应该切换**——请参阅下方的提示。
+
+:::tip 如果您是在本地磁盘上部署的单副本实例，则不需要此步骤
+**保留 SQLite 适用于：** 单副本部署、个人使用、评估、家庭实验室设置以及小团队——**只要数据库文件存放在本地直接挂载的 SSD/NVMe 上，且您没有运行多个副本或 Worker 进程。** 0.8 → 0.9 版本异步后端的影响只在 `webui.db` 存放在网络存储上时显现；在本地磁盘上，SQLite 快速、受支持且是一个非常合理的默认选择。无需进行迁移，您可以跳过此步骤并直接跳到您真正需要的后续步骤。
 :::
 
-SQLite stores everything in a single file and doesn't handle concurrent writes from multiple processes well. PostgreSQL is a production-grade database that supports many simultaneous connections.
+SQLite 将所有内容存储在单个文件中，无法很好地处理来自多个进程的并发写入。PostgreSQL 是生产级数据库，支持许多同时进行的并发连接。
 
-**What to do:**
+**具体操作：**
 
-Set the `DATABASE_URL` environment variable to point to your PostgreSQL server:
+设置 `DATABASE_URL` 环境变量以指向您的 PostgreSQL 服务器：
 
 ```
 DATABASE_URL=postgresql://user:password@db-host:5432/openwebui
 ```
 
-**Key things to know:**
+**关键注意事项：**
 
-- Open WebUI does **not** migrate data between databases — plan this before you have production data in SQLite.
-- For high-concurrency deployments, tune `DATABASE_POOL_SIZE` and `DATABASE_POOL_MAX_OVERFLOW` to match your usage patterns. See [Database Optimization](/troubleshooting/performance#-database-optimization) for detailed guidance.
-- Remember that **each Open WebUI instance maintains its own connection pool**, so total connections = pool size × number of instances.
-- If you skip this step and run multiple instances with SQLite, you will see `database is locked` errors and data corruption. See [Database Corruption / "Locked" Errors](/troubleshooting/multi-replica#4-database-corruption--locked-errors) for details.
+- Open WebUI **不会**在数据库之间迁移数据——请在 SQLite 中产生生产数据之前规划好此项。
+- 对于高并发部署，请调节 `DATABASE_POOL_SIZE` 和 `DATABASE_POOL_MAX_OVERFLOW` 以匹配您的使用模式。有关详细指南，请参阅 [数据库优化](/troubleshooting/performance#-database-optimization)。
+- 请记住，**每个 Open WebUI 实例都维护自己的连接池**，因此总连接数 = 连接池大小 × 实例数量。
+- 如果您跳过此步骤并在使用 SQLite 的情况下运行多个实例，您将遇到 `database is locked` 错误和数据损坏。详情请参阅 [数据库损坏 / “锁定（Locked）”错误](/troubleshooting/multi-replica#4-database-corruption--locked-errors)。
 
 :::tip
-A good starting point for tuning is `DATABASE_POOL_SIZE=15` and `DATABASE_POOL_MAX_OVERFLOW=20`. Keep the combined total per instance well below your PostgreSQL `max_connections` limit (default is 100).
+一个比较好的调优起点是 `DATABASE_POOL_SIZE=15` 和 `DATABASE_POOL_MAX_OVERFLOW=20`。请保持每个实例的合并总连接数远低于您的 PostgreSQL `max_connections` 限制（默认是 100）。
 :::
 
-For credential handling and the SQLCipher-encrypted SQLite option, see the [Database section of the Hardening guide](/getting-started/advanced-topics/hardening#database).
+有关凭据处理和 SQLCipher 加密的 SQLite 选项，请参阅 [安全加固指南的数据库部分](/getting-started/advanced-topics/hardening#database)。
 
-### Why SQLite on network storage fails the moment you scale (or upgrade)
+### 为什么在网络存储上的 SQLite 会在扩展（或升级）时立即失效 {#why-sqlite-on-network-storage-fails-the-moment-you-scale-or-upgrade}
 
-Since 0.9.0 the backend data layer is **fully async** (async SQLAlchemy + `aiosqlite`). That change made Open WebUI dramatically more concurrent — and, as a side effect, made every pre-existing "SQLite is slow on NFS/CephFS/Azure Files" problem go from *tolerable* to *fatal* overnight. Many operators hit this right after upgrading from 0.8.x without changing anything else in their deployment.
+自 0.9.0 版本起，后端数据层已**完全异步化**（异步 SQLAlchemy + `aiosqlite`）。该项更改极大地提高了 Open WebUI 的并发处理能力——但作为一个副作用，它使得所有原本“SQLite 在 NFS/CephFS/Azure Files 上运行缓慢”的问题一夜之间从*可以忍受*变成了*致命伤*。许多管理员在从 0.8.x 升级后立即遇到了这个问题，而没有更改部署中的任何其他配置。
 
-The mechanism in one paragraph: SQLite's durability guarantee is `fsync()` on every commit. On local SSD that's ~100 μs. On NFS / CephFS / Azure Files / Kubernetes PVCs backed by network storage that's 50–500 ms, sometimes seconds. In the old sync backend, FastAPI's ~40-thread worker pool acted as a natural throttle, so slow storage meant "slow app." In the async backend there's no thread-pool ceiling — the asyncio loop schedules thousands of DB coroutines in parallel, every slow `fsync` keeps a connection checked out for the full duration, and the SQLAlchemy async pool (default `pool_size=5` + `max_overflow=10` = 15 connections) saturates almost instantly. You then see:
+原因简述：SQLite 的持久化保证是针对每次提交（commit）执行 `fsync()`。在本地 SSD 上，这大约需要 ~100 μs。但在 NFS / CephFS / Azure Files / 由网络存储支持的 Kubernetes PVC 上，这需要 50–500 ms，有时甚至需要数秒。在旧的同步后端中，FastAPI 的 ~40 个线程的 Worker 池起到了天然的限流作用，因此缓慢的存储仅仅意味着“应用变慢”。但在异步后端中，不存在线程池的天花板——asyncio 事件循环并行调度数以千计的数据库协程，每一次缓慢的 `fsync` 都会导致连接被一直占用，而 SQLAlchemy 异步连接池（默认 `pool_size=5` + `max_overflow=10` = 15 个连接）几乎瞬间就会饱和。然后您就会看到：
 
 ```
 sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached,
 connection timed out, timeout 30.00
 ```
 
-Making the pool bigger just moves the breaking point. More connections means more concurrent slow `fsync`s hitting the same slow storage; the filesystem is still the bottleneck.
+增大连接池仅仅是将崩溃点往后推迟。更多连接意味着有更多并发的慢 `fsync` 在冲击本就缓慢的存储；文件系统依然是瓶颈。
 
-On top of that, SQLite's WAL mode relies on a memory-mapped `-shm` file for cross-process coordination, and `mmap` over NFS is [officially unreliable per SQLite upstream](https://www.sqlite.org/faq.html#q5) — with high async concurrency it can produce actual locking pathologies (deadlocks, `PRAGMA journal_mode=WAL` that starts but never completes, multi-minute stalls on trivial queries).
+最重要的是，SQLite 的 WAL 模式依赖内存映射的 `-shm` 文件来进行跨进程协作，而根据 SQLite 官方的说法，[通过 NFS 进行 `mmap` 是极不可靠的](https://www.sqlite.org/faq.html#q5)——在高异步并发下，它会产生实际的锁定病态表现（死锁、`PRAGMA journal_mode=WAL` 启动但永远无法完成、简单查询遭遇数分钟的停滞）。
 
-**There is no setting that fixes this while SQLite stays on network storage.** The three options are:
+**在 SQLite 依然保留在网络存储上的情况下，没有任何设置可以修复这个问题。** 仅有以下三种选择：
 
-1. **Best — switch to PostgreSQL (this step).** The DB server manages its own I/O against its own local storage. Your app reaches it over a network socket, but that hop is orders of magnitude cheaper than NFS `fsync`, and Postgres was designed from day one for concurrent writers. This is the only supported configuration for multi-replica, multi-user, or Kubernetes/Swarm deployments.
-2. **Move `webui.db` off network storage onto a local SSD/NVMe.** Only appropriate for single-node, low-user deployments. Your RAG files and uploads on NFS are fine — SQLite specifically is the problem, not the shared filesystem in general.
-3. **Temporary workaround if you cannot do either yet:**
+1. **最佳方案 — 切换到 PostgreSQL（本步骤）。** 数据库服务器针对其自己的本地存储管理其自己的 I/O。您的应用通过网络套接字（Socket）访问它，该网络开销比 NFS 的 `fsync` 要低几个数量级，且 PostgreSQL 从第一天起就是为并发写入而设计的。这是多副本、多用户或 Kubernetes/Swarm 部署中唯一受支持的配置。
+2. **将 `webui.db` 从网络存储移至本地 SSD/NVMe 上。** 仅适用于单节点、低用户的部署。您的 RAG 文件和上传的普通文件依然可以留在 NFS 上——这里专门产生问题的是 SQLite，而不是共享文件系统本身。
+3. **如果您目前两样都无法做到，可以采用临时变通方法：**
    ```bash
    DATABASE_POOL_SIZE=1
    DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000
    ```
-   Serializes to a single async connection, trading concurrency for stability. **Not supported long-term** — plan the real migration.
+   将其序列化为单个异步连接，以并发性换取稳定性。**这在长期内不受支持**——请尽早规划真正的迁移。
 
-The short version: sync backends throttled concurrency through thread pools, so slow storage just made things *slow*. Async backends allow massive concurrency, which means slow `fsync`s stack up, connections stay checked out longer, the pool saturates, and the whole thing wedges. The same storage was tolerable before because the app wasn't asking it to do 20 concurrent `fsync`s.
+简而言之：同步后端通过线程池限制了并发，因此缓慢的存储只是让一切变*慢*。而异步后端允许极大的并发，这意味着缓慢的 `fsync` 堆积，连接占用时间变长，连接池饱和，最终导致整体死锁。同样的存储在以前是可以容忍的，那是因为以前应用程序并没有要求它同时进行 20 个并发的 `fsync`。
 
 ---
 
-## Step 2 — Add Redis
+## 步骤 2 — 添加 Redis {#step-2--add-redis}
 
-**When:** You want to run multiple Open WebUI instances (horizontal scaling) or multiple Uvicorn workers.
+**何时使用：** 您希望运行多个 Open WebUI 实例（水平扩展）或多个 Uvicorn worker。
 
-Redis acts as a **shared state store** so that all your Open WebUI instances can coordinate sessions, websocket connections, and application state. Without it, users would see inconsistent behavior depending on which instance handles their request.
+Redis 充当了**共享状态存储**，以便您的所有 Open WebUI 实例能够协调会话、WebSocket 连接和应用程序状态。如果没有它，用户会因为不同的实例处理请求而体验到不一致的行为。
 
-**What to do:**
+**具体操作：**
 
-Set these environment variables:
+设置以下环境变量：
 
 ```
 REDIS_URL=redis://redis-host:6379/0
@@ -103,60 +103,60 @@ WEBSOCKET_MANAGER=redis
 ENABLE_WEBSOCKET_SUPPORT=true
 ```
 
-**Key things to know:**
+**关键注意事项：**
 
-- Redis is **not needed** for single-instance deployments for basic functionality. However, **without Redis, signing out does not revoke tokens** — they remain valid until they expire (default: 4 weeks). If your deployment is production-facing or handles sensitive data, Redis is strongly recommended even for a single instance, or alternatively shorten `JWT_EXPIRES_IN` to limit exposure. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation) in the Hardening guide for details.
-- If you're using Redis Sentinel for high availability, also set `REDIS_SENTINEL_HOSTS` and consider setting `REDIS_SOCKET_CONNECT_TIMEOUT=5` to prevent hangs during failover.
-- For AWS Elasticache or other managed Redis Cluster services, set `REDIS_CLUSTER=true`.
-- Make sure your Redis server has `timeout 1800` and a high enough `maxclients` (10000+) to prevent connection exhaustion over time.
-- A **single Redis instance** is sufficient for the vast majority of deployments, even with thousands of users. You almost certainly do not need Redis Cluster unless you have specific HA/bandwidth requirements. If you think you need Redis Cluster, first check whether your connection count and memory usage are caused by fixable configuration issues (see [Common Anti-Patterns](/troubleshooting/performance#%EF%B8%8F-common-anti-patterns)).
-- Without Redis in a multi-instance setup, you will experience [WebSocket 403 errors](/troubleshooting/multi-replica#2-websocket-403-errors--connection-failures), [configuration sync issues](/troubleshooting/multi-replica#3-model-not-found-or-configuration-mismatch), and intermittent authentication failures.
+- 对于单实例部署，要实现基础功能**不需要** Redis。但是，**如果没有 Redis，退出登录不会撤销 Token**——它们保持有效直到自然过期（默认：4 周）。如果您的部署是面向生产环境或处理敏感数据的，强烈建议即使在单实例中也配置 Redis，或者缩短 `JWT_EXPIRES_IN` 以限制暴露窗口。详情请参阅安全加固指南中的 [Token 撤销](/getting-started/advanced-topics/hardening#token-revocation)。
+- 如果您正在使用 Redis Sentinel 来实现高可用性，请同时设置 `REDIS_SENTINEL_HOSTS` 并考虑设置 `REDIS_SOCKET_CONNECT_TIMEOUT=5` 以防止在故障转移期间挂起。
+- 对于 AWS Elasticache 或其他托管的 Redis Cluster 服务，请设置 `REDIS_CLUSTER=true`。
+- 请确保您的 Redis 服务器配置了 `timeout 1800` 和足够高的 `maxclients` (10000+)，以防止连接随着时间的推移而耗尽。
+- 对于绝大多数部署，即使有数千名用户，**单个 Redis 实例**也已足够。除非您有特定的高可用（HA）或带宽要求，否则您几乎肯定不需要 Redis Cluster。如果您认为自己需要 Redis Cluster，请先检查您的连接数和内存使用量是否是由可修复的配置问题导致的（请参阅 [常见的反模式](/troubleshooting/performance#%EF%B8%8F-common-anti-patterns)）。
+- 在多实例设置中，如果没有 Redis，您将会遇到 [WebSocket 403 错误](/troubleshooting/multi-replica#2-websocket-403-errors--connection-failures)、[配置同步问题](/troubleshooting/multi-replica#3-model-not-found-or-configuration-mismatch)以及间歇性身份验证失败。
 
-For a complete step-by-step Redis setup (Docker Compose, Sentinel, Cluster mode, verification), see the [Redis WebSocket Support](/tutorials/integrations/redis) tutorial. For WebSocket and CORS issues behind reverse proxies, see [Connection Errors](/troubleshooting/connection-error#-https-tls-cors--websocket-issues).
+有关完整的 Redis 逐步安装指导（Docker Compose、Sentinel、Cluster 模式、验证），请参阅 [Redis WebSocket 支持](/tutorials/integrations/redis) 教程。对于反向代理后面的 WebSocket 和 CORS 问题，请参阅 [连接错误](/troubleshooting/connection-error#-https-tls-cors--websocket-issues)。
 
 ---
 
-## Step 3 — Run Multiple Instances
+## 步骤 3 — 运行多个实例 {#step-3--run-multiple-instances}
 
-**When:** You need to handle more users or want high availability (no downtime during deploys or if a container crashes).
+**何时使用：** 您需要处理更多用户或需要高可用性（容器崩溃或部署期间无停机时间）。
 
-Open WebUI is stateless, so you can run as many instances as needed behind a **load balancer**. Each instance is identical and interchangeable.
+Open WebUI 是无状态的，因此您可以在**负载均衡器**后运行所需数量的多个实例。每个实例都是相同且可以互换的。
 
 :::warning
-Before running multiple instances, ensure you have completed **Steps 1 and 2** (PostgreSQL and Redis). You also need a shared `WEBUI_SECRET_KEY` across all replicas — without it, users will experience [login loops and 401 errors](/troubleshooting/multi-replica#1-login-loops--401-unauthorized-errors). For how to generate, store, and rotate that key (plus the matching `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`), see [Secret Key](/getting-started/advanced-topics/hardening#secret-key) in the Hardening guide. For a full pre-flight checklist, see the [Core Requirements Checklist](/troubleshooting/multi-replica#core-requirements-checklist).
+在运行多个实例之前，请确保您已完成 **步骤 1 和步骤 2**（PostgreSQL 和 Redis）。您还需要在所有副本中共享相同的 `WEBUI_SECRET_KEY`——否则，用户将遇到 [登录循环和 401 错误](/troubleshooting/multi-replica#1-login-loops--401-unauthorized-errors)。关于如何生成、存储和轮换该密钥（以及匹配的 `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`），请参阅安全加固指南中的 [密钥（Secret Key）](/getting-started/advanced-topics/hardening#secret-key)。有关完整的上线前检查列表，请参阅 [核心要求检查列表](/troubleshooting/multi-replica#core-requirements-checklist)。
 :::
 
-### Option A: Container Orchestration (Recommended)
+### 选项 A：容器编排（推荐） {#option-a-container-orchestration-recommended}
 
-Use Kubernetes, Docker Swarm, or similar platforms to manage multiple replicas:
+使用 Kubernetes、Docker Swarm 或类似平台来管理多个副本：
 
-- Keep `UVICORN_WORKERS=1` per container (let the orchestrator handle scaling, not the app)
-- Set `ENABLE_DB_MIGRATIONS=false` on all replicas except one designated "primary" pod to prevent migration race conditions — see [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations) for the safe procedure
-- Scale up/down by adjusting your replica count
+- 保持每个容器的 `UVICORN_WORKERS=1`（让编排器处理扩展，而不是应用本身）
+- 在除一个指定的“主（primary）”Pod 之外的所有副本上设置 `ENABLE_DB_MIGRATIONS=false`，以防止迁移竞态条件——安全流程请参阅 [更新和迁移](/troubleshooting/multi-replica#updates-and-migrations)
+- 通过调整您的副本数量来进行扩缩容
 
-### Option B: Multiple Workers per Container
+### 选项 B：每个容器运行多个 Worker {#option-b-multiple-workers-per-container}
 
-For simpler setups (e.g., a single powerful server), increase `UVICORN_WORKERS`:
+对于较简单的设置（例如，单台高性能服务器），可以增加 `UVICORN_WORKERS`：
 
 ```
 UVICORN_WORKERS=4
 ```
 
-This spawns multiple application processes inside a single container. You still need PostgreSQL and Redis when using this approach.
+这会在单个容器内部生成多个应用程序进程。在使用此方法时，您依然需要 PostgreSQL 和 Redis。
 
 :::info
-Container orchestration is generally preferred because it provides automatic restarts, rolling updates, and more granular resource control. Multiple workers inside a single container is a simpler alternative when orchestration isn't available.
+通常更推荐采用容器编排，因为它可以提供自动重启、滚动更新和更细粒度的资源控制。当无法使用编排时，在单个容器内运行多个 Worker 进程是一个更简单的替代方案。
 :::
 
 ---
 
-## Step 4 — Switch to an External Vector Database
+## 步骤 4 — 切换到外部向量数据库 {#step-4--switch-to-an-external-vector-database}
 
-**When:** You run more than one Uvicorn worker (`UVICORN_WORKERS > 1`) or more than one replica. **This is not optional.**
+**何时使用：** 您运行了多个 Uvicorn worker (`UVICORN_WORKERS > 1`) 或多个副本。**这是强制性要求。**
 
-:::danger Default ChromaDB Will Crash in Multi-Process Setups
+:::danger 默认的 ChromaDB 会在多进程设置中崩溃
 
-The default vector database (ChromaDB) uses a local `PersistentClient` backed by **SQLite**. SQLite connections are **not fork-safe** — when uvicorn forks multiple workers, each process inherits the same database connection. Concurrent writes (e.g., during document uploads) cause **instant worker death**:
+默认的向量数据库 (ChromaDB) 使用了由 **SQLite** 支持的本地 `PersistentClient`。SQLite 连接是**非 fork 安全**的——当 uvicorn 派生出多个 Worker 进程时，每个进程都会继承相同的数据库连接。并发写入（例如在上传文档时）会导致 **Worker 进程瞬间死亡**：
 
 ```
 save_docs_to_vector_db:1619 - adding to collection file-id
@@ -164,99 +164,97 @@ INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
 
-This is a [well-known SQLite limitation](https://www.sqlite.org/howtocorrupt.html#_carrying_an_open_database_connection_across_a_fork_), not a bug. It also affects multi-replica deployments where multiple containers access the same ChromaDB data directory.
+这是 [众所周知的 SQLite 局限性](https://www.sqlite.org/howtocorrupt.html#_carrying_an_open_database_connection_across_a_fork_)，并非 Bug。在多个容器访问同一个 ChromaDB 数据目录的多副本部署中，它也会产生同样的影响。
 
-For the full crash sequence analysis, see [Worker Crashes During Document Upload](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker) or [RAG Troubleshooting: Worker Dies During Upload](/troubleshooting/rag#12-worker-dies-during-document-upload).
+关于完整的崩溃序列分析，请参阅 [文档上传期间 Worker 崩溃](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker) 或 [RAG 故障排查：上传期间 Worker 死亡](/troubleshooting/rag#12-worker-dies-during-document-upload)。
 
 :::
 
-**What to do:**
+**具体操作：**
 
-Set the `VECTOR_DB` environment variable to a client-server vector database:
+将 `VECTOR_DB` 环境变量设置为客户端-服务器架构的向量数据库：
 
 ```
 VECTOR_DB=pgvector
 ```
 
-**Recommended alternatives:**
+**推荐的替代方案：**
 
-| Vector DB | Best For | Configuration |
+| 向量数据库 | 最佳适用场景 | 配置方式 |
 |---|---|---|
-| **PGVector** | Teams already using PostgreSQL — reuses your existing database infrastructure | `VECTOR_DB=pgvector` + `PGVECTOR_DB_URL=postgresql://...` |
-| **MariaDB Vector** | HNSW-based vector search - performance comparable to other implementations, with stronger scalability under multi-connection workloads | `VECTOR_DB=mariadb-vector` + `MARIADB_VECTOR_DB_URL=mariadb+mariadbconnector://...` |
-| **Milvus** | Large-scale self-hosted deployments with high query throughput; supports multitenancy for per-user isolation | `VECTOR_DB=milvus` + `MILVUS_URI=http://milvus-host:19530` |
-| **Qdrant** | Self-hosted deployments needing efficient filtering and metadata search; supports multitenancy | `VECTOR_DB=qdrant` + `QDRANT_URI=http://qdrant-host:6333` |
-| **Pinecone** | Fully managed cloud service — zero infrastructure to maintain, pay-per-use | `VECTOR_DB=pinecone` + `PINECONE_API_KEY=...` |
-| **ChromaDB (HTTP mode)** | Keeping ChromaDB but making it multi-process safe by running it as a separate server | `VECTOR_DB=chroma` + `CHROMA_HTTP_HOST=chroma-host` + `CHROMA_HTTP_PORT=8000` |
+| **PGVector** | 已在使用 PostgreSQL 的团队——复用您现有的数据库基础设施 | `VECTOR_DB=pgvector` + `PGVECTOR_DB_URL=postgresql://...` |
+| **MariaDB Vector** | 基于 HNSW 的向量搜索——性能与其他实现相当，在多连接工作负载下具有更强的可扩展性 | `VECTOR_DB=mariadb-vector` + `MARIADB_VECTOR_DB_URL=mariadb+mariadbconnector://...` |
+| **Milvus** | 具有高查询吞吐量的大规模自托管部署；支持多租户以实现单用户隔离 | `VECTOR_DB=milvus` + `MILVUS_URI=http://milvus-host:19530` |
+| **Qdrant** | 需要高效过滤和元数据搜索的自托管部署；支持多租户 | `VECTOR_DB=qdrant` + `QDRANT_URI=http://qdrant-host:6333` |
+| **Pinecone** | 完全托管的云服务——零基础设施维护，按使用量计费 | `VECTOR_DB=pinecone` + `PINECONE_API_KEY=...` |
+| **ChromaDB（HTTP 模式）** | 保留 ChromaDB 但通过将其作为独立服务器运行以确保多进程安全 | `VECTOR_DB=chroma` + `CHROMA_HTTP_HOST=chroma-host` + `CHROMA_HTTP_PORT=8000` |
 
 :::note
-
-Only PGVector and ChromaDB will be consistently maintained by the Open WebUI team. The other vector stores are mainly community-added vector databases.
-
+只有 PGVector 和 ChromaDB 会得到 Open WebUI 团队的持续维护。其他向量库主要是由社区添加的。
 :::
 
 :::tip
-**PGVector** is the simplest choice if you're already running PostgreSQL for the main database — it adds vector search to the database you already have, with no additional infrastructure.
+如果您已经在使用 PostgreSQL 作为主数据库，**PGVector** 是最简单的选择——它在您已有的数据库基础上增加了向量搜索，无需额外的基础设施。
 
-For maximum scalability in self-hosted environments, **Milvus** and **Qdrant** both support **multitenancy mode** (`ENABLE_MILVUS_MULTITENANCY_MODE=True` / `ENABLE_QDRANT_MULTITENANCY_MODE=True`), which provides better resource sharing at scale.
+为了在自托管环境中获得最大程度的扩展性，**Milvus** 和 **Qdrant** 都支持 **多租户模式** (`ENABLE_MILVUS_MULTITENANCY_MODE=True` / `ENABLE_QDRANT_MULTITENANCY_MODE=True`)，这可以在大规模部署时提供更好的资源共享。
 :::
 
 ---
 
-## Step 5 — Share File Storage Across Instances
+## 步骤 5 — 在实例之间共享文件存储 {#step-5--share-file-storage-across-instances}
 
-**When:** You're running multiple instances that need to share uploaded files, generated images, and other user data.
+**何时使用：** 您运行了多个实例，且这些实例需要共享上传的文件、生成的图像以及其他用户数据。
 
-By default, Open WebUI stores uploaded files on the local filesystem under `DATA_DIR` (typically `/app/backend/data`). In a multi-instance setup, each instance needs access to the same files. Without shared storage, you will see [uploaded files and RAG knowledge become inaccessible](/troubleshooting/multi-replica#5-uploaded-files-or-rag-knowledge-inaccessible) when requests hit different replicas.
+默认情况下，Open WebUI 将上传的文件存储在本地文件系统的 `DATA_DIR`（通常为 `/app/backend/data`）下。在多实例设置中，每个实例都需要能够访问相同的文件。如果没有共享存储，当请求打到不同的副本时，您将看到 [上传的文件和 RAG 知识变得无法访问](/troubleshooting/multi-replica#5-uploaded-files-or-rag-knowledge-inaccessible)。
 
-### Do I need cloud storage (S3)?
+### 我需要云存储 (S3) 吗？ {#do-i-need-cloud-storage-s3}
 
-**Not necessarily.** Open WebUI stores all uploaded files with **UUID-based unique filenames**. Multiple processes and replicas only ever **create new files** or **read existing ones** — they never write to the same file simultaneously. This means a simple **shared filesystem mount** works correctly without write conflicts under normal operation. Though you have to ensure, that all workers/replicas have access to the very same shared DATA_DIR directory in a shared storage.
+**不一定。** Open WebUI 存储所有上传的文件时，都采用**基于 UUID 的唯一文件名**。多个进程和副本只会**创建新文件**或**读取已有文件**——它们永远不会同时写入同一个文件。这意味着简单的**共享文件系统挂载**在正常运行时便可正确工作，且不会产生写入冲突。虽然您需要确保，在共享存储中所有的 Worker 进程/副本都可以访问相同的共享 `DATA_DIR` 目录。
 
-**Your options:**
+**您的选择：**
 
-| Approach | When to Use |
+| 方案 | 何时使用 |
 |---|---|
-| **Shared filesystem** (NFS, AWS EFS, CephFS, GlusterFS, or a simple shared Docker volume) | The simplest option for most deployments. Mount the same directory to `/app/backend/data` on all instances. Works well for on-prem, Docker Swarm, and Kubernetes with ReadWriteMany (RWX) volumes. |
-| **Cloud object storage** (S3, GCS, Azure Blob) | Better for cloud-native deployments at very large scale, or when you want managed durability (11 nines) and don't want to manage shared filesystems. Requires setting `STORAGE_PROVIDER`. |
+| **共享文件系统**（NFS、AWS EFS、CephFS、GlusterFS，或者简单的共享 Docker 卷） | 对绝大多数部署来说最简单的选项。在所有实例上将相同的目录挂载到 `/app/backend/data` 下。适用于本地环境、Docker Swarm 以及使用 ReadWriteMany (RWX) 卷的 Kubernetes。 |
+| **云对象存储**（S3、GCS、Azure Blob） | 适用于极大容量的云原生部署，或者当您希望使用托管持久化（11 个 9 的可靠性）且不想管理共享文件系统时。需要设置 `STORAGE_PROVIDER`。 |
 
-:::info What does STORAGE_PROVIDER actually control?
-`STORAGE_PROVIDER` only controls where **uploaded files** are stored (documents, images, etc.). It does **not** affect the main database (use `DATABASE_URL` for that) or the vector database (use `VECTOR_DB` for that). When left unset, files are stored on the local filesystem under `DATA_DIR`.
+:::info STORAGE_PROVIDER 实际上控制什么？
+`STORAGE_PROVIDER` 仅控制**上传的文件**（文档、图片等）存储在哪里。它**不会**影响主数据库（主数据库请使用 `DATABASE_URL`）或向量数据库（向量数据库请使用 `VECTOR_DB`）。如果不设置此变量，文件会保存在本地文件系统的 `DATA_DIR` 下。
 :::
 
-### Option A: Shared Filesystem (Simplest)
+### 选项 A：共享文件系统（最简单） {#option-a-shared-filesystem-simplest}
 
-No configuration changes needed — just ensure all instances mount the same directory:
+无需进行配置更改——只需确保所有实例都挂载了相同的目录即可：
 
-**Example Kubernetes:**
+**Kubernetes 示例：**
 ```yaml
 volumes:
   - name: data
     persistentVolumeClaim:
-      claimName: openwebui-data  # Must be ReadWriteMany (RWX)
+      claimName: openwebui-data  # 必须是 ReadWriteMany (RWX)
 ```
 
-**Example Docker Compose:**
+**Docker Compose 示例：**
 ```yaml
 volumes:
   - /opt/data/openwebui-data:/app/backend/data
 ```
 
 :::warning
-Do **not** store the SQLite database on a network filesystem. SQLite's file locking does not work reliably over NFS. This is another reason to switch to PostgreSQL (Step 1) before scaling to multiple instances.
+请**不要**将 SQLite 数据库放在网络文件系统上。SQLite 的文件锁定在 NFS 上无法可靠工作。这是在扩展至多个实例之前必须切换到 PostgreSQL（步骤 1）的另一个原因。
 :::
 
-Once your data directory is shared, lock down what can land in it: see [File upload limits](/getting-started/advanced-topics/hardening#file-upload-limits) for size, count, and extension caps, and [Data directory](/getting-started/advanced-topics/hardening#data-directory) for filesystem-permission and backup guidance.
+一旦共享了您的数据目录，请锁定可能存入其中的文件：参阅 [文件上传限制](/getting-started/advanced-topics/hardening#file-upload-limits) 了解大小、数量和扩展名上限，参阅 [数据目录](/getting-started/advanced-topics/hardening#data-directory) 了解文件系统权限和备份指南。
 
-### Option B: Cloud Object Storage
+### 选项 B：云对象存储 {#option-b-cloud-object-storage}
 
-Set `STORAGE_PROVIDER` and the corresponding credentials:
+设置 `STORAGE_PROVIDER` 和对应的凭证：
 
-**Supported providers:**
+**支持的提供商：**
 
-| Provider | Set `STORAGE_PROVIDER` to |
+| 提供商 | 将 `STORAGE_PROVIDER` 设置为 |
 |---|---|
-| Amazon S3 (or S3-compatible like MinIO, R2) | `s3` |
+| Amazon S3（或兼容 S3 的服务，如 MinIO, R2） | `s3` |
 | Google Cloud Storage | `gcs` |
 | Microsoft Azure Blob Storage | `azure` |
 
@@ -266,97 +264,97 @@ S3_BUCKET_NAME=my-openwebui-bucket
 S3_REGION_NAME=us-east-1
 ```
 
-Each provider has its own set of environment variables for credentials and bucket configuration. See the [Environment Variable Reference](/reference/env-configuration#cloud-storage) for details.
+每个提供商都有自己用于凭据和 Bucket 配置的环境变量。详情请参阅 [环境变量参考](/reference/env-configuration#cloud-storage)。
 
 ---
 
-## Step 6 — Fix Content Extraction & Embeddings
+## 步骤 6 — 优化内容提取与向量化模型（Embeddings） {#step-6--fix-content-extraction--embeddings}
 
-**When:** You process documents regularly (RAG, knowledge bases) and are running in production.
+**何时使用：** 您需要经常处理文档（RAG、知识库）且正在生产环境中运行。
 
-:::danger These Defaults Cause Memory Leaks at Scale
-The default content extraction engine (pypdf) and default embedding engine (SentenceTransformers) are the **two most common causes of memory leaks** in production Open WebUI deployments. Fixing these is just as important as switching to PostgreSQL or adding Redis.
+:::danger 这些默认设置在大规模运行时会导致内存泄漏
+默认的内容提取引擎 (pypdf) 和默认的向量化模型引擎 (SentenceTransformers) 是生产环境 Open WebUI 部署中**最常见的两个内存泄漏原因**。修复这些问题与切换到 PostgreSQL 或添加 Redis 同样重要。
 :::
 
-**What to do:**
+**具体操作：**
 
-1. **Switch the content extraction engine** to an external service:
+1. 将**内容提取引擎**切换为外部服务：
 
 ```
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
 ```
 
-2. **Switch the embedding engine** to an external provider:
+2. 将**向量化模型引擎**切换为外部服务商：
 
 ```
 RAG_EMBEDDING_ENGINE=openai
-# or for self-hosted:
+# 或在自托管时使用：
 RAG_EMBEDDING_ENGINE=ollama
 ```
 
-**Key things to know:**
+**关键注意事项：**
 
-- The default content extractor (pypdf) has unavoidable **known memory leaks** that cause your Open WebUI process to grow in memory continuously. An external extractor (Tika, Docling) runs in its own process/container, isolating these leaks.
-- The default SentenceTransformers embedding model loads ~500MB per worker process. With 8 workers, that's 4GB of RAM just for embeddings. External embedding eliminates this.
-- For detailed guidance and configuration options, see [Content Extraction Engine](/troubleshooting/performance#content-extraction-engine) and [Embedding Engine](/troubleshooting/performance#embedding-engine) in the Performance guide.
-- External Tika, Docling, or embedding endpoints become a new outbound destination from Open WebUI. Reach them over the internal network only, and review the [Network and outbound requests](/getting-started/advanced-topics/hardening#network-and-outbound-requests) section of the Hardening guide for SSRF defaults (`AIOHTTP_CLIENT_ALLOW_REDIRECTS=false`, `WEB_FETCH_FILTER_LIST`) so a misconfigured extractor URL cannot be redirected onto an internal address.
+- 默认的内容提取器 (pypdf) 存在无法避免的**已知内存泄漏**，这会导致您的 Open WebUI 进程内存不断增长。外部提取器（Tika, Docling）在其自己的进程/容器中运行，从而隔离了这些泄漏。
+- 默认的 SentenceTransformers 向量化模型在每个 Worker 进程中大约会加载 ~500MB。如果有 8 个 Worker 进程，这意味着仅向量化模型就需要占用 4GB 的 RAM。使用外部向量化服务可以消除这项开销。
+- 详细指南和配置选项请参阅性能指南中的 [内容提取引擎](/troubleshooting/performance#content-extraction-engine) 和 [向量化模型引擎](/troubleshooting/performance#embedding-engine)。
+- 外部 Tika、Docling 或向量化模型端点会成为 Open WebUI 的新出站访问目的地。请仅通过内部网络访问它们，并仔细阅读安全加固指南中的 [网络与出站请求](/getting-started/advanced-topics/hardening#network-and-outbound-requests) 章节了解 SSRF 默认设置（`AIOHTTP_CLIENT_ALLOW_REDIRECTS=false`，`WEB_FETCH_FILTER_LIST`），以防配置错误的提取器 URL 被重定向到内部地址。
 
 ---
 
-## Step 7 — Add Observability
+## 步骤 7 — 添加可观测性 {#step-7--add-observability}
 
-**When:** You want to monitor performance, troubleshoot issues, and understand how your deployment is behaving at scale.
+**何时使用：** 您希望监控性能、排查故障，并了解您的部署在大规模运行时的行为。
 
-Open WebUI supports **OpenTelemetry** for exporting traces, metrics, and logs to your observability platform (Grafana, Datadog, New Relic, etc.):
+Open WebUI 支持通过 **OpenTelemetry** 将 Trace、Metric 和 Log 导出至您的可观测性平台（Grafana、Datadog、New Relic 等）：
 
 ```
 ENABLE_OTEL=true
 OTEL_EXPORTER_OTLP_ENDPOINT=http://your-collector:4317
 ```
 
-This gives you visibility into request latency, database query performance, error rates, and more.
+这可以为您提供关于请求延迟、数据库查询性能、错误率等指标的可见性。
 
-For the full setup guide, see [OpenTelemetry Monitoring](/reference/monitoring/otel). For application-level log configuration (log levels, debug output), see [Logging Open WebUI](/getting-started/advanced-topics/logging). For structured-logging defaults aimed at log aggregators, plus the dedicated audit log that records auth events, admin actions, and data access, see [Observability](/getting-started/advanced-topics/hardening#observability) and [Audit Logging](/getting-started/advanced-topics/hardening#audit-logging) in the Hardening guide.
+完整设置指南请参阅 [OpenTelemetry 监控](/reference/monitoring/otel)。应用层日志配置（日志级别、调试输出）请参阅 [Open WebUI 日志记录](/getting-started/advanced-topics/logging)。关于面向日志收集器的结构化日志默认设置，以及用于记录身份验证事件、管理员操作和数据访问的专用审计日志，请参阅安全加固指南中的 [可观测性](/getting-started/advanced-topics/hardening#observability) 和 [审计日志](/getting-started/advanced-topics/hardening#audit-logging)。
 
 ---
 
-## Putting It All Together
+## 整体架构 {#putting-it-all-together}
 
-Here's what a production-ready scaled deployment typically looks like:
+一个生产就绪的、已扩展的部署通常架构如下：
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                   Load Balancer                     │
+│                   负载均衡器                         │
 │              (Nginx, HAProxy, Cloud LB)             │
 └──────────┬──────────┬──────────┬────────────────────┘
            │          │          │
      ┌─────▼──┐ ┌─────▼──┐ ┌────▼───┐
-     │ WebUI  │ │ WebUI  │ │ WebUI  │   ← Stateless containers
+     │ WebUI  │ │ WebUI  │ │ WebUI  │   ← 无状态容器
      │ Pod 1  │ │ Pod 2  │ │ Pod N  │
      └───┬────┘ └───┬────┘ └───┬────┘
          │          │          │
     ┌────▼──────────▼──────────▼────┐
-    │         PostgreSQL            │   ← Shared database
-    │     (+ PGVector for RAG)      │   ← Vector DB (or other Vector DB)
+    │         PostgreSQL            │   ← 共享数据库
+    │     (+ PGVector 用于 RAG)     │   ← 向量数据库 (或其它向量数据库)
     └───────────────────────────────┘
     ┌───────────────────────────────┐
-    │           Redis               │   ← Shared state & websockets
+    │           Redis               │   ← 共享状态与 WebSocket
     └───────────────────────────────┘
     ┌───────────────────────────────┐
-    │  Shared Storage (NFS or S3)   │   ← Shared file storage
+    │  共享存储 (NFS 或 S3)         │   ← 共享文件存储
     └───────────────────────────────┘
 ```
 
-**Running into issues?** The [Scaling & HA Troubleshooting](/troubleshooting/multi-replica) guide covers common problems (login loops, WebSocket failures, database locks, worker crashes) and their solutions. For performance tuning at scale, see [Optimization, Performance & RAM Usage](/troubleshooting/performance).
+**运行遇到问题？** [扩展与高可用故障排查](/troubleshooting/multi-replica) 指南涵盖了常见问题（登录循环、WebSocket 失败、数据库锁、Worker 崩溃）及其解决方案。对于大规模部署下的性能调优，请参阅 [优化、性能与内存占用](/troubleshooting/performance)。
 
-### Minimum Environment Variables for Scaled Deployments
+### 扩展部署的最低环境变量配置 {#minimum-environment-variables-for-scaled-deployments}
 
 ```bash
-# Database
+# 数据库
 DATABASE_URL=postgresql://user:password@db-host:5432/openwebui
 
-# Vector Database (do NOT use default ChromaDB with multiple workers/replicas)
+# 向量数据库 (在多 Worker/多副本时，请勿使用默认的 ChromaDB)
 VECTOR_DB=pgvector
 PGVECTOR_DB_URL=postgresql://user:password@db-host:5432/openwebui
 
@@ -365,59 +363,59 @@ REDIS_URL=redis://redis-host:6379/0
 WEBSOCKET_MANAGER=redis
 ENABLE_WEBSOCKET_SUPPORT=true
 
-# Storage — pick ONE:
-# Option A: shared filesystem (no env vars needed, just mount the same volume)
-# Option B: cloud storage
+# 存储 — 择其一：
+# 选项 A: 共享文件系统 (无需配置环境变量，直接挂载相同的文件卷即可)
+# 选项 B: 云存储
 # STORAGE_PROVIDER=s3
 # S3_BUCKET_NAME=my-openwebui-bucket
 # S3_REGION_NAME=us-east-1
 
-# Content Extraction (do NOT use default pypdf in production)
+# 内容提取 (请勿在生产环境使用默认的 pypdf)
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
 
-# Embeddings (do NOT use default SentenceTransformers at scale)
+# 向量化模型 (大规模部署下请勿使用默认的 SentenceTransformers)
 RAG_EMBEDDING_ENGINE=openai
-# or: RAG_EMBEDDING_ENGINE=ollama
+# 或：RAG_EMBEDDING_ENGINE=ollama
 
-# Workers (let orchestrator scale, keep workers at 1)
+# Worker 数量 (让编排器处理扩缩容，保持 worker 数为 1)
 UVICORN_WORKERS=1
 
-# Migrations (set to false on all but one instance)
+# 数据库迁移 (在除一个实例之外的所有实例上均设置为 false)
 ENABLE_DB_MIGRATIONS=false
 ```
 
-### Security defaults to revisit at scale
+### 大规模部署时需要重新审视的安全默认设置 {#security-defaults-to-revisit-at-scale}
 
-A few defaults that are reasonable for single-user evaluation become less so once you put the deployment behind SSO and serve real users. The full discussion lives in the [Hardening guide](/getting-started/advanced-topics/hardening); the items most often missed in enterprise rollouts:
+一些在单用户评估时很合理的默认设置，一旦将部署置于 SSO 之后为真实用户提供服务，就变得不再那么合适了。完整讨论在 [安全加固指南](/getting-started/advanced-topics/hardening) 中展开；以下是企业级部署中最常遗漏的项：
 
-- **Disable external profile image redirects** — `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false`. By default the user/model profile-image endpoints `302` to whatever external URL `profile_image_url` holds, which makes every browser viewing an avatar leak its IP, User-Agent, and Referer to that origin. Set this to `false` for shared deployments **unless** your IdP supplies avatars only as `data:` URIs (which Open WebUI persists locally and is unaffected) or you have a deliberate reason to keep IdP-hosted avatars rendering — e.g. your `OAUTH_PICTURE_CLAIM` returns Google/Gravatar URLs and you want them to display. See [SSO configuration](/features/authentication-access/auth/sso) for the matching OAuth picture-claim settings.
-- **Set `WEBUI_SECRET_KEY` and `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`** to the same value across every replica. Without this, sessions break on rolling restart and OAuth tokens written by one pod cannot be decrypted by another.
-- **Lower `JWT_EXPIRES_IN`** from the four-week default if your deployment carries sensitive data, especially if Redis is not yet in place to revoke tokens on signout. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
-- **Disable `ENABLE_OAUTH_ID_TOKEN_COOKIE`** (`false`) once all clients are on the new server-side session model. The legacy cookie carried the raw IdP id_token to the browser; the new model keeps it server-side.
+- **停用外部头像 URL 重定向** — `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false`。默认情况下，用户/模型的头像端点会通过 `302` 重定向到 `profile_image_url` 中包含的任何外部 URL，这会导致查看该头像的每个用户的浏览器将其 IP、User-Agent 和 Referer 泄露给该外部源。对于共享部署，除非您的 IdP 仅提供 `data:` URI 的头像（Open WebUI 会本地持久化，不受影响）或者您有意识要保持渲染 IdP 托管的头像（例如您的 `OAUTH_PICTURE_CLAIM` 返回 Google/Gravatar 链接且您希望显示它们），否则请将此值设置为 `false`。有关对应的 OAuth 头像 Claim 设置，请参阅 [SSO 配置](/features/authentication-access/auth/sso)。
+- **将所有副本上的 `WEBUI_SECRET_KEY` 和 `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` 设置为相同值**。如果不这样做，会话将在滚动重启时断开，且由一个 Pod 写入的 OAuth Token 无法被另一个 Pod 解密。
+- **如果您的部署包含敏感数据，请调低 `JWT_EXPIRES_IN` 的默认值（当前为四周）**，尤其是在尚未部署 Redis 以便在退出登录时撤销 Token 的情况下。参阅 [Token 撤销](/getting-started/advanced-topics/hardening#token-revocation)。
+- **在所有客户端迁移到新的服务器端会话模型之后，禁用 `ENABLE_OAUTH_ID_TOKEN_COOKIE`** (`false`)。旧版 Cookie 会将 IdP 的原始 id_token 传输给浏览器；新模型会将它保存在服务器端。
 
-These are configuration defaults, not new features — the existing knobs simply matter more once a deployment has multiple users and a real identity provider in front of it.
+这些是配置默认项，而不是新功能——当一个部署拥有多个用户且前面放置了真正的身份提供商时，已有的控制开关变得愈发重要。
 
-Beyond this short list, the Hardening guide groups the same concerns by topic so you can work through them step by step: [Network Placement](/getting-started/advanced-topics/hardening#network-placement), [Authentication and Signup](/getting-started/advanced-topics/hardening#authentication-and-signup), [Session and Cookie Security](/getting-started/advanced-topics/hardening#session-and-cookie-security), [Security Headers](/getting-started/advanced-topics/hardening#security-headers), [Access Control](/getting-started/advanced-topics/hardening#access-control), [Tools, Functions, and Pipelines](/getting-started/advanced-topics/hardening#tools-functions-and-pipelines), and the [Security-First Deployment](/getting-started/advanced-topics/hardening#security-first-deployment) checklist at the end.
+除了这几个简短项之外，安全加固指南按主题对相同的关注点进行了分组，以便您能够一步步进行处理：[网络部署](/getting-started/advanced-topics/hardening#network-placement)、[身份验证与注册](/getting-started/advanced-topics/hardening#authentication-and-signup)、[会话与 Cookie 安全](/getting-started/advanced-topics/hardening#session-and-cookie-security)、[安全响应头](/getting-started/advanced-topics/hardening#security-headers)、[访问控制](/getting-started/advanced-topics/hardening#access-control)、[Tool、Function 与 Pipeline](/getting-started/advanced-topics/hardening#tools-functions-and-pipelines)，以及末尾的 [安全至上的部署实践](/getting-started/advanced-topics/hardening#security-first-deployment) 检查表。
 
 ---
 
-## Quick Reference: When Do I Need What?
+## 快速参考：何时我需要什么？ {#quick-reference-when-do-i-need-what-}
 
-| Scenario | PostgreSQL | Redis | External Vector DB | Ext. Content Extraction | Ext. Embeddings | Shared Storage |
+| 场景 | PostgreSQL | Redis | 外部向量数据库 | 外部内容提取 | 外部向量化模型 | 共享存储 |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Single user / evaluation | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Small team (< 50 users, single instance) | Recommended | Recommended† | ✗ | Recommended | ✗ | ✗ |
-| Multiple Uvicorn workers | **Required** | **Required** | **Required** | **Strongly Recommended** | **Strongly Recommended** | ✗ (same filesystem) |
-| Multiple instances / HA | **Required** | **Required** | **Required** | **Strongly Recommended** | **Strongly Recommended** | **Optional** (NFS or S3) |
-| Large scale (1000+ users) | **Required** | **Required** | **Required** | **Strongly Recommended** | **Strongly Recommended** | **Optional** (NFS or S3) |
+| 单用户 / 评估阶段 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| 小团队 (< 50 用户，单实例) | 推荐 | 推荐† | ✗ | 推荐 | ✗ | ✗ |
+| 多个 Uvicorn worker | **必须** | **必须** | **必须** | **强烈推荐** | **强烈推荐** | ✗ (相同文件系统) |
+| 多实例 / 高可用 (HA) | **必须** | **必须** | **必须** | **强烈推荐** | **强烈推荐** | **可选** (NFS 或 S3) |
+| 大规模 (1000+ 用户) | **必须** | **必须** | **必须** | **强烈推荐** | **强烈推荐** | **可选** (NFS 或 S3) |
 
-†Without Redis, signing out and password changes do **not** revoke tokens — they remain valid until `JWT_EXPIRES_IN` expires (default: 4 weeks). For production deployments handling sensitive data, Redis is recommended for proper token revocation. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+†如果没有 Redis，退出登录和修改密码将**无法**撤销 Token——Token 将一直有效，直到 `JWT_EXPIRES_IN` 过期（默认：4 周）。对于处理敏感数据的生产部署，建议配置 Redis 以进行正确的 Token 撤销。参见 [Token 撤销](/getting-started/advanced-topics/hardening#token-revocation)。
 
-:::note About "External Vector DB"
-The default ChromaDB uses a local SQLite backend that crashes under multi-process access. "External Vector DB" means either a client-server database (PGVector, Milvus, Qdrant, Pinecone) or ChromaDB running as a separate HTTP server. See [Step 4](#step-4--switch-to-an-external-vector-database) for details.
+:::note 关于“外部向量数据库”
+默认的 ChromaDB 使用本地 SQLite 后端，会在多进程并发访问下崩溃。“外部向量数据库”意味着使用客户端-服务器架构的数据库（PGVector, Milvus, Qdrant, Pinecone）或者以独立 HTTP 服务器运行的 ChromaDB。详情请参见 [步骤 4](#step-4--switch-to-an-external-vector-database)。
 :::
 
-:::note About "Shared Storage"
-For multiple instances, all replicas need access to the same uploaded files. A **shared filesystem mount** (local drive, NFS, EFS, CephFS) is sufficient — cloud object storage (S3/GCS/Azure) is a scalable alternative, but not a requirement. Files use UUID-based unique names, so there are no write conflicts. See [Step 5](#step-5--share-file-storage-across-instances) for details.
+:::note 关于“共享存储”
+对于多实例部署，所有副本都需要能够访问相同的上传文件。一个**共享文件系统挂载**（本地驱动器、NFS、EFS、CephFS）便已足够——云对象存储（S3/GCS/Azure）是一个可扩展的替代方案，但并不是必须的。文件采用基于 UUID 的唯一命名方式，因此不会有写入冲突。详情请参见 [步骤 5](#step-5--share-file-storage-across-instances)。
 :::

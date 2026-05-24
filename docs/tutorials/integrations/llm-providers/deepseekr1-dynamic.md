@@ -1,98 +1,98 @@
 ---
 sidebar_position: 1
-title: "DeepSeek R1 Dynamic"
+title: "DeepSeek R1 动态量化"
 ---
 
-A huge shoutout to **UnslothAI** for their incredible efforts! Thanks to their hard work, we can now run the **full DeepSeek-R1** 671B parameter model in its dynamic 1.58-bit quantized form (compressed to just 131GB) on **Llama.cpp**! And the best part? You no longer have to despair about needing massive enterprise-class GPUs or servers — it’s possible to run this model on your personal machine (albeit slowly for most consumer hardware).
+非常感谢 **UnslothAI** 团队所做出的令人难以置信的努力！得益于他们的辛勤工作，我们现在可以在 **Llama.cpp** 上以动态 1.58-bit 量化形式运行 **完整版 DeepSeek-R1** 671B 参数模型（压缩后仅为 131GB）！最棒的是什么？您再也不用因为需要海量企业级 GPU 或服务器而感到绝望 —— 在您的个人电脑上运行该模型已成为可能（尽管对于大多数消费级硬件来说运行速度较慢）。
 
 :::note
 
-The only true **DeepSeek-R1** model on Ollama is the **671B version** available here: [https://ollama.com/library/deepseek-r1:671b](https://ollama.com/library/deepseek-r1:671b). Other versions are **distilled** models.
+Ollama 上唯一真正的 **DeepSeek-R1** 模型是可在此处获取的 **671B 版本**：[https://ollama.com/library/deepseek-r1:671b](https://ollama.com/library/deepseek-r1:671b)。其他版本均为**蒸馏**（distilled）模型。
 
 :::
 
-This guide focuses on running the **full DeepSeek-R1 Dynamic 1.58-bit quantized model** using **Llama.cpp** integrated with **Open WebUI**. For this tutorial, we’ll demonstrate the steps with an **M4 Max + 128GB RAM** machine. You can adapt the settings to your own configuration.
+本指南重点介绍如何使用与 **Open WebUI** 集成的 **Llama.cpp** 来运行 **完整版 DeepSeek-R1 动态 1.58-bit 量化模型**。在本教程中，我们将使用一台配备 **M4 Max + 128GB RAM** 的设备来演示具体步骤。您可以根据自己的配置来调整相关设置。
 
 ---
 
-## Step 1: Install Llama.cpp
+## 步骤 1：安装 Llama.cpp {#step-1-install-llamacpp}
 
-You can either:
+您可以选择：
 
-- [Download the prebuilt binaries](https://github.com/ggerganov/llama.cpp/releases)
-- **Or build it yourself**: Follow the instructions in the [Llama.cpp Build Guide](https://github.com/ggerganov/llama.cpp/blob/master/docs/build.md)
+- [下载预构建的二进制文件](https://github.com/ggerganov/llama.cpp/releases)
+- **或者自行构建**：请按照 [Llama.cpp 构建指南](https://github.com/ggerganov/llama.cpp/blob/master/docs/build.md) 中的说明进行操作
 
-## Step 2: Download the Model Provided by UnslothAI
+## 步骤 2：下载由 UnslothAI 提供的模型 {#step-2-download-the-model-provided-by-unslothai}
 
-Head over to [Unsloth’s Hugging Face page](https://huggingface.co/unsloth/DeepSeek-R1-GGUF) and download the appropriate **dynamic quantized version** of DeepSeek-R1. For this tutorial, we’ll use the **1.58-bit (131GB)** version, which is highly optimized yet remains surprisingly functional.
+前往 [Unsloth 的 Hugging Face 页面](https://huggingface.co/unsloth/DeepSeek-R1-GGUF) 并下载适合的 DeepSeek-R1 **动态量化版本**。在本教程中，我们将使用 **1.58-bit (131GB)** 版本，该版本经过高度优化，且保留了令人惊讶的实用性。
 
 :::tip
 
-Know your "working directory" — where your Python script or terminal session is running. The model files will download to a subfolder of that directory by default, so be sure you know its path! For example, if you're running the command below in `/Users/yourname/Documents/projects`, your downloaded model will be saved under `/Users/yourname/Documents/projects/DeepSeek-R1-GGUF`.
+了解您的“工作目录” —— 即您的 Python 脚本或终端会话运行的目录。默认情况下，模型文件将下载到该目录的子文件夹中，因此请务必清楚其路径！例如，如果您在 `/Users/yourname/Documents/projects` 中运行以下命令，下载的模型将保存在 `/Users/yourname/Documents/projects/DeepSeek-R1-GGUF` 下。
 
 :::
 
-To understand more about UnslothAI’s development process and why these dynamic quantized versions are so efficient, check out their blog post: [UnslothAI DeepSeek R1 Dynamic Quantization](https://unsloth.ai/blog/deepseekr1-dynamic).
+要了解更多关于 UnslothAI 的开发过程以及为什么这些动态量化版本如此高效的信息，请阅读他们的博客文章：[UnslothAI DeepSeek R1 动态量化](https://unsloth.ai/blog/deepseekr1-dynamic)。
 
-Here’s how to download the model programmatically:
+以下是如何通过编程方式下载模型：
 
 ```python
 
-# Install Hugging Face dependencies before running this:
+# 在运行此脚本之前安装 Hugging Face 依赖项：
 
 # pip install huggingface_hub hf_transfer
 
 from huggingface_hub import snapshot_download
 
 snapshot_download(
-    repo_id = "unsloth/DeepSeek-R1-GGUF",  # Specify the Hugging Face repo
-    local_dir = "DeepSeek-R1-GGUF",         # Model will download into this directory
-    allow_patterns = ["*UD-IQ1_S*"],        # Only download the 1.58-bit version
+    repo_id = "unsloth/DeepSeek-R1-GGUF",  # 指定 Hugging Face 仓库
+    local_dir = "DeepSeek-R1-GGUF",         # 模型将下载到此目录中
+    allow_patterns = ["*UD-IQ1_S*"],        # 仅下载 1.58-bit 版本
 )
 ```
 
-Once the download completes, you’ll find the model files in a directory structure like this:
+下载完成后，您会在类似如下的目录结构中找到模型文件：
 
 ```txt
 DeepSeek-R1-GGUF/
-├── DeepSeek-R1-UD-IQ1_S/
-│   ├── DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf
-│   ├── DeepSeek-R1-UD-IQ1_S-00002-of-00003.gguf
-│   ├── DeepSeek-R1-UD-IQ1_S-00003-of-00003.gguf
+└── DeepSeek-R1-UD-IQ1_S/
+    ├── DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf
+    ├── DeepSeek-R1-UD-IQ1_S-00002-of-00003.gguf
+    ├── DeepSeek-R1-UD-IQ1_S-00003-of-00003.gguf
 ```
 
 :::info
 
-🛠️ Update paths in the later steps to **match your specific directory structure**. For example, if your script was in `/Users/tim/Downloads`, the full path to the GGUF file would be:
-`/Users/tim/Downloads/DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf`.
+🛠️ 在后面的步骤中，请更新路径以**匹配您具体的目录结构**。例如，如果您的脚本位于 `/Users/tim/Downloads` 中，则 GGUF 文件的完整路径将是：
+`/Users/tim/Downloads/DeepSeek-R1-GGUF/DeepSeek-R1-UD-IQ1_S/DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf`。
 
 :::
 
-## Step 3: Make Sure Open WebUI is Installed and Running
+## 步骤 3：确保 Open WebUI 已安装并正在运行 {#step-3-make-sure-open-webui-is-installed-and-running}
 
-If you don’t already have **Open WebUI** installed, no worries! It’s a simple setup. Just follow the [Open WebUI documentation](https://docs.openwebui.com/). Once installed, start the application — we’ll connect it in a later step to interact with the DeepSeek-R1 model.
+如果您尚未安装 **Open WebUI**，不用担心！安装非常简单。只需遵循 [Open WebUI 文档](https://docs.openwebui.com/) 即可。安装完成后，启动该应用程序 —— 我们将在后面的步骤中连接它，以与 DeepSeek-R1 模型进行交互。
 
-## Step 4: Serve the Model Using Llama.cpp
+## 步骤 4：使用 Llama.cpp 部署模型服务 {#step-4-serve-the-model-using-llamacpp}
 
-Now that the model is downloaded, the next step is to run it using **Llama.cpp’s server mode**. Before you begin:
+模型下载完成后，下一步是使用 **Llama.cpp 的服务器模式** 来运行它。在开始之前：
 
-1. **Locate the `llama-server` binary.**
-   If you built from source (as outlined in Step 1), the `llama-server` executable will be located in `llama.cpp/build/bin`. Navigate to this directory by using the `cd` command:
+1. **定位 `llama-server` 二进制文件。**
+   如果您是从源码构建的（如步骤 1 中所述），`llama-server` 可执行文件将位于 `llama.cpp/build/bin`。使用 `cd` 命令导航到该目录：
 
    ```bash
    cd [path-to-llama-cpp]/llama.cpp/build/bin
    ```
 
-   Replace `[path-to-llama-cpp]` with the location where you cloned or built Llama.cpp. For example:
+   将 `[path-to-llama-cpp]` 替换为您克隆或构建 Llama.cpp 的位置。例如：
 
    ```bash
    cd ~/Documents/workspace/llama.cpp/build/bin
    ```
 
-2. **Point to your model folder.**
-   Use the full path to the downloaded GGUF files created in Step 2. When serving the model, specify the first part of the split GGUF files (e.g., `DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf`).
+2. **指向您的模型文件夹。**
+   使用步骤 2 中创建的已下载 GGUF 文件的完整路径。在提供模型服务时，请指定分卷 GGUF 文件的第一部分（例如 `DeepSeek-R1-UD-IQ1_S-00001-of-00003.gguf`）。
 
-Here’s the command to start the server:
+以下是启动服务器的命令：
 
 ```bash
 ./llama-server \
@@ -104,16 +104,16 @@ Here’s the command to start the server:
 
 :::tip
 
-🔑 **Parameters to Customize Based on Your Machine:**
+🔑 **根据您的设备自定义参数：**
 
-- **`--model`:** Replace `/[your-directory]/` with the path where the GGUF files were downloaded in Step 2.
-- **`--port`:** The server default is `8080`, but feel free to change it based on your port availability.
-- **`--ctx-size`:** Determines context length (number of tokens). You can increase it if your hardware allows, but be cautious of rising RAM/VRAM usage.
-- **`--n-gpu-layers`:** Set the number of layers you want to offload to your GPU for faster inference. The exact number depends on your GPU’s memory capacity — reference Unsloth’s table for specific recommendations.
+- **`--model`**：将 `/[your-directory]/` 替换为步骤 2 中下载 GGUF 文件的路径。
+- **`--port`**：服务器默认端口是 `8080`，但您可以根据端口可用性自由更改。
+- **`--ctx-size`**：确定上下文长度（Token 数量）。如果您的硬件允许，您可以增加该值，但要警惕 RAM/VRAM 使用量的上升。
+- **`--n-gpu-layers`**：设置您希望卸载到 GPU 的层数，以实现更快的推理速度。具体数量取决于您的 GPU 显存容量 —— 请参考 Unsloth 的表格获取具体建议。
 
 :::
 
-For example, if your model was downloaded to `/Users/tim/Documents/workspace`, your command would look like this:
+例如，如果您的模型下载到了 `/Users/tim/Documents/workspace`，您的命令将如下所示：
 
 ```bash
 ./llama-server \
@@ -123,7 +123,7 @@ For example, if your model was downloaded to `/Users/tim/Documents/workspace`, y
     --n-gpu-layers 40
 ```
 
-Once the server starts, it will host a **local OpenAI-compatible API** endpoint at:
+服务器启动后，它将在以下地址托管一个**本地 OpenAI 兼容的 API** 终结点：
 
 ```txt
 http://127.0.0.1:10000
@@ -131,58 +131,58 @@ http://127.0.0.1:10000
 
 :::info
 
-🖥️ **Llama.cpp Server Running**
+🖥️ **Llama.cpp 服务器正在运行**
 
 ![Server Screenshot](/images/tutorials/deepseek/serve.png)
 
-After running the command, you should see a message confirming the server is active and listening on port 10000.
+运行命令后，您应该会看到一条消息，确认服务器处于活动状态并正在监听 10000 端口。
 
 :::
 
-Be sure to **keep this terminal session running**, as it serves the model for all subsequent steps.
+请确保**保持此终端会话运行**，因为它为所有后续步骤提供模型服务。
 
-## Step 5: Connect Llama.cpp to Open WebUI
+## 步骤 5：将 Llama.cpp 连接到 Open WebUI {#step-5-connect-llamacpp-to-open-webui}
 
-1. Go to **Admin Settings** in Open WebUI.
-2. Navigate to **Connections > OpenAI Connections.**
-3. Add the following details for the new connection:
-   - URL: `http://127.0.0.1:10000/v1` (or `http://host.docker.internal:10000/v1` when running Open WebUI in docker)
-   - API Key: `none`
+1. 转到 Open WebUI 中的 **Admin Settings**（管理员设置）。
+2. 导航到 **Connections > OpenAI Connections**。
+3. 为新连接添加以下详细信息：
+   - URL：`http://127.0.0.1:10000/v1`（在 Docker 中运行 Open WebUI 时为 `http://host.docker.internal:10000/v1`）
+   - API Key：`none`
 
 :::info
 
-🖥️ **Adding Connection in Open WebUI**
+🖥️ **在 Open WebUI 中添加连接**
 
 ![Connection Screenshot](/images/tutorials/deepseek/connection.png)
 
-After running the command, you should see a message confirming the server is active and listening on port 10000.
+运行命令后，您应该会看到一条消息，确认服务器处于活动状态并正在监听 10000 端口。
 
 :::
 
-Once the connection is saved, you can start querying **DeepSeek-R1** directly from Open WebUI! 🎉
+保存连接后，您就可以开始直接从 Open WebUI 查询 **DeepSeek-R1** 了！🎉
 
 ---
 
-## Example: Generating Responses
+## 示例：生成回复 {#example-generating-responses}
 
-You can now use Open WebUI’s chat interface to interact with the **DeepSeek-R1 Dynamic 1.58-bit model**.
+您现在可以使用 Open WebUI 的聊天界面与 **DeepSeek-R1 Dynamic 1.58-bit** 模型进行交互。
 
 ![Response Screenshot](/images/tutorials/deepseek/response.png)
 
 ---
 
-## Notes and Considerations
+## 注意事项与考量 {#notes-and-considerations}
 
-- **Performance:**
-  Running a massive 131GB model like DeepSeek-R1 on personal hardware will be **slow**. Even with our M4 Max (128GB RAM), inference speeds were modest. But the fact that it works at all is a testament to UnslothAI’s optimizations.
+- **性能表现**：
+  在个人硬件上运行像 DeepSeek-R1 这样 131GB 的巨无霸模型会**比较慢**。即使使用我们的 M4 Max（128GB RAM），推理速度也十分有限。但这能运行起来本身就证明了 UnslothAI 优化的强大。
 
-- **VRAM/Memory Requirements:**
-  Ensure sufficient VRAM and system RAM for optimal performance. With low-end GPUs or CPU-only setups, expect slower speeds (but it’s still doable!).
+- **VRAM/内存要求**：
+  确保有足够的 VRAM 和系统 RAM 以获得最佳性能。对于低端 GPU 或纯 CPU 设置，预计速度会更慢（但仍然可行！）。
 
 ---
 
-Thanks to **UnslothAI** and **Llama.cpp**, running one of the largest open-source reasoning models, **DeepSeek-R1** (1.58-bit version), is finally accessible to individuals. While it’s challenging to run such models on consumer hardware, the ability to do so without massive computational infrastructure is a significant technological milestone.
+感谢 **UnslothAI** 和 **Llama.cpp**，让个人运行最大开源推理模型之一的 **DeepSeek-R1**（1.58-bit 版本）终于成为可能。虽然在消费级硬件上运行此类模型极具挑战性，但在没有庞大计算基础设施的情况下能够做到这一点，是一项重大的技术里程碑。
 
-⭐ Big thanks to the community for pushing the boundaries of open AI research.
+⭐ 非常感谢社区不断推动开放 AI 研究的边界。
 
-Happy experimenting! 🚀
+祝实验愉快！🚀

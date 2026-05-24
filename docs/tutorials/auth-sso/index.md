@@ -1,20 +1,20 @@
 ---
 sidebar_position: 0
-title: "Authentication & SSO"
+title: "身份认证与 SSO"
 ---
 
-# 🔐 Authentication & SSO Tutorials
+# 🔐 身份认证与 SSO 教程
 
-**Connect Open WebUI to your identity provider for single sign-on, LDAP, and group synchronization.**
+**将 Open WebUI 连接到您的身份提供商，以实现单点登录、LDAP 和群组同步。**
 
-These community-contributed guides walk through real-world authentication setups step by step. For the official SSO configuration reference, see [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso).
+这些社区贡献的指南逐步介绍了实际的身份验证设置。有关官方 SSO 配置参考，请参阅 [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso)。
 
 ---
 
-| Tutorial | What you'll achieve | Audience |
+| 教程 | 您将实现的目标 | 受众 |
 |----------|-------------------|----------|
-| [Okta SSO (OIDC)](./okta-oidc-sso) | Single sign-on with Okta, optional group sync and MFA | 👤 Admin · ⏱️ 30 min |
-| [Azure AD LDAP](./azure-ad-ds-ldap) | Secure LDAP authentication against Azure AD Domain Services | 👤 Admin · ⏱️ 45 min |
-| [Dual OAuth Setup](./dual-oauth-configuration) | Microsoft and Google OAuth running simultaneously | 👤 Admin · ⏱️ 15 min |
-| [Entra ID Group Name Sync](./entra-group-name-sync) | Human-readable group names instead of GUIDs from Microsoft Entra | 👤 Admin · ⏱️ 30 min |
-| [Tailscale](./tailscale) | HTTPS and SSO via Tailscale Serve, plus secure tunnels with Funnel | 👤 Admin · ⏱️ 20 min |
+| [Okta SSO (OIDC)](./okta-oidc-sso) | 使用 Okta 实现单点登录，可选群组同步和 MFA | 👤 管理员 · ⏱️ 30 分钟 |
+| [Azure AD LDAP](./azure-ad-ds-ldap) | 针对 Azure AD Domain Services 的安全 LDAP 身份验证 | 👤 管理员 · ⏱️ 45 分钟 |
+| [双 OAuth 设置](./dual-oauth-configuration) | 同时运行 Microsoft 和 Google OAuth | 👤 管理员 · ⏱️ 15 分钟 |
+| [Entra ID 群组名称同步](./entra-group-name-sync) | 来自 Microsoft Entra 的人类可读群组名称，而非 GUID | 👤 管理员 · ⏱️ 30 分钟 |
+| [Tailscale](./tailscale) | 通过 Tailscale Serve 实现 HTTPS 和 SSO，以及使用 Funnel 构建安全隧道 | 👤 管理员 · ⏱️ 20 分钟 |

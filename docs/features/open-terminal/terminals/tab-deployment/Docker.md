@@ -1,12 +1,12 @@
-## Prerequisites
+## 前置条件 {#prerequisites}
 
-- [Docker Engine](https://docs.docker.com/engine/install/) installed and running
-- Open WebUI running (or ready to deploy alongside)
-- [Open WebUI Enterprise License](https://openwebui.com/enterprise) (required for production use)
+- 已安装并正在运行 [Docker Engine](https://docs.docker.com/engine/install/)
+- Open WebUI 正在运行（或准备一同部署）
+- [Open WebUI 企业版许可证](https://openwebui.com/enterprise)（生产环境部署必需）
 
-## Quick start with Docker Compose
+## 使用 Docker Compose 快速开始 {#quick-start-with-docker-compose}
 
-This Compose file deploys Open WebUI and the Terminals orchestrator together.
+本 Compose 文件将 Open WebUI 和 Terminals 编排器部署在一起。
 
 ```yaml
 services:
@@ -61,65 +61,65 @@ networks:
     name: open-webui-network
 ```
 
-Set the shared API key in a `.env` file next to your Compose file:
+在您的 Compose 文件旁边的 `.env` 文件中设置共享 API 密钥：
 
 ```env
 TERMINALS_API_KEY=change-me-to-a-strong-random-value
 ```
 
-Then start everything:
+然后启动所有服务：
 
 ```bash
 docker compose up -d
 ```
 
-Open WebUI will be available at `http://localhost:3000`. When any user activates a terminal, the orchestrator provisions their personal container automatically.
+Open WebUI 将可在 `http://localhost:3000` 访问。当任何用户激活终端时，编排器将自动配置其专属的容器。
 
-:::warning Docker socket access
-The orchestrator needs access to the Docker socket (`/var/run/docker.sock`) to manage containers. For production, use a Docker socket proxy like [Tecnativa/docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) to restrict the API calls it can make.
+:::warning Docker 套接字（socket）访问
+编排器需要访问 Docker 套接字（`/var/run/docker.sock`）来管理容器。在生产环境中，建议使用诸如 [Tecnativa/docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) 之类的 Docker 套接字代理，以限制其能够发起的 API 调用。
 :::
 
 ---
 
 <details>
-<summary>Configuration reference</summary>
+<summary>配置参考</summary>
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 描述 |
 | :--- | :--- | :--- |
-| `TERMINALS_BACKEND` | `docker` | Backend type. Set to `docker` for this deployment mode. |
-| `TERMINALS_API_KEY` | (empty) | Shared secret for authenticating requests from Open WebUI. Required. |
-| `TERMINALS_IMAGE` | `ghcr.io/open-webui/open-terminal:latest` | Default container image for user terminals. |
-| `TERMINALS_PORT` | `3000` | Port the orchestrator listens on. |
-| `TERMINALS_HOST` | `0.0.0.0` | Address the orchestrator binds to. |
-| `TERMINALS_NETWORK` | (empty) | Docker network for user containers. When set, containers communicate by name. |
-| `TERMINALS_DOCKER_HOST` | `127.0.0.1` | Address for published container ports. Only relevant without `TERMINALS_NETWORK`. |
-| `TERMINALS_DATA_DIR` | `data/terminals` | Host directory for per-user workspace data. |
-| `TERMINALS_IDLE_TIMEOUT_MINUTES` | `0` (disabled) | Minutes of inactivity before a container is stopped. Set to `30` for typical usage. |
-| `TERMINALS_MAX_CPU` | (empty) | CPU limit for user containers (e.g., `2`). |
-| `TERMINALS_MAX_MEMORY` | (empty) | Memory limit for user containers (e.g., `4Gi`). |
-| `TERMINALS_OPEN_WEBUI_URL` | (empty) | If set, validates incoming JWTs against this Open WebUI instance instead of using `TERMINALS_API_KEY`. |
+| `TERMINALS_BACKEND` | `docker` | 后端类型。在此部署模式下设置为 `docker`。 |
+| `TERMINALS_API_KEY` | (空) | 用于对来自 Open WebUI 的请求进行身份验证的共享密钥。必需。 |
+| `TERMINALS_IMAGE` | `ghcr.io/open-webui/open-terminal:latest` | 用户终端的默认容器镜像。 |
+| `TERMINALS_PORT` | `3000` | 编排器监听的端口。 |
+| `TERMINALS_HOST` | `0.0.0.0` | 编排器绑定的地址。 |
+| `TERMINALS_NETWORK` | (空) | 用户容器的 Docker 网络。设置后，容器之间可以通过服务名称进行通信。 |
+| `TERMINALS_DOCKER_HOST` | `127.0.0.1` | 已发布容器端口的地址。仅在未设置 `TERMINALS_NETWORK` 时有用。 |
+| `TERMINALS_DATA_DIR` | `data/terminals` | 存放每个用户工作区数据的宿主机目录。 |
+| `TERMINALS_IDLE_TIMEOUT_MINUTES` | `0` (已禁用) | 容器被停止前的无活动空闲时间（分钟）。通常设置为 `30`。 |
+| `TERMINALS_MAX_CPU` | (空) | 用户容器的 CPU 限制（例如，`2`）。 |
+| `TERMINALS_MAX_MEMORY` | (空) | 用户容器的内存限制（例如，`4Gi`）。 |
+| `TERMINALS_OPEN_WEBUI_URL` | (空) | 如果设置，则对该 Open WebUI 实例验证传入的 JWT，而不是使用 `TERMINALS_API_KEY`。 |
 
 </details>
 
 ---
 
 <details>
-<summary>Container lifecycle details</summary>
+<summary>容器生命周期详情</summary>
 
-**Naming.** Containers are named `terminals-{policy_id}-{user_id}`, making them easy to filter with `docker ps --filter "label=managed-by=terminals"`.
+**命名。** 容器被命名为 `terminals-{policy_id}-{user_id}`，从而极易通过 `docker ps --filter "label=managed-by=terminals"` 来进行过滤筛选。
 
-**Health checks.** After creating a container, the orchestrator polls its `/health` endpoint until it returns HTTP 200 (up to 15 seconds). Only then does it start proxying traffic.
+**健康检查。** 创建容器后，编排器会轮询轮查其 `/health` 端点，直到返回 HTTP 200（最多等待 15 秒）。只有在通过后，它才开始代理流量。
 
-**Reconciliation.** If the orchestrator restarts, it rediscovers existing running containers by their labels and recovers their API keys from the container configuration. This prevents duplicate containers from being created.
+**状态协调（Reconciliation）。** 如果编排器重启，它会通过标签重新发现已存在且正在运行的容器，并从容器配置中恢复其 API 密钥。这可以防止创建重复的容器。
 
-**Conflict handling.** If a container with the same name already exists (e.g., from a previous failed cleanup), the orchestrator force-removes the old container and retries up to 3 times.
+**冲突处理。** 如果已存在具有相同名称的容器（例如，由于之前清理失败），编排器会强制移除旧容器并尝试重新创建，最多重试 3 次。
 
 </details>
 
 ---
 
-## Limitations
+## 局限性 {#limitations}
 
-- **Single host.** All user containers run on one Docker host. For high availability or larger teams, use the Kubernetes Operator backend.
-- **No built-in HA.** If the orchestrator goes down, active terminal sessions are interrupted (though containers keep running and are reconciled on restart).
-- **Docker socket required.** The orchestrator needs access to the Docker socket to manage containers.
+- **单主机**。所有用户容器运行在单个 Docker 主机上。对于高可用性需求或更大型的团队，请使用 Kubernetes Operator 后端。
+- **无内置高可用（HA）**。如果编排器宕机，处于活动状态的终端会话会被中断（但容器会保持运行，且在编排器重启后会被状态协调恢复）。
+- **需要 Docker 套接字**。编排器需要访问 Docker 套接字来管理容器。

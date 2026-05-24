@@ -1,57 +1,57 @@
 ---
 sidebar_position: 202
-title: "HTTPS using Caddy"
+title: "使用 Caddy 配置 HTTPS"
 ---
 
 
-## HTTPS Using Caddy
+## 使用 Caddy 配置 HTTPS {#https-using-caddy}
 
-Ensuring secure communication between your users and the Open WebUI is paramount. HTTPS (HyperText Transfer Protocol Secure) encrypts the data transmitted, protecting it from eavesdroppers and tampering. By configuring Caddy as a reverse proxy, you can seamlessly add HTTPS to your Open WebUI deployment, enhancing both security and trustworthiness.
+确保您的用户与 Open WebUI 之间的通信安全是至关重要的。HTTPS (HyperText Transfer Protocol Secure) 对传输的数据进行加密，保护其免受窃听和篡改。通过配置 Caddy 作为反向代理 (reverse proxy)，您可以无缝地为 Open WebUI 部署添加 HTTPS，从而提高安全性和可信度。
 
-This guide is simple walkthrough to set up a Ubuntu server with Caddy as a reverse proxy for Open WebUI, enabling HTTPS with automatic certificate management.
+本指南是一篇简明易懂的教程，介绍如何在使用 Caddy 做反向代理的 Ubuntu 服务器上设置 Open WebUI，并启用自动证书管理的 HTTPS。
 
-There's a few steps we'll follow to get everything set up:
+我们将通过以下几个步骤来完成所有设置：
 
-- [HTTPS Using Caddy](#https-using-caddy)
+- [使用 Caddy 配置 HTTPS](#https-using-caddy)
 - [Docker](#docker)
-  - [Installing Docker](#installing-docker)
+  - [安装 Docker](#installing-docker)
 - [OpenWebUI](#openwebui)
-  - [Installing OpenWebUI](#installing-openwebui)
+  - [安装 OpenWebUI](#installing-openwebui)
 - [Caddy](#caddy)
-  - [Installing Caddy](#installing-caddy)
-  - [Configure Caddy](#configure-caddy)
-- [Testing HTTPS](#testing-https)
-- [Updating Open WebUI](#updating-open-webui)
-  - [Stopping Open WebUI](#stopping-open-webui)
-  - [Pulling the latest image](#pulling-the-latest-image)
-  - [Starting Open WebUI](#starting-open-webui)
+  - [安装 Caddy](#installing-caddy)
+  - [配置 Caddy](#configure-caddy)
+- [测试 HTTPS](#testing-https)
+- [更新 Open WebUI](#updating-open-webui)
+  - [停止 Open WebUI](#stopping-open-webui)
+  - [拉取最新镜像](#pulling-the-latest-image)
+  - [启动 Open WebUI](#starting-open-webui)
 
-## Docker
+## Docker {#docker}
 
-Follow the guide to set up Docker's apt repository [Docker](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository)
+请按照官方指南设置 Docker 的 apt 软件源 [Docker](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository)
 
-I've included `docker-compose` as it's needed to run `docker compose`.
+我已经将 `docker-compose` 包含进来，因为运行 `docker compose` 需要它。
 
-### Installing Docker
+### 安装 Docker {#installing-docker}
 
-Here's the command I've used to install Docker on Ubuntu:
+以下是我在 Ubuntu 上安装 Docker 所使用的命令：
 
 ```bash
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-compose
 ```
 
-## OpenWebUI
+## OpenWebUI {#openwebui}
 
-I'd go ahead and create a directory for the Open WebUI project:
+接下来，为 Open WebUI 项目创建一个目录：
 
 ```bash
 mkdir -p ~/open-webui
 cd ~/open-webui
 ```
 
-### Installing OpenWebUI
+### 安装 OpenWebUI {#installing-openwebui}
 
-Create a `docker-compose.yml` file in the `~/open-webui` directory. I've left in a commented section for setting some environment varibles for Qdrant, but you can follow that for any other [environment variables](https://docs.openwebui.com/reference/env-configuration) you might need to set.
+在 `~/open-webui` 目录中创建一个 `docker-compose.yml` 文件。我保留了一段关于设置 Qdrant 环境变量的注释部分，如果您需要设置其他的 [环境变量 (environment variables)](https://docs.openwebui.com/reference/env-configuration)，可以参考此格式。
 
 ```yaml
 services:
@@ -68,25 +68,25 @@ services:
         restart: unless-stopped
 ```
 
-## Caddy
+## Caddy {#caddy}
 
-Caddy is a powerful web server that automatically manages TLS certificates for you, making it an excellent choice for serving Open WebUI over HTTPS.
+Caddy 是一款功能强大的 Web 服务器，可为您自动管理 TLS 证书，是使用 HTTPS 提供 Open WebUI 服务的绝佳选择。
 
-### Installing Caddy
+### 安装 Caddy {#installing-caddy}
 
-Follow the [guide to set up Caddy's on Ubuntu](https://caddyserver.com/docs/install#debian-ubuntu-raspbian).
+请遵循 [在 Ubuntu 上安装 Caddy 的指南](https://caddyserver.com/docs/install#debian-ubuntu-raspbian)。
 
-### Configure Caddy
+### 配置 Caddy {#configure-caddy}
 
-You're going to need to change the `CaddyFile` to use your domain.
+您需要修改 `Caddyfile` 以使用您自己的域名。
 
-To do that, edit the file `/etc/caddy/Caddyfile`.
+为此，请编辑 `/etc/caddy/Caddyfile` 文件。
 
 ```bash
 sudo nano /etc/caddy/Caddyfile
 ```
 
-Then the configuration should have the following:
+然后，配置内容应包含以下内容：
 
 ```caddyfile
 your-domain.com {
@@ -94,42 +94,42 @@ your-domain.com {
 }
 ```
 
-Make sure to replace `your-domain.com` with your actual domain name.
+请确保将 `your-domain.com` 替换为您的实际域名。
 
-## Testing HTTPS
+## 测试 HTTPS {#testing-https}
 
-Now assuming you've already set up your DNS records to point to your server's IP address, you should be able to test if Open WebUI is accessible via HTTPS by running `docker compose up` in the `~/open-webui` directory.
+现在，假设您已经设置了 DNS 解析记录以指向服务器的 IP 地址，您可以通过在 `~/open-webui` 目录中运行 `docker compose up` 来测试是否可以通过 HTTPS 访问 Open WebUI。
 
 ```bash
 cd ~/open-webui
 docker compose up -d
 ```
 
-You should now be able to access Open WebUI at `https://your-domain.com`.
+您现在应该可以通过 `https://your-domain.com` 访问 Open WebUI 了。
 
-## Updating Open WebUI
+## 更新 Open WebUI {#updating-open-webui}
 
-I wanted to include a quick note on how to update Open WebUI without losing your data. Since we're using a volume to store the data, you can simply pull the latest image and restart the container.
+我想补充说明一下如何在不丢失数据的情况下更新 Open WebUI。由于我们使用存储卷 (volume) 来持久化数据，因此您只需拉取最新镜像并重启容器即可。
 
-### Stopping Open WebUI
+### 停止 Open WebUI {#stopping-open-webui}
 
-First we need to stop and remove the existing container:
+首先，我们需要停止并删除现有的容器：
 
 ```bash
 docker rm -f open-webui
 ```
 
-### Pulling the latest image
+### 拉取最新镜像 {#pulling-the-latest-image}
 
-Then you can start the container again:
+然后，拉取最新镜像：
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main
 ```
 
-### Starting Open WebUI
+### 启动 Open WebUI {#starting-open-webui}
 
-Now you can start the Open WebUI container again:
+现在，您可以再次启动 Open WebUI 容器：
 
 ```bash
 docker compose up -d

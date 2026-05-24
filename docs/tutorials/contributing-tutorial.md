@@ -1,50 +1,50 @@
 ---
 sidebar_position: 900
-title: "Contributing to Docs"
+title: "贡献文档"
 ---
 
-# Contributing to Documentation
+# 贡献文档
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对您的特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-We appreciate your interest in contributing tutorials to the Open WebUI documentation. Follow the steps below to set up your environment and submit your tutorial.
+我们非常感谢您有兴趣为 Open WebUI 文档贡献教程。请按照以下步骤设置您的环境并提交您的教程。
 
-## Contributing Steps
+## 贡献步骤 {#contributing-steps}
 
-1. **Fork the `open-webui/docs` GitHub Repository**
+1. **Fork `open-webui/docs` GitHub 仓库**
 
-   - Navigate to the [Open WebUI Docs Repository](https://github.com/open-webui/docs) on GitHub.
-   - Click the **Fork** button at the top-right corner to create a copy under your GitHub account.
+   - 在 GitHub 上前往 [Open WebUI Docs Repository](https://github.com/open-webui/docs)。
+   - 点击右上角的 **Fork** 按钮，在您的 GitHub 账号下创建一个副本。
 
-2. **Enable GitHub Actions**
+2. **启用 GitHub Actions**
 
-   - In your forked repository, navigate to the **Actions** tab.
-   - If prompted, enable GitHub Actions by following the on-screen instructions.
+   - 在您 Fork 的仓库中，前往 **Actions** 选项卡。
+   - 如果有提示，请按照屏幕上的说明启用 GitHub Actions。
 
-3. **Enable GitHub Pages**
+3. **启用 GitHub Pages**
 
-   - Go to **Settings** > **Pages** in your forked repository.
-   - Under **Source**, select the branch you want to deploy (e.g., `main`) and the folder (e.g.,`/docs`).
-   - Click **Save** to enable GitHub Pages.
+   - 前往您 Fork 的仓库中的 **Settings** > **Pages**。
+   - 在 **Source** 下，选择您要部署的分支（例如 `main`）和文件夹（例如 `/docs`）。
+   - 点击 **Save** 以启用 GitHub Pages。
 
-4. **Configure GitHub Environment Variables**
+4. **配置 GitHub 环境变量**
 
-   - In your forked repository, go to **Settings** > **Secrets and variables** > **Actions** > **Variables**.
-   - Add the following environment variables:
-     - `BASE_URL` set to `/docs` (or your chosen base URL for the fork).
-     - `SITE_URL` set to `https://<your-github-username>.github.io/`.
+   - 在您 Fork 的仓库中，前往 **Settings** > **Secrets and variables** > **Actions** > **Variables**。
+   - 添加以下环境变量：
+     - `BASE_URL` 设置为 `/docs`（或您为 Fork 副本选择的基准 URL）。
+     - `SITE_URL` 设置为 `https://<your-github-username>.github.io/`。
 
-### 📝 Updating the GitHub Pages Workflow and Config File
+### 📝 更新 GitHub Pages Workflow 和配置文件 {#updating-the-github-pages-workflow-and-config-file}
 
-If you need to adjust deployment settings to fit your custom setup, here’s what to do:
+如果您需要调整部署设置以适应您的自定义配置，请执行以下操作：
 
-a. **Update `.github/workflows/gh-pages.yml`**
+a. **更新 `.github/workflows/gh-pages.yml`**
 
-- Add environment variables for `BASE_URL` and `SITE_URL` to the build step if necessary:
+- 如有必要，在 build 步骤中为 `BASE_URL` 和 `SITE_URL` 添加环境变量：
 
      ```yaml
        - name: Build
@@ -54,9 +54,9 @@ a. **Update `.github/workflows/gh-pages.yml`**
          run: npm run build
      ```
 
-b. **Modify `docusaurus.config.ts` to Use Environment Variables**
+b. **修改 `docusaurus.config.ts` 以使用环境变量**
 
-- Update `docusaurus.config.ts` to use these environment variables, with default values for local or direct deployment:
+- 更新 `docusaurus.config.ts` 以使用这些环境变量，并为本地或直接部署设置默认值：
 
      ```typescript
      const config: Config = {
@@ -69,40 +69,40 @@ b. **Modify `docusaurus.config.ts` to Use Environment Variables**
      };
      ```
 
-- This setup ensures consistent deployment behavior for forks and custom setups.
+- 此配置可确保 Fork 副本和自定义配置的部署行为保持一致。
 
-5. **Run the `gh-pages` GitHub Workflow**
+5. **运行 `gh-pages` GitHub Workflow**
 
-   - In the **Actions** tab, locate the `gh-pages` workflow.
-   - Trigger the workflow manually if necessary, or it may run automatically based on your setup.
+   - 在 **Actions** 选项卡中，找到 `gh-pages` workflow。
+   - 如有必要，手动触发该 workflow，或者它也可能会根据您的设置自动运行。
 
-6. **Browse to Your Forked Copy**
+6. **浏览至您 Fork 的副本**
 
-   - Visit `https://<your-github-username>.github.io/<BASE_URL>` to view your forked documentation.
+   - 访问 `https://<your-github-username>.github.io/<BASE_URL>` 以查看您 Fork 的文档。
 
-7. **Draft Your Changes**
+7. **起草您的修改**
 
-   - In your forked repository, navigate to the appropriate directory (e.g., `docs/tutorial/`).
-   - Create a new markdown file for your tutorial or edit existing ones.
-   - Ensure that your tutorial includes the unsupported warning banner.
+   - 在您 Fork 的仓库中，导航到相应的目录（例如 `docs/tutorial/`）。
+   - 为您的教程创建一个新的 markdown file，或编辑现有的文件。
+   - 确保您的教程包含“不支持”的警告横幅。
 
-8. **Submit a Pull Request**
+8. **提交 Pull Request**
 
-   - Once your tutorial is ready, commit your changes to your forked repository.
-   - Navigate to the original `open-webui/docs` repository.
-   - Click **New Pull Request** and select your fork and branch as the source.
-   - Provide a descriptive title and description for your PR.
-   - Submit the pull request for review.
+   - 您的教程准备就绪后，将更改 commit 到您 Fork 的仓库中。
+   - 导航到原始的 `open-webui/docs` 仓库。
+   - 点击 **New Pull Request**，然后选择您的 Fork 副本和分支作为源。
+   - 为您的 PR 提供一个描述性的标题和描述。
+   - 提交 pull request 以供审核。
 
-## Important
+## 重要事项 {#important}
 
-Community-contributed tutorials must include the the following:
+社区贡献的教程必须包含以下内容：
 
 ```txt
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对您的特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
@@ -112,15 +112,15 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 :::tip
 
-How to Test Docusaurus Locally
-You can test your Docusaurus site locally with the following commands:
+如何在本地测试 Docusaurus
+您可以使用以下命令在本地测试您的 Docusaurus 站点：
 
 ```bash
-npm install   # Install dependencies
-npm run build # Build the site for production
+npm install   # 安装依赖项
+npm run build # 构建用于生产环境的站点
 ```
 
-This will help you catch any issues before deploying
+这将在部署前帮助您发现任何问题
 
 :::
 

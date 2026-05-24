@@ -1,250 +1,250 @@
 ---
 sidebar_position: 10
-title: "Scaling & HA"
+title: "扩容与高可用"
 ---
 
-# Multi-Replica, High Availability & Concurrency Troubleshooting
+# 多副本、高可用与并发故障排除
 
-This guide addresses common issues encountered when deploying Open WebUI in **multi-replica** environments (e.g., Kubernetes, Docker Swarm) or when using **multiple workers** (`UVICORN_WORKERS > 1`) for increased concurrency.
+本指南旨在解决在**多副本**环境（如 Kubernetes、Docker Swarm）中部署 Open WebUI，或通过使用**多 Worker** (`UVICORN_WORKERS > 1`) 来提升并发处理能力时遇到的常见问题。
 
-If you are setting up a scaled deployment for the first time, start with the [Scaling Open WebUI](/getting-started/advanced-topics/scaling) guide for a step-by-step walkthrough.
+如果您是首次搭建扩容部署方案，建议从[扩容 Open WebUI](/getting-started/advanced-topics/scaling) 指南开始，获取逐步的操作演示。
 
-## Core Requirements Checklist
+## 核心要求核对清单 {#core-requirements-checklist}
 
-Before troubleshooting specific errors, ensure your deployment meets these **absolute requirements** for a multi-replica setup. Missing any of these will cause instability, login loops, or data loss.
+在对具体错误进行排障之前，请确保您的部署满足以下针对多副本设置的**绝对要求**。遗漏其中任何一项都会导致系统不稳定、登录循环或数据丢失。
 
-1.  **Shared Secret Key:** [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) **MUST** be identical on all replicas.
-2.  **External Database:** You **MUST** use an external PostgreSQL database (see [`DATABASE_URL`](/reference/env-configuration#database_url)). SQLite is **NOT** supported for multiple instances.
-3.  **Redis for WebSockets:** [`ENABLE_WEBSOCKET_SUPPORT=True`](/reference/env-configuration#enable_websocket_support) and [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager) with a valid [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url) are required.
-4.  **Shared Storage:** A persistent volume (RWX / ReadWriteMany if possible, or ensuring all replicas map to the same underlying storage for `data/`) is critical for RAG (uploads/vectors) and generated images.
-5.  **External Vector Database (Required):** The default ChromaDB uses a local SQLite-backed `PersistentClient` that is **not safe for multi-worker or multi-replica deployments**. SQLite connections are not fork-safe, and concurrent writes from multiple processes will crash workers instantly. You **must** use a dedicated external Vector DB (e.g., [PGVector](/reference/env-configuration#pgvector_db_url), [MariaDB Vector](/reference/env-configuration#mariadb_vector_db_url), Milvus, Qdrant) via [`VECTOR_DB`](/reference/env-configuration#vector_db), or run ChromaDB as a [separate HTTP server](/reference/env-configuration#chroma_http_host).
-6.  **Database Session Sharing (Optional):** For PostgreSQL deployments with adequate resources, consider enabling [`DATABASE_ENABLE_SESSION_SHARING=True`](/reference/env-configuration#database_enable_session_sharing) to improve performance under high concurrency.
+1. **共享 Secret Key：** 所有副本上的 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) **必须**完全一致。
+2. **外部数据库：** 您**必须**使用外部 PostgreSQL 数据库（参见 [`DATABASE_URL`](/reference/env-configuration#database_url)）。SQLite **不支持**多实例部署。
+3. **针对 WebSocket 使用 Redis：** 必须配置 [`ENABLE_WEBSOCKET_SUPPORT=True`](/reference/env-configuration#enable_websocket_support) 和 [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)，并配以有效的 [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url)。
+4. **共享存储：** 共享的持久化卷（如果可能的话，推荐使用 RWX / ReadWriteMany，或者确保所有副本都映射到同一个底层的 `data/` 存储上）对于 RAG（上传文件/向量）以及生成的图像至关重要。
+5. **外部向量数据库（必需）：** 默认的 ChromaDB 使用本地基于 SQLite 的 `PersistentClient`，这在**多 Worker 或多副本部署中是不安全的**。SQLite 连接并不是 fork 安全的，多个进程并发写入会立即使 Worker 进程崩溃。您**必须**通过 [`VECTOR_DB`](/reference/env-configuration#vector_db) 选用专用的外部向量数据库（例如 [PGVector](/reference/env-configuration#pgvector_db_url), [MariaDB Vector](/reference/env-configuration#mariadb_vector_db_url), Milvus, Qdrant），或者将 ChromaDB 作为[独立的 HTTP 服务器](/reference/env-configuration#chroma_http_host)运行。
+6. **数据库会话共享（可选）：** 对于资源充足的 PostgreSQL 部署，可以考虑启用 [`DATABASE_ENABLE_SESSION_SHARING=True`](/reference/env-configuration#database_enable_session_sharing) 以提升高并发下的性能。
 
 ---
 
-## Common Issues
+## 常见问题 {#common-issues}
 
-### 1. Login Loops / 401 Unauthorized Errors
+### 1. 登录循环 / 401 Unauthorized（未授权）错误 {#1-login-loops--401-unauthorized-errors}
 
-**Symptoms:**
-- You log in successfully, but the next click logs you out.
-- You see "Unauthorized" or "401" errors in the browser console immediately after login.
-- "Error decrypting tokens" appears in logs.
+**症状：**
+- 您成功登录了系统，但点击下一步操作时便被登出。
+- 登录后，浏览器控制台中立即显示 "Unauthorized" 或 "401" 错误。
+- 日志中出现 "Error decrypting tokens"。
 
-**Cause:**
-Each replica is using a different `WEBUI_SECRET_KEY`. When Replica A issues a session token (JWT), Replica B rejects it because it cannot verify the signature with its own different key.
+**原因：**
+各个副本正在使用不同的 `WEBUI_SECRET_KEY`。当副本 A 签发了会话 Token (JWT) 时，副本 B 会将其拒绝，因为它无法使用自己不同的密钥去验证该 Token 的签名。
 
-**Solution:**
-Set the `WEBUI_SECRET_KEY` environment variable to the **same** strong, random string on all backend replicas.
+**解决方案：**
+在所有后端副本上，将 `WEBUI_SECRET_KEY` 环境变量设置为**相同**的强随机字符串。
 
 ```yaml
-# Example in Kubernetes/Compose
+# Kubernetes/Compose 中的配置示例
 env:
   - name: WEBUI_SECRET_KEY
     value: "your-super-secure-static-key-here"
 ```
 
-### 2. WebSocket 403 Errors / Connection Failures
+### 2. WebSocket 403 错误 / 连接失败 {#2-websocket-403-errors--connection-failures}
 
-**Symptoms:**
-- Chat stops responding or hangs.
-- Browser console shows `WebSocket connection failed: 403 Forbidden` or `Connection closed`.
-- Logs show `engineio.server: https://your-domain.com is not an accepted origin`.
+**症状：**
+- 对话停止响应或无限挂起。
+- 浏览器控制台显示 `WebSocket connection failed: 403 Forbidden` 或 `Connection closed`。
+- 日志显示 `engineio.server: https://your-domain.com is not an accepted origin`。
 
-**Cause:**
-- **CORS:** The load balancer or ingress origin does not match the allowed origins.
-- **Missing Redis:** WebSockets are defaulting to in-memory, so events on Replica A (e.g., LLM generation finish) are not broadcast to the user connected to Replica B.
+**原因：**
+- **CORS**：负载均衡器或 Ingress 域名与允许的 Origin 域不匹配。
+- **缺失 Redis**：WebSocket 退回到了内存（in-memory）模式，因此副本 A 上的事件（例如 LLM 生成完毕）无法广播到连接在副本 B 上的用户端。
 
-**Solution:**
-1.  **Configure CORS:** Ensure [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin) includes your public domain *and* http/https variations.
-    
-    If you see logs like `engineio.base_server:_log_error_once:354 - https://yourdomain.com is not an accepted origin`, you must update this variable. It accepts a **semicolon-separated list** of allowed origins.
-    
-    **Example:**
-    ```bash
-    CORS_ALLOW_ORIGIN="https://chat.yourdomain.com;http://chat.yourdomain.com;https://yourhostname;http://localhost:3000"
-    ```
-    *Add all valid IPs, Domains, and Hostnames that users might use to access your Open WebUI.*
-2.  **Enable Redis for WebSockets:**
-    Ensure these variables are set on **all** replicas:
-    ```bash
-    ENABLE_WEBSOCKET_SUPPORT=True
-    WEBSOCKET_MANAGER=redis
-    WEBSOCKET_REDIS_URL=redis://your-redis-host:6379/0
-    ```
+**解决方案：**
+1. **配置 CORS**：确保 [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin) 包含了您的公开域名*以及* http/https 协议变体。
+   
+   如果您看到类似于 `engineio.base_server:_log_error_once:354 - https://yourdomain.com is not an accepted origin` 的日志，说明您必须更新该变量。它接受以**英文分号分隔**的允许 Origin 列表。
+   
+   **示例：**
+   ```bash
+   CORS_ALLOW_ORIGIN="https://chat.yourdomain.com;http://chat.yourdomain.com;https://yourhostname;http://localhost:3000"
+   ```
+   *添加用户可能用于访问您 Open WebUI 实例的所有有效 IP、域名和主机名。*
+2. **为 WebSocket 启用 Redis**：
+   确保在**所有**副本上均设置了以下变量：
+   ```bash
+   ENABLE_WEBSOCKET_SUPPORT=True
+   WEBSOCKET_MANAGER=redis
+   WEBSOCKET_REDIS_URL=redis://your-redis-host:6379/0
+   ```
 
-### 3. "Model Not Found" or Configuration Mismatch
+### 3. "Model Not Found"（模型未找到）或配置不匹配 {#3-model-not-found-or-configuration-mismatch}
 
-**Symptoms:**
-- You enable a model or change a setting in the Admin UI, but other users (or you, after a refresh) don't see the change.
-- Chats fail with "Model not found" intermittently.
+**症状：**
+- 您在管理员界面中启用了某个模型或更改了某项设置，但其他用户（或您在刷新页面后）看不到该更改。
+- 对话交互间歇性失败并报错 "Model not found"。
 
-**Cause:**
-- **Configuration Sync:** Replicas are not synced. Open WebUI uses Redis Pub/Sub to broadcast configuration changes (like toggling a model) to all other instances.
-- **Missing Redis:** If `REDIS_URL` is not set, configuration changes stay local to the instance where the change was made.
+**原因：**
+- **配置同步问题**：副本之间未能同步。Open WebUI 使用 Redis Pub/Sub（发布/订阅）机制将配置更改（如切换模型启用状态）广播至所有其他实例。
+- **缺失 Redis**：如果没有配置 `REDIS_URL`，配置更改仅会停留在执行更改的单台实例本地。
 
-**Solution:**
-Set `REDIS_URL` to point to your shared Redis instance. This enables the Pub/Sub mechanism for real-time config syncing.
+**解决方案：**
+设置 `REDIS_URL` 指向您共享的 Redis 实例。这会启用 Pub/Sub 机制以进行实时的配置同步。
 
 ```bash
 REDIS_URL=redis://your-redis-host:6379/0
 ```
 
-### 4. Database Corruption / "Locked" Errors
+### 4. 数据库损坏 / "Locked"（锁定）错误 {#4-database-corruption--locked-errors}
 
-**Symptoms:**
-- Logs show `database is locked` or severe SQL errors.
-- Data saved on one instance disappears on another.
-- `sqlalchemy.exc.TimeoutError: QueuePool limit of size N overflow M reached, connection timed out, timeout 30.00` on **every** request after a short warm-up — not just at peak load.
-- `/api/config`, `/api/v1/chats/?page=1`, OIDC callbacks all stall for 10 s to multiple minutes.
-- `PRAGMA journal_mode=WAL` logged as starting but never completing.
-- Problems appeared suddenly after the 0.8.x → 0.9.x upgrade without any other change in the deployment.
+**症状：**
+- 日志中显示 `database is locked` 或严重的 SQL 错误。
+- 在一个实例上保存的数据在另一个实例上消失了。
+- 在经过简短的热身运行后，每个请求都会触发 `sqlalchemy.exc.TimeoutError: QueuePool limit of size N overflow M reached, connection timed out, timeout 30.00` 报错，而这不仅仅发生在并发峰值期。
+- `/api/config`、`/api/v1/chats/?page=1`、OIDC 回调全部停滞，耗时 10 秒至数分钟不等。
+- 记录了 `PRAGMA journal_mode=WAL` 开始运行但永远无法完成。
+- 在 0.8.x → 0.9.x 升级后，在部署没有做任何其他更改的情况下，问题突然出现。
 
-**Cause:**
-Using **SQLite** with multiple replicas — or with a single replica whose `webui.db` lives on a network filesystem. SQLite is a file-based database; its file locking [does not work reliably over NFS / CIFS / CephFS / Azure Files / any network PVC](https://www.sqlite.org/faq.html#q5) (this is SQLite upstream's own position, not an Open WebUI policy). With the async backend introduced in 0.9.0, this turns from "slow and occasionally locked" into a hard failure mode because slow network `fsync`s hold each pool connection hostage long enough to saturate the connection pool on every request.
+**原因：**
+在多副本部署中使用了 **SQLite**——或者单个副本的 `webui.db` 存放在网络文件系统上。SQLite 是一个基于文件的数据库，它的文件锁[在 NFS / CIFS / CephFS / Azure Files / 任何网络 PVC 上都无法可靠地工作](https://www.sqlite.org/faq.html#q5)（这是 SQLite 官方自身的立场，而非 Open WebUI 的政策）。伴随着 0.9.0 引入的异步后端，由于缓慢的网络 `fsync` 操作会长时间占用每个连接池中的连接，导致每个请求都使连接池饱和，这直接从“运行慢和偶尔锁定”演变成了彻底的故障模式。
 
-For the full mechanism (fsync latency + async concurrency + pool saturation + WAL-on-mmap-on-NFS), see [Performance → Disk I/O Latency](/troubleshooting/performance#disk-io-latency-sqlite--storage).
+欲了解完整的底层原理（fsync 延迟 + 异步并发 + 连接池饱和 + NFS 上的 WAL mmap），请参阅 [性能 → 磁盘 I/O 延迟](/troubleshooting/performance#disk-io-latency-sqlite--storage)。
 
-**Solution — in order of correctness:**
+**解决方案 — 按正确程度从高到低排列：**
 
-1. **Migrate to PostgreSQL (strongly recommended, required for multi-replica):**
+1. **迁移至 PostgreSQL（强烈推荐，多副本部署的必需项）：**
    ```bash
    DATABASE_URL=postgresql+asyncpg://user:password@postgres-host:5432/openwebui
    ```
-   For Kubernetes / Docker Swarm this is effectively mandatory. Postgres manages its own I/O against its own local storage, so the network-`fsync` pathology disappears entirely. See [Scaling → Step 1](/getting-started/advanced-topics/scaling#step-1--switch-to-postgresql) for the full migration steps.
+   对于 Kubernetes / Docker Swarm 部署而言，这实际上是强制性的。PostgreSQL 会针对其自身的本地存储管理自身的 I/O，因此网络 `fsync` 引发的病态问题会彻底消失。详见 [扩容 → 步骤 1](/getting-started/advanced-topics/scaling#step-1--switch-to-postgresql) 了解完整的迁移步骤。
 
-2. **If you're on a single instance and can move the DB:** put `webui.db` on a locally-attached SSD/NVMe (host bind mount, node-local volume, ephemeral disk) — not on the same NFS/Ceph/EFS mount you use for uploads and RAG files. Your shared storage for `/app/backend/data` is fine; SQLite specifically is the problem.
+2. **如果您是单实例且能移动数据库文件**：请将 `webui.db` 放在本地挂载的 SSD/NVMe（主机绑定挂载 host bind mount、节点本地卷 node-local volume、临时磁盘 ephemeral disk）上——而不要放在您用于上传和 RAG 文件的 NFS/Ceph/EFS 挂载点上。您将共享存储用于 `/app/backend/data` 是没问题的，唯独 SQLite 必须被移出来。
 
-3. **Do NOT just increase `DATABASE_POOL_SIZE`.** A bigger pool doesn't fix slow `fsync`; it just schedules more concurrent slow `fsync`s against the same slow storage and moves the breaking point by a few seconds. This is a symptom-whack, not a fix.
+3. **请勿单纯地增加 `DATABASE_POOL_SIZE`。** 更大的连接池无法解决缓慢的 `fsync`；它只会让更多并发的缓慢 `fsync` 作用于同一个缓慢的存储上，从而把崩溃点往后推迟几秒而已。这只是治标不治本。
 
-4. **Temporary damage-control only** (for a deployment you're about to migrate):
+4. **仅作为临时的损害控制**（针对您即将进行迁移的部署）：
    ```bash
    DATABASE_POOL_SIZE=1
    DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000
    ```
-   Serializes to a single async connection, trading concurrency for stability. **Not supported long-term.** Also consider `ENABLE_AUTOMATIONS=false` if the background scheduler's periodic poll is the specific thing tipping you over the edge.
+   这会将连接序列化为单个异步连接，牺牲并发性以换取稳定性。**长期来看并不支持此做法。** 如果后台调度器的周期性轮询是把系统推向崩溃边缘的最后一根稻草，您还可以考虑设置 `ENABLE_AUTOMATIONS=false`。
 
-### 5. Uploaded Files or RAG Knowledge Inaccessible
+### 5. 上传的文件或 RAG 知识库无法访问 {#5-uploaded-files-or-rag-knowledge-inaccessible}
 
-**Symptoms:**
-- You upload a file (for RAG) on one instance, but the model cannot find it later.
-- Generated images appear as broken links.
+**症状：**
+- 您在其中一台实例上上传了文件（用于 RAG），但模型随后无法找到它。
+- 生成的图像显示为损坏的链接。
 
-**Cause:**
-The `/app/backend/data` directory is not shared or is not consistent across replicas. If User A uploads a file to Replica 1, and the next request hits Replica 2, Replica 2 won't have the file physically on disk.
+**原因：**
+`/app/backend/data` 目录在各个副本之间并未共享或数据不一致。如果用户 A 向副本 1 上传了文件，而接下来的请求路由到了副本 2，则副本 2 的磁盘上将物理性地缺失该文件。
 
-**Solution:**
-- **Kubernetes:** Use a `PersistentVolumeClaim` with `ReadWriteMany` (RWX) access mode if your storage provider supports it (e.g., NFS, CephFS, AWS EFS).
-- **Docker Swarm/Compose:** Mount a shared volume (e.g., NFS mount) to `/app/backend/data` on all containers.
+**解决方案：**
+- **Kubernetes**：如果您的存储提供商支持，请使用 `ReadWriteMany` (RWX) 访问模式的 `PersistentVolumeClaim`（例如 NFS、CephFS、AWS EFS）。
+- **Docker Swarm/Compose**：在所有容器上将共享卷（如 NFS 挂载点）挂载到 `/app/backend/data` 路径下。
 
-### 6. Worker Crashes During Document Upload (ChromaDB + Multi-Worker)
+### 6. 文档上传期间 Worker 崩溃（ChromaDB + 多 Worker） {#6-worker-crashes-during-document-upload-chromadb--multi-worker}
 
-**Symptoms:**
-- Logs show the following sequence, all within the same second:
+**症状：**
+- 日志显示以下序列，且全部发生在同一秒内：
   ```
   save_docs_to_vector_db:1619 - adding to collection file-id
   INFO:     Waiting for child process [pid]
   INFO:     Child process [pid] died
   ```
-- Workers die immediately during RAG document ingestion.
-- The crash is instant (not a timeout).
+- 在 RAG 文档摄取（ingestion）过程中，Worker 进程立即死掉。
+- 崩溃是瞬间发生的（非超时）。
 
-**Cause:**
-The default ChromaDB configuration uses a local `PersistentClient` backed by **SQLite**. When uvicorn forks multiple workers (`UVICORN_WORKERS > 1`), each worker process inherits a copy of the same SQLite database connection — all pointing at the same file on disk (`data/vector_db/`).
+**原因：**
+默认的 ChromaDB 配置使用的是由 **SQLite** 支持的本地 `PersistentClient`。当 uvicorn fork 了多个 Worker (`UVICORN_WORKERS > 1`) 时，每个 Worker 进程都会继承同一个 SQLite 数据库连接的副本——且全部指向磁盘上的同一个文件（`data/vector_db/`）。
 
-When two workers attempt to write to the collection simultaneously (e.g., during document upload), SQLite's file-level locking fails across forked processes. The result is either a database lock error or a segfault from corrupted internal state inherited across the `fork()` call, which kills the worker process instantly.
+当两个 Worker 尝试同时写入集合时（例如在文档上传过程中），SQLite 的文件级锁在 fork 的进程之间会失效。这会导致数据库锁定错误，或者因继承自 `fork()` 调用的损坏内部状态而引发段错误（segfault），从而立即使 Worker 进程崩溃死掉。
 
-This is a [well-known SQLite limitation](https://www.sqlite.org/howtocorrupt.html#_carrying_an_open_database_connection_across_a_fork_): open database connections must not be carried across a `fork()`.
+这是一个[众所周知的 SQLite 限制](https://www.sqlite.org/howtocorrupt.html#_carrying_an_open_database_connection_across_a_fork_)：打开的数据库连接绝不能跨 `fork()` 传递。
 
-**Solution:**
-You **must** stop using the default local ChromaDB with multiple workers. Pick one of these options:
+**解决方案：**
+在多 Worker 部署中，您**必须**停止使用默认的本地 ChromaDB。请选择以下选项之一：
 
-| Option | Change | Tradeoff |
+| 选项 | 对应更改 | 折中考量 |
 |--------|--------|----------|
-| **Keep 1 worker** | Set `UVICORN_WORKERS=1` (the default) | Simplest, but limits concurrency |
-| **Use ChromaDB HTTP mode** | Set [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port) to point to a separate Chroma server | Each worker connects via HTTP instead of SQLite — fully fork-safe |
-| **Switch vector DB** | Set [`VECTOR_DB`](/reference/env-configuration#vector_db) to `pgvector`, `mariadb-vector`, `milvus`, `qdrant`, etc. | These are client-server databases, inherently multi-process safe |
+| **仅保持 1 个 Worker** | 设置 `UVICORN_WORKERS=1`（默认值） | 最简单，但会限制并发能力 |
+| **使用 ChromaDB HTTP 模式** | 设置 [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port) 指向独立的 Chroma 服务器 | 每个 Worker 通过 HTTP 连接而非 SQLite —— 完全符合 fork 安全 |
+| **切换向量数据库** | 将 [`VECTOR_DB`](/reference/env-configuration#vector_db) 设置为 `pgvector`、`mariadb-vector`、`milvus`、`qdrant` 等 | 这些属于客户端-服务器型数据库，天然支持多进程安全 |
 
-**Recommended fix** — run ChromaDB as a separate server:
+**推荐的修复方案** —— 将 ChromaDB 作为独立服务器运行：
 
 ```bash
-# Run chroma server separately
+# 独立运行 chroma 服务器
 chroma run --host 0.0.0.0 --port 8000 --path /data/vector_db
 
-# Then set these env vars for Open WebUI
+# 随后为 Open WebUI 配置以下环境变量
 CHROMA_HTTP_HOST=localhost
 CHROMA_HTTP_PORT=8000
 UVICORN_WORKERS=4
 ```
 
-### 7. Slow Performance in Cloud vs. Local Kubernetes
+### 7. 云端与本地 Kubernetes 相比性能缓慢 {#7-slow-performance-in-cloud-vs-local-kubernetes}
 
-**Symptoms:**
-- Open WebUI performs well locally but experiences significant degradation or timeouts when deployed to cloud providers (AKS, EKS, GKE).
-- Performance drops sharply under concurrent load despite adequate resource allocation.
+**症状：**
+- Open WebUI 在本地运行良好，但在部署到云服务商（AKS、EKS、GKE）时会遇到严重的性能下降或超时。
+- 尽管分配了充足的资源，但在并发负载下性能依然急剧下降。
 
-**Cause:**
-This is typically caused by infrastructure latency (Network Latency to the database or Disk I/O latency for SQLite) that is inherently higher in cloud environments compared to local NVMe/SSD storage and local networks.
+**原因：**
+这通常是由云环境固有的基础设施延迟（连接数据库的网络延迟，或针对 SQLite 的磁盘 I/O 延迟）引起的，这比本地的 NVMe/SSD 存储和本地网络延迟要高得多。
 
-**Solution:**
-Refer to the **[Cloud Infrastructure Latency](/troubleshooting/performance#%EF%B8%8F-cloud-infrastructure-latency)** section in the Performance Guide for a detailed breakdown of diagnosis and mitigation strategies.
+**解决方案：**
+请参阅性能指南中的 **[云端基础设施延迟](/troubleshooting/performance#%EF%B8%8F-cloud-infrastructure-latency)** 章节，了解详细的诊断与缓解策略。
 
-If you need more tips for performance improvements, check out the full [Optimization & Performance Guide](/troubleshooting/performance).
+如果您需要更多关于性能提升的技巧，请查阅完整的 [优化与性能指南](/troubleshooting/performance)。
 
-### 8. Optimizing Database Performance
+### 8. 优化数据库性能 {#8-optimizing-database-performance}
 
-For PostgreSQL deployments with adequate resources, consider these optimizations:
+对于分配了充足资源的 PostgreSQL 部署，可以考虑进行以下优化：
 
-#### Database Session Sharing
+#### 数据库会话共享 {#database-session-sharing}
 
-Enabling session sharing can improve performance under high concurrency:
+启用会话共享可以提升高并发场景下的性能：
 
 ```bash
 DATABASE_ENABLE_SESSION_SHARING=true
 ```
 
-See [DATABASE_ENABLE_SESSION_SHARING](/reference/env-configuration#database_enable_session_sharing) for details.
+详情请参见 [DATABASE_ENABLE_SESSION_SHARING](/reference/env-configuration#database_enable_session_sharing)。
 
-#### Connection Pool Sizing
+#### 连接池大小调整 {#connection-pool-sizing}
 
-If you experience `QueuePool limit reached` errors or connection timeouts under high concurrency, increase the pool size:
+如果您在高并发下遇到 `QueuePool limit reached` 错误或连接超时，请调高连接池大小：
 
 ```bash
-DATABASE_POOL_SIZE=15 (or higher)
-DATABASE_POOL_MAX_OVERFLOW=20 (or higher)
+DATABASE_POOL_SIZE=15 (或更高)
+DATABASE_POOL_MAX_OVERFLOW=20 (or更高)
 ```
 
-**Important:** The combined total (`DATABASE_POOL_SIZE` + `DATABASE_POOL_MAX_OVERFLOW`) should remain well below your database's `max_connections` limit. PostgreSQL defaults to 100 max connections, so keep the combined total under 50-80 per Open WebUI instance to leave room for other clients and maintenance operations.
+**重要提示：** 两者之和 (`DATABASE_POOL_SIZE` + `DATABASE_POOL_MAX_OVERFLOW`) 应当远低于您数据库的 `max_connections` 限制。PostgreSQL 默认的最大连接数为 100，因此每个 Open WebUI 实例的池大小之和应当保持在 50-80 以下，以便为其他客户端和维护操作预留空间。
 
-:::warning Pool Size Multiplies with Concurrency
+:::warning 连接池大小会随着并发数成倍增长
 
-**Each Open WebUI process maintains its own independent connection pool.** This applies to multiple replicas (Kubernetes pods, Docker Swarm replicas) *and* multiple Uvicorn workers within each replica.
+**每个 Open WebUI 进程都维护着自己独立的连接池。** 这不仅适用于多个副本（Kubernetes pods, Docker Swarm replicas），也适用于每个副本内的多个 Uvicorn Worker。
 
-The actual maximum number of database connections is:
+实际可能建立的最大数据库连接数为：
 
 ```
-Total connections = (DATABASE_POOL_SIZE + DATABASE_POOL_MAX_OVERFLOW) × Total processes
+最大连接数 = (DATABASE_POOL_SIZE + DATABASE_POOL_MAX_OVERFLOW) × 总进程数
 ```
 
-Where `Total processes = Number of replicas × UVICORN_WORKERS per replica`.
+其中 `总进程数 = 副本数量 × 每个副本的 UVICORN_WORKERS 数量`。
 
-For example, with `DATABASE_POOL_SIZE=15`, `DATABASE_POOL_MAX_OVERFLOW=20`, 3 replicas, and 2 workers each, you could open up to **210 connections** (35 × 6 processes).
+例如，当设置 `DATABASE_POOL_SIZE=15`、`DATABASE_POOL_MAX_OVERFLOW=20`，部署 3 个副本且每个副本运行 2 个 Worker 时，您可能最多打开 **210 个连接** (35 × 6 个进程)。
 
 :::
 
-See [DATABASE_POOL_SIZE](/reference/env-configuration#database_pool_size) for details. For comprehensive database optimization including caching, session sharing, and content extraction tuning, see the [Performance & RAM](./performance) guide.
+详情请参见 [DATABASE_POOL_SIZE](/reference/env-configuration#database_pool_size)。有关包含缓存、会话共享和内容提取微调在内的全面数据库优化，请参见 [优化与性能](./performance) 指南。
 
-### 9. Function/Tool Dependency Installation Crashes
+### 9. Function/工具依赖安装崩溃 {#9-functiontool-dependency-installation-crashes}
 
-**Symptoms:**
-- Workers crash with `AssertionError` on startup or when a function/tool is first loaded.
-- Logs show pip locking errors or multiple pip processes competing.
+**症状：**
+- Worker 在启动或首次加载某个 Function/工具时因 `AssertionError` 崩溃。
+- 日志显示 pip 锁定错误，或有多个 pip 进程在同时竞争。
 
-**Cause:**
-When a function or tool specifies `requirements` in its frontmatter, Open WebUI runs `pip install` at runtime. With multiple workers or replicas, each process attempts the installation independently, causing pip's internal lock to detect the conflict and crash.
+**原因：**
+当 Function 或工具在其 Frontmatter 中指定了 `requirements` 时，Open WebUI 会在运行时执行 `pip install`。在多 Worker 或多副本部署中，每个进程都会尝试独立安装，导致 pip 的内部锁检测到冲突并崩溃。
 
-**Solution:**
-**Set [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=False`](/reference/env-configuration#enable_pip_install_frontmatter_requirements)** to disable runtime pip installs entirely. Then pre-install all required packages at image build time:
+**解决方案：**
+**设置 [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=False`](/reference/env-configuration#enable_pip_install_frontmatter_requirements)** 以完全禁用运行时的 pip 安装。然后，请在镜像构建阶段预先安装所有必需的包：
 
 ```dockerfile
 FROM ghcr.io/open-webui/open-webui:main
@@ -252,54 +252,53 @@ FROM ghcr.io/open-webui/open-webui:main
 RUN pip install --no-cache-dir python-docx requests beautifulsoup4
 ```
 
-Runtime `requirements` installation is only appropriate for single-worker development or homelab environments.
+运行时的 `requirements` 依赖安装仅适用于单 Worker 的开发环境或家庭实验室（homelab）环境。
 
-For more details, see the [External Packages](/features/extensibility/plugin/tools/development#external-packages) section of the Tools documentation.
+有关更多细节，请参见工具文档中的[外部依赖包](/features/extensibility/plugin/tools/development#external-packages)章节。
 
 ---
 
-## Deployment Best Practices
+## 部署最佳实践 {#deployment-best-practices}
 
-### Updates and Migrations
+### 升级与迁移 {#updates-and-migrations}
 
-:::danger Critical: Avoid Concurrent Migrations
-**Always ensure only one process is running database migrations when upgrading Open WebUI versions.**
+:::danger 关键：避免并发迁移
+**在升级 Open WebUI 版本时，务必确保仅有单个进程在执行数据库迁移。**
 :::
 
-Database migrations run automatically on startup. If multiple replicas (or multiple workers within a single container) start simultaneously with a new version, they may try to run migrations concurrently, potentially leading to race conditions or database schema corruption.
+数据库迁移会在启动时自动运行。如果在升级新版本时，多个副本（或单个容器内的多个 Worker）同时启动，它们可能会尝试并发运行迁移，从而可能导致竞态条件或数据库 Schema 结构损坏。
 
-**Safe Update Procedure:**
+**安全升级流程：**
 
-There are two ways to safely handle migrations in a multi-replica environment:
+在多副本环境中，有两种安全处理迁移的方法：
 
-#### Option 1: Designate a Master Migration Pod (Recommended)
-1.  Identify one pod/replica as the "master" for migrations.
-2.  Set `ENABLE_DB_MIGRATIONS=True` (default) on the master pod.
-3.  Set `ENABLE_DB_MIGRATIONS=False` on all other pods.
-4.  When updating, the master pod will handle the database schema update while other pods skip the migration step.
+#### 选项 1：指定一个主迁移 Pod（推荐） {#option-1-designate-a-master-migration-pod-recommended}
+1. 指定其中一个 Pod/副本作为迁移的“主（master）”节点。
+2. 在该主 Pod 上设置 `ENABLE_DB_MIGRATIONS=True`（默认值）。
+3. 在所有其他 Pod 上设置 `ENABLE_DB_MIGRATIONS=False`。
+4. 在升级更新时，主 Pod 将负责处理数据库 Schema 的更新，而其他 Pod 则会跳过迁移步骤。
 
-#### Option 2: Scale Down During Update
-1.  **Scale Down:** Set replicas to `1` (and ensure `UVICORN_WORKERS=1`).
-2.  **Update Image:** Update the image or version.
-3.  **Wait for Health Check:** Wait for the single instance to start fully and complete migrations.
-4.  **Scale Up:** Increase replicas back to your desired count.
+#### 选项 2：在更新期间缩减实例数量 {#option-2-scale-down-during-update}
+1. **缩减实例**：将副本数设为 `1`（并确保 `UVICORN_WORKERS=1`）。
+2. **升级镜像**：更新镜像或版本。
+3. **等待就绪检查**：等待这单个实例完全启动并完成迁移。
+4. **扩容**：将副本数量重新调回到您期望的值。
 
+### 会话亲和性（粘性会话） {#session-affinity-sticky-sessions}
 
-### Session Affinity (Sticky Sessions)
-While Open WebUI is designed to be stateless with proper Redis configuration, enabling **Session Affinity** (Sticky Sessions) at your Load Balancer / Ingress level can improve performance and reduce occasional jitter in WebSocket connections.
+尽管通过配置 Redis 后 Open WebUI 被设计为无状态的，但在您的负载均衡器 / Ingress 级别启用**会话亲和性**（Session Affinity / 粘性会话）可以提升性能，并减少 WebSocket 连接偶尔出现的抖动。
 
-- **Nginx Ingress:** `nginx.ingress.kubernetes.io/affinity: "cookie"`
-- **AWS ALB:** Enable Target Group Stickiness.
+- **Nginx Ingress**：`nginx.ingress.kubernetes.io/affinity: "cookie"`
+- **AWS ALB**：启用目标组粘性（Target Group Stickiness）。
 
 ---
 
-## Related Documentation
+## 相关文档 {#related-documentation}
 
-- [Scaling Open WebUI](/getting-started/advanced-topics/scaling) — Step-by-step guide to scaling from single instance to production
-- [Environment Variable Configuration](/reference/env-configuration)
-- [Optimization, Performance & RAM Usage](/troubleshooting/performance)
-- [Redis WebSocket Support](/tutorials/integrations/redis) — Detailed Redis setup tutorial
-- [Troubleshooting Connection Errors](/troubleshooting/connection-error)
-- [RAG Troubleshooting](/troubleshooting/rag) — Document upload and embedding issues
-- [Logging Open WebUI](/getting-started/advanced-topics/logging)
-
+- [扩容 Open WebUI](/getting-started/advanced-topics/scaling) — 从单实例扩容到生产环境的逐步指南
+- [环境变量配置](/reference/env-configuration)
+- [优化、性能与内存占用](/troubleshooting/performance)
+- [Redis WebSocket 支持](/tutorials/integrations/redis) — 详细的 Redis 配置教程
+- [连接错误故障排除](/troubleshooting/connection-error)
+- [RAG 故障排除](/troubleshooting/rag) — 文档上传与向量化（embedding）问题
+- [Open WebUI 日志记录](/getting-started/advanced-topics/logging)

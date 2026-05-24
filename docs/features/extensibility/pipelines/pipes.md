@@ -1,63 +1,67 @@
 ---
 sidebar_position: 3
-title: "Pipes"
+title: "管道 (Pipes)"
 ---
 
-## Pipes
+## 管道 (Pipes) {#pipes}
 
-Pipes are standalone functions that process inputs and generate responses, possibly by invoking one or more LLMs or external services before returning results to the user. Examples of potential actions you can take with Pipes are Retrieval Augmented Generation (RAG), sending requests to non-OpenAI LLM providers (such as Anthropic, Azure OpenAI, or Google), or executing functions right in your web UI. Pipes can be hosted as a Function or on a Pipelines server. A list of examples is maintained in the [Pipelines repo](https://github.com/open-webui/pipelines/tree/main/examples/pipelines). The general workflow can be seen in the image below.
-
-<div align="center">
-  <a href="#">
-    ![Pipe Workflow](/images/pipelines/pipes.png)
-  </a>
-</div>
-
-Pipes that are defined in your WebUI show up as a new model with an "External" designation attached to them. An example of two Pipe models, `Database RAG Pipeline` and `DOOM`, can be seen below next to two self-hosted models:
+管道 (Pipes) 是独立的函数，用于处理输入并生成响应，它们可以通过调用一个或多个大语言模型 (LLM) 或外部服务来处理任务，然后再将最终结果返回给用户。您可以通过管道实现的操作包括：检索增强生成 (RAG)、向非 OpenAI 格式的 LLM 服务商（例如 Anthropic、Azure OpenAI 或 Google）发送请求，或者直接在您的 Web UI 界面中执行特定函数。管道可以直接作为 Function 托管，也可以部署在 Pipelines 服务器上运行。我们已在 [Pipelines 仓库](https://github.com/open-webui/pipelines/tree/main/examples/pipelines)中维护了一份管道示例列表。其通用工作流如下图所示。
 
 <div align="center">
   <a href="#">
-    ![Pipe Models in WebUI](/images/pipelines/pipe-model-example.png)
+    ![Pipe 工作流](/images/pipelines/pipes.png)
   </a>
 </div>
 
-## Streaming response format
+在您的 WebUI 中配置的 Pipes 会作为一个带有 “External（外部）”标记的新模型显示在模型列表中。下图展示了两个 Pipe 模型（`Database RAG Pipeline` 和 `DOOM`）与两个自托管模型的并列显示效果：
 
-Pipes can return either a single `str` or an iterator/generator. When streaming, each yielded item can be:
+<div align="center">
+  <a href="#">
+    ![WebUI 中的 Pipe 模型](/images/pipelines/pipe-model-example.png)
+  </a>
+</div>
 
-- **A plain string** — treated as assistant-visible text content and appended to the message as it arrives. This is the simplest form and the one most agent pipelines should use for regular output.
-- **An OpenAI-compatible SSE chunk dict** — same shape as the `/v1/chat/completions` streaming response, i.e.
+---
+
+## 流式响应格式 {#streaming-response-format}
+
+Pipes 可以返回单个 `str` 纯文本，也可以返回一个迭代器/生成器。在流式传输时，每个 yield 产出的项可以为：
+
+- **普通字符串 (str)** —— 被视为助手可见的文本内容，并在到达时直接附加到消息末尾。这是最简单的形式，也是绝大多数智能体流水线在处理常规文本输出时应当采用的方式。
+- **兼容 OpenAI 规范的 SSE chunk 字典** —— 结构与标准 `/v1/chat/completions` 流式响应包完全一致，例如：
 
   ```python
   {"choices": [{"delta": {"content": "..."}, "finish_reason": None}]}
   ```
 
-  Use this when you need to set fields other than `content` (for example `finish_reason` on the final chunk).
+  当您需要设置除 `content` 之外的其他字段时（例如在最后一个分块上设置 `finish_reason` 标志），请使用此形式。
 
-For a self-contained stream, close it with a single terminating chunk:
+对于一个自包含的流式输出，请在末尾 yield 一个代表流结束的终止分块来关闭它：
 
 ```python
 yield {"choices": [{"delta": {}, "finish_reason": "stop"}]}
 ```
 
-`finish_reason` should appear **exactly once**, at the end, and for a pipeline that handles its own tool execution it should always be `"stop"` — not `"tool_calls"` (see the next section).
+`finish_reason` 字段应当**仅出现一次**（在流的最末尾），且对于自行处理其内部工具执行的流水线来说，它的值应当始终为 `"stop"` —— 而绝非 `"tool_calls"`（详情请参阅下一节）。
 
-## Self-contained agents and `delta.tool_calls`
+---
 
-This is the single biggest gotcha when building an agent pipeline (LangChain, LlamaIndex, a custom planner, anything that executes its own tools and streams the result back).
+## 独立智能体与 delta.tool_calls {#self-contained-agents-and-delta-tool_calls}
 
-`delta.tool_calls` in a chunk means **"please execute this tool call for me, client"**. When Open WebUI's middleware sees it, the tool executor picks up the call, runs it, appends a `role: "tool"` message, and fires a continuation request back at the same pipeline. It does this in a loop capped by `CHAT_RESPONSE_MAX_TOOL_CALL_RETRIES` (≈30).
+这是在构建独立智能体流水线（如 LangChain、LlamaIndex、自定义规划器，或任何自行执行其内部工具并流式返回结果的系统）时，**最容易踩中的超级大坑**。
 
-If your pipeline already executed the tool internally, emitting `delta.tool_calls` makes Open WebUI try to execute it *again* — and since the pipeline keeps emitting the same call on every retry, you get 30 copies of the response stacked on top of each other before the retry cap trips. Same thing happens if you set `finish_reason: "tool_calls"` mid-stream.
+在响应分块中返回 `delta.tool_calls` 代表 **“客户端，请帮我执行这个工具调用”**。当 Open WebUI 的中间件截获到该字段时，系统工具执行器便会接管该调用并运行它，追加一条 `role: "tool"` 消息，并向同一个 pipeline 发起一次接续请求。系统会在一个由 `CHAT_RESPONSE_MAX_TOOL_CALL_RETRIES`（约 30 次）控制的上限内循环执行此操作。
 
-**Rule of thumb:**
+如果您的 pipeline 在内部已经执行完了该工具，此时再输出 `delta.tool_calls` 会导致 Open WebUI 尝试*再次*去执行它 —— 由于 pipeline 在每次重试中持续输出相同的调用，这会导致您在触发重试上限前，在界面上看到 30 份一模一样的响应层叠在一起。如果您在流式处理的中途设置了 `finish_reason: "tool_calls"`，也会发生完全一样的情况。
 
-- The model is calling a tool Open WebUI should run → emit `delta.tool_calls`, terminate with `finish_reason: "tool_calls"`, let the middleware call the tool and re-enter your pipeline.
-- The pipeline is running an agent that owns its own tools → **do not** emit `delta.tool_calls` at all. Render the tool execution as content using the `<details type="tool_calls">` block described below.
+**黄金法则：**
 
-### Rendering tool execution as content
+- 模型正在调用一个应当由 Open WebUI 平台来运行的工具 → 输出 `delta.tool_calls`，以 `finish_reason: "tool_calls"` 结束，让 Open WebUI 中间件执行该工具并重新进入您的 pipeline。
+- pipeline 正在运行一个管理和调用自身工具的独立智能体 → **千万不要**输出 `delta.tool_calls`。将工具的执行过程作为文本内容，利用下面介绍的 `<details type="tool_calls">` 标签进行渲染。
 
-Open WebUI's own server-side tool path renders finished tool executions as `<details type="tool_calls">` blocks in the message content. You can emit the same block from an agent pipeline to get the identical "Called &lt;tool&gt;" chip with an expandable arguments + result view:
+### 将工具执行渲染为消息内容 {#rendering-tool-execution-as-content}
+
+Open WebUI 自带的服务端工具调用路径，会将已完成的工具执行作为 `<details type="tool_calls">` HTML 块渲染在消息内容中。您也可以从智能体 pipeline 中输出完全一致的 HTML 块，从而获得一模一样的 “Called &lt;tool&gt;”（调用了某工具）的标签按钮，并支持点击展开查看入参和出参：
 
 ```python
 import html
@@ -78,30 +82,30 @@ details_block = (
 )
 ```
 
-Yield `details_block` as content — either directly as a string (simplest on a Pipelines server) or inside a `delta.content` chunk:
+直接将 `details_block` 作为内容 yield 产出即可 —— 可以直接作为一个字符串（在 Pipelines 服务器上最简单），也可以放在 `delta.content` 字典中：
 
 ```python
-# Simplest — works on Pipelines servers:
+# 最简单 —— 适用于 Pipelines 服务器：
 yield details_block
 
-# Or as an explicit OpenAI chunk:
+# 或者作为一个显式的 OpenAI chunk 字典：
 yield {"choices": [{"delta": {"content": details_block}, "finish_reason": None}]}
 ```
 
-The final stream for a self-contained agent that ran one tool looks like this end-to-end:
+对于一个运行了一个工具的自包含智能体，其最终的流式输出完整实现如下所示：
 
 ```python
 def pipe(self, user_message, model_id, messages, body):
-    # 1. Pre-tool narrative
-    yield {"choices": [{"delta": {"role": "assistant", "content": "Looking up the weather… "}, "finish_reason": None}]}
+    # 1. 工具执行前的叙述
+    yield {"choices": [{"delta": {"role": "assistant", "content": "正在为您查询天气… "}, "finish_reason": None}]}
 
-    # 2. Agent runs the tool internally (not shown)
+    # 2. 智能体在内部运行了工具（省略具体实现）
     call_id = "call_123"
     name = "get_weather_test"
     arguments = {"location": "SF"}
     result = {"temp_c": 22}
 
-    # 3. Render the execution as a <details> block — NOT delta.tool_calls
+    # 3. 将工具执行过程渲染为一个 <details> HTML 块 —— 切勿使用 delta.tool_calls
     details_block = (
         f'<details type="tool_calls" done="true" '
         f'id="{call_id}" name="{name}" '
@@ -112,16 +116,16 @@ def pipe(self, user_message, model_id, messages, body):
     )
     yield details_block
 
-    # 4. Post-tool narrative
-    yield "The weather is 22°C. Done."
+    # 4. 工具执行后的后续回复
+    yield "查询完毕，当前天气是 22°C。"
 
-    # 5. Single terminating chunk
+    # 5. 单个流终止分块
     yield {"choices": [{"delta": {}, "finish_reason": "stop"}]}
 ```
 
-### LangChain agent example
+### LangChain 智能体示例 {#langchain-agent-example}
 
-Wiring a LangChain agent into this pattern — drop `tool_calls` on `AIMessageChunk`, render `ToolMessage` as a `<details>` block:
+将一个 LangChain 智能体接入此模式的范例 —— 丢弃 `AIMessageChunk` 上的 `tool_calls` 属性，并将 `ToolMessage` 渲染为 `<details>` 块：
 
 ```python
 import html
@@ -133,7 +137,7 @@ for chunk in agent.stream({"messages": messages}, stream_mode=["updates", "messa
     message = chunk["data"][0]
 
     if isinstance(message, AIMessageChunk):
-        # Stream content only — drop message.tool_calls entirely.
+        # 仅流式输出正文文本内容 —— 彻底丢弃 message.tool_calls 字段
         if message.content:
             yield message.content
 
@@ -149,8 +153,8 @@ for chunk in agent.stream({"messages": messages}, stream_mode=["updates", "messa
         )
         yield details
 
-# Single terminating chunk
+# 单个流终止分块
 yield {"choices": [{"delta": {}, "finish_reason": "stop"}]}
 ```
 
-Reference discussion: [open-webui #23957](https://github.com/open-webui/open-webui/issues/23957) walks through the duplication symptom and the fix in detail.
+参考讨论：[open-webui #23957](https://github.com/open-webui/open-webui/issues/23957) 详细分析了由于工具重复调用引发的症状及相应的解决方案细节。

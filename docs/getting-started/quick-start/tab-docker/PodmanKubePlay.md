@@ -1,12 +1,12 @@
-# Podman Kube Play Setup
+# Podman Kube Play 安装 {#podman-kube-play-setup}
 
-Podman supports Kubernetes like-syntax for deploying resources such as pods, volumes without having the overhead of a full Kubernetes cluster. [More about Kube Play](https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html).
+Podman 支持类 Kubernetes 的语法，可用于部署诸如 Pod、挂载卷等资源，而无需承受部署完整 Kubernetes 集群的系统开销。请参见 [Kube Play 官方介绍](https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html)。
 
-If you don't have Podman installed, check out [Podman's official website](https://podman.io/docs/installation).
+如果您尚未安装 Podman，请访问 [Podman 官方网站](https://podman.io/docs/installation)。
 
-## Example `play.yaml`
+## play.yaml 示例 {#example-playyaml}
 
-Here is an example of a Podman Kube Play file to deploy:
+这里有一个使用 Podman Kube Play 部署的文件示例：
 
 ```yaml
 apiVersion: v1
@@ -41,17 +41,17 @@ spec:
       storage: 5Gi
 ```
 
-## Starting
+## 启动 {#starting}
 
-To start your pod, run the following command:
+要启动您的 Pod，请运行以下命令：
 
 ```bash
 podman kube play ./play.yaml
 ```
 
-## Using GPU Support
+## 使用 GPU 支持 {#using-gpu-support}
 
-For Nvidia GPU support, you need to replace the container image with `ghcr.io/open-webui/open-webui:cuda` and need to specify the device (GPU) required in the pod resources limits as followed:
+为了获取 Nvidia GPU 支持，您需要将容器镜像替换为 `ghcr.io/open-webui/open-webui:cuda`，并在 Pod 资源的限制中指定所需的设备（GPU），如下所示：
 
 ```yaml
       [...]
@@ -61,9 +61,6 @@ For Nvidia GPU support, you need to replace the container image with `ghcr.io/op
       [...]
 ```
 
-:::important
-
-To successfully have the open-webui container access the GPU(s),
-you will need to have the Container Device Interface (CDI) for the GPU you wish to access installed in your Podman Machine. You can check [Podman GPU container access](https://podman-desktop.io/docs/podman/gpu).
-
+:::important 重要提示
+为了让 open-webui 容器成功访问 GPU，您需要在您的 Podman 机器中安装要访问的 GPU 所对应的容器设备接口（Container Device Interface, CDI）。您可以阅读 [Podman GPU 容器访问指南](https://podman-desktop.io/docs/podman/gpu) 了解更多细节。
 :::

@@ -1,61 +1,58 @@
+# Kubernetes 中的 Helm 安装配置 {#helm-setup-for-kubernetes}
 
-# Helm Setup for Kubernetes
+Helm 可协助您管理 Kubernetes 应用程序。
 
-Helm helps you manage Kubernetes applications.
+## 前提条件 {#prerequisites}
 
-## Prerequisites
+- Kubernetes 集群已配置好。
+- 已安装 Helm。
 
-- Kubernetes cluster is set up.
-- Helm is installed.
+## Helm 步骤 {#helm-steps}
 
-## Helm Steps
-
-1. **Add Open WebUI Helm Repository:**
+1. **添加 Open WebUI Helm 仓库：**
 
    ```bash
    helm repo add open-webui https://open-webui.github.io/helm-charts
    helm repo update
    ```
 
-2. **Install Open WebUI Chart:**
+2. **安装 Open WebUI Chart：**
 
    ```bash
    helm install openwebui open-webui/open-webui
    ```
 
-3. **Verify Installation:**
+3. **验证安装：**
 
    ```bash
    kubectl get pods
    ```
 
-:::warning
+:::warning 警告
+如果您打算在集群化环境中使用多个节点/Pod/Worker 来扩展 Open WebUI 的规模，您需要配置一个 NoSQL 键值数据库（Redis）。
+有一些[环境变量](https://docs.openwebui.com/reference/env-configuration/)必须为所有服务实例设置为相同的值，否则将会发生一致性问题、错误的 Session 会话以及其他问题！
 
-If you intend to scale Open WebUI using multiple nodes/pods/workers in a clustered environment, you need to setup a NoSQL key-value database (Redis).
-There are some [environment variables](https://docs.openwebui.com/reference/env-configuration/) that need to be set to the same value for all service-instances, otherwise consistency problems, faulty sessions and other issues will occur!
+**重要提示：** 默认的向量数据库 (ChromaDB) 使用的是本地 SQLite 支持的客户端，这**对于多副本或多 Worker 部署是不安全的**。SQLite 连接不是 fork 安全的，来自多个进程的并发写入会使 Uvicorn Worker 瞬间崩溃。您**必须**通过 [`VECTOR_DB`](https://docs.openwebui.com/reference/env-configuration#vector_db) 切换到外部向量数据库（PGVector, Milvus, Qdrant），或者通过 [`CHROMA_HTTP_HOST`](https://docs.openwebui.com/reference/env-configuration#chroma_http_host) 将 ChromaDB 作为独立的 HTTP 服务器运行。
 
-**Important:** The default vector database (ChromaDB) uses a local SQLite-backed client that is **not safe for multi-replica or multi-worker deployments**. SQLite connections are not fork-safe, and concurrent writes from multiple processes will crash workers instantly. You **must** switch to an external vector database (PGVector, Milvus, Qdrant) via [`VECTOR_DB`](https://docs.openwebui.com/reference/env-configuration#vector_db), or run ChromaDB as a separate HTTP server via [`CHROMA_HTTP_HOST`](https://docs.openwebui.com/reference/env-configuration#chroma_http_host).
-
-For the complete step-by-step scaling walkthrough, see [Scaling Open WebUI](https://docs.openwebui.com/getting-started/advanced-topics/scaling). For troubleshooting multi-replica issues, see the [Scaling & HA guide](https://docs.openwebui.com/troubleshooting/multi-replica).
-
+有关完整的步骤化扩展演练，请参阅 [扩展 Open WebUI 规模](/getting-started/advanced-topics/scaling)。有关解决多副本问题的排错，请参阅 [扩展与高可用指南](https://docs.openwebui.com/troubleshooting/multi-replica)。
 :::
 
-:::danger Critical for Updates
-If you run Open WebUI with multiple replicas/pods (`replicaCount > 1`) or `UVICORN_WORKERS > 1`, you **MUST** scale down to a single replica/pod during updates.
-1. Scale down deployment to 1 replica.
-2. Apply the update (new image version).
-3. Wait for the pod to be fully ready (database migrations complete).
-4. Scale back up to your desired replica count.
+:::danger 升级时的关键注意事项
+如果您运行的 Open WebUI 具有多个副本/Pod（`replicaCount > 1`）或 `UVICORN_WORKERS > 1`，您在升级期间**必须**缩减到单个副本/Pod。
+1. 将 Deployment 缩容至 1 个副本。
+2. 应用升级（拉取新的镜像版本）。
+3. 等待 Pod 完全就绪（数据库迁移完成）。
+4. 重新扩容至您期望的副本数量。
 
-**Failure to do this can result in database corruption due to concurrent migrations.**
+**不遵守此规定可能会因并发的数据库迁移而导致数据库损坏。**
 :::
 
-## Access the WebUI
+## 访问 WebUI 界面 {#access-the-webui}
 
-You can access Open WebUI by port-forwarding or configuring an Ingress.
+您可以通过端口转发（Port-forwarding）或配置 Ingress 来访问 Open WebUI。
 
-### Ingress Configuration (Nginx)
-If you are using the **NGINX Ingress Controller**, you can enable session affinity (sticky sessions) to improve WebSocket stability. Add the following annotation to your Ingress resource:
+### Ingress 配置 (Nginx) {#ingress-configuration-nginx}
+如果您使用的是 **NGINX Ingress Controller**，您可以启用会话亲和性（粘性会话，Sticky sessions）以提高 WebSocket 的稳定性。请将以下 Annotation 批注添加到您的 Ingress 资源中：
 
 ```yaml
 metadata:
@@ -66,17 +63,17 @@ metadata:
     nginx.ingress.kubernetes.io/session-cookie-max-age: "172800"
 ```
 
-This ensures that a user's session remains connected to the same pod, reducing issues with WebSocket connections in multi-replica setups (though correct Redis configuration makes this less critical).
+这可确保用户的 Session 会话保持连接到同一个 Pod，从而减少多副本配置中 WebSocket 连接的问题（当然，正确的 Redis 配置可以降低对此的依赖）。
 
-## Uninstall
+## 卸载 {#uninstall}
 
-1.  **Uninstall the Helm Release:**
+1.  **卸载 Helm Release：**
     ```bash
     helm uninstall openwebui
     ```
 
-2.  **Remove Persistent Volume Claims (WARNING: Deletes all data):**
-    Helm does not automatically delete PVCs to prevent accidental data loss. You must delete them manually if you want to wipe everything.
+2.  **移除持久卷声明（警告：这会删除所有数据）：**
+    Helm 不会自动删除 PVC，以防止意外的数据丢失。如果您希望清除一切，必须手动删除它们。
     ```bash
     kubectl delete pvc -l app.kubernetes.io/instance=openwebui
     ```

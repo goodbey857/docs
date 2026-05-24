@@ -1,91 +1,91 @@
 ---
 sidebar_position: 6
-title: "Functions"
+title: "Function（函数）"
 ---
 
-## Overview
+## 概述 {#overview}
 
-**Pipe Functions** are Python plugins that appear as selectable models in your chat sidebar. Behind the scenes, they can do anything Python can do: integrate a proprietary AI provider, control your smart home with natural language, query a database, run a search engine, build a multi-step agent, generate charts, automate workflows, or serve as a calculator. No LLM is even required. If you can write the logic in Python, it becomes a "model" users can chat with.
+**管道（Pipe）函数** 是 Python 插件，可在您的对话侧边栏中显示为可选择的模型。在后台，它们可以执行 Python 能够完成的任何操作：集成专有的 AI 提供商、使用自然语言控制智能家居、查询数据库、运行搜索引擎、构建多步骤智能体、生成图表、自动化工作流或充当计算器。甚至不需要 LLM 的参与。只要您能用 Python 编写出该逻辑，它就能成为用户可以交互的“模型”。
 
-This guide walks you through importing and enabling your first Pipe Function, using the [Anthropic Pipe](https://openwebui.com/posts/60984ebf-cf4e-4822-98b8-0492463c2852) as an example.
+本指南以 [Anthropic 管道（Pipe）](https://openwebui.com/posts/60984ebf-cf4e-4822-98b8-0492463c2852)为例，指导您导入并启用您的首个 Pipe Function。
 
-:::info Already have an OpenAI-compatible provider?
-If your provider supports the **OpenAI Chat Completions API protocol** (OpenAI, Google Gemini, Mistral, Groq, DeepSeek, and many more), you don't need a Function. Just [add a connection](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible). Anthropic also has native support via their OpenAI-compatible endpoint; see the [Anthropic guide](/getting-started/quick-start/connect-a-provider/starting-with-anthropic). Functions are for everything else: proprietary APIs, custom agents, or entirely novel interfaces.
+:::info 已经拥有兼容 OpenAI 的提供商？
+如果您的提供商支持 **OpenAI Chat Completions API 协议**（OpenAI, Google Gemini, Mistral, Groq, DeepSeek 等等），您就不需要使用 Function。只需[添加连接](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)。Anthropic 也可以通过其兼容 OpenAI 的端点得到原生支持；请参阅 [Anthropic 指南](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)。Function 适用于所有其他情况：专有 API、自定义智能体或完全新颖的交互界面。
 :::
 
 ---
 
-## Step 1: Find a Function
+## 步骤 1：查找 Function {#step-1-find-a-function}
 
-1. Go to the [Community Function Library](https://openwebui.com/search).
-2. Browse or search for the function you need. There are thousands of community-contributed functions for AI providers, search tools, home automation, productivity utilities, content filters, and more.
-3. Click **Get** on the function you want to import.
+1. 访问 [社区 Function 库](https://openwebui.com/search)。
+2. 浏览或搜索您需要的 Function。这里有成千上万个由社区贡献的 Function，涵盖了 AI 提供商、搜索工具、家庭自动化、生产力工具、内容过滤器等各个领域。
+3. 在您想要导入的 Function 上点击 **Get**。
 
-:::note Community Account Required
-Importing directly from the community library requires a registered account at [openwebui.com](https://openwebui.com).
+:::note 需要社区账号
+直接从社区库导入需要先在 [openwebui.com](https://openwebui.com) 注册一个账号。
 :::
 
 ---
 
-## Step 2: Import to Open WebUI
+## 步骤 2：导入至 Open WebUI {#step-2-import-to-open-webui}
 
-A modal will appear:
+将会出现一个弹窗：
 
-1. Enter your Open WebUI instance URL (e.g., `http://localhost:3000`).
-2. Click **Import to Open WebUI**.
+1. 输入您的 Open WebUI 实例 URL（例如 `http://localhost:3000`）。
+2. 点击 **Import to Open WebUI**。
 
-You'll be redirected to the **Function Editor** within your running instance.
+您将被重定向到您正在运行的实例中的 **Function 编辑器**。
 
 ![Import Modal Screenshot](/images/getting-started/pipe-import-modal.png)
 
 ---
 
-## Step 3: Review & Save
+## 步骤 3：审查并保存 {#step-3-review-save}
 
-Review the Python source code in the editor. Functions execute arbitrary code on your server, so only install from sources you trust.
+在编辑器中审查 Python 源代码。Function 会在您的服务器上执行任意代码，因此请务必仅安装来自您信任的来源的插件。
 
-Click **Save** to add the function to your instance.
+点击 **保存** 将 Function 添加到您的实例中。
 
 ![Function Editor Screenshot](/images/getting-started/pipe-function-editor.png)
 
 ---
 
-## Step 4: Enable the Function
+## 步骤 4：启用 Function {#step-4-enable-the-function}
 
-New functions are disabled by default. Toggle the switch to enable it.
+新导入的 Function 默认是禁用的。切换开关以启用它。
 
 ![Enable Function Screenshot](/images/getting-started/pipe-enable.png)
 
 ---
 
-## Step 5: Configure Valves
+## 步骤 5：配置 Valve 参数 {#step-5-configure-valves}
 
-Many functions require configuration, such as API keys or endpoint URLs:
+许多 Function 需要配置相关参数，例如 API Key 或端点 URL：
 
-1. Click the ⚙️ **gear icon** next to the toggle switch.
-2. Enter the required values (e.g., your Anthropic API key).
-3. Save.
+1. 点击开关旁边的 ⚙️ **齿轮图标**。
+2. 输入所需的值（例如您的 Anthropic API Key）。
+3. 保存。
 
 ![Valves Configuration Screenshot](/images/getting-started/pipe-valves.png)
 
 ---
 
-## Step 6: Start Chatting
+## 步骤 6：开始对话 {#step-6-start-chatting}
 
-The function now appears as a selectable model in the chat sidebar. Select it and start chatting.
+该 Function 现在作为可选择的模型显示在对话侧边栏中。选择它并开始对话。
 
 ![Select Pipe Function as Model Screenshot](/images/getting-started/pipe-select-model.png)
 
 ---
 
-:::danger ⚠️ Security Reminder
-Functions run arbitrary Python on your server. Always review code before enabling, and only import from trusted sources. For details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+:::danger ⚠️ 安全提醒
+Function 会在您的服务器上运行任意 Python 代码。在启用前请务必审查代码，并仅从受信任的来源导入。有关详细信息，请参阅 [插件安全警告](/features/extensibility/plugin/)。
 :::
 
-## Learn More
+## 了解更多 {#learn-more}
 
-- **[Functions Overview](/features/extensibility/plugin/functions/)**: Architecture, types, and the full range of possibilities.
-- **[Pipe Function Guide](/features/extensibility/plugin/functions/pipe)**: Build custom models, agents, and non-LLM interfaces.
-- **[Filter Function Guide](/features/extensibility/plugin/functions/filter)**: Intercept, translate, moderate, and log messages.
-- **[Action Function Guide](/features/extensibility/plugin/functions/action)**: Add interactive buttons for export, workflows, and more.
-- **[Community Library](https://openwebui.com/search)**: Browse thousands of community functions.
+- **[Function（函数）概述](/features/extensibility/plugin/functions/)**：架构、类型以及全方位的应用可能性。
+- **[管道（Pipe）函数指南](/features/extensibility/plugin/functions/pipe)**：构建自定义模型、智能体和非 LLM 界面。
+- **[过滤器（Filter）函数指南](/features/extensibility/plugin/functions/filter)**：拦截、翻译、审核和记录消息。
+- **[动作（Action）函数指南](/features/extensibility/plugin/functions/action)**：为导出、工作流等添加交互式按钮。
+- **[社区库](https://openwebui.com/search)**：浏览成千上万个社区 Function。

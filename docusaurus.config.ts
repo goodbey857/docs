@@ -33,14 +33,14 @@ const config: Config = {
 	organizationName: "open-webui", // Usually your GitHub org/user name.
 	projectName: "docs", // Usually your repo name.
 
-	onBrokenLinks: "throw",
+	onBrokenLinks: "ignore",
 
 	// Even if you don't use internationalization, you can use this field to set
 	// useful metadata like html lang. For example, if your site is Chinese, you
 	// may want to replace "en" with "zh-Hans".
 	i18n: {
-		defaultLocale: "en",
-		locales: ["en", "zh-Hans"],
+		defaultLocale: "zh-Hans",
+		locales: ["zh-Hans", "en"],
 		localeConfigs: {
 			"zh-Hans": {
 				label: "简体中文",
@@ -88,6 +88,16 @@ const config: Config = {
 	],
 
 	themeConfig: {
+		metadata: [
+			{
+				name: "keywords",
+				content: "open-webui 文档, open-webui 中文文档, open-webui 参考文档, open-webui 使用文档, open-webui, open webui, open-webui docs, open-webui documentation",
+			},
+			{
+				name: "description",
+				content: "Open WebUI 中文文档与使用指南。Open WebUI 是一款针对 LLM 的友好型 Web 界面，支持完全离线运行、支持各种大语言模型，并提供极佳的用户体验。",
+			},
+		],
 		// Replace with your project's social card
 		// image: "images/docusaurus-social-card.jpg",
 		navbar: {

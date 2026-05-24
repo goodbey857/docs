@@ -1,65 +1,65 @@
 ---
 sidebar_position: 900
-title: "Database Migration"
-sidebar_label: Manual Migration
-description: Complete guide for manually running Alembic database migrations when Open WebUI's automatic migration fails or requires direct intervention.
+title: "数据库迁移"
+sidebar_label: 手动迁移
+description: 在 Open WebUI 的自动数据库迁移失败或需要直接干预时，手动运行 Alembic 数据库迁移的完整指南。
 keywords: [alembic, migration, database, troubleshooting, sqlite, postgresql, docker]
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI automatically runs database migrations on startup. **Manual migration is rarely needed** and should only be performed in specific failure scenarios or maintenance situations.
+Open WebUI 在启动时会自动运行数据库迁移。**通常极少需要手动迁移**，只有在特定的失败场景或维护情况下才应执行手动迁移。
 
-:::info When Manual Migration is Required
-You need manual migration only if:
+:::info 何时需要手动迁移
+仅在以下情况下，您才需要进行手动迁移：
 
-- Open WebUI logs show specific migration errors during startup
-- You're performing offline database maintenance
-- Automatic migration fails after a version upgrade
-- You're migrating between database types (SQLite ↔ PostgreSQL)
-- A developer has instructed you to run migrations manually
+- Open WebUI 在启动时的日志中显示了特定的迁移错误
+- 您正在进行离线数据库维护
+- 版本升级后自动迁移失败
+- 您正在不同的数据库类型之间迁移（SQLite ↔ PostgreSQL）
+- 开发者指示您手动运行迁移
 :::
 
-:::tip Quick Fix: Migration Errors After Upgrading
-**"No such table"** — Your migrations didn't apply. Enter your container, set the required environment variables ([see Step 2](#step-2-diagnose-current-state)), and run `alembic upgrade head`. See [details](#no-such-table-errors).
+:::tip 快捷修复：升级后的迁移错误
+**"No such table"** — 您的迁移未成功应用。请进入您的容器，设置所需的环境变量（[参见步骤 2](#step-2-diagnose-current-state)），然后运行 `alembic upgrade head`。参见[详细细节](#no-such-table-errors)。
 
-**"Table already exists"** — A previous migration partially completed. You need to stamp the partially-applied migration and then upgrade. See [details](#table-already-exists-errors).
+**"Table already exists"** — 上一次迁移只完成了一半。您需要标记该部分已应用的迁移，然后进行升级。参见[详细细节](#table-already-exists-errors)。
 
-**Multiple errors after a major version jump** (e.g., "duplicate column" then "table already exists" then "no such column") — Your database is partially migrated across several migrations. You need to step through them one at a time. See [details](#multiple-failures-after-a-major-version-jump).
+**大版本跳跃后的多重错误**（例如：“duplicate column” 之后出现 “table already exists”，然后是 “no such column”） — 您的数据库在多个迁移之间处于部分迁移状态。您需要逐个运行迁移。参见[详细细节](#multiple-failures-after-a-major-version-jump)。
 :::
 
-:::danger Critical Warning
-Manual migration can corrupt your database if performed incorrectly. **Always create a verified backup before proceeding.**
+:::danger 关键警告
+如果操作不当，手动迁移可能会损坏您的数据库。**在继续之前，请务必创建一个经确认有效的备份。**
 :::
 
-## Prerequisites Checklist
+## 前置条件核对清单 {#prerequisites-checklist}
 
-Before starting, ensure you have:
+在开始之前，请确保您拥有：
 
-- [ ] **Root/admin access** to your Open WebUI installation
-- [ ] **Database location confirmed** (default: `/app/backend/data/webui.db` in Docker)
-- [ ] **Open WebUI completely stopped** (no running processes)
-- [ ] **Backup created and verified** (see below)
-- [ ] **Access to container or Python environment** where Open WebUI runs
+- [ ] 对您的 Open WebUI 部署拥有 **Root/管理员访问权限**
+- [ ] **确认数据库文件位置**（在 Docker 中默认为 `/app/backend/data/webui.db`）
+- [ ] **完全停止 Open WebUI**（没有正在运行的进程）
+- [ ] **创建并确认了备份**（参见下文）
+- [ ] **可以访问运行 Open WebUI 的容器或 Python 环境**
 
-:::warning Stop All Processes First
-Database migrations cannot run while Open WebUI is active. You **must** stop all Open WebUI processes before attempting manual migration.
+:::warning 请先停止所有进程
+在 Open WebUI 处于活跃状态时，无法运行数据库迁移。您**必须**在尝试手动迁移之前停止所有 Open WebUI 进程。
 :::
 
-## Step 1: Create and Verify Backup
+## 步骤 1：创建并验证备份 {#step-1-create-and-verify-backup}
 
-### Backup Your Database
+### 备份您的数据库 {#backup-your-database}
 
 <Tabs groupId="database-type">
-  <TabItem value="sqlite" label="SQLite (Default)" default>
+  <TabItem value="sqlite" label="SQLite (默认)" default>
     ```bash title="Terminal"
-    # Find your database location first
+    # 首先查找您的数据库挂载位置
     docker inspect open-webui | grep -A 5 Mounts
 
-    # Create timestamped backup
+    # 创建带有时间戳的备份
     cp /path/to/webui.db /path/to/webui.db.backup.$(date +%Y%m%d_%H%M%S)
     ```
   </TabItem>
@@ -70,17 +70,17 @@ Database migrations cannot run while Open WebUI is active. You **must** stop all
   </TabItem>
 </Tabs>
 
-### Verify Backup Integrity
+### 验证备份的完整性 {#verify-backup-integrity}
 
-**Critical:** Test that your backup is readable before proceeding.
+**关键：** 在继续之前，测试您的备份文件是否可读。
 
 <Tabs groupId="database-type">
   <TabItem value="sqlite" label="SQLite" default>
     ```bash title="Terminal - Verify Backup"
-    # Test backup can be opened
+    # 测试备份是否能正常打开并查询
     sqlite3 /path/to/webui.db.backup "SELECT count(*) FROM user;"
 
-    # Verify schema matches
+    # 验证 Schema 结构是否一致
     sqlite3 /path/to/webui.db ".schema" > current-schema.sql
     sqlite3 /path/to/webui.db.backup ".schema" > backup-schema.sql
     diff current-schema.sql backup-schema.sql
@@ -88,188 +88,188 @@ Database migrations cannot run while Open WebUI is active. You **must** stop all
   </TabItem>
   <TabItem value="postgresql" label="PostgreSQL">
     ```bash title="Terminal - Verify Backup"
-    # Verify backup file is not empty and contains SQL
+    # 验证备份文件不为空且包含 SQL 语句
     head -n 20 backup_*.sql
     grep -c "CREATE TABLE" backup_*.sql
     ```
   </TabItem>
 </Tabs>
 
-:::tip Backup Storage
-Store backups on a **different disk or volume** than your database to protect against disk failure.
+:::tip 备份存储
+将备份保存在与您数据库**不同的磁盘或卷**上，以防范磁盘损坏的风险。
 :::
 
-## Step 2: Diagnose Current State
+## 步骤 2：诊断当前状态 {#step-2-diagnose-current-state}
 
-Before attempting any fixes, gather information about your database state.
+在尝试任何修复之前，收集关于您数据库状态的信息。
 
-### Access Your Environment
+### 访问您的环境 {#access-your-environment}
 
 <Tabs groupId="install-type">
   <TabItem value="docker" label="Docker" default>
     ```bash title="Terminal"
-    # Stop Open WebUI first
+    # 首先停止 Open WebUI
     docker stop open-webui
 
-    # Enter container for diagnostics
+    # 进入容器进行诊断
     docker run --rm -it \
       -v open-webui:/app/backend/data \
       --entrypoint /bin/bash \
       ghcr.io/open-webui/open-webui:main
     ```
     
-    :::note Verify Your Location
-    Check where you are after entering the container:
+    :::note 确认您的位置
+    进入容器后，检查您当前的路径：
     ```bash
     pwd
     ```
-    The Alembic configuration is at `/app/backend/open_webui/alembic.ini`. Navigate there regardless of your starting directory.
+    Alembic 的配置文件位于 `/app/backend/open_webui/alembic.ini`。无论您的初始目录是什么，请导航到该路径。
     :::
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
     ```bash title="Terminal"
-    # Navigate to Open WebUI installation
+    # 导航到 Open WebUI 安装目录
     cd /path/to/open-webui/backend/open_webui
 
-    # Activate virtual environment if used
+    # 如果使用了虚拟环境，请将其激活
     source ../../venv/bin/activate  # Linux/Mac
     # venv\Scripts\activate  # Windows
     ```
   </TabItem>
 </Tabs>
 
-### Navigate to Alembic Directory and Set Environment
+### 导航到 Alembic 目录并设置环境 {#navigate-to-alembic-directory-and-set-environment}
 
-Navigate to the directory containing `alembic.ini` and configure required environment variables:
+导航到包含 `alembic.ini` 的目录，并配置必需的环境变量：
 
 ```bash title="Terminal - Navigate and Configure Environment"
-# First, verify where you are
+# 首先，确认您当前所在的位置
 pwd
 
-# Navigate to Alembic directory (adjust path if your pwd is different)
+# 导航到 Alembic 目录（如果当前路径不同，请调整路径）
 cd /app/backend/open_webui  # Docker
-# OR
-cd /path/to/open-webui/backend/open_webui  # Local
+# 或者
+cd /path/to/open-webui/backend/open_webui  # 本地安装
 
-# Verify alembic.ini exists in current directory
+# 验证当前目录下存在 alembic.ini
 ls -la alembic.ini
 ```
 
-### Set Required Environment Variables
+### 设置必需的环境变量 {#set-required-environment-variables}
 
 <Tabs groupId="install-type">
   <TabItem value="docker" label="Docker" default>
 
 ```bash title="Terminal - Set Environment Variables (Docker)"
-# Required: Database URL
-# For SQLite (4 slashes for absolute path)
+# 必需项：Database URL
+# 针对 SQLite（使用 4 个斜杠表示绝对路径）
 export DATABASE_URL="sqlite:////app/backend/data/webui.db"
 
-# For PostgreSQL
+# 针对 PostgreSQL
 export DATABASE_URL="postgresql://user:password@localhost:5432/open_webui_db"
 
-# Required: WEBUI_SECRET_KEY
-# Get from existing file in backend directory (NOT data directory)
+# 必需项：WEBUI_SECRET_KEY
+# 从 backend 目录（注意不是 data 目录）下的现有文件中获取密钥
 export WEBUI_SECRET_KEY=$(cat /app/backend/.webui_secret_key)
 
-# If that fails, try the data directory location
+# 如果上述读取失败，尝试读取 data 目录下的密钥文件
 # export WEBUI_SECRET_KEY=$(cat /app/backend/data/.webui_secret_key)
 
-# If neither file exists, generate one
+# 如果这两个文件都不存在，则手动生成一个
 # export WEBUI_SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
 # echo $WEBUI_SECRET_KEY > /app/backend/.webui_secret_key
 
-# Verify both are set
+# 验证这两项已成功设置
 echo "DATABASE_URL: $DATABASE_URL"
 echo "WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:0:10}..."
 ```
 
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
 
 ```bash title="Terminal - Set Environment Variables (Local)"
-# Required: Database URL
-# For SQLite (relative path from backend/open_webui directory)
+# 必需项：Database URL
+# 针对 SQLite（基于 backend/open_webui 目录的相对路径）
 export DATABASE_URL="sqlite:///../data/webui.db"
 
-# For absolute path
+# 或者使用绝对路径
 export DATABASE_URL="sqlite:////full/path/to/webui.db"
 
-# For PostgreSQL
+# 针对 PostgreSQL
 export DATABASE_URL="postgresql://user:password@localhost:5432/open_webui_db"
 
-# Required: WEBUI_SECRET_KEY
-# If using .env file, Alembic may not pick it up automatically - export manually
+# 必需项：WEBUI_SECRET_KEY
+# 如果使用的是 .env 文件，Alembic 可能无法自动读取它 - 请手动导出
 export WEBUI_SECRET_KEY=$(cat ../data/.webui_secret_key)
 
-# Or if you have it in your environment already
+# 或者如果您已在环境中配置了密钥
 # export WEBUI_SECRET_KEY="your-existing-key"
 
-# Verify both are set
+# 验证这两项已成功设置
 echo "DATABASE_URL: $DATABASE_URL"
 echo "WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:0:10}..."
 ```
 
-:::note Local Installation Environment
-Local installations often have `DATABASE_URL` in a `.env` file, but Alembic's `env.py` may not automatically load `.env` files. You must explicitly export these variables in your shell before running Alembic commands.
+:::note 本地安装环境
+本地安装通常会在 `.env` 文件中配置 `DATABASE_URL`，但 Alembic 的 `env.py` 可能不会自动加载 `.env` 文件。您必须在运行 Alembic 命令之前在 shell 中显式导出这些变量。
 :::
 
   </TabItem>
 </Tabs>
 
-:::danger Both Variables Required
-Alembic commands will fail with `Required environment variable not found` if `WEBUI_SECRET_KEY` is missing. Open WebUI's code imports `env.py` which validates this variable exists before Alembic can even connect to the database.
+:::danger 两个变量均属必需
+如果缺失 `WEBUI_SECRET_KEY`，Alembic 命令会报 `Required environment variable not found` 错误。Open WebUI 的代码导入了 `env.py`，该文件会在 Alembic 甚至还未连接数据库之前验证此变量是否存在。
 :::
 
-:::warning Path Syntax for SQLite
+:::warning SQLite 的路径语法
 
-- `sqlite:////app/...` = 4 slashes total (absolute path: `sqlite://` + `/` + `/app/...`)
-- `sqlite:///../data/...` = 3 slashes total (relative path)
+- `sqlite:////app/...` = 总共 4 个斜杠（绝对路径：`sqlite://` + `/` + `/app/...`）
+- `sqlite:///../data/...` = 总共 3 个斜杠（相对路径）
 :::
 
-### Run Diagnostic Commands
+### 运行诊断命令 {#run-diagnostic-commands}
 
-Execute these read-only diagnostic commands:
+执行以下只读诊断命令：
 
 ```bash title="Terminal - Diagnostics (Safe - Read Only)"
-# Check current migration version
+# 检查当前的迁移版本
 alembic current -v
 
-# Check target (latest) version
+# 检查目标（最新）版本
 alembic heads
 
-# List all migration history
+# 列出所有迁移历史记录
 alembic history
 
-# Show pending migrations (what would be applied)
+# 显示待挂起的迁移（预览即将应用的内容）
 alembic upgrade head --sql | head -30
 
-# Check for branching (indicates issues)
+# 检查是否有分支存在（通常指示有问题）
 alembic branches
 ```
 
-**Expected output:**
+**预期输出：**
 
 ```
-# alembic current should show something like:
+# alembic current 应该输出类似于：
 ae1027a6acf (head)
 
-# If you see multiple heads or branching, your migration history has issues
+# 如果您看到了多个 heads 或分支（branches），表示您的迁移历史记录存在问题
 ```
 
-:::info Understanding Output
+:::info 理解输出含义
 
-- `alembic current` = what version your database thinks it's at
-- `alembic heads` = what version the code expects
-- `alembic upgrade head --sql` = preview SQL that would be executed (doesn't apply changes)
-- If `current` is older than `heads`, you have pending migrations
-- If `current` equals `heads`, your database is up-to-date
+- `alembic current` = 您的数据库目前所认为的当前版本
+- `alembic heads` = 代码所期望的最新版本
+- `alembic upgrade head --sql` = 预览即将执行的 SQL（不会对数据库应用任何修改）
+- 如果 `current` 的版本早于 `heads`，表示您有待应用的挂起迁移
+- 如果 `current` 等于 `heads`，表示您的数据库已是最新
 :::
 
 <details>
-<summary>Check Actual Database Tables</summary>
+<summary>检查实际数据库中的表</summary>
 
-Verify what's actually in your database:
+验证您数据库中的实际内容：
 
 <Tabs groupId="database-type">
   <TabItem value="sqlite" label="SQLite" default>
@@ -288,21 +288,21 @@ Verify what's actually in your database:
 
 </details>
 
-## Step 3: Apply Migrations
+## 步骤 3：应用迁移 {#step-3-apply-migrations}
 
-### Standard Upgrade (Most Common)
+### 标准升级（最常见） {#standard-upgrade-most-common}
 
-If diagnostics show you have pending migrations (`current` < `heads`), upgrade to latest:
+如果诊断结果显示您有待挂起的迁移（`current` < `heads`），请升级到最新版：
 
 ```bash title="Terminal - Upgrade to Latest"
-# Ensure you're in the correct directory
+# 确保您身处正确的目录下
 cd /app/backend/open_webui
 
-# Run upgrade
+# 运行升级
 alembic upgrade head
 ```
 
-**Watch for these outputs:**
+**密切留意这些输出内容：**
 
 ```bash
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
@@ -312,201 +312,203 @@ INFO  [alembic.runtime.migration] Running upgrade abc123 -> def456, add_new_colu
 ```
 
 :::note "Will assume non-transactional DDL"
-This is a **normal informational message** for SQLite, not an error. SQLite doesn't support rollback of schema changes, so migrations run without transaction protection.
+这是 SQLite 的**正常提示信息**，而非错误。SQLite 不支持对 Schema 修改进行回滚，因此迁移在没有事务保护的情况下运行。
 
-If the process appears to hang after this message, wait 2-3 minutes - some migrations take time, especially:
-- Migrations that add indexes to large tables (1M+ rows: 1-5 minutes)
-- Migrations with data transformations (100K+ rows: 30 seconds to several minutes)
-- Migrations that rebuild tables (SQLite doesn't support all ALTER operations)
+如果进程在此信息后看似卡住，请耐心等待 2-3 分钟——某些迁移需要耗费一些时间，尤其是：
+- 向大型表（100万+行：耗时 1-5 分钟）添加索引的迁移
+- 包含数据转换的迁移（10万+行：耗时 30 秒至数分钟）
+- 重建表结构的迁移（SQLite 不支持所有的 `ALTER` 操作）
 
-For very large databases (10M+ rows), consider running migrations during a maintenance window and monitoring progress with `sqlite3 /path/to/webui.db ".tables"` in another terminal.
+针对超大型数据库（1000万+行），建议在维护时间窗口内运行迁移，并在另一个终端中通过 `sqlite3 /path/to/webui.db ".tables"` 监控进度。
 :::
 
-### Upgrade to Specific Version
+### 升级到指定版本 {#upgrade-to-specific-version}
 
-If you need to apply migrations up to a specific point:
+如果您需要将迁移应用到特定的某一步骤：
 
 ```bash title="Terminal - Upgrade to Specific Version"
-# List available versions first
+# 首先列出所有可用的版本
 alembic history
 
-# Upgrade to specific revision
+# 升级到指定的 Revision ID
 alembic upgrade ae1027a6acf
 ```
 
-### Downgrade (Rollback)
+### 降级（回滚） {#downgrade-rollback}
 
-:::danger Data Loss Risk
-Downgrading can cause **permanent data loss** if the migration removed columns or tables. Only downgrade if you understand the consequences.
+:::danger 数据丢失风险
+如果迁移中删除了列或表，降级操作可能会导致**永久性数据丢失**。请在完全了解后果的情况下才进行降级。
 :::
 
 ```bash title="Terminal - Downgrade Migrations"
-# Downgrade one version
+# 降级一个版本
 alembic downgrade -1
 
-# Downgrade to specific version
+# 降级到指定版本
 alembic downgrade <revision_id>
 
-# Nuclear option: Remove all migrations (rarely needed)
+# 终极选项：撤销所有的迁移（极少需要）
 alembic downgrade base
 ```
 
-## Step 4: Verify Migration Success
+## 步骤 4：验证迁移成功 {#step-4-verify-migration-success}
 
-After running migrations, confirm everything is correct:
+运行迁移后，确认一切都已正确无误：
 
 ```bash title="Terminal - Post-Migration Verification"
-# Verify current version matches expected
+# 验证当前版本是否与预期一致
 alembic current
-# Should show (head) indicating you're at latest
-# Example: ae1027a6acf (head)
+# 应该显示 (head) 表示您处于最新状态
+# 示例：ae1027a6acf (head)
 
-# Confirm no pending migrations
+# 确认已无挂起的迁移
 alembic upgrade head --sql | head -20
-# If output contains only comments or is empty, you're up to date
+# 如果输出中只包含注释或为空，表示您已经是最新版本
 
-# Verify key tables exist (SQLite)
+# 验证关键的数据表是否存在 (SQLite)
 sqlite3 /app/backend/data/webui.db ".tables" | grep -E "user|chat|model"
-# Should show user, chat, model tables among others
+# 应该在列出的表中看到 user、chat、model 等表
 
-# Test a simple query to ensure schema is intact
+# 运行一个简单的查询，确保 Schema 完好无损
 sqlite3 /app/backend/data/webui.db "SELECT COUNT(*) FROM user;"
-# Should return a number, not an error
+# 应该返回一个数字，而不是报错信息
 ```
 
-### Test Application Startup
+### 测试应用启动 {#test-application-startup}
 
 <Tabs groupId="install-type">
   <TabItem value="docker" label="Docker" default>
     ```bash title="Terminal"
-    # Exit the diagnostic container
+    # 退出诊断容器
     exit
 
-    # Start Open WebUI normally
+    # 正常启动 Open WebUI
     docker start open-webui
     
-    # Watch logs for migration confirmation
+    # 监控日志以获取迁移确认信息
     docker logs -f open-webui
     
-    # Look for successful startup, then test in browser
-    # Navigate to http://localhost:8080 and verify login page loads
+    # 查看是否成功启动，然后在浏览器中进行测试
+    # 导航至 http://localhost:8080 并验证登录页面是否能正常加载
     ```
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
     ```bash title="Terminal"
-    # Start Open WebUI
+    # 启动 Open WebUI
     python -m open_webui.main
 
-    # Watch for successful startup messages
-    # Test by navigating to http://localhost:8080
+    # 监控成功的启动日志信息
+    # 导航至 http://localhost:8080 进行测试
     ```
   </TabItem>
 </Tabs>
 
-**Successful startup logs:**
+**启动成功的日志示例：**
 
 ```
 INFO:     [db] Database initialization complete
 INFO:     [main] Open WebUI starting on http://0.0.0.0:8080
 ```
 
-**Smoke test after startup:**
-- Can access login page
-- Can log in with existing credentials
-- Can view chat history
-- No JavaScript console errors
+**启动后的冒烟测试（Smoke Test）：**
+- 能否正常访问登录页面
+- 能否使用现有的凭据成功登录
+- 能否正常查看历史对话记录
+- 浏览器 JavaScript 控制台无报错
 
-## Troubleshooting
+---
 
-### "No such table" Errors
+## 故障排除 {#troubleshooting}
 
-**Symptom:** Open WebUI crashes on startup with an error like:
+### "No such table"（无此数据表）错误 {#no-such-table-errors}
+
+**症状：** Open WebUI 在启动时崩溃，并抛出如下错误：
 
 ```
 sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: access_grant
 ```
 
-or similar errors referencing other missing tables (e.g., `message`, `channel`).
+或者其他指向缺失的某些数据表（例如 `message`、`channel`）的类似错误。
 
-**Cause:** One or more Alembic migrations did not apply successfully. This can happen when:
+**原因：** 一项或多项 Alembic 迁移未能成功应用。这通常在以下情况下发生：
 
-- A migration silently failed during an automated upgrade (Open WebUI logs the error but continues startup)
-- The upgrade process was interrupted while migrations were running
-- `ENABLE_DB_MIGRATIONS=False` was set in the environment (disables automatic migrations on startup)
-- Multiple workers or replicas attempted to run migrations simultaneously
+- 在自动升级过程中迁移静默失败（Open WebUI 记录了错误但继续尝试启动）
+- 迁移在运行过程中被意外中断
+- 环境中设置了 `ENABLE_DB_MIGRATIONS=False`（禁用了启动时的自动迁移功能）
+- 多个 Worker 或副本（replicas）同时尝试运行迁移
 
-:::warning ENABLE_DB_MIGRATIONS Does Not Fix This
-Setting `ENABLE_DB_MIGRATIONS=True` (the default) only tells Open WebUI to **attempt** automatic migrations on the next startup. It will **not** retroactively fix migrations that already failed or were skipped. If your database is already in a bad state, you must apply the migrations manually.
+:::warning ENABLE_DB_MIGRATIONS 无法直接修复此问题
+设置 `ENABLE_DB_MIGRATIONS=True`（默认值）仅告诉 Open WebUI 在**下一次启动时尝试**自动迁移。它**无法**溯及既往地修复先前已失败或已被跳过的迁移。如果您的数据库已处于损坏状态，您必须手动应用这些迁移。
 :::
 
-**Solution:**
+**解决方案：**
 
-Follow [Step 2](#step-2-diagnose-current-state) to access your environment, then run:
+遵循[步骤 2](#step-2-diagnose-current-state)访问您的环境，然后运行：
 
 ```bash title="Terminal"
 cd /app/backend/open_webui  # Docker
 alembic upgrade head
 ```
 
-This will apply all pending migrations, including creating any missing tables. After a successful migration, restart Open WebUI normally.
+这将应用所有挂起的迁移，包括创建任何缺失的表。成功迁移后，正常重启 Open WebUI 即可。
 
-If you see additional errors during the manual migration (such as ["table already exists"](#table-already-exists-errors)), check the other troubleshooting sections below for specific error messages.
+如果您在手动迁移过程中看到其他错误（如 [“table already exists”](#table-already-exists-errors)），请查阅下面针对特定错误信息的其他故障排除章节。
 
-### "Table Already Exists" Errors
+### "Table Already Exists"（数据表已存在）错误 {#table-already-exists-errors}
 
-**Symptom:** Running `alembic upgrade head` fails with:
+**症状：** 运行 `alembic upgrade head` 时失败，并提示：
 
 ```
 sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) table chat_message already exists
 ```
 
-or similar errors for other tables (e.g., `access_grant`).
+或者针对其他数据表（如 `access_grant`）的类似错误。
 
-**Cause:** A previous migration **partially completed** — the table was created in the database, but Alembic's version tracking was not updated (typically because the migration was interrupted during the data backfill step that runs after table creation). Alembic still thinks the migration hasn't been applied, so it tries to create the table again.
+**原因：** 先前的某次迁移**只完成了一部分**——数据表已在数据库中创建，但 Alembic 的版本追踪尚未更新（通常是因为迁移在创建表之后、写入历史数据回填的步骤被意外中断）。Alembic 依然认为该迁移未应用，因此会尝试重新创建该表。
 
-**Diagnosis:**
+**诊断步骤：**
 
 ```bash title="Terminal - Identify the Stuck Migration"
-# Check where Alembic thinks you are
+# 检查 Alembic 所认为的当前版本
 alembic current
-# Example output: 374d2f66af06 (head)
+# 示例输出：374d2f66af06 (head)
 
-# Check what the next migration is
+# 检查下一个迁移是什么
 alembic history
-# Look for the migration immediately after your current version
-# Example: 374d2f66af06 -> 8452d01d26d7, Add chat_message table
+# 寻找紧跟在您当前版本之后的下一个迁移
+# 示例：374d2f66af06 -> 8452d01d26d7, Add chat_message table
 ```
 
-**Solution:**
+**解决方案：**
 
-There are three ways to resolve this, listed from safest to most lossy:
+有三种方式可以解决该问题，按从“最安全”到“可能丢失数据”的顺序排列如下：
 
-#### Option 1: Restore from Backup (Recommended)
+#### 选项 1：从备份中恢复（推荐） {#option-1-restore-from-backup-recommended}
 
-Restore your database from the backup you created in [Step 1](#step-1-create-and-verify-backup), then run `alembic upgrade head` on the clean backup. This guarantees the full migration — including all data backfills — completes correctly.
+将您的数据库还原为在[步骤 1](#step-1-create-and-verify-backup)中创建的干净备份，然后在此备份上干净地运行 `alembic upgrade head`。这能确保完整的迁移过程（包括所有的数据回填）正确完成。
 
-#### Option 2: Drop the Table and Re-Run
+#### 选项 2：删除表并重新运行 {#option-2-drop-the-table-and-re-run}
 
-If you don't have a backup, you can drop the partially-created table and let the migration run from scratch. **Before doing this, verify it is safe:**
+如果您没有备份，可以删除这个已部分创建的表，并让迁移重新从头运行。**在执行此操作前，请先验证其是否安全：**
 
 ```bash title="Terminal - Verify Before Dropping"
-# 1. Confirm the migration is incomplete (current revision should be BEFORE the failing one)
+# 1. 确认迁移是不完整的（当前版本 revision 应该在报错版本的【之前】）
 alembic current
 
-# 2. Check how much data the table has (if any)
+# 2. 检查该表目前有多少数据（如果包含数据的话）
 # SQLite:
 sqlite3 /app/backend/data/webui.db "SELECT COUNT(*) FROM <table_name>;"
 # PostgreSQL:
 psql $DATABASE_URL -c "SELECT COUNT(*) FROM <table_name>;"
 
-# 3. Open the migration file and verify the source data still exists
-#    Find the file by its revision ID:
+# 3. 打开迁移脚本文件，验证源数据依然存在
+#    通过 Revision ID 寻找对应文件：
 ls migrations/versions/ | grep <revision_id>
-#    Read it and look for which source columns/tables it copies FROM.
-#    Then verify those source columns still exist in your database.
+#    阅读它并寻找它是从哪些源列/源表中拷贝数据的。
+#    然后验证这些源列在您的数据库中依然存在。
 ```
 
-Once you've confirmed the migration is incomplete and the source data is intact, drop the table and re-run:
+一旦您确认迁移并未完成且源数据完好无损，即可删除该表并重新运行：
 
 ```bash title="Terminal - Drop and Re-Run"
 # SQLite:
@@ -515,130 +517,130 @@ sqlite3 /app/backend/data/webui.db "DROP TABLE <table_name>;"
 # PostgreSQL:
 psql $DATABASE_URL -c "DROP TABLE <table_name>;"
 
-# Re-run migrations
+# 重新运行迁移
 alembic upgrade head
 ```
 
-:::caution Check the Migration File First
-This is only safe if the migration **copies** data from old columns into the new table (the original data remains intact). Open the migration file and verify it uses `INSERT INTO ... SELECT FROM` or similar — **not** destructive operations that modify or delete the source data. If you're unsure, use Option 1 instead.
+:::caution 请先检查迁移脚本文件
+仅当迁移是**拷贝（copy）**数据（即将旧列的数据复制到新表中，且原始数据保持完整）时，这才是安全的。请先打开迁移脚本文件，确认它使用的是 `INSERT INTO ... SELECT FROM` 或类似逻辑——而**非**修改或删除源数据的破坏性操作。如果您不确定，请使用选项 1。
 :::
 
-#### Option 3: Stamp Past It (Last Resort)
+#### 选项 3：标记越过它（最后手段） {#option-3-stamp-past-it-last-resort}
 
-If neither option above is possible, you can tell Alembic to skip the stuck migration entirely:
+如果上述两项方案均不可行，您可以告诉 Alembic 直接跳过这个卡住的迁移：
 
 ```bash title="Terminal"
-# Mark the migration as applied without running it
+# 在不实际运行 SQL 的情况下将该迁移标记为已应用
 alembic stamp <revision_id>
 
-# Continue with remaining migrations
+# 继续进行剩余的迁移
 alembic upgrade head
 ```
 
-:::warning This Skips the Data Backfill
-Stamping marks the migration as done but skips any remaining steps like copying historical data into the new table. Your old data is **not deleted** — it still exists in the original columns — but the application may not read from those old columns anymore. Some features may work with gaps in historical data, while others may lose settings entirely.
+:::warning 这将跳过数据回填步骤
+标记（stamping）会把该步迁移设为已完成，但会跳过剩余的其他步骤，如将历史数据拷贝到新表中。您的旧数据**并未被删除**——它依然存在于原始的列中——但应用程序此后可能不会再去读取这些旧列。某些功能可能会在缺失历史数据的情况下工作，而另一些功能可能会完全丢失设置。
 :::
 
-If `alembic upgrade head` fails again with another "table already exists" error for a different migration, repeat the process for each stuck migration.
+如果 `alembic upgrade head` 随后在另一个不同的迁移上再次失败并报“数据表已存在”错误，请对每个卡住的迁移重复此过程。
 
-:::tip Multiple Stuck Migrations?
-If you're hitting different errors on each retry — "duplicate column", then "table already exists", then "no such column" — your database is partially migrated across several steps. This typically happens after a major version jump (e.g., 0.7.x → 0.8.x). See [Multiple Failures After a Major Version Jump](#multiple-failures-after-a-major-version-jump) for a step-by-step recovery workflow.
+:::tip 遇到多个卡住的迁移？
+如果您在每次重试时都遇到不同的错误——“duplicate column” 之后是 “table already exists”，然后是 “no such column”——表示您的数据库结构在多个步骤之间处于不完整的混合状态。这通常在大版本跳跃升级（例如 0.7.x → 0.8.x）时发生。请参阅下方的[大版本跳跃升级后的多次失败](#multiple-failures-after-a-major-version-jump)获取逐步恢复工作流。
 :::
 
-### Multiple Failures After a Major Version Jump
+### 大版本跳跃升级后的多次失败 {#multiple-failures-after-a-major-version-jump}
 
-**Symptom:** After upgrading across several versions (e.g., 0.7.x → 0.8.x), Open WebUI crashes on startup with a "no such column" error (e.g., `no such column: user.scim`). Running `alembic upgrade head` fails with a "duplicate column" or "already exists" error on an *earlier* migration. Fixing that one reveals another error on the *next* migration, and so on.
+**症状：** 在跨越多个版本（例如 0.7.x → 0.8.x）升级后，Open WebUI 在启动时崩溃并提示 “no such column” 错误（例如 `no such column: user.scim`）。运行 `alembic upgrade head` 会在*较早*的某次迁移上因 “duplicate column” 或 “already exists” 错误而失败。修复该问题后，又在*下一个*迁移中暴露出另一个错误，以此类推。
 
-**Cause:** When Open WebUI starts after a major version jump, it attempts to run all pending migrations in sequence. If any single migration in the chain fails partway through (common causes: SQLite `NOT NULL` constraints without defaults, interrupted processes, memory limits on large backfills), the partial schema changes stick — because SQLite migrations are non-transactional — but `alembic_version` does not advance. Every subsequent startup retries the same failing migration, crashes on the already-applied parts, and never reaches the later migrations. The result is a database where the schema is a patchwork: some changes from early migrations applied, none from later ones.
+**原因：** 当 Open WebUI 在大版本跳跃后启动时，它会尝试按顺序运行所有挂起的迁移。如果链条中的任何一次迁移在途中部分失败（常见原因：没有设置默认值的 SQLite `NOT NULL` 约束、被中断的进程、大型数据回填时的内存超限等），由于 SQLite 迁移是非事务性的，部分 Schema 的修改就会遗留下来，而 `alembic_version` 并不会向前推进。每次重启都会重新尝试运行这次失败的迁移，导致在已应用的修改上崩溃，并且永远无法触达后续的迁移。这会导致您的数据库 Schema 变成一个“拼贴画”：应用了早期的一些修改，但后续迁移的修改全都没有生效。
 
-**Diagnosis:**
+**诊断步骤：**
 
 ```bash title="Terminal - Confirm Partial Migration Chain"
-# Check where Alembic thinks you are
+# 检查 Alembic 所认为的当前版本
 alembic current
-# Example: 37f288994c47  (several versions behind head)
+# 示例：37f288994c47  （落后于 head 数个版本）
 
-# Check where head is
+# 检查最新的 head 是什么
 alembic heads
-# Example: b2c3d4e5f6a7  (head)
+# 示例：b2c3d4e5f6a7  (head)
 
-# List the full chain between current and head
+# 列出当前版本与最新版本之间的完整链条
 alembic history
 
-# Check for schema elements that shouldn't exist yet at your current revision
-# (these indicate partial application of later migrations)
+# 检查当前 Revision 下本不该存在的 Schema 元素
+# （存在这些元素说明后续的一些迁移已经被部分应用了）
 sqlite3 /app/backend/data/webui.db "PRAGMA table_info(channel_member);" | grep status
 sqlite3 /app/backend/data/webui.db "SELECT name FROM sqlite_master WHERE type='table' AND name='chat_message';"
 ```
 
-If `alembic current` shows an old revision but you can see tables or columns from later migrations already in the database, you have a partially-applied migration chain.
+如果 `alembic current` 显示的是一个旧的版本，但您已经可以在数据库中看到后续迁移才应该加入的表或列，说明您遇到了已部分应用的迁移链。
 
-**Solution — Step Through One Migration at a Time:**
+**解决方案 —— 每次前进一步：**
 
-The approach: upgrade to each revision individually. If it succeeds, move on. If it fails with "duplicate column" or "already exists", stamp past it. If it fails with a different error, stop and investigate.
+基本思路：单独升级到每一个具体的 Revision 版本。如果成功，则继续下一步。如果因 “duplicate column” 或 “already exists” 失败，则标记越过它（stamp）。如果遇到其他类型的错误，停止操作并进行排查。
 
 ```bash title="Terminal - Step-by-Step Recovery"
-# Get the ordered list of pending migrations
+# 获取有序的待挂起迁移列表
 alembic history
 
-# Try the first pending migration
+# 尝试应用第一个挂起的迁移
 alembic upgrade <first_pending_revision>
 ```
 
-If it succeeds:
+如果成功应用：
 
 ```bash
-# Move to the next one
+# 继续升级到下一个
 alembic upgrade <next_revision>
 ```
 
-If it fails with "duplicate column name" or "already exists":
+如果因 “duplicate column name” 或 “already exists” 失败：
 
 ```bash
-# The migration's schema changes already applied in a previous partial run.
-# Stamp past it to advance alembic_version without re-running the SQL.
+# 说明该迁移的 Schema 已经在先前的部分运行中应用了。
+# 标记越过它以推进 alembic_version，而无需重新运行 SQL 语句。
 alembic stamp <that_revision>
 
-# Continue to the next migration
+# 继续执行下一个迁移
 alembic upgrade <next_revision>
 ```
 
-Repeat until you reach head.
+重复此步骤直到触达 head。
 
-:::info When is stamping safe here?
-Stamping is safe when you've confirmed that the migration's schema changes are already present in the database — which the "already exists" or "duplicate column" error itself confirms. This is different from blindly running `alembic stamp head`, which skips *all* pending migrations regardless of whether they applied.
+:::info 此时使用标记（stamping）安全吗？
+当您确认迁移的 Schema 更改已经存在于数据库中时，标记是安全的——“已经存在”或“重复列”错误本身就已经印证了这一点。这与盲目地运行 `alembic stamp head` 是完全不同的，因为后者会不管 SQL 语句是否应用而跳过*所有*挂起的迁移。
 :::
 
-**Special case — migrations with data backfills:**
+**特殊情况 —— 包含数据回填的迁移：**
 
-Some migrations don't just change schema — they also copy data from old tables into new ones (e.g., the `chat_message` migration backfills from the `chat` table's JSON column). If such a migration's *table creation* succeeded but the *backfill* was interrupted:
+某些迁移不仅改变 Schema，还会将数据从旧表拷贝到新表中（例如，`chat_message` 迁移会将 `chat` 表的 JSON 列中的数据回填进去）。如果该迁移的*建表步骤*成功但*回填步骤*被意外中断：
 
 ```bash title="Terminal - Check if Backfill Completed"
-# Check if the table has data
+# 检查表中是否已经包含数据
 sqlite3 /app/backend/data/webui.db "SELECT COUNT(*) FROM <table_name>;"
 ```
 
-If the count is greater than zero, the backfill likely completed — stamp past it. If the count is zero, you have two options:
+如果数量大于 0，说明回填很可能已完成——请标记越过它。如果数量为 0，您有两种选择：
 
-1. **Drop and re-run** (preserves data, but the backfill may take a long time on large databases):
+1. **删除表并重新运行**（保留数据，但在大型数据库上回填可能需要耗费较长时间）：
    ```bash
    sqlite3 /app/backend/data/webui.db "DROP TABLE <table_name>;"
    alembic upgrade <that_revision>
    ```
 
-2. **Stamp past it** (fast, but the backfill is skipped — some features that depend on the new table may show gaps in historical data):
+2. **直接标记越过它**（速度快，但会跳过数据回填——某些依赖于新表的功能可能会在历史数据中出现空白）：
    ```bash
    alembic stamp <that_revision>
    ```
 
-**Verify and start:**
+**验证并启动：**
 
 ```bash title="Terminal - Verify Recovery"
 alembic current
-# Should show: <latest_revision> (head)
+# 应该输出：<latest_revision> (head)
 ```
 
-Then exit the container and start normally:
+随后退出容器并正常启动：
 
 ```bash
 exit
@@ -646,91 +648,91 @@ docker start open-webui
 docker logs -f open-webui
 ```
 
-:::warning Stop if You See Unexpected Errors
-The stamp-and-continue approach only applies to "already exists" and "duplicate column" errors, which confirm that schema changes from that migration are already in the database. If a migration fails with a *different* error (e.g., a data type mismatch, a foreign key violation, or a Python traceback unrelated to schema conflicts), do **not** stamp past it. Post the full error in a GitHub issue or on Discord.
+:::warning 遇到意外错误请立即停止
+标记并继续（stamp-and-continue）的方法仅适用于 “already exists” 和 “duplicate column” 错误（这可以反向证明迁移已经生效）。如果迁移因为*其他*错误（如数据类型不匹配、外键约束冲突、或者与 Schema 无关的 Python 报错）而失败，请**千万不要**标记越过它。请将完整错误日志提交至 GitHub Issue 或 Discord 中。
 :::
 
-### "Required environment variable not found"
+### "Required environment variable not found"（未找到必需的环境变量） {#required-environment-variable-not-found}
 
-**Cause:** `WEBUI_SECRET_KEY` environment variable is missing.
+**原因：** 缺失 `WEBUI_SECRET_KEY` 环境变量。
 
-**Solution:** Set the `WEBUI_SECRET_KEY` environment variable as described in [Step 2: Set Required Environment Variables](#set-required-environment-variables), then retry your Alembic command.
+**解决方案：** 按照[步骤 2：设置必需的环境变量](#set-required-environment-variables)中描述的方法设置 `WEBUI_SECRET_KEY` 环境变量，然后重新运行您的 Alembic 命令。
 
-:::warning Why This Happens
-Open WebUI's `env.py` file imports models, which import `open_webui.env`, which validates that `WEBUI_SECRET_KEY` exists. Without it, Python crashes before Alembic can even connect to the database.
+:::warning 为什么会发生此报错
+Open WebUI 的 `env.py` 文件导入了模型，模型又导入了 `open_webui.env`，而该文件会验证 `WEBUI_SECRET_KEY` 是否存在。如果没有它，Python 将会在 Alembic 甚至还未连接数据库之前崩溃。
 :::
 
-### "No config file 'alembic.ini' found"
+### "No config file 'alembic.ini' found"（未找到 alembic.ini 配置文件） {#no-config-file-alembic-ini-found}
 
-**Cause:** You're in the wrong directory.
+**原因：** 您身处错误的目录路径下。
 
-**Solution:**
+**解决方案：**
 
 ```bash title="Terminal"
-# Find your container name if not 'open-webui'
+# 如果容器名不是 'open-webui'，请先查明容器名
 docker ps
 
-# Find alembic.ini location
+# 寻找 alembic.ini 的位置
 find /app -name "alembic.ini" 2>/dev/null  # Docker
-find . -name "alembic.ini"  # Local
+find . -name "alembic.ini"  # 本地安装
 
-# Navigate to that directory
-cd /app/backend/open_webui  # Most common path
+# 导航至该目录路径下
+cd /app/backend/open_webui  # 最常见的路径
 
-# Verify you're in the right place
+# 验证您确实进入了正确的路径
 ls -la alembic.ini
 ```
 
-### "Target database is not up to date"
+### "Target database is not up to date"（目标数据库不是最新版本） {#target-database-is-not-up-to-date}
 
-**Cause:** Your database version doesn't match expected schema.
+**原因：** 您的数据库版本与代码预期的 Schema 不匹配。
 
-**Diagnosis:**
+**诊断步骤：**
 
 ```bash title="Terminal - Diagnose Version Mismatch"
-# Check what database thinks its version is
+# 检查数据库当前所记录的版本
 alembic current
 
-# Check what code expects
+# 检查代码预期的版本
 alembic heads
 
-# Compare
+# 对比两者的输出
 ```
 
-**Solution depends on diagnosis:**
+**解决方案取决于诊断结果：**
 
 <Tabs>
-  <TabItem value="pending" label="Pending Migrations" default>
-    **Scenario:** `alembic current` shows older version than `alembic heads`
+  <TabItem value="pending" label="有待挂起的迁移" default>
+    **场景：** `alembic current` 显示的版本旧于 `alembic heads`
 
-    **Fix:** You simply need to apply pending migrations.
+    **修复方法：** 您只需要正常应用挂起的迁移即可。
     
     ```bash title="Terminal"
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="mismatch" label="Schema Mismatch">
-    **Scenario:** `alembic current` shows correct version, but you still see errors
+  <TabItem value="mismatch" label="Schema 不匹配">
+    **场景：** `alembic current` 显示了正确的最新版本，但您依然看到报错信息
 
-    **Cause:** Someone manually modified the database schema without migrations, or a previous migration partially failed.
+    **原因：** 有人在没有运行迁移的情况下手动修改了数据库 Schema，或者此前的某次迁移部分失败了。
     
-    **Fix:** Restore from backup - you have database corruption.
+    **修复方法：** 从干净的备份中进行恢复——您的数据库结构已经损坏。
     
     ```bash title="Terminal"
-    # Stop everything
+    # 停止所有相关进程
     docker stop open-webui
     
-    # Restore backup
+    # 恢复备份
     cp /path/to/webui.db.backup /path/to/webui.db
     
-    # Try migration again
+    # 重新尝试迁移
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="fresh" label="Fresh Database">
-    **Scenario:** New database that needs initial schema
+  <TabItem value="fresh" label="全新的数据库">
+    **场景：** 全新的数据库，需要初始化 Schema 结构
 
-    **Fix:** Run migrations from scratch.
+    **修复方法：** 从头开始运行所有迁移。
     
     ```bash title="Terminal"
     alembic upgrade head
@@ -738,495 +740,497 @@ alembic heads
   </TabItem>
 </Tabs>
 
-:::danger Never Use "alembic stamp head" as a Fix
-You may see advice to run `alembic stamp head` to "fix" version mismatches. **This is dangerous.**
+:::danger 千万不要使用 "alembic stamp head" 来作为修复手段
+您可能会看到某些建议通过运行 `alembic stamp head` 来“修复”版本不匹配的问题。**这非常危险。**
 
-`alembic stamp head` tells Alembic "pretend *all* migrations were applied" without actually running any of them. This creates permanent database corruption where Alembic thinks your schema is up-to-date when it isn't.
+`alembic stamp head` 相当于告诉 Alembic “假装*所有*迁移都已应用”，而不去实际运行任何 SQL 语句。这会导致永久性的数据库损坏，因为 Alembic 认为您的数据库 Schema 是最新的，而实际上并非如此。
 
-**`alembic stamp <specific_revision>` is safe only when:**
+**仅在以下情况下，使用 `alembic stamp <specific_revision>` 才是安全的：**
 
-- You have confirmed that the migration's schema changes are already present in the database (e.g., the "already exists" or "duplicate column" error proves it) — see [Multiple Failures After a Major Version Jump](#multiple-failures-after-a-major-version-jump)
-- You manually created all tables using `create_all()` and need to mark them as migrated
-- You're a developer initializing a fresh database that matches current schema
-- You imported a database backup from another system and need to mark it at the correct revision
-- You've manually applied migrations via raw SQL and need to update the version tracking
+- 您已证实迁移的 Schema 更改已经存在于数据库中（例如，通过 “already exists” 或 “duplicate column” 报错加以印证）——参见[大版本跳跃升级后的多次失败](#multiple-failures-after-a-major-version-jump)
+- 您手动使用 `create_all()` 创建了所有的表，且需要将它们标记为已迁移
+- 您是开发者，正在初始化一个符合当前最新 Schema 的全新数据库
+- 您从其他系统导入了数据库备份，且需要将其标记在正确的 Revision 版本上
+- 您已通过原生 SQL 手动应用了迁移，且需要更新迁移追踪信息
 
-**Never use `alembic stamp head` to skip all pending migrations at once.**
+**千万不要通过 `alembic stamp head` 来一次性跳过所有挂起的迁移。**
 :::
 
-### Process Hangs After "Will assume non-transactional DDL"
+### 进程在 "Will assume non-transactional DDL" 后挂起 {#process-hangs-after-will-assume-non-transactional-ddl}
 
-**Understanding the message:** This is **not an error**. It's informational. SQLite doesn't support transactional DDL, so Alembic is warning that migrations can't be rolled back automatically.
+**理解此输出：** 这**不是错误信息**。这只是一个提示。SQLite 不支持事务性 DDL，因此 Alembic 在警告您迁移操作无法自动回滚。
 
-**If genuinely stuck:**
+**如果进程确实卡死挂起：**
 
 <Tabs>
-  <TabItem value="wait" label="Wait First" default>
-    Some migrations (especially those adding indexes or modifying large tables) take several minutes.
+  <TabItem value="wait" label="请先耐心等待" default>
+    某些迁移（特别是添加索引或修改大型表的迁移）需要耗费几分钟的时间。
 
-    **Action:** Wait 3-5 minutes before assuming it's stuck.
+    **行动：** 在判定为卡住之前，请先耐心等待 3-5 分钟。
   </TabItem>
-  <TabItem value="lock" label="Check Database Lock">
-    Another process might have locked the database.
+  <TabItem value="lock" label="检查数据库锁">
+    可能有另一个进程锁定了数据库文件。
 
     ```bash title="Terminal - Check for Locks"
-    # Find processes using database file
+    # 查找正在使用数据库文件的进程
     fuser /app/backend/data/webui.db
     
-    # Kill any orphaned processes
+    # 杀掉任何孤立的 open-webui 进程
     pkill -f "open-webui"
     
-    # Verify nothing running
+    # 验证是否已无任何相关进程在运行
     ps aux | grep open-webui
     
-    # Try migration again
+    # 重新尝试迁移
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="corrupt" label="Database Corruption">
-    If the database is corrupted, migration will hang.
+  <TabItem value="corrupt" label="数据库损坏">
+    如果数据库已经损坏，迁移将会挂起。
 
     ```bash title="Terminal - Check Integrity"
     sqlite3 /app/backend/data/webui.db "PRAGMA integrity_check;"
     ```
     
-    If integrity check fails, restore from backup.
+    如果完整性校验失败，请还原为干净的备份。
   </TabItem>
 </Tabs>
 
-### Autogenerate Detects Removed Tables
+### 自动生成检测到被移除的表 {#autogenerate-detects-removed-tables}
 
-**Symptom:** You ran `alembic revision --autogenerate` and it wants to drop existing tables.
+**症状：** 您运行了 `alembic revision --autogenerate`，且提示需要 Drop 现有的数据表。
 
-:::warning Don't Run Autogenerate
-**Regular users should NEVER run `alembic revision --autogenerate`.** This command is for developers creating new migration files, not for applying existing migrations.
+:::warning 别运行 Autogenerate 命令
+**普通用户永远不需要运行 `alembic revision --autogenerate`。** 该命令是供开发者用于编写新的迁移脚本文件的，而不是供用户应用现有迁移的。
 
-The command you want is `alembic upgrade head` (no `revision`, no `--autogenerate`).
+您真正需要使用的命令是 `alembic upgrade head`（不带 `revision` 和 `--autogenerate`）。
 :::
 
-**If you accidentally created a bad migration file:**
+**如果您不小心创建了错误的自动生成迁移文件：**
 
 ```bash title="Terminal - Remove Bad Migration"
-# List migration files
+# 列出迁移脚本文件
 ls -la /app/backend/open_webui/migrations/versions/
 
-# Delete the incorrect auto-generated file (newest file)
+# 删除错误的自动生成文件（最新的那个文件）
 rm /app/backend/open_webui/migrations/versions/<newest_timestamp>_*.py
 
-# Restore to known good state
-git checkout /app/backend/open_webui/migrations/  # If using git
+# 还原到已知的正常状态
+git checkout /app/backend/open_webui/migrations/  # 如果使用了 Git 的话
 ```
 
-**Technical context:** The "autogenerate detects removed tables" issue occurs because Open WebUI's Alembic metadata configuration doesn't import all model definitions. This causes autogenerate to compare against incomplete metadata, thinking tables should be removed. This is a developer-level issue that doesn't affect users running `alembic upgrade`.
+**技术背景：** 发生“自动生成检测到被移除的表”问题，是因为 Open WebUI 的 Alembic 元数据配置中并未导入全部的模型定义。这会导致自动生成命令与不完整的元数据对比，误以为表应该被删掉。这是开发者层面的问题，完全不影响用户运行 `alembic upgrade`。
 
-### PostgreSQL Foreign Key Errors
+### PostgreSQL 外键错误 {#postgresql-foreign-key-errors}
 
-:::info PostgreSQL Only
-This troubleshooting applies only to PostgreSQL databases. SQLite handles foreign keys differently.
+:::info 仅限 PostgreSQL
+本排障指导仅适用于 PostgreSQL 数据库。SQLite 处理外键约束的机制有所不同。
 :::
 
-**Symptom:** Errors like `psycopg2.errors.InvalidForeignKey: there is no unique constraint matching given keys for referenced table "user"`
+**症状：** 出现类似于 `psycopg2.errors.InvalidForeignKey: there is no unique constraint matching given keys for referenced table "user"` 的报错信息。
 
-**Cause:** PostgreSQL requires explicit primary key constraints that were missing in older schema versions.
+**原因：** PostgreSQL 要求显式的主键约束，而在较旧的版本 Schema 中可能遗漏了这些约束。
 
-**Solution for PostgreSQL:**
+**针对 PostgreSQL 的解决方案：**
 
 ```sql title="PostgreSQL Fix"
--- Connect to your PostgreSQL database
+-- 连接到您的 PostgreSQL 数据库
 psql -h localhost -U your_user -d open_webui_db
 
--- Add missing primary key constraint (PostgreSQL syntax)
+-- 添加缺失的主键约束（PostgreSQL 语法）
 ALTER TABLE public."user" ADD CONSTRAINT user_pk PRIMARY KEY (id);
 
--- Verify constraint was added
+-- 验证主键是否已被成功添加
 \d+ public."user"
 ```
 
-**Note:** The `public.` schema prefix and quoted `"user"` identifier are PostgreSQL-specific. This SQL will not work on SQLite or MySQL.
+**注意：** `public.` Schema 前缀和双引号括起来的 `"user"` 标识符是 PostgreSQL 特有的。此 SQL 语句在 SQLite 或 MySQL 上无法工作。
 
-### Duplicate Column Errors
+### 重复列名错误 {#duplicate-column-errors}
 
-:::danger Critical Issue
-Duplicate column errors indicate schema corruption, usually from failed migrations or manual database modifications. This requires careful manual intervention.
+:::danger 关键性问题
+重复列名错误表明 Schema 结构已经损坏，通常是由于先前迁移失败或手动修改数据库造成的。这需要谨慎的手动干预。
 :::
 
-**Symptom:** Migration fails with error like:
+**症状：** 迁移失败并提示如下错误：
 
 ```
 sqlite3.OperationalError: duplicate column name: message.reply_to_id
 ```
 
-Or when starting Open WebUI:
+或者在启动 Open WebUI 时：
 
 ```
 UNIQUE constraint failed: alembic_version.version_num
 ```
 
-**Cause:** 
+**原因：** 
 
 <ul>
-  <li>A previous migration partially completed, leaving duplicate columns</li>
-  <li>Database was manually modified</li>
-  <li>Migration was interrupted mid-execution</li>
-  <li>Upgrading directly across many versions (skipping intermediate migrations)</li>
+  <li>先前的迁移部分完成，遗留了重复的列</li>
+  <li>数据库曾被手动修改过</li>
+  <li>迁移在执行中途被中断</li>
+  <li>直接跨越太多版本进行升级（跳过了中间的迁移）</li>
 </ul>
 
-**Diagnosis:**
+**诊断步骤：**
 
 ```bash title="Terminal - Check for Duplicate Columns"
-# List all columns in the message table
+# 列出 message 表中的所有列信息
 sqlite3 /app/backend/data/webui.db "PRAGMA table_info(message);"
 
-# Look for duplicate column names in the output
-# Example problematic output:
+# 在输出中寻找是否有重复的列名
+# 示例问题输出：
 # 10|reply_to_id|TEXT|0||0
-# 15|reply_to_id|TEXT|0||0  <- Duplicate!
+# 15|reply_to_id|TEXT|0||0  <- 重复的列！
 ```
 
-**Solution - Manual Column Removal:**
+**解决方案 - 手动删除重复的列：**
 
-:::warning Data Loss Risk
-Removing columns can cause data loss. **Backup your database first** before proceeding.
+:::warning 数据丢失风险
+删除列有数据丢失的风险。在继续操作之前，**请务必备份您的数据库**。
 :::
 
 ```bash title="Terminal - Remove Duplicate Column (SQLite)"
-# 1. Backup database first!
+# 1. 务必先备份数据库！
 cp /app/backend/data/webui.db /app/backend/data/webui.db.pre-fix
 
-# 2. Enter SQLite
+# 2. 进入 SQLite
 sqlite3 /app/backend/data/webui.db
 
-# 3. Check current table structure
+# 3. 检查当前的表结构信息
 PRAGMA table_info(message);
 
-# 4. SQLite doesn't support DROP COLUMN directly - must recreate table
-# First, get the CREATE TABLE statement
+# 4. SQLite 不直接支持 DROP COLUMN - 必须重建表结构
+# 首先，获取 CREATE TABLE 的建表语句
 .schema message
 
-# 5. Create new table without duplicate column
--- Copy the CREATE TABLE statement but remove duplicate column definition
--- Example (adjust to your actual schema):
+# 5. 创建一个不带重复列的新表
+-- 拷贝原建表语句，但删除重复的那个列的定义
+-- 示例（请根据您的实际 Schema 进行微调）：
 CREATE TABLE message_new (
     id TEXT PRIMARY KEY,
     content TEXT,
     role TEXT,
-    -- ... other columns ...
-    reply_to_id TEXT,  -- Only one instance
-    -- ... remaining columns ...
+    -- ... 其他列 ...
+    reply_to_id TEXT,  -- 仅保留这一个实例
+    -- ... 剩余的列 ...
     FOREIGN KEY (reply_to_id) REFERENCES message(id)
 );
 
-# 6. Copy data from old table to new table
+# 6. 将数据从旧表拷贝到新表中
 INSERT INTO message_new SELECT * FROM message;
 
-# 7. Drop old table
+# 7. 删除旧表
 DROP TABLE message;
 
-# 8. Rename new table
+# 8. 重命名新表
 ALTER TABLE message_new RENAME TO message;
 
-# 9. Exit SQLite
+# 9. 退出 SQLite
 .quit
 
-# 10. Verify fix worked
+# 10. 验证修复是否生效
 sqlite3 /app/backend/data/webui.db "PRAGMA table_info(message);"
 
-# 11. Try migration again
+# 11. 重新尝试迁移
 cd /app/backend/open_webui
 alembic upgrade head
 ```
 
-**Alternative - Simpler approach if you know the duplicate column:**
+**替代方案 —— 如果已知重复列，则可采用更简便的方法：**
 
 ```bash title="Terminal - Quick Fix for Known Duplicate"
-# This only works if the column truly is completely duplicate
-# and SQLite's table rebuilding handles it correctly
+# 仅在列确实完全重复，且 SQLite 的表重建能够正确处理时，此方法才适用
 
 sqlite3 /app/backend/data/webui.db <<EOF
--- Create temporary table with correct schema
+-- 创建包含去重数据的临时表
 CREATE TABLE message_temp AS SELECT DISTINCT * FROM message;
 
--- Drop original table
+-- 删除原表
 DROP TABLE message;
 
--- Recreate with proper schema (get from .schema message originally)
--- Then copy data back
+-- 重新以正确的 Schema 建表（最初从 .schema message 获取建表语句）
+-- 然后将数据重新拷贝回去
 EOF
 ```
 
-:::danger When to Seek Help
-If you're not comfortable with SQL or aren't sure which column is the duplicate, **stop here and seek help** on the Open WebUI GitHub issues or Discord. Provide:
-- Output of `PRAGMA table_info(message);`
-- The full migration error message
-- Your Open WebUI version history (what version you upgraded from/to)
+:::danger 何时应寻求帮助
+如果您对 SQL 不熟悉，或者不确定哪个列才是重复的，**请立即停止操作并寻求帮助**，可以通过 Open WebUI 的 GitHub Issue 或 Discord 提问。请提供：
+- `PRAGMA table_info(message);` 的输出结果
+- 完整的迁移报错信息
+- 您的 Open WebUI 版本历史（升级前和升级后的版本）
 :::
 
-**Prevention:**
+**预防措施：**
 
 <ul>
-  <li>Never skip major versions when upgrading (don't jump from v0.1.x to v0.4.x)</li>
-  <li>Always backup before upgrading</li>
-  <li>Test upgrades on a copy of your database first</li>
-  <li>Review migration scripts for your version upgrade path</li>
+  <li>升级时永远不要跨越太多大版本（例如不要直接从 v0.1.x 跳跃升级到 v0.4.x）</li>
+  <li>升级前务必备份数据库</li>
+  <li>先在您数据库的副本上测试升级操作</li>
+  <li>仔细审查对应升级路径的迁移脚本</li>
 </ul>
 
-### Peewee to Alembic Transition Issues
+### Peewee 到 Alembic 过渡问题 {#peewee-to-alembic-transition-issues}
 
-**Background:** Older Open WebUI versions (pre-0.4.x) used Peewee migrations. Current versions use Alembic.
+**背景：** 较早的 Open WebUI 版本（v0.4.x 之前）使用的是 Peewee 迁移。而当前的新版本则使用 Alembic。
 
-**Symptoms:**
+**症状：**
 
-- Both `migratehistory` and `alembic_version` tables exist
-- Errors about "migration already applied"
+- 同时存在 `migratehistory` 和 `alembic_version` 数据表
+- 提示关于“迁移已应用”的报错信息
 
-**What happens automatically:**
+**自动发生的过渡逻辑：**
 
-1. Open WebUI's `internal/db.py` runs old Peewee migrations first via `handle_peewee_migration()`
-2. Then `config.py` runs Alembic migrations via `run_migrations()`
-3. Both systems should work transparently
+1. Open WebUI 的 `internal/db.py` 会首先通过 `handle_peewee_migration()` 运行旧的 Peewee 迁移
+2. 随后 `config.py` 会通过 `run_migrations()` 运行 Alembic 迁移
+3. 这两套系统理论上应该是能够透明且协同工作的
 
-**If automatic transition fails:**
+**如果自动过渡失败：**
 
 ```bash title="Terminal - Manual Transition"
-# Check if old Peewee migrations exist
+# 检查旧的 Peewee 迁移历史记录是否存在
 sqlite3 /app/backend/data/webui.db "SELECT * FROM migratehistory;" 2>/dev/null
 
-# If Peewee migrations exist, ensure they completed
-# Then run Alembic migrations
+# 如果 Peewee 迁移历史存在，确保它们已完成
+# 随后手动运行 Alembic 迁移
 cd /app/backend/open_webui
 alembic upgrade head
 ```
 
 :::tip
-If upgrading from very old Open WebUI versions (< 0.3.x), consider a fresh install with data export/import rather than attempting to migrate the database schema across multiple major version changes.
+如果从非常古老的 Open WebUI 版本（< v0.3.x）升级，建议配置全新的安装并进行数据导出/导入，而不是尝试跨越多个大版本去生硬迁移旧的数据库结构。
 :::
 
-## Advanced Operations
+---
 
-### Production and Multi-Server Deployments
+## 高级操作 {#advanced-operations}
 
-:::warning Rolling Updates Can Cause Failures
-In multi-server deployments, running different code versions simultaneously during rolling updates can cause errors if the new code expects schema changes that haven't been applied yet, or if old code is incompatible with new schema.
+### 生产与多服务器部署 {#production-and-multi-server-deployments}
+
+:::warning 滚动更新可能会引发失败
+在多服务器部署中，在滚动更新期间同时运行不同的代码版本可能会引发错误——因为新代码期望的 Schema 尚未被应用，或者旧代码与新 Schema 不兼容。
 :::
 
-**Recommended deployment strategies:**
+**推荐的部署策略：**
 
 <Tabs>
-  <TabItem value="separate-job" label="Separate Migration Job" default>
+  <TabItem value="separate-job" label="独立的迁移任务" default>
 
-Run migrations as a one-time job before deploying new application code:
+在部署新的应用程序代码之前，将数据库迁移作为一次性的任务（Job）来运行：
 
 ```bash title="Kubernetes Job Example"
-# 1. Run migration job
+# 1. 运行迁移任务
 kubectl apply -f migration-job.yaml
 
-# 2. Wait for completion
+# 2. 等待任务完成
 kubectl wait --for=condition=complete job/openwebui-migration
 
-# 3. Deploy new application version
+# 3. 部署新版本的应用程序
 kubectl rollout restart deployment/openwebui
 ```
 
-This ensures schema is updated before any new code runs.
+这可以确保在任何新版代码运行之前，数据库结构已被成功更新。
 
   </TabItem>
-  <TabItem value="maintenance" label="Maintenance Window">
+  <TabItem value="maintenance" label="维护时间窗口">
 
-Take the application offline during migration:
+在迁移期间，将应用程序暂时下线：
 
 ```bash title="Maintenance Workflow"
-# 1. Stop all application instances
+# 1. 停止所有的应用程序实例
 docker-compose down
 
-# 2. Run migrations
+# 2. 运行数据库迁移
 docker run --rm -v open-webui:/app/backend/data \
   ghcr.io/open-webui/open-webui:main \
   bash -c "cd /app/backend/open_webui && alembic upgrade head"
 
-# 3. Start all instances with new code
+# 3. 启动所有运行新版本代码的实例
 docker-compose up -d
 ```
 
-Simplest approach but requires downtime.
+这是最简单的方法，但需要一定的服务停机时间。
 
   </TabItem>
-  <TabItem value="blue-green" label="Blue-Green Deployment">
+  <TabItem value="blue-green" label="蓝绿部署">
 
-Maintain two identical environments and switch traffic after migration:
+维护两个完全相同的环境，并在迁移后切换流量：
 
 ```bash title="Blue-Green Workflow"
-# 1. Green (new) environment gets migrated database
-# 2. Deploy new code to green environment
-# 3. Test green environment thoroughly
-# 4. Switch traffic from blue to green
-# 5. Keep blue as instant rollback option
+# 1. 绿色（新）环境获取已完成迁移的数据库
+# 2. 将新代码部署到绿色环境中
+# 3. 对绿色环境进行全面彻底的测试
+# 4. 将流量从蓝色环境切换至绿色环境
+# 5. 保留蓝色环境作为即时回滚选项
 ```
 
-Zero downtime but requires double infrastructure.
+零停机时间，但需要双倍的服务器基础设施资源支持。
 
   </TabItem>
 </Tabs>
 
-### Generate SQL Without Applying
+### 生成 SQL 而不应用它 {#generate-sql-without-applying}
 
-For review or audit purposes, generate the SQL that would be executed:
+为了进行审查或审计，可以单独生成即将被执行的 SQL 语句：
 
 ```bash title="Terminal - Generate Migration SQL"
-# Generate SQL for pending migrations
+# 生成待挂起迁移的 SQL 语句
 alembic upgrade head --sql > /tmp/migration-plan.sql
 
-# Review what would be applied
+# 审查即将被应用的内容
 cat /tmp/migration-plan.sql
 ```
 
-**Use cases:**
+**使用场景：**
 
-- DBA review in enterprise environments
-- Understanding what changes will occur
-- Debugging migration issues
-- Applying migrations in restricted environments
+- 企业环境下的 DBA 审查
+- 深入了解将要发生哪些改变
+- 调试迁移中的棘手问题
+- 在受限的环境中手动应用迁移
 
-:::info When to Use This
-This is advanced functionality for DBAs or DevOps engineers. Regular users should just run `alembic upgrade head` directly.
+:::info 何时需要使用此项
+这是针对 DBA 或 DevOps 工程师的高级功能。普通用户应当直接运行 `alembic upgrade head`。
 :::
 
-### Offline Migration (No Network)
+### 离线迁移（无网络环境） {#offline-migration-no-network}
 
-If your database server is offline or isolated:
+如果您的数据库服务器处于离线或隔离网段中：
 
 ```bash title="Terminal - Offline Migration Workflow"
-# 1. Generate SQL on development machine
+# 1. 在开发机上生成 SQL 脚本
 alembic upgrade head --sql > upgrade-to-head.sql
 
-# 2. Transfer SQL file to production
+# 2. 将 SQL 文件传输至生产环境服务器
 scp upgrade-to-head.sql production-server:/tmp/
 
-# 3. On production, apply SQL manually
+# 3. 在生产服务器上，手动应用 SQL
 sqlite3 /app/backend/data/webui.db < /tmp/upgrade-to-head.sql
 
-# 4. Update alembic_version table manually
+# 4. 手动更新 alembic_version 表的版本追踪信息
 sqlite3 /app/backend/data/webui.db \
   "UPDATE alembic_version SET version_num='<target_revision>';"
 ```
 
-:::danger Manual alembic_version Updates
-Only update `alembic_version` if you've **actually applied** the corresponding migrations. Lying to Alembic about migration state causes permanent corruption.
+:::danger 手动更新 alembic_version 的风险
+仅在您**确实应用了**相应迁移的前提下，才去手动修改 `alembic_version`。欺骗 Alembic 会导致数据库结构陷入永久性的混乱。
 :::
 
-## Recovery Procedures
+---
 
-### Recovery from Failed Migration
+## 恢复步骤 {#recovery-procedures}
 
-:::danger SQLite Has No Rollback
-SQLite migrations are **non-transactional**. If a migration fails halfway through, your database is in a partially-migrated state. The only safe recovery is restoring from backup.
+### 从失败的迁移中恢复 {#recovery-from-failed-migration}
+
+:::danger SQLite 不支持回滚
+SQLite 的迁移是**非事务性的**。如果迁移在中途失败，您的数据库就会停留在只迁移了部分的混合状态下。唯一安全的恢复方式是直接恢复干净的备份。
 :::
 
-**Symptoms of partial migration:**
+**部分迁移成功的常见症状：**
 
-- Some tables exist, others don't match expected schema
-- Foreign key violations
-- Missing columns that migration should have added
-- Application errors about missing database fields
+- 部分表存在，而其他表不匹配预期的 Schema
+- 外键约束报错
+- 遗漏了迁移本应该添加进去的列
+- 应用程序频繁报错提示缺失数据库字段
 
-**Recovery steps:**
+**恢复步骤：**
 
 ```bash title="Terminal - Restore from Backup"
-# 1. Stop Open WebUI immediately
+# 1. 立即停止 Open WebUI
 docker stop open-webui
 
-# 2. Verify backup integrity
+# 2. 校验备份文件的完整性
 sqlite3 /path/to/webui.db.backup "PRAGMA integrity_check;"
 
-# 3. Restore backup
+# 3. 还原备份
 cp /path/to/webui.db.backup /path/to/webui.db
 
-# 4. Investigate root cause before retrying
+# 4. 在重新尝试迁移前，先排查根本原因
 docker logs open-webui > migration-failure-logs.txt
 
-# 5. Get help with logs before attempting migration again
+# 5. 根据日志解决问题后，再重新尝试迁移
 ```
 
-:::warning Do Not Use "stamp" to Skip Incomplete Migrations
-Do not use `alembic stamp` to mark a migration as complete if its schema changes did *not* actually apply. If the migration failed with an error *other* than "already exists" or "duplicate column", the schema change is genuinely missing and stamping past it will leave your database in a corrupt state. See [Multiple Failures After a Major Version Jump](#multiple-failures-after-a-major-version-jump) for when stamping *is* appropriate.
+:::warning 别通过 "stamp" 来跳过未应用完的迁移
+如果数据表 Schema 更改确实没有成功应用，切勿通过 `alembic stamp` 来将其标记为已完成。如果迁移是因为除 “already exists” 和 “duplicate column” 之外的其他报错而失败的，表明 Schema 确实缺失，此时强行 stamp 越过它会让您的数据库彻底损坏。关于何时适合使用 stamp，请参阅[大版本跳跃升级后的多次失败](#multiple-failures-after-a-major-version-jump)。
 :::
 
-### Validate Database Integrity
+### 校验数据库完整性 {#validate-database-integrity}
 
-Before and after migrations, verify your database isn't corrupted:
+在执行迁移的前后，验证您的数据库是否已损坏：
 
 <Tabs groupId="database-type">
   <TabItem value="sqlite" label="SQLite" default>
     ```bash title="Terminal - SQLite Integrity Check"
     sqlite3 /app/backend/data/webui.db "PRAGMA integrity_check;"
 
-    # Should output: ok
-    # If it outputs anything else, database is corrupted
+    # 应当输出：ok
+    # 如果输出其他任何内容，代表数据库文件已损坏
     ```
   </TabItem>
   <TabItem value="postgresql" label="PostgreSQL">
     ```bash title="Terminal - PostgreSQL Integrity Check"
-    # Check for table corruption
+    # 检查表统计信息
     psql -h localhost -U user -d dbname -c "SELECT * FROM pg_stat_database WHERE datname='open_webui_db';"
 
-    # Vacuum and analyze
+    # 执行清理和分析
     psql -h localhost -U user -d dbname -c "VACUUM ANALYZE;"
     ```
   </TabItem>
 </Tabs>
 
-## Post-Migration Checklist
+## 迁移后核对清单 {#post-migration-checklist}
 
-After successful migration, verify:
+数据库迁移成功后，核对以下内容：
 
-- [ ] `alembic current` shows `(head)` indicating latest version
-- [ ] Open WebUI starts without errors
-- [ ] Can log in successfully
-- [ ] Core features work (chat, model selection, etc.)
-- [ ] No error messages in logs
-- [ ] Data appears intact (users, chats, models)
-- [ ] Backup can be safely archived after 1 week of stability
+- [ ] `alembic current` 显示 `(head)` 表明目前已处于最新版本
+- [ ] Open WebUI 正常启动且无任何报错信息
+- [ ] 用户能够成功登录
+- [ ] 核心功能（对话交互、模型选择等）正常运转
+- [ ] 运行日志中无报错信息
+- [ ] 历史数据（用户、对话、模型等）完整无损
+- [ ] 稳定运行 1 周后，安全地将备份进行归档
 
-:::tip Keep Recent Backups
-Retain backups from before major migrations for at least 1-2 weeks. Issues sometimes appear days later during specific workflows.
+:::tip 保留近期备份
+将重大迁移前的数据库备份保留至少 1-2 周。有些潜在的错误只有在经过几天特定流程的运转后才会逐渐暴露出来。
 :::
 
-## Getting Help
+## 获取帮助 {#getting-help}
 
-If migrations continue to fail after following this guide:
+如果按照本指南操作后迁移依然报错：
 
-**Gather diagnostic information:**
+**收集以下诊断数据：**
 
 ```bash title="Terminal - Collect Diagnostic Data"
-# Version information
+# 版本信息
 docker logs open-webui 2>&1 | head -20 > diagnostics.txt
 
-# Migration state
+# 迁移状态
 cd /app/backend/open_webui
 alembic current -v >> diagnostics.txt
 alembic history >> diagnostics.txt
 
-# Database info (SQLite)
+# 数据库信息 (SQLite)
 sqlite3 /app/backend/data/webui.db ".tables" >> diagnostics.txt
 sqlite3 /app/backend/data/webui.db "SELECT * FROM alembic_version;" >> diagnostics.txt
 
-# Full migration log
+# 完整的迁移报错信息
 alembic upgrade head 2>&1 >> diagnostics.txt
 ```
 
-**Where to get help:**
+**获取支持的途径：**
 
-1. **Open WebUI Discord Community**
-   - Real-time support from community members
-   - Share error messages and diagnostics
-
-2. **Provide this information:**
-   - Open WebUI version
-   - Installation method (Docker/local)
-   - Database type (SQLite/PostgreSQL)
-   - Output of `alembic current` and `alembic history`
-   - Complete error messages
-   - What you were doing when it failed
+1. **Open WebUI Discord 社区**
+   - 寻找社区成员的实时支持
+   - 分享您的报错信息与诊断文件
+2. **提供以下基本信息：**
+   - Open WebUI 版本号
+   - 部署方式（Docker 或是本地安装）
+   - 数据库类型（SQLite 或是 PostgreSQL）
+   - `alembic current` 和 `alembic history` 的输出内容
+   - 完整的错误日志
+   - 出错时您正在进行的具体操作
 
 :::note
-Do not share your `webui.db` database file publicly - it contains user credentials and sensitive data. Only share the diagnostic text output.
+请不要将您的 `webui.db` 数据库文件直接公开分享——它包含了用户凭据及敏感的用户数据。只需分享上述整理出来的诊断文本即可。
 :::

@@ -1,88 +1,79 @@
 ---
 sidebar_position: 6
-title: "Chat Parameters"
+title: "聊天参数"
 ---
 
-Within Open WebUI, there are three levels to setting a **System Prompt** and **Advanced Parameters**: per-chat basis, per-model basis, and per-account basis. This hierarchical system allows for flexibility while maintaining structured administration and control.
+在 Open WebUI 中，配置**系统提示词 (System Prompt)** 与**高级参数 (Advanced Parameters)** 拥有三个层级：单次聊天级别、模型级别以及账户级别。这种层级机制在保证灵活性与便利性的同时，又维持了结构化的管理与控制。
 
-## System Prompt and Advanced Parameters Hierarchy Chart
+## 系统提示词与高级参数层级图表 {#system-prompt-and-advanced-parameters-hierarchy-chart}
 
-| **Level** | **Definition** | **Modification Permissions** | **Override Capabilities** |
+| **层级** | **定义** | **修改权限** | **覆盖能力** |
 | --- | --- | --- | --- |
-| **Per-Chat** | System prompt and advanced parameters for a specific chat instance | Users can modify, but cannot override model-specific settings | Restricted from overriding model-specific settings |
-| **Per-Account** | Default system prompt and advanced parameters for a specific user account | Users can set, but may be overridden by model-specific settings | User settings can be overridden by model-specific settings |
-| **Per-Model** | Default system prompt and advanced parameters for a specific model | Administrators can set, Users cannot modify | Admin-specific settings take precedence, User settings can be overridden |
+| **单次聊天 (Per-Chat)** | 针对特定聊天实例的系统提示词和高级参数 | 用户可以修改，但无法覆盖模型专属设置 | 被限制覆盖模型专属设置 |
+| **账户级别 (Per-Account)** | 针对特定用户账户的默认系统提示词和高级参数 | 用户可以设置，但可能会被模型专属设置覆盖 | 用户的个人设置可能会被模型专属设置覆盖 |
+| **模型级别 (Per-Model)** | 针对特定模型的默认系统提示词和高级参数 | 管理员可设置，用户不可修改 | 管理员特定的设置具有最高优先级，用户设置会被覆盖 |
 
-### 1. **Per-chat basis:**
+### 1. **单次聊天级别 (Per-chat basis)** {#1-per-chat-basis}
 
-- **Description**: The per-chat basis setting refers to the system prompt and advanced parameters configured for a specific chat instance. These settings are only applicable to the current conversation and do not affect future chats.
-- **How to set**: Users can modify the system prompt and advanced parameters for a specific chat instance within the right-hand sidebar's **Chat Controls** section in Open WebUI.
-- **Override capabilities**: Users are restricted from overriding the **System Prompt** or specific **Advanced Parameters** already set by an administrator on a per-model basis (**#2**). This ensures consistency and adherence to model-specific settings.
-
-<!-- markdownlint-disable-next-line MD033 -->
-<details>
-<!-- markdownlint-disable-next-line MD033 -->
-<summary>Example Use Case</summary>
-
-:::tip
-
-**Per-chat basis**:
-Suppose a user wants to set a custom system prompt for a specific conversation. They can do so by accessing the **Chat Controls** section and modifying the **System Prompt** field. These changes will only apply to the current chat session.
-
-:::
-</details>
-
-### 2. **Per-account basis:**
-
-- **Description**: The per-account basis setting refers to the default system prompt and advanced parameters configured for a specific user account. Any user-specific changes can serve as a fallback in situations where lower-level settings aren't defined.
-- **How to set**: Users can set their own system prompt and advanced parameters for their account within the **General** section of the **Settings** menu in Open WebUI.
-- **Override capabilities**: Users have the ability to set their own system prompt on their account, but they must be aware that such parameters can still be overridden if an administrator has already set the **System Prompt** or specific **Advanced Parameters** on a per-model basis for the particular model being used.
+- **说明**：单次聊天级别的设置是指为特定的聊天会话配置的系统提示词和高级参数。这些设置仅适用于当前的对话，不会影响后续的其他聊天。
+- **如何设置**：用户可以在 Open WebUI 右侧边栏的**聊天控制 (Chat Controls)** 区域中，修改该次聊天会话的系统提示词和高级参数。
+- **覆盖能力**：用户无法覆盖管理员已经在模型级别 (**第 3 级**) 预设的 **系统提示词** 或特定的 **高级参数**。这确保了一致性并严格遵循了模型的预设表现。
 
 <!-- markdownlint-disable-next-line MD033 -->
 <details>
 <!-- markdownlint-disable-next-line MD033 -->
-<summary>Example Use Case</summary>
+<summary>应用场景示例</summary>
 
 :::tip
-
-**Per-account basis**:
-Suppose a user wants to set their own system prompt for their account. They can do so by accessing the **Settings** menu and modifying the **System Prompt** field.
-
+**单次聊天级别**：
+假设用户想为某次特定对话设置一个自定义系统提示词。他们可以通过打开**聊天控制 (Chat Controls)** 侧边栏，修改其中的**系统提示词 (System Prompt)** 输入框。这些更改将仅对当前聊天会话生效。
 :::
 </details>
 
-### 3. **Per-model basis:**
+### 2. **账户级别 (Per-account basis)** {#2-per-account-basis}
 
-- **Description**: The per-model basis setting refers to the default system prompt and advanced parameters configured for a specific model. These settings are applicable to all chat instances using that model.
-- **How to set**: Administrators can set the default system prompt and advanced parameters for a specific model within the **Models** section of the **Workspace** in Open WebUI.
-- **Override capabilities**: **User** accounts are restricted from modifying the **System Prompt** or specific **Advanced Parameters** on a per-model basis (**#3**). This restriction prevents users from inappropriately altering default settings.
-- **Context length preservation:** When a model's **System Prompt** or specific **Advanced Parameters** are set manually in the **Workspace** section by an Admin, said **System Prompt** or manually set **Advanced Parameters** cannot be overridden or adjusted on a per-account basis within the **General** settings or **Chat Controls** section by a **User** account. This ensures consistency and prevents excessive reloading of the model whenever a user's context length setting changes.
-- **Model precedence:** If a model's **System Prompt** or specific **Advanced Parameters** value is pre-set in the Workspace section by an Admin, any context length changes made by a **User** account in the **General** settings or **Chat Controls** section will be disregarded, maintaining the pre-configured value for that model. Be advised that parameters left untouched by an **Admin** account can still be manually adjusted by a **User** account on a per-account or per-chat basis.
+- **说明**：账户级别的设置是指针对特定用户账户配置的默认系统提示词和高级参数。任何用户自定义的更改都可以在更深层级未定义时，作为默认的回退配置生效。
+- **如何设置**：用户可以在 Open WebUI 的**设置 (Settings) > 通用 (General)** 菜单中，为自己的账户设置默认的系统提示词和高级参数。
+- **覆盖能力**：用户有权在其账户上设置自己的系统提示词，但必须注意，如果管理员已经在模型级别（针对当前正在使用的特定模型）设置了 **系统提示词** 或特定的 **高级参数**，这些账户层级的参数仍会被模型级设置所覆盖。
 
 <!-- markdownlint-disable-next-line MD033 -->
 <details>
 <!-- markdownlint-disable-next-line MD033 -->
-<summary>Example Use Case</summary>
+<summary>应用场景示例</summary>
 
 :::tip
-
-**Per-model basis**:
-Suppose an administrator wants to set a default system prompt for a specific model. They can do so by accessing the **Models** section and modifying the **System Prompt** field for the corresponding model. Any chat instances using this model will automatically use the model's system prompt and advanced parameters.
-
+**账户级别**：
+假设用户想要为其整个账户设置一个全局默认的系统提示词。他们可以通过进入**设置 (Settings)** 菜单并修改其中的**系统提示词 (System Prompt)** 字段来实现。
 :::
 </details>
 
-## **Optimize System Prompt Settings for Maximum Flexibility**
+### 3. **模型级别 (Per-model basis)** {#3-per-model-basis}
+
+- **说明**：模型级别的设置是指为特定模型配置的默认系统提示词和高级参数。这些设置适用于所有使用该模型的聊天会话。
+- **如何设置**：管理员可以在 Open WebUI 的**工作区 (Workspace) > 模型 (Models)** 中，为特定模型配置默认的系统提示词和高级参数。
+- **覆盖能力**：**用户 (User)** 账户被限制修改模型级别 (**第 3 级**) 的 **系统提示词** 或特定的 **高级参数**。此限制可以防止普通用户不当更改默认系统设置。
+- **上下文长度锁定 (Context length preservation)**：当管理员在**工作区 (Workspace)** 中手动设置了模型的 **系统提示词** 或特定的 **高级参数** 时，**用户 (User)** 账户将无法在**通用设置 (General Settings)** 或**聊天控制 (Chat Controls)** 中覆盖或调整这些预设。这确保了人设与参数的一致性，并避免了由于普通用户随意更改上下文长度等配置而导致模型被频繁重载的问题。
+- **模型优先级 (Model precedence)**：如果管理员在工作区中预先设置了模型的 **系统提示词** 或特定的 **高级参数** 值，则**用户 (User)** 账户在**通用设置 (General Settings)** 或**聊天控制 (Chat Controls)** 中所做的任何上下文长度修改都将被系统忽略，保持该模型预先配置的值。请注意，管理员**未触及**的参数，用户仍可以在账户级别或单次聊天级别进行手动调整。
+
+<!-- markdownlint-disable-next-line MD033 -->
+<details>
+<!-- markdownlint-disable-next-line MD033 -->
+<summary>应用场景示例</summary>
 
 :::tip
+**模型级别**：
+假设管理员想要为某个特定模型设置默认的系统提示词。他们可以通过进入**模型 (Models)** 管理，修改对应模型的**系统提示词 (System Prompt)** 字段。任何使用该模型的聊天会话都将自动应用此系统提示词和高级参数。
+:::
+</details>
 
-**Bonus Tips**
-**This tip applies for both administrators and user accounts. To achieve maximum flexibility with your system prompts, we recommend considering the following setup:**
+## **优化系统提示词设置以获得最大灵活性** {#optimize-system-prompt-settings-for-maximum-flexibility}
 
-- Assign your primary System Prompt (**i.e., to give an LLM a defining character**) you want to use in your **General** settings **System Prompt** field. This sets it on a per-account level and allows it to work as the system prompt across all your LLMs without requiring adjustments within a model from the **Workspace** section.
+:::tip 实用建议
+**此建议同时适用于管理员与普通用户。为了在系统提示词的使用中获得最大的灵活性，我们建议考虑采用以下配置方案：**
 
-- For your secondary System Prompt (**i.e, to give an LLM a task to perform**), choose whether to place it in the **System Prompt** field within the **Chat Controls** sidebar (on a per-chat basis) or the **Models** section of the **Workspace** section (on a per-model basis) for Admins, allowing you to set them directly. This allows your account-level system prompt to work in conjunction with either the per-chat level system prompt provided by **Chat Controls**, or the per-model level system prompt provided by **Models**.
+- **主系统提示词**（例如：**用于赋予 LLM 基本人设与性格特征**）填写在您的**通用设置 (General Settings)** 的**系统提示词 (System Prompt)** 字段中。这会在账户级别对其进行配置，并使该提示词在您所有的 LLM 中作为基底生效，无需在**工作区 (Workspace)** 中为每个模型单独调整。
 
-- As an administrator, you should assign your LLM parameters on a per-model basis using **Models** section for optimal flexibility. For both of these secondary System Prompts, ensure to set them in a manner that maximizes flexibility and minimizes required adjustments across different per-account or per-chat instances. It is essential for both your Admin account as well as all User accounts to understand the priority order by which system prompts within **Chat Controls** and the **Models** section will be applied to the **LLM**.
+- **次级系统提示词**（例如：**给 LLM 安排的特定执行任务**），可根据情况将其放置在**聊天控制 (Chat Controls)** 侧边栏（单次聊天级别）或由管理员配置在**工作区 (Workspace)** 的**模型 (Models)** 管理中（模型级别）。这样，您的账户级系统提示词将可以与**聊天控制**提供的单次聊天提示词或**模型**提供的模型级提示词**协同叠加工作**。
 
+- 作为管理员，您应当在 **模型 (Models)** 页面中基于各个模型进行 LLM 参数的细致分配，以获得最佳的灵活性。对于这些次级系统提示词，请务必以最大化灵活性、最小化跨账户/跨会话调整成本的方式来配置。无论是管理员账户还是普通用户账户，理解**聊天控制 (Chat Controls)** 与**模型 (Models)** 中系统提示词应用于 **LLM** 的优先级关系都至关重要。
 :::

@@ -1,44 +1,42 @@
 ---
 sidebar_position: 1
-title: "Azure OpenAI with EntraID"
+title: "基于 Entra ID 的 Azure OpenAI"
 ---
 
-# Azure OpenAI with EntraID
+# 基于 Entra ID 的 Azure OpenAI
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-This sections contains guides on how to integrate Open WebUI with Azure OpenAI using secure, keyless authentication via Azure Entra ID (formerly Azure AD). Instead of managing static API keys, you can leverage Azure's identity and access management for enhanced security.
+本节包含关于如何将 Open WebUI 与 Azure OpenAI 集成的指南，集成使用了基于 Azure Entra ID（前身为 Azure AD）的安全、无密钥（keyless）身份验证。您不需要管理静态的 API 密钥，而是可以利用 Azure 的身份和访问管理来增强安全性。
 
 :::warning
-OpenWebUI needs to be on version 0.6.30 or higher for this to work!
+OpenWebUI 版本必须在 0.6.30 或更高版本才能正常工作！
 :::
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI supports Azure OpenAI integration with **Entra ID authentication**, allowing you to authenticate without storing API keys. This provides several benefits:
+Open WebUI 支持包含 **Entra ID 身份验证**在内的 Azure OpenAI 集成，允许您在不存储 API 密钥的情况下进行身份验证。这提供了以下几点优势：
 
-- **Enhanced Security**: No static API keys to manage or rotate
-- **Azure RBAC Integration**: Fine-grained access control using Azure role assignments
-- **Audit Trail**: All access is logged through Azure's audit system
-- **Automatic Token Management**: Azure handles token lifecycle automatically
+- **更高的安全性**：无需管理或轮转静态 API 密钥
+- **Azure RBAC 集成**：使用 Azure 角色分配进行细粒度访问控制
+- **审计追踪**：所有访问都通过 Azure 的审计系统进行日志记录
+- **自动 Token 管理**：Azure 会自动处理 Token 生命周期
 
-## Authentication Methods
+## 身份验证方法 {#authentication-methods}
 
-Open WebUI supports all authentication methods supported by [`DefaultAzureCredential`](https://learn.microsoft.com/en-us/python/api/azure-identity/azure.identity.defaultazurecredential?view=azure-python) for Azure OpenAI.
+Open WebUI 支持 [`DefaultAzureCredential`](https://learn.microsoft.com/en-us/python/api/azure-identity/azure.identity.defaultazurecredential?view=azure-python) 为 Azure OpenAI 支持的所有身份验证方法。
 
 :::warning
-By default `DefaultAzureCredential` tries all Azure Credentials, both development
-and production types. This might not be desirable if you know what authentication
-type you want to use since:
-- `DefaultAzureCredential` is called on **every** request and tries most authentication types until it finds one that works 
-- There is a performance overhead for some authentication types
-- If you don't have certain types of authentication configured but they are tried your logs might be polluted with erroneous errors.
+默认情况下，`DefaultAzureCredential` 会尝试所有的 Azure 凭证，包括开发和生产类型。如果您已经知道自己想要使用哪种身份验证类型，这可能不太理想，因为：
+- `DefaultAzureCredential` 会在**每一次**请求中都被调用，并尝试大多数身份验证类型，直到找到可以正常工作的类型
+- 某些身份验证类型会带来额外的性能开销
+- 如果您未配置某些类型的身份验证但它们又被尝试了，您的日志可能会被各种报错信息所污染。
 
-To fix this, **if you're on version 0.6.31 or greater** you can set the environment variable `AZURE_TOKEN_CREDENTIALS` to one of these specific values:
+为了解决此问题，**如果您使用的是 0.6.31 或更高版本**，您可以将环境变量 `AZURE_TOKEN_CREDENTIALS` 设置为以下特定值之一：
 - `EnvironmentCredential`
 - `WorkloadIdentityCredential`
 - `ManagedIdentityCredential`
@@ -48,67 +46,67 @@ To fix this, **if you're on version 0.6.31 or greater** you can set the environm
 - `AzureDeveloperCliCredential`
 - `InteractiveBrowserCredential`
 
-_This would result in it only ever choosing the selected credential type_
+_这将导致它只选择该选定的凭证类型_
 
-Or, if you prefer the automatic selection behaviour but wish to narrow it between development vs production options you can use:
-- `prod` for `EnvironmentCredential`, `WorkloadIdentityCredential`, and `ManagedIdentityCredential`.
-- `dev` for `SharedTokenCacheCredential`, `AzureCliCredential`, `AzurePowershellCredential`, and `AzureDeveloperCliCredential`.
+或者，如果您更倾向于自动选择行为，但希望缩窄开发与生产选项之间的范围，您可以使用：
+- `prod`：用于 `EnvironmentCredential`、`WorkloadIdentityCredential` 和 `ManagedIdentityCredential`。
+- `dev`：用于 `SharedTokenCacheCredential`、`AzureCliCredential`、`AzurePowershellCredential` 和 `AzureDeveloperCliCredential`。
 :::
 
-### Azure CLI Authentication
+### Azure CLI 身份验证 {#azure-cli-authentication}
 
-**Best for:** Local development
+**最适合**：本地开发
 
-Azure CLI authentication uses your local Azure credentials to authenticate with Azure OpenAI.
-This is the simplest method for getting started and works well for development environments.
+Azure CLI 身份验证使用您的本地 Azure 凭证与 Azure OpenAI 进行身份验证。
+这是最简单易上手的入门方法，非常适合开发环境。
 
-**Key Features:**
-- Simple setup with Azure CLI
-- Works on local machines and containers
-- Uses your personal Azure credentials
-- Requires Azure CLI to be installed
+**核心特性**：
+- 使用 Azure CLI 进行简单配置
+- 适用于本地机器和容器
+- 使用您个人的 Azure 凭证
+- 需要安装 Azure CLI
 
-[**→ Learn how to set up Azure CLI Authentication**](./azure-cli-auth.mdx)
+[**&rarr; 了解如何设置 Azure CLI 身份验证**](./azure-cli-auth.mdx)
 
-### 2. Workload Identity Authentication
+### 2. Workload Identity 身份验证 {#2-workload-identity-authentication}
 
-**Best for:** Azure Kubernetes Service (AKS) production deployments and multi-tenant environments
+**最适合**：Azure Kubernetes Service (AKS) 生产部署和多租户环境
 
-Workload Identity provides a managed identity solution for AKS clusters, allowing pods to authenticate to Azure services without storing any credentials in the cluster.
+Workload Identity 为 AKS 集群提供托管身份解决方案，允许 Pod 与 Azure 服务进行身份验证，而无需在集群中存储任何凭证。
 
-**Key Features:**
-- No credentials stored in cluster
-- Kubernetes-native authentication
-- Federated identity credentials
-- Production-ready security model
-- Infrastructure as Code via Terraform
+**核心特性**：
+- 集群中不存储任何凭证
+- Kubernetes 原生身份验证
+- 联合身份凭证（Federated identity credentials）
+- 生产就绪的安全模型
+- 通过 Terraform 实现基础设施即代码 (Infrastructure as Code)
 
-[**→ Learn how to set up Workload Identity Authentication**](./workload-identity-auth.mdx)
+[**&rarr; 了解如何设置 Workload Identity 身份验证**](./workload-identity-auth.mdx)
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-Regardless of which authentication method you choose, you'll need:
+无论您选择哪种身份验证方法，您都需要：
 
-- **Azure Subscription**: With access to Azure OpenAI resources
-- **Open WebUI**: Version 0.6.30 or later
-- **Azure RBAC Role**: `Cognitive Services OpenAI User` role assigned to your identity
-- **Azure OpenAI Resource**: A deployed Azure OpenAI instance
+- **Azure 订阅**：具有访问 Azure OpenAI 资源的权限
+- **Open WebUI**：0.6.30 或更高版本
+- **Azure RBAC 角色**：您的身份必须被分配了 `Cognitive Services OpenAI User` 角色
+- **Azure OpenAI 资源**：一个已部署的 Azure OpenAI 实例
 
-## Quick Comparison
+## 快速对比 {#quick-comparison}
 
-|                        | Azure CLI Auth           | Workload Identity                                 |
+|                        | Azure CLI 身份验证      | Workload Identity                                 |
 |------------------------|--------------------------|---------------------------------------------------|
-| **Environment**        | Local development        | Azure Kubernetes Service (AKS)                    |
-| **Setup Complexity**   | Simple                   | Moderate (requires Terraform or Azure experience) |
-| **Security Model**     | Azure CLI credentials    | Workload identity                                 |
-| **Best For**           | Development and testing  | Production deployments                            |
-| **Credential Storage** | Local `.azure` directory | None (federated tokens)                           |
+| **适用环境**           | 本地开发                 | Azure Kubernetes Service (AKS)                    |
+| **配置复杂度**         | 简单                     | 中等（需要 Terraform 或 Azure 相关经验）          |
+| **安全模型**           | Azure CLI 凭证           | Workload Identity                                 |
+| **最适合**             | 开发与测试环境           | 生产部署                                          |
+| **凭证存储**           | 本地 `.azure` 目录       | 无（联合 Token）                                  |
 
-## Next Steps
+## 后续步骤 {#next-steps}
 
-Choose the authentication method that best fits your deployment environment:
+选择最适合您部署环境的身份验证方法：
 
-- **For local development or Docker deployments**: Start with [Azure CLI Authentication](./azure-cli-auth.mdx)
-- **For production AKS deployments**: Use [Workload Identity Authentication](./workload-identity-auth.mdx)
+- **对于本地开发或 Docker 部署**：从 [Azure CLI 身份验证](./azure-cli-auth.mdx) 开始
+- **对于生产 AKS 部署**：使用 [Workload Identity 身份验证](./workload-identity-auth.mdx)
 
-Both methods provide secure, keyless authentication to Azure OpenAI and can be configured through the Open WebUI admin interface once the infrastructure is set up.
+这两种方法都能提供与 Azure OpenAI 的安全、无密钥身份验证，并且可以在设置完基础设施后通过 Open WebUI 管理界面进行配置。

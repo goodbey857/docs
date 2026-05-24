@@ -1,143 +1,145 @@
 ---
 sidebar_position: 10
-title: "Unraid Deployment (Beginner-Safe)"
+title: "Unraid 部署（初学者安全型）"
 ---
 
-# Open WebUI on Unraid (Beginner-Safe)
+# 在 Unraid 上运行 Open WebUI（初学者安全型）
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对您的特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看[贡献教程](/tutorials/contributing-tutorial)。
 
 :::
 
-This guide is for first-time Unraid users who want a stable Docker deployment with persistent data and safe upgrades.
+本指南适用于希望通过持久化数据和安全升级来实现稳定 Docker 部署的 Unraid 初学者。
 
-## What You Will Do
+## 您将做些什么 {#what-you-will-do}
 
-- Create the Open WebUI container in Unraid.
-- Configure persistent storage for `/app/backend/data`.
-- Connect Open WebUI to Ollama.
-- Update Open WebUI without losing data.
-- Troubleshoot reverse-proxy and persistence issues.
+- 在 Unraid 中创建 Open WebUI 容器。
+- 为 `/app/backend/data` 配置持久化存储。
+- 将 Open WebUI 连接到 Ollama。
+- 在不丢失数据的情况下更新 Open WebUI。
+- 排查反向代理和持久化问题。
 
-## Before You Start
+## 开始之前 {#before-you-start}
 
-- Docker is enabled in Unraid.
-- You have a persistent appdata path, for example: `/mnt/user/appdata/open-webui`.
-- Optional: Ollama is running either on:
-  - the Unraid host, or
-  - another reachable machine.
+- Unraid 中已启用 Docker。
+- 您拥有一个持久化的 appdata 路径，例如：`/mnt/user/appdata/open-webui`。
+- 可选：Ollama 正在以下位置之一运行：
+  - Unraid 主机上，或
+  - 另一台可访问的机器上。
 
 :::important
-Persist `/app/backend/data` to a host path. If you skip this, chats/settings can disappear after container recreation.
+
+将 `/app/backend/data` 持久化到主机路径。如果您跳过此步骤，在容器重建后聊天记录/设置可能会丢失。
+
 :::
 
-## 1. Create the Container in Unraid
+## 1. 在 Unraid 中创建容器 {#1-create-the-container-in-unraid}
 
-In **Docker > Add Container**, use:
+在 **Docker > Add Container** 中，使用：
 
-| Field | Value |
+| 字段 | 值 |
 | --- | --- |
 | Name | `open-webui` |
 | Repository | `ghcr.io/open-webui/open-webui:main` |
 | Network Type | `bridge` |
 | Restart Policy | `always` |
 | Container Port | `8080` |
-| Host Port | `3000` (or another free port) |
+| Host Port | `3000`（或另一个空闲端口） |
 
-Add a path mapping:
+添加路径映射：
 
-| Config Type | Container Path | Host Path |
+| 配置类型 | 容器路径 | 主机路径 |
 | --- | --- | --- |
 | Path | `/app/backend/data` | `/mnt/user/appdata/open-webui` |
 
-## 2. Configure Ollama Connectivity
+## 2. 配置 Ollama 连接性 {#2-configure-ollama-connectivity}
 
-Choose one setup.
+选择一种配置方式。
 
-### Ollama on the Unraid Host
+### 在 Unraid 主机上运行 Ollama {#ollama-on-the-unraid-host}
 
-- Extra parameters:
+- 额外参数：
   - `--add-host=host.docker.internal:host-gateway`
-- Environment variable:
+- 环境变量：
   - `OLLAMA_BASE_URL=http://host.docker.internal:11434`
 
-### Ollama on Another Machine
+### 在另一台机器上运行 Ollama {#ollama-on-another-machine}
 
-- Environment variable:
+- 环境变量：
   - `OLLAMA_BASE_URL=http://<ollama-lan-ip>:11434`
 
-### Ollama in Another Container
+### 在另一个容器中运行 Ollama {#ollama-in-another-container}
 
-- Put both containers on the same custom Docker network.
-- Set:
+- 将两个容器放在同一个自定义 Docker 网络中。
+- 设置：
   - `OLLAMA_BASE_URL=http://<ollama-container-name>:11434`
 
-## 3. First Launch Validation
+## 3. 首次启动验证 {#3-first-launch-validation}
 
-1. Start the container.
-2. Open `http://<unraid-ip>:3000`.
-3. Complete initial admin setup.
-4. Open **Settings > Admin Settings > Connections** and verify the Ollama endpoint.
-5. Confirm models appear in the model selector.
+1. 启动容器。
+2. 打开 `http://<unraid-ip>:3000`。
+3. 完成初始管理员设置。
+4. 打开 **Settings > Admin Settings > Connections** 并验证 Ollama 终结点。
+5. 确认模型显示在模型选择器中。
 
-## 4. Persistent Volume Notes
+## 4. 持久卷注意事项 {#4-persistent-volume-notes}
 
-- Open WebUI state is stored in `/app/backend/data`.
-- Set a fixed `WEBUI_SECRET_KEY` in your Unraid template and keep it the same across recreates to avoid unnecessary session invalidation.
-- Keep host mapping consistent across updates/recreates.
-- Use a directory mapping, not a file mapping.
-- If persistence fails, check folder permissions for `/mnt/user/appdata/open-webui`.
+- Open WebUI 状态存储在 `/app/backend/data` 中。
+- 在您的 Unraid 模板中设置固定的 `WEBUI_SECRET_KEY`，并在重建过程中保持一致，以避免不必要的会话失效。
+- 在更新/重建过程中保持主机映射一致。
+- 使用目录映射，而不是文件映射。
+- 如果持久化失败，请检查 `/mnt/user/appdata/open-webui` 的文件夹权限。
 
-## 5. Upgrade Steps (Safe Workflow)
+## 5. 升级步骤（安全工作流） {#5-upgrade-steps-safe-workflow}
 
-1. Back up `/mnt/user/appdata/open-webui`.
-2. Ensure your template keeps the same `WEBUI_SECRET_KEY`.
-3. Update/pull your Open WebUI image tag.
-4. Recreate using the same template and the same `/app/backend/data` mapping.
-5. Verify chats/settings are intact.
-6. If needed, roll back to the previous image and restore backup.
+1. 备份 `/mnt/user/appdata/open-webui`。
+2. 确保您的模板保留相同的 `WEBUI_SECRET_KEY`。
+3. 更新/拉取您的 Open WebUI 镜像标签 (image tag)。
+4. 使用相同的模板和相同的 `/app/backend/data` 映射进行重建。
+5. 验证聊天记录/设置是否完好无损。
+6. 如有必要，回滚到上一个镜像并恢复备份。
 
-For broader update options, see [Updating Open WebUI](/getting-started/updating).
+有关更广泛的更新选项，请参阅[更新 Open WebUI](/getting-started/updating)。
 
-## Troubleshooting
+## 问题排查 {#troubleshooting}
 
-### Cannot Reach Ollama
+### 无法连接至 Ollama {#cannot-reach-ollama}
 
-Symptoms:
-- `Connection error` in Open WebUI
-- models do not load
+现象：
+- Open WebUI 中出现 `Connection error` 错误
+- 模型无法加载
 
-Checks:
-- Confirm `OLLAMA_BASE_URL` is reachable from inside the Open WebUI container.
-- If using host Ollama, confirm `--add-host=host.docker.internal:host-gateway` is present.
-- If `host.docker.internal` fails, use your Unraid host LAN IP.
+检查项：
+- 确认从 Open WebUI 容器内部可以访问 `OLLAMA_BASE_URL`。
+- 如果使用宿主机上的 Ollama，确认 `--add-host=host.docker.internal:host-gateway` 存在。
+- 如果 `host.docker.internal` 失败，请使用您的 Unraid 主机局域网 (LAN) IP。
 
-### `host.docker.internal` Does Not Resolve
+### `host.docker.internal` 无法解析 {#hostdockerinternal-does-not-resolve}
 
-- Add `--add-host=host.docker.internal:host-gateway`.
-- Restart container after saving template changes.
-- Fallback: `OLLAMA_BASE_URL=http://<unraid-lan-ip>:11434`.
+- 添加 `--add-host=host.docker.internal:host-gateway`。
+- 保存模板更改后重启容器。
+- 备用方案：`OLLAMA_BASE_URL=http://<unraid-lan-ip>:11434`。
 
-### Reverse Proxy Subpath Problems (`/openwebui`)
+### 反向代理子路径问题 (/openwebui) {#reverse-proxy-subpath-problems-openwebui}
 
-Symptoms:
-- login/static assets return `404`
-- WebSocket disconnects or stuck loading states
+现象：
+- 登录/静态资源返回 `404` 错误
+- WebSocket 断开连接或处于卡住的加载状态
 
-Checks:
-- Ensure proxy forwards WebSocket upgrade headers.
-- Ensure subpath routing is consistent (strip or rewrite prefix before forwarding).
-- Set `WEBUI_URL` without trailing slash, for example:
+检查项：
+- 确保代理转发了 WebSocket 升级标头 (upgrade headers)。
+- 确保子路径路由一致（在转发前剥离或重写前缀）。
+- 设置不带尾部斜杠的 `WEBUI_URL`，例如：
   - `WEBUI_URL=https://example.com/openwebui`
-- If subpath remains unstable, prefer a subdomain:
+- 如果子路径仍然不稳定，请首选子域名：
   - `WEBUI_URL=https://ai.example.com`
 
-For broader reverse-proxy debugging, see [Connection Errors](/troubleshooting/connection-error).
+有关更广泛的反向代理调试，请参阅[连接错误](/troubleshooting/connection-error)。
 
-### Data Missing After Update/Redo
+### 更新/重建后数据丢失 {#data-missing-after-updateredo}
 
-- Verify mapping is exactly `/app/backend/data` to your persistent host folder.
-- Confirm no typo created a second empty folder.
-- Confirm Unraid permissions allow read/write.
+- 验证映射是否完全是将 `/app/backend/data` 映射到您的持久化主机文件夹。
+- 确认没有因拼写错误而创建第二个空文件夹。
+- 确认 Unraid 权限允许读/写。

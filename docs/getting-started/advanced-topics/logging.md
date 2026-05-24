@@ -1,47 +1,47 @@
 ---
 sidebar_position: 5
-title: "Logging Open WebUI"
+title: "Open WebUI 日志记录"
 ---
 
-# Logging Open WebUI
+# Open WebUI 日志记录
 
-**Control what Open WebUI logs, where it goes, and how it's formatted, from quick debugging to production log pipelines.**
+**从快速调试到生产环境的日志 Pipeline，控制 Open WebUI 记录什么、输出到哪里以及如何进行格式化。**
 
-Open WebUI has two logging surfaces: the **browser console** for frontend debugging and the **Python backend** for server-side events. Most configuration happens on the backend, where you can adjust verbosity with a single environment variable or switch to structured JSON output for log aggregators like Loki, Datadog, or CloudWatch.
-
----
-
-## Frontend Logging
-
-The frontend uses standard browser `console.log()` calls. Open your browser's developer tools (**F12** or **Cmd+Option+I** on macOS), navigate to the **Console** tab, and you'll see informational messages, warnings, and errors from the client application.
-
-Browser-specific documentation:
-
-- [Chrome/Chromium DevTools](https://developer.chrome.com/docs/devtools/)
-- [Firefox Developer Tools](https://firefox-source-docs.mozilla.org/devtools-user/)
-- [Safari Developer Tools](https://developer.apple.com/safari/tools/)
+Open WebUI 有两个日志层面：用于前端调试的**浏览器控制台**，以及用于服务器端事件的 **Python 后端**。大多数配置发生在后端，您可以通过一个环境变量来调整日志的详细程度，或者切换到结构化 JSON 输出，以便与 Loki、Datadog 或 CloudWatch 等日志收集器配合使用。
 
 ---
 
-## Backend Logging
+## 前端日志记录 {#frontend-logging}
 
-The backend uses Python's built-in `logging` module. By default, logs are written to **stdout** at the `INFO` level, making them visible in your terminal or container logs.
+前端使用标准的浏览器 `console.log()` 调用。打开浏览器的开发人员工具（在 macOS 上按 **F12** 或 **Cmd+Option+I**），导航至 **控制台 (Console)** 标签页，您将看到来自客户端应用程序的信息性消息、警告和错误。
 
-### Log Levels
+各浏览器专属文档：
 
-| Level | Value | When to use |
+- [Chrome/Chromium 开发人员工具](https://developer.chrome.com/docs/devtools/)
+- [Firefox 开发者工具](https://firefox-source-docs.mozilla.org/devtools-user/)
+- [Safari 开发人员工具](https://developer.apple.com/safari/tools/)
+
+---
+
+## 后端日志记录 {#backend-logging}
+
+后端使用 Python 内置的 `logging` 模块。默认情况下，日志会以 `INFO` 级别写入到 **标准输出 (stdout)**，以便在您的终端或容器日志中查看。
+
+### 日志级别 {#log-levels}
+
+| 级别 | 数值 | 适用场景 |
 |---|---|---|
-| `CRITICAL` | 50 | Catastrophic failures; the application may terminate |
-| `ERROR` | 40 | Failed operations; the application continues but something broke |
-| `WARNING` | 30 | Unexpected situations worth investigating: deprecations, resource pressure |
-| `INFO` | 20 | Normal operation flow: startup, key events, request handling **(default)** |
-| `DEBUG` | 10 | Detailed diagnostic output: function calls, variable values, execution steps |
+| `CRITICAL` | 50 | 灾难性故障；应用程序可能会终止 |
+| `ERROR` | 40 | 失败的操作；应用程序继续运行，但某些功能已损坏 |
+| `WARNING` | 30 | 值得调查的意外情况：弃用提示、资源压力等 |
+| `INFO` | 20 | 正常的操作流程：启动、关键事件、请求处理 **(默认)** |
+| `DEBUG` | 10 | 详细的诊断输出：函数调用、变量值、执行步骤 |
 
 ---
 
-### Setting the Global Log Level
+### 设置全局日志级别 {#setting-the-global-log-level}
 
-Set `GLOBAL_LOG_LEVEL` to change verbosity for the entire backend. This configures the root Python logger via `logging.basicConfig(force=True)`, affecting all Open WebUI loggers and most third-party libraries.
+设置 `GLOBAL_LOG_LEVEL` 可以更改整个后端的详细程度。这会通过 `logging.basicConfig(force=True)` 配置 Python 的根日志记录器（Root Logger），从而影响所有的 Open WebUI 日志记录器以及大多数第三方库。
 
 **Docker:**
 
@@ -57,14 +57,14 @@ environment:
 ```
 
 :::tip
-Use `DEBUG` for development and troubleshooting. For production, stick with `INFO` or `WARNING` to keep log volume manageable.
+在开发和排查故障时使用 `DEBUG`。对于生产环境，请坚持使用 `INFO` 或 `WARNING`，以保持日志量在可控范围内。
 :::
 
 ---
 
-### Structured JSON Logging
+### 结构化 JSON 日志记录 {#structured-json-logging}
 
-For production environments using log aggregators, set `LOG_FORMAT=json` to switch all stdout output to single-line JSON objects.
+对于使用日志收集器的生产环境，设置 `LOG_FORMAT=json` 可以将所有 stdout 输出切换为单行 JSON 对象。
 
 **Docker:**
 
@@ -79,19 +79,19 @@ environment:
   - LOG_FORMAT=json
 ```
 
-**JSON fields:**
+**JSON 字段：**
 
-| Field | Description |
+| 字段 | 描述 |
 |---|---|
-| `ts` | ISO 8601 timestamp |
-| `level` | Log level (`debug`, `info`, `warn`, `error`, `fatal`) |
-| `msg` | Log message |
-| `caller` | Source location (`module:function:line`) |
-| `extra` | Additional context data (if any) |
-| `error` | Error details (if applicable) |
-| `stacktrace` | Stack trace (if applicable) |
+| `ts` | ISO 8601 时间戳 |
+| `level` | 日志级别 (`debug`, `info`, `warn`, `error`, `fatal`) |
+| `msg` | 日志消息 |
+| `caller` | 源码位置 (`module:function:line`) |
+| `extra` | 额外的上下文数据（如果有） |
+| `error` | 错误详情（如果适用） |
+| `stacktrace` | 堆栈追踪（如果适用） |
 
-**Example output:**
+**输出示例：**
 
 ```json
 {"ts": "2026-02-22T20:14:53.386+00:00", "level": "info", "msg": "GLOBAL_LOG_LEVEL: INFO", "caller": "open_webui.env"}
@@ -99,7 +99,7 @@ environment:
 ```
 
 :::note
-- Default behavior (no `LOG_FORMAT` set) is unchanged: plain-text output
-- The ASCII banner is suppressed when `LOG_FORMAT=json` to keep the log stream parseable
-- JSON logging covers both early startup logs (stdlib `logging`) and runtime logs (Loguru)
+- 默认行为（未设置 `LOG_FORMAT`）保持不变：输出纯文本
+- 当 `LOG_FORMAT=json` 时，ASCII 字符横幅将被禁用，以保持日志流的可解析性
+- JSON 日志记录同时涵盖早期启动日志（标准库 `logging`）和运行时的日志（Loguru）
 :::

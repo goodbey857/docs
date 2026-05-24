@@ -3,39 +3,39 @@ sidebar_position: 3
 title: "Llama.cpp"
 ---
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI makes it simple and flexible to connect and manage a local Llama.cpp server to run efficient, quantized language models. Whether you’ve compiled Llama.cpp yourself or you're using precompiled binaries, this guide will walk you through how to:
+Open WebUI 提供了一种简单且灵活的方式来连接和管理本地的 Llama.cpp 服务器，以运行高效、量化的语言模型。无论您是自己编译了 Llama.cpp 还是使用预编译好的二进制文件，本指南都将指导您完成以下操作：
 
-- Set up your Llama.cpp server
-- Load large models locally
-- Integrate with Open WebUI for a seamless interface
+- 设置您的 Llama.cpp 服务器
+- 本地加载大型模型
+- 与 Open WebUI 集成以获得无缝的对话界面
 
-Let’s get you started!
-
----
-
-## Step 1: Install Llama.cpp
-
-To run models with Llama.cpp, you first need the Llama.cpp server installed locally.
-
-You can either:
-
-- 📦 [Download prebuilt binaries](https://github.com/ggerganov/llama.cpp/releases)
-- 🛠️ Or build it from source by following the [official build instructions](https://github.com/ggerganov/llama.cpp/blob/master/docs/build.md)
-
-After installing, make sure `llama-server` is available in your local system path or take note of its location.
+让我们开始吧！
 
 ---
 
-## Step 2: Download a Supported Model
+## 步骤 1：安装 Llama.cpp {#step-1-install-llama-cpp}
 
-You can load and run various GGUF-format quantized LLMs using Llama.cpp. One impressive example is the DeepSeek-R1 1.58-bit model optimized by UnslothAI. To download this version:
+要在本地使用 Llama.cpp 运行模型，首先需要安装 Llama.cpp 服务器。
 
-1. Visit the [Unsloth DeepSeek-R1 repository on Hugging Face](https://huggingface.co/unsloth/DeepSeek-R1-GGUF)
-2. Download the 1.58-bit quantized version – around 131GB.
+您可以选择：
 
-Alternatively, use Python to download programmatically:
+- 📦 [下载预构建的二进制文件](https://github.com/ggerganov/llama.cpp/releases)
+- 🛠️ 或者遵循 [官方构建指南](https://github.com/ggerganov/llama.cpp/blob/master/docs/build.md) 从源码自行编译构建
+
+安装后，请确保 `llama-server` 命令在您的本地系统路径中可用，或者记下其所在的路径。
+
+---
+
+## 步骤 2：下载支持的模型 {#step-2-download-a-supported-model}
+
+您可以使用 Llama.cpp 加载和运行各种 GGUF 格式的量化 LLM。例如由 UnslothAI 优化的 DeepSeek-R1 1.58-bit 模型就是一个非常不错的例子。要下载此版本：
+
+1. 访问 [Hugging Face 上的 Unsloth DeepSeek-R1 仓库](https://huggingface.co/unsloth/DeepSeek-R1-GGUF)
+2. 下载 1.58-bit 量化版本——大约需要 131GB 存储空间。
+
+或者，使用 Python 编程下载：
 
 ```python
 
@@ -46,11 +46,11 @@ from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id = "unsloth/DeepSeek-R1-GGUF",
     local_dir = "DeepSeek-R1-GGUF",
-    allow_patterns = ["*UD-IQ1_S*"],  # Download only 1.58-bit variant
+    allow_patterns = ["*UD-IQ1_S*"],  # 仅下载 1.58-bit 变体
 )
 ```
 
-This will download the model files into a directory like:
+这将会把模型文件下载到类似下面的目录中：
 ```
 DeepSeek-R1-GGUF/
 └── DeepSeek-R1-UD-IQ1_S/
@@ -59,13 +59,13 @@ DeepSeek-R1-GGUF/
     └── DeepSeek-R1-UD-IQ1_S-00003-of-00003.gguf
 ```
 
-📍 Keep track of the full path to the first GGUF file — you’ll need it in Step 3.
+📍 请记住第一个 GGUF 文件的完整路径——您将在步骤 3 中用到它。
 
 ---
 
-## Step 3: Serve the Model with Llama.cpp
+## 步骤 3：使用 Llama.cpp 提供模型服务 {#step-3-serve-the-model-with-llama-cpp}
 
-Start the model server using the llama-server binary. Navigate to your llama.cpp folder (e.g., build/bin) and run:
+使用 `llama-server` 二进制文件启动模型服务器。导航到您的 Llama.cpp 文件夹（例如 `build/bin`）并运行：
 
 ```bash
 ./llama-server \
@@ -75,50 +75,50 @@ Start the model server using the llama-server binary. Navigate to your llama.cpp
   --n-gpu-layers 40
 ```
 
-🛠️ Tweak the parameters to suit your machine:
+🛠️ 调整这些参数以适应您的计算机性能：
 
-- --model: Path to your .gguf model file
-- --port: 10000 (or choose another open port)
-- --ctx-size: Token context length (can increase if RAM allows)
-- --n-gpu-layers: Layers offloaded to GPU for faster performance
+- `--model`: 您的 `.gguf` 模型文件路径
+- `--port`: 10000（或选择另一个空闲端口）
+- `--ctx-size`: Token 上下文长度（如果 RAM 允许可以增加它）
+- `--n-gpu-layers`: 卸载到 GPU 的模型层数以获得更快的运行速度
 
-Once the server runs, it will expose a local **OpenAI-compatible API** (Chat Completions) on:
+服务器启动后，它会在以下地址暴露一个本地的 **兼容 OpenAI 的 API**（对话补全接口）：
 
 ```
 http://127.0.0.1:10000
 ```
 
 :::tip
-Open WebUI also supports the experimental [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses) specification for providers that implement it.
+Open WebUI 还为实现了该规范的提供商提供了实验性的 [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses) 规范支持。
 :::
 
 ---
 
-## Step 4: Connect Llama.cpp to Open WebUI
+## 步骤 4：将 Llama.cpp 连接到 Open WebUI {#step-4-connect-llama-cpp-to-open-webui}
 
-To control and query your locally running model directly from Open WebUI:
+要直接从 Open WebUI 中控制和查询您在本地运行的模型：
 
-1. Open Open WebUI in your browser
-2. Go to ⚙️ **Admin Settings → Connections → OpenAI**.
-3. Click ➕ **Add Connection**.
-4. Set the following (under **Standard / Compatible** if tabs are visible):
+1. 在浏览器中打开 Open WebUI
+2. 转到 ⚙️ **管理员设置 → 外部连接 → OpenAI**。
+3. 点击 ➕ **添加连接**。
+4. 填入以下内容（如果选项卡可见，则在 **Standard / Compatible** 选项下）：
    - **URL**: `http://127.0.0.1:10000/v1`
-     (Or use `http://host.docker.internal:10000/v1` if running WebUI inside Docker. **Note the `/v1` at the end!**)
-   - **API Key**: `none` (leave blank or type specific key if configured)
-   - **Provider**: pick `llama.cpp` from the **Provider** dropdown. This unlocks the loaded-model indicator and the admin **Eject** button in the model selector — see [Unloading Loaded Models](#unloading-loaded-models) below. Leave at `Default` if you do not need that feature.
+     （如果是在 Docker 容器内运行 Open WebUI，请使用 `http://host.docker.internal:10000/v1`。**请注意末尾的 `/v1`！**）
+   - **API Key**: `none`（如果配置了特定密钥，请填写，否则留空）
+   - **提供商**: 从 **提供商** 下拉菜单中选择 `llama.cpp`。这将解锁模型选择器中的已加载模型指示器以及管理员的 **卸载 (Eject)** 按钮——参见下面的 [卸载已加载的模型](#unloading-loaded-models)。如果您不需要此功能，请保持为 `Default`。
 
-💡 Once saved, Open WebUI will begin using your local Llama.cpp server as a backend!
+💡 保存后，Open WebUI 将开始使用您的本地 Llama.cpp 服务器作为后端！
 
-:::tip Connection Timeout Configuration
+:::tip 连接超时配置
 
-If your Llama.cpp server is slow to initialize or you see timeout errors, you can increase the model list fetch timeout:
+如果您的 Llama.cpp 服务器初始化缓慢或者您看到了超时错误，可以增加模型列表获取的超时时间：
 
 ```bash
-# Increase timeout for slower model loading (default is 10 seconds)
+# 为较慢的模型加载增加超时时间（默认是 10 秒）
 AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=30
 ```
 
-If you've saved an unreachable URL and the UI becomes unresponsive, see the [Model List Loading Issues](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide.
+如果您保存了一个无法访问的 URL 并导致 UI 变得无响应，请参阅 [模型列表加载问题](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) 故障排除指南。
 
 :::
 
@@ -126,30 +126,30 @@ If you've saved an unreachable URL and the UI becomes unresponsive, see the [Mod
 
 ---
 
-## Unloading Loaded Models
+## 卸载已加载的模型 {#unloading-loaded-models}
 
-Once a model is held in memory by your `llama-server` instance, Open WebUI marks it with a green "Loaded" indicator in the model selector. Admins also see an **Eject** button on the row that unloads the model without restarting the server — it calls `POST /api/models/unload`, which in turn hits llama.cpp's `POST /models/unload` endpoint on the OpenAI-compatible connection's root URL.
+一旦模型被 `llama-server` 实例加载到内存中，Open WebUI 会在模型选择器中用绿色的 “Loaded” 指示器标记它。管理员还可以在行上看到一个 **卸载（Eject）** 按钮，以便在不重启服务器的情况下卸载模型——它会调用 `POST /api/models/unload`，从而在兼容 OpenAI 连接的根 URL 上触发 Llama.cpp 的 `POST /models/unload` 端点。
 
-For this to work, the matching connection in **Admin Settings → Connections → OpenAI** must have its **Provider** set to `llama.cpp` (Open WebUI uses that hint to pick the correct unload mechanism). Connections left at the default OpenAI-compatible provider type return an error when an admin attempts to unload a model.
+为了让此功能正常工作，在 **管理员设置 → 外部连接 → OpenAI** 中匹配的连接的 **提供商** 必须设置为 `llama.cpp`（Open WebUI 使用此提示来选择正确的卸载机制）。在管理员尝试卸载模型时，保持默认的“兼容 OpenAI”提供商类型的连接会返回错误。
 
 ---
 
-## Quick Tip: Try Out the Model via Chat Interface
+## 小贴士：通过对话界面体验模型 {#quick-tip-try-out-the-model-via-chat-interface}
 
-Once connected, select the model from the Open WebUI chat menu and start interacting!
+连接成功后，从 Open WebUI 对话菜单中选择该模型并开始互动！
 
 ![Model Chat Preview](/images/tutorials/deepseek/response.png)
 
 ---
 
-## You're Ready to Go!
+## 准备就绪！ {#youre-ready-to-go}
 
-Once configured, Open WebUI makes it easy to:
+配置完成后，Open WebUI 可以帮您轻松：
 
-- Manage and switch between local models served by Llama.cpp
-- Use the OpenAI-compatible API with no key needed
-- Experiment with massive models like DeepSeek-R1 — right from your machine!
+- 管理和切换由 Llama.cpp 提供服务的本地模型
+- 使用无需 API Key 的兼容 OpenAI 的 API
+- 直接在您的计算机上体验像 DeepSeek-R1 这样的庞大模型！
 
 ---
 
-🚀 Have fun experimenting and building!
+🚀 祝您在实验和构建中获得乐趣！

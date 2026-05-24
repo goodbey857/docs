@@ -1,35 +1,35 @@
-### Installation with pip
+### 使用 pip 安装 {#installation-with-pip}
 
-The simplest way to install Open WebUI with Python.
+这是使用 Python 安装 Open WebUI 最简单的方式。
 
-#### 1. Install Open WebUI
+#### 1. 安装 Open WebUI {#1-install-open-webui}
 
 ```bash
 pip install open-webui
 ```
 
-#### 2. Start the server
+#### 2. 启动服务器 {#2-start-the-server}
 
 ```bash
 open-webui serve
 ```
 
-Open WebUI is now running at [http://localhost:8080](http://localhost:8080).
+Open WebUI 现在在 [http://localhost:8080](http://localhost:8080) 运行。
 
-:::tip 'open-webui: command not found'?
-1. If you used a virtual environment, make sure it's activated.
-2. Try running directly: `python -m open_webui serve`
-3. To store data in a specific location: `DATA_DIR=./data open-webui serve`
+:::tip 提示：“open-webui: command not found” 报错？
+1. 如果您使用了虚拟环境，请确保它已被激活。
+2. 尝试直接运行：`python -m open_webui serve`
+3. 将数据存储在特定的位置：`DATA_DIR=./data open-webui serve`
 :::
 
-## Uninstall
+## 卸载 {#uninstall}
 
-1. **Uninstall the package:**
+1. **卸载软件包：**
     ```bash
     pip uninstall open-webui
     ```
 
-2. **Remove data (optional, deletes all data):**
+2. **清除数据 (可选，这会删除所有数据)：**
     ```bash
     rm -rf ~/.open-webui
     ```

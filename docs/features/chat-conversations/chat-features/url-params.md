@@ -1,125 +1,125 @@
 ---
 sidebar_position: 7
-title: "URL Parameters"
+title: "URL 参数"
 ---
 
-In Open WebUI, chat sessions can be customized through various URL parameters. These parameters allow you to set specific configurations, enable features, and define model settings on a per-chat basis. This approach provides flexibility and control over individual chat sessions directly from the URL.
+在 Open WebUI 中，您可以通过各种 URL 参数来自定义对话会话。这些参数允许您针对单次对话设置特定配置、启用功能并定义模型设置。这种方式让您能够直接从 URL 对单独的对话会话进行灵活且可控的调整。
 
-## URL Parameter Overview
+## URL 参数概述 {#url-parameter-overview}
 
-The following table lists the available URL parameters, their function, and example usage.
+下表列出了可用的 URL 参数、它们的功能以及示例用法。
 
-| **Parameter**         | **Description**                                                                   | **Example**                      |
+| **参数**         | **描述**                                                                   | **示例**                      |
 |-----------------------|-----------------------------------------------------------------------------------|----------------------------------|
-| `models`              | Specifies the models to be used, as a comma-separated list. | `/?models=model1,model2`         |
-| `model`               | Specifies a single model to be used for the chat session. | `/?model=model1`                 |
-| `youtube`             | Specifies a YouTube video ID to be transcribed within the chat. | `/?youtube=VIDEO_ID`             |
-| `load-url`            | Specifies a Website URL to be fetched and uploaded as a document within the chat. | `/?load-url=https://google.com`  |
-| `web-search`          | Enables web search functionality if set to `true`. | `/?web-search=true`              |
-| `tools` or `tool-ids` | Specifies a comma-separated list of tool IDs to activate in the chat. | `/?tools=tool1,tool2`            |
-| `call`                | Enables a call overlay if set to `true`. | `/?call=true`                    |
-| `q`                   | Sets an initial query or prompt for the chat. | `/?q=Hello%20there`              |
-| `temporary-chat`      | Marks the chat as temporary if set to `true`, for one-time sessions. | `/?temporary-chat=true`          |
-| `code-interpreter`    | Enables the code interpreter feature if set to `true`. | `/?code-interpreter=true`        |
-| `image-generation`    | Enables the image generation feature if set to `true`. | `/?image-generation=true`        |
+| `models`              | 以逗号分隔的列表形式指定要使用的模型。 | `/?models=model1,model2`         |
+| `model`               | 指定用于当前对话会话的单个模型。 | `/?model=model1`                 |
+| `youtube`             | 指定要在对话中进行转录的 YouTube 视频 ID。 | `/?youtube=VIDEO_ID`             |
+| `load-url`            | 指定要获取并在对话中作为文档上传的网站 URL。 | `/?load-url=https://google.com`  |
+| `web-search`          | 设置为 `true` 时启用网页搜索功能。 | `/?web-search=true`              |
+| `tools` 或 `tool-ids` | 指定要在对话中激活的以逗号分隔的工具 ID 列表。 | `/?tools=tool1,tool2`            |
+| `call`                | 设置为 `true` 时启用通话悬浮窗。 | `/?call=true`                    |
+| `q`                   | 设置对话的初始查询或 Prompt。 | `/?q=Hello%20there`              |
+| `temporary-chat`      | 设置为 `true` 时，将当前对话标记为一次性使用的临时对话。 | `/?temporary-chat=true`          |
+| `code-interpreter`    | 设置为 `true` 时启用代码解释器（Code Interpreter）功能。 | `/?code-interpreter=true`        |
+| `image-generation`    | 设置为 `true` 时启用图像生成（Image Generation）功能。 | `/?image-generation=true`        |
 
-### 1. **Models and Model Selection**
+### 1. **模型与模型选择** {#1-models-and-model-selection}
 
-- **Description**: The `models` and `model` parameters allow you to specify which [language models](/features/workspace/models) should be used for a particular chat session.
-- **How to Set**: You can use either `models` for multiple models or `model` for a single model.
-- **Example**:
-  - `/?models=model1,model2` – This initializes the chat with `model1` and `model2`.
-  - `/?model=model1` – This sets `model1` as the sole model for the chat.
+- **描述**：`models` 和 `model` 参数允许您指定某个特定对话会话应该使用哪些[语言模型](/features/workspace/models)。
+- **设置方法**：多模型时使用 `models`，单模型时使用 `model`。
+- **示例**：
+  - `/?models=model1,model2` —— 这会使用 `model1` 和 `model2` 初始化对话。
+  - `/?model=model1` —— 这会将 `model1` 设置为对话的唯一模型。
 
-### 2. **YouTube Transcription**
+### 2. **YouTube 视频转录** {#2-youtube-transcription}
 
-- **Description**: The `youtube` parameter takes a YouTube video ID, enabling the chat to transcribe the specified video.
-- **How to Set**: Use the YouTube video ID as the value for this parameter.
-- **Example**: `/?youtube=VIDEO_ID`
-- **Behavior**: This triggers transcription functionality within the chat for the provided YouTube video.
+- **描述**：`youtube` 参数接收一个 YouTube 视频 ID，以在对话中自动转录该视频。
+- **设置方法**：将 YouTube 视频 ID 作为此参数的值。
+- **示例**：`/?youtube=VIDEO_ID`
+- **行为**：这会在对话中针对提供的 YouTube 视频触发转录功能。
 
-### 3. **Website Insertion**
+### 3. **网站网页导入** {#3-website-insertion}
 
-- **Description**: The `load-url` parameter downloads the specified website and extracts the content to upload it as a document into the chat.
-- **How to Set**: Use the full website URL as the value for this parameter.
-- **Example**: `/?load-url=https://google.com`
-- **Behavior**: This triggers insertion of the specified website url.
+- **描述**：`load-url` 参数会下载指定的网站，提取其内容并作为文档上传到对话中。
+- **设置方法**：将完整的网站 URL 作为此参数的值。
+- **示例**：`/?load-url=https://google.com`
+- **行为**：这会触发对指定网站 URL 内容的导入。
 
-### 4. **Web Search**
+### 4. **网页搜索** {#4-web-search}
 
-- **Description**: Enabling `web-search` allows the chat session to access [web search](/category/web-search/) functionality.
-- **How to Set**: Set this parameter to `true` to enable web search.
-- **Example**: `/?web-search=true`
-- **Behavior**: If enabled, the chat can retrieve web search results as part of its responses.
+- **描述**：启用 `web-search` 允许对话会话访问 [网页搜索](/category/web-search/) 功能。
+- **设置方法**：将此参数设置为 `true` 以启用网页搜索。
+- **示例**：`/?web-search=true`
+- **行为**：如果启用，对话可以在其回复中检索并融入网页搜索结果。
 
-### 5. **Tool Selection**
+### 5. **工具选择** {#5-tool-selection}
 
-- **Description**: The `tools` or `tool-ids` parameters specify which [tools](/features/extensibility/plugin/tools) to activate within the chat.
-- **How to Set**: Provide a comma-separated list of tool IDs as the parameter’s value.
-- **Example**: `/?tools=tool1,tool2` or `/?tool-ids=tool1,tool2`
-- **Behavior**: Each tool ID is matched and activated within the session for user interaction.
+- **描述**：`tools` 或 `tool-ids` 参数指定要在对话中激活哪些[工具](/features/extensibility/plugin/tools)。
+- **设置方法**：提供以逗号分隔的工具 ID 列表作为参数值。
+- **示例**：`/?tools=tool1,tool2` 或 `/?tool-ids=tool1,tool2`
+- **行为**：每个工具 ID 会被匹配并在当前会话中激活，以供用户交互。
 
-### 6. **Call Overlay**
+### 6. **通话悬浮窗** {#6-call-overlay}
 
-- **Description**: The `call` parameter enables a video or call overlay in the chat interface.
-- **How to Set**: Set the parameter to `true` to enable the call overlay.
-- **Example**: `/?call=true`
-- **Behavior**: Activates a call interface overlay, allowing features such as live transcription and video input.
+- **描述**：`call` 参数会在对话界面中启用视频或语音通话悬浮窗。
+- **设置方法**：将此参数设置为 `true` 以启用通话悬浮窗。
+- **示例**：`/?call=true`
+- **行为**：激活通话界面悬浮窗，支持实时语音转录和视频输入等功能。
 
-### 7. **Initial Query Prompt**
+### 7. **初始查询 Prompt** {#7-initial-query-prompt}
 
-- **Description**: The `q` parameter allows setting an initial query or prompt for the chat.
-- **How to Set**: Specify the query or prompt text as the parameter value.
-- **Example**: `/?q=Hello%20there`
-- **Behavior**: The chat starts with the specified prompt, automatically submitting it as the first message.
+- **描述**：`q` 参数允许为对话设置一个初始查询或 Prompt。
+- **设置方法**：指定查询或 Prompt 文本作为参数值。
+- **示例**：`/?q=Hello%20there`
+- **行为**：对话会带着指定的 Prompt 启动，并自动将其作为第一条消息发送。
 
-### 8. **Temporary Chat Sessions**
+### 8. **临时对话会话** {#8-temporary-chat-sessions}
 
-- **Description**: The `temporary-chat` parameter marks the chat as a temporary session. This may limit features such as saving chat history or applying persistent settings.
-- **How to Set**: Set this parameter to `true` for a temporary chat session.
-- **Example**: `/?temporary-chat=true`
-- **Behavior**: This initiates a disposable chat session without saving history or applying advanced configurations.
-  - **Note**: Document processing in temporary chats is frontend-only for privacy. Complex files requiring backend parsing (e.g., DOCX) may not be fully supported.
+- **描述**：`temporary-chat` 参数将对话标记为临时会话。这可能会限制某些功能，例如保存对话历史或应用持久化设置。
+- **设置方法**：将此参数设置为 `true` 以开启临时对话会话。
+- **示例**：`/?temporary-chat=true`
+- **行为**：启动一个一次性的临时对话会话，不保存历史记录，也不应用高级配置。
+  - **注意**：为了隐私安全，临时对话中的文档处理仅在前端进行。可能无法完全支持需要后端解析的复杂文件（如 DOCX）。
 
-### 9. **Code Interpreter**
+### 9. **代码解释器（Code Interpreter）** {#9-code-interpreter}
 
-- **Description**: The `code-interpreter` parameter enables the code interpreter feature.
-- **How to Set**: Set this parameter to `true` to enable the code interpreter feature for this new chat session.
-- **Example**: `/?code-interpreter=true`
-- **Behavior**: Activates the code interpreter button to execute the code interpreter with the next prompt sent to the LLM.
+- **描述**：`code-interpreter` 参数启用代码解释器功能。
+- **设置方法**：将此参数设置为 `true` 以在此新对话会话中启用代码解释器功能。
+- **示例**：`/?code-interpreter=true`
+- **行为**：激活代码解释器按钮，以便在向 LLM 发送下一个 Prompt 时执行代码解释器。
 
-### 10. **Image Generation**
+### 10. **图像生成（Image Generation）** {#10-image-generation}
 
-- **Description**: The `image-generation` parameter enables the image generation for the provided prompt.
-- **How to Set**: Set this parameter to `true` to enable image generation for the chat.
-- **Example**: `/?image-generation=true`
-- **Behavior**: Activates the image generation button to generate an image.
+- **描述**：`image-generation` 参数为提供的 Prompt 启用图像生成。
+- **设置方法**：将此参数设置为 `true` 以在对话中启用图像生成。
+- **示例**：`/?image-generation=true`
+- **行为**：激活图像生成按钮以生成图像。
 
 <!-- markdownlint-disable-next-line MD033 -->
 <details>
 <!-- markdownlint-disable-next-line MD033 -->
-<summary>Example Use Case</summary>
+<summary>示例使用场景</summary>
 
 :::tip
 
-**Temporary Chat Session**
-Suppose a user wants to initiate a quick chat session without saving the history. They can do so by setting `temporary-chat=true` in the URL. This provides a disposable chat environment ideal for one-time interactions.
+**临时对话会话**
+假设用户想要启动一次快速对话而不想保存历史记录。他们可以通过在 URL 中设置 `temporary-chat=true` 来实现。这提供了一个非常适合一次性交互的一次性对话环境。
 
 :::
 </details>
 
-## Using Multiple Parameters Together
+## 组合使用多个参数 {#using-multiple-parameters-together}
 
-These URL parameters can be combined to create highly customized chat sessions. For example:
+这些 URL 参数可以组合使用，以创建高度定制化的对话会话。例如：
 
 ```bash
 /?models=model1,model2&youtube=VIDEO_ID&web-search=true&tools=tool1,tool2&call=true&q=Hello%20there&temporary-chat=true
 ```
 
-This URL will:
+此 URL 将会：
 
-- Initialize the chat with `model1` and `model2`.
-- Enable YouTube transcription, web search, and specified tools.
-- Display a call overlay.
-- Set an initial prompt of "Hello there."
-- Mark the chat as temporary, avoiding any history saving.
+- 使用 `model1` 和 `model2` 初始化对话。
+- 启用 YouTube 转录、网页搜索以及指定的工具。
+- 显示通话悬浮窗。
+- 设置“Hello there”作为初始 Prompt。
+- 将对话标记为临时对话，避免保存任何历史记录。

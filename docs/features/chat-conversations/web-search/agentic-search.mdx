@@ -1,155 +1,158 @@
 ---
 sidebar_position: 1
-title: "Agentic Search & URL Fetching"
+title: "智能体搜索与 URL 抓取"
 ---
 
-# Agentic Web Search & URL Fetching 🌐
+# 智能体网页搜索与 URL 抓取 🌐
 
-Open WebUI's web search has evolved from simple result injection to a fully **agentic research system**. By enabling **Native Function Calling (Agentic Mode)**, you allow quality models to independently explore the web, verify facts, and follow links autonomously.
+Open WebUI 的网页搜索已从简单的结果注入演进为完全的**智能体研究系统 (agentic research system)**。通过启用 **Native Function Calling（智能体模式/Agentic Mode）**，您可以让优秀的模型自主探索网页、验证事实并自动追踪链接。
 
-:::tip Quality Models Required
-Agentic web search works best with frontier models like **GPT-5**, **Claude 4.5+**, **Gemini 3+**, or **MiniMax M2.5** that can reason about search results and decide when to dig deeper. Small local models may struggle with the multi-step reasoning required.
+:::tip 需要优秀的模型支持
+智能体网页搜索在诸如 **GPT-5**、**Claude 4.5+**、**Gemini 3+** 或 **MiniMax M2.5** 等前沿模型上效果最佳，因为这些模型能够对搜索结果进行推理并决定何时深入挖掘。小型本地模型可能难以应付所需的多步推理。
 :::
 
-:::info Central Tool Documentation
-For comprehensive information about all built-in agentic tools (including web search, knowledge bases, memory, and more), see the [**Native/Agentic Mode Tools Guide**](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
+:::info 中央工具文档说明
+有关所有内置智能体工具（包括网页搜索、知识库、记忆等）的全面信息，请参见 [**原生/智能体模式工具指南**](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)。
 :::
 
-## Native Mode vs. Traditional RAG
+## 原生模式 vs. 传统 RAG {#native-mode-vs-traditional-rag}
 
-| Feature | Traditional RAG (Default) | Agentic Search (Native Mode) |
+| 特性 | 传统 RAG（默认） | 智能体搜索（原生模式） |
 |---------|---------------------------|------------------------------|
-| **Search Decision** | Open WebUI decides based on prompt analysis. | The **Model** decides if and when it needs to search. |
-| **Data Processing** | Fetches ALL results, chunks them, and performs **RAG**. | Returns **Snippets** directly; no chunking or Vector DB. |
-| **Link Following** | Snippets from top results are injected. | Model uses `fetch_url` to read a **Full Page** directly. |
-| **Model Context** | Only gets relevant fragments (Top-K chunks). | Gets the **whole text** (up to ~50k chars) via `fetch_url`. |
-| **Reasoning** | Model processes data *after* system injection. | Model can search, read, check, and search again. |
+| **搜索决策** | Open WebUI 根据提示词分析决定。 | **模型**自行决定是否以及何时需要进行搜索。 |
+| **数据处理** | 获取所有结果，对其进行分块并执行 **RAG**。 | 直接返回**片段摘要 (Snippets)**；不进行分块，也不使用向量数据库 (Vector DB)。 |
+| **链接追踪** | 注入来自靠前结果的片段。 | 模型使用 `fetch_url` 直接读取**整页内容 (Full Page)**。 |
+| **模型上下文** | 仅获取相关片段（Top-K 分块）。 | 通过 `fetch_url` 获取**完整文本**（最多约 5 万字符）。 |
+| **推理机制** | 模型在系统注入*之后*处理数据。 | 模型可以搜索、阅读、校验并再次搜索。 |
 
-## How to Enable Agentic Behavior
+## 如何启用智能体行为 {#how-to-enable-agentic-behavior}
 
-To unlock these features, your model must support native tool calling and have strong reasoning capabilities (e.g., GPT-5, Claude 4.5 Sonnet, Gemini 3 Flash, MiniMax M2.5). Administrator-level configuration for these built-in system tools is handled via the [**Central Tool Calling Guide**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
+要解锁这些功能，您的模型必须支持原生工具调用并具有强大的推理能力（例如 GPT-5、Claude 4.5 Sonnet、Gemini 3 Flash、MiniMax M2.5）。这些内置系统工具的管理员级配置是通过 [**中央工具调用指南**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) 来处理的。
 
-1.  **Enable Web Search Globally**: Ensure a search engine is configured in **Admin Panel → Settings → Web Search**.
-2.  **Enable Model Capability**: In **Admin Panel → Settings → Models**, select your model and enable the **Web Search** capability.
-3.  **Enable Default Feature**: In the same model settings, under **Default Features**, check **Web Search**. This controls whether the `search_web` and `fetch_url` tools are available by default in new chat sessions.
-4.  **Enable Native Mode (Agentic Mode)**:
-    *   In the same model settings, under **Advanced Parameters**, set **Function Calling** to `Native`.
-5.  **Use a Quality Model**: Ensure you're using a frontier model with strong reasoning capabilities for best results.
+1. **全局启用网页搜索**：确保在 **Admin Panel → Settings → Web Search** 中配置了搜索引擎。
+2. **启用模型能力**：在 **Admin Panel → Settings → Models** 中，选择您的模型并启用 **Web Search** 能力。
+3. **启用默认功能**：在相同的模型设置中，在 **Default Features** 下勾选 **Web Search**。这控制了 `search_web` and `fetch_url` 工具是否在新的聊天会话中默认可用。
+4. **启用原生模式（智能体模式）**：
+   * 在相同的模型设置中，在 **Advanced Parameters** 下将 **Function Calling** 设置为 `Native`。
+5. **使用优秀的模型**：确保您使用的是具有强大推理能力的前沿模型，以获得最佳效果。
 
-:::tip Model Capability, Default Features, and Chat Toggle
-In **Native Mode** (the supported mode), the `search_web` and `fetch_url` tools require both the **Web Search** capability to be enabled *and* **Web Search** to be checked under **Default Features** in the model settings (or toggled on in the chat). If either is missing, the tools will not be injected — even though other builtin tools may still appear.
+:::tip 模型能力、默认功能与聊天开关
+在 **Native Mode**（支持的模式）下，`search_web` 和 `fetch_url` 工具需要同时满足模型设置中的 **Web Search** 能力已被启用，*且* 在 **Default Features** 下勾选了 **Web Search**（或在聊天中手动开启）。如果缺少其中任何一项，这些工具就不会被注入 —— 尽管其他内置工具可能仍会出现。
 
-Default Mode's RAG-style injection behavior is documented here only for legacy deployments. Default Mode is no longer supported; all models should be configured for Native Mode.
+在此提及 Default 模式的 RAG 风格注入行为仅供遗留部署参考。Default 模式已不再受支持，所有模型都应配置为 Native 模式。
 
-**Important**: If you disable the `web_search` capability on a model but use Native Mode, the tools won't be available even if you manually toggle Web Search on in the chat.
+**重要提示**：如果您在模型上禁用了 `web_search` 能力但使用了 Native 模式，即使您在聊天中手动开启网页搜索，这些工具依然不可用。
 :::
 
-## How Native Tools Handle Data (Agentic Mode)
-🔗 It is important to understand that Native Mode (Agentic Mode) works fundamentally differently from the global "Web Search" toggle found in standard models.
+## 原生工具如何处理数据（智能体模式） {#how-native-tools-handle-data-agentic-mode}
 
-### `search_web` (Snippets only)
-When the model invokes `search_web`:
-*   **Action**: It queries your search engine and receives a list of titles, links, and snippets.
-*   **Result Count Behavior**: If the model omits `count`, Open WebUI uses the admin-configured `WEB_SEARCH_RESULT_COUNT`. If the model provides `count`, the value is capped at the same admin maximum.
-*   **No RAG**: Unlike traditional search, **no data is stored in a Vector DB**. No chunking or embedding occurs.
-*   **Result**: The model sees exactly what a human sees on a search results page. If the snippet contains the answer, the model responds. If not, the model must decide to "deep dive" into a link.
+🔗 必须理解，Native 模式（智能体模式）的工作原理与标准模型中全局的“Web Search”开关有着根本性的不同。
 
-### `fetch_url` (Full Page Context)
-If the model determines that a search snippet is insufficient, it will call `fetch_url`:
-*   **Direct Access**: The tool visits the specific URL and extracts the main text using your configured **Web Loader**.
-*   **Raw Context**: The extracted text is injected **directly into the model's context window** (hard-coded truncation at exactly 50,000 characters to prevent context overflow).
-*   **Agentic Advantage**: Because it doesn't use RAG, the model has the "full picture" of the page rather than isolated fragments. This allows it to follow complex instructions on specific pages (e.g., "Summarize the technical specifications table from this documentation link").
+### `search_web`（仅限网页片段摘要） {#search_web-snippets-only}
+
+当模型调用 `search_web` 时：
+* **动作**：它向您的搜索引擎查询并接收一系列标题、链接和片段摘要 (snippets)。
+* **返回结果数量行为**：如果模型省略了 `count` 参数，Open WebUI 将使用管理员配置的 `WEB_SEARCH_RESULT_COUNT`。如果模型提供了 `count`，该值将被限制在相同的管理员最大值内。
+* **无 RAG 过程**：与传统搜索不同，**没有任何数据被存储在向量数据库 (Vector DB) 中**。不进行任何分块 (chunking) 或嵌入 (embedding)。
+* **返回结果**：模型看到的内容与人类在搜索结果页面上看到的内容完全一致。如果片段摘要中已包含答案，模型就会直接做出回复。如果未包含，模型必须决定是否需要“深挖”某个链接。
+
+### `fetch_url`（整页上下文内容） {#fetch_url-full-page-context}
+
+如果模型判定搜索摘要信息不足，它会调用 `fetch_url`：
+* **直接访问**：该工具会访问特定的 URL，并使用您配置的 **Web Loader** 提取其正文。
+* **原始上下文**：提取的文本将**直接注入到模型的上下文窗口中**（出于防止上下文溢出的考虑，会在恰好 50,000 个字符处执行硬编码截断）。
+* **智能体优势**：由于不使用 RAG，模型拥有该页面的“全貌”而不是零散的碎片。这使得它能够在特定页面上执行复杂的指令（例如，“总结此文档链接中的技术规范表格”）。
 
 :::tip
-By keeping `search_web` and `fetch_url` separate and RAG-free, the model acts as its own **Information Retrieval** agent, choosing exactly which sources are worth reading in full.
+通过保持 `search_web` 和 `fetch_url` 相互独立且免去 RAG 环节，模型成为了自己专属的**信息检索 (Information Retrieval)** 智能体，可以自主精准地选择哪些源文件值得通篇阅读。
 :::
 
-## Deep Research & Interleaved Thinking 🧠
+## 深度研究与交织思维 🧠 {#deep-research-interleaved-thinking}
 
-Because the model can call `search_web` multiple times and decide autonomously when to dive deeper, it can perform genuine "Deep Research" using **Interleaved Thinking**. This creates a powerful research loop where the model acts as its own research assistant.
+由于模型可以多次调用 `search_web` 并自主决定何时深入挖掘，因此它可以通过 **交织思维 (Interleaved Thinking)** 来执行真正的“深度研究”。这构建了一个强大的研究闭环，使模型能够充当自己的研究助手。
 
-### How Interleaved Thinking Works
+### 交织思维的工作原理 {#how-interleaved-thinking-works}
 
-Interleaved Thinking is the ability for models to alternate between **reasoning** and **action** in a continuous cycle. Instead of searching once and answering, the model can:
+交织思维是指模型在**推理 (reasoning)** 与**行动 (action)** 之间持续循环切换的能力。模型不再是仅进行单次搜索便做出回答，而是可以：
 
 <details>
-<summary>📖 Detailed Research Cycle Example</summary>
+<summary>📖 详细的研究循环示例</summary>
 
-**User asks:** "What are the latest security vulnerabilities in the React ecosystem?"
+**用户提问**：“React 生态系统中有哪些最新的安全漏洞？”
 
-**Step 1: Initial Analysis 🤔**
-- Model thinks: "I need current information about React security. Let me start with a broad search."
+**第 1 步：初始分析 🤔**
+- 模型思考：“我需要关于 React 安全的最新信息。让我先进行一次宽泛的搜索。”
 
-**Step 2: First Search 🔍**
+**第 2 步：首次搜索 🔍**
 ```
-Model calls: search_web("React security vulnerabilities 2026")
+模型调用：search_web("React security vulnerabilities 2026")
 ```
-- Receives snippets based on the admin-configured `WEB_SEARCH_RESULT_COUNT` (or a smaller model-provided `count`)
-- Sees references to npm packages and CVE databases
+- 接收基于管理员配置的 `WEB_SEARCH_RESULT_COUNT`（或模型提供的较小 `count` 值）的片段摘要。
+- 看到指向 npm 软件包和 CVE 数据库的参考引用。
 
-**Step 3: Gap Analysis 🤔**
-- Model thinks: "The snippets mention CVEs but don't have enough detail. I should fetch a specific security advisory page."
+**第 3 步：信息缺口分析 🤔**
+- 模型思考：“片段摘要中提到了 CVE，但细节不够。我应该去抓取特定的安全公告页面。”
 
-**Step 4: Targeted Fetch 📄**
+**第 4 步：针对性抓取 📄**
 ```
-Model calls: fetch_url("https://example.com/react-security-advisory-2026")
+模型调用：fetch_url("https://example.com/react-security-advisory-2026")
 ```
-- Reads full 50k characters of detailed security documentation
-- Identifies specific vulnerability types (XSS, injection, etc.)
+- 读取详细安全文档中完整的 5 万字符。
+- 确定具体的漏洞类型（XSS、注入等）。
 
-**Step 5: Refinement 🤔**
-- Model thinks: "I found server-side vulnerabilities. Let me search specifically for client-side issues."
+**第 5 步：细化研究 🤔**
+- 模型思考：“我找到了服务端漏洞。让我专门搜索一下客户端问题。”
 
-**Step 6: Refined Search 🔍**
+**第 6 步：细化搜索 🔍**
 ```
-Model calls: search_web("React client-side XSS CVE 2026")
+模型调用：search_web("React client-side XSS CVE 2026")
 ```
-- Gets more specific results about cross-site scripting issues
-- Identifies mitigation strategies
+- 获取有关跨站脚本 (XSS) 问题的更具体结果。
+- 确定缓解策略。
 
-**Step 7: Synthesis 🤔**
-- Model thinks: "I now have comprehensive information from multiple authoritative sources. Time to synthesize."
+**第 7 步：综合分析 🤔**
+- 模型思考：“我目前已经拥有来自多个权威来源的全面信息。是时候进行综合了。”
 
-**Step 8: Final Answer ✅**
-- Provides detailed, grounded response citing multiple sources
-- Includes specific CVE numbers, affected versions, and mitigation steps
+**第 8 步：最终答案 ✅**
+- 提供引用了多个来源的详细且有据可查的回复。
+- 包含具体的 CVE 编号、受影响的版本以及缓解步骤。
 
 </details>
 
-### The Agentic Research Loop
+### 智能体研究循环 {#the-agentic-research-loop}
 
-The model continuously cycles through these phases until it has sufficient information:
+模型会在此类阶段中持续循环，直到拥有足够的信息：
 
-1. **🤔 THINK**: Analyze current knowledge gaps and determine what information is missing
-2. **🔍 ACT**: Search the web or fetch specific URLs to gather relevant content
-3. **📊 EVALUATE**: Assess the quality and completeness of the information retrieved
-4. **❓ DECIDE**: Determine if more research is needed or if enough context has been gathered
-5. **🔄 ITERATE**: If gaps remain, return to step 1 with refined focus and more specific queries
-6. **✅ SYNTHESIZE**: Once sufficient information is gathered, compile and present the final answer
+1. **🤔 思考 (THINK)**：分析当前的知识缺口，并确定缺失了什么信息。
+2. **🔍 行动 (ACT)**：搜索网页或抓取特定 URL，以收集相关内容。
+3. **📊 评估 (EVALUATE)**：评估所获取信息的质量和完整性。
+4. **❓ 决策 (DECIDE)**：确定是否需要进行更多研究，或者是否已经收集了足够的上下文。
+5. **🔄 迭代 (ITERATE)**：如果仍存在缺口，则带着更精准的焦点和更具体的查询回到步骤 1。
+6. **✅ 综合 (SYNTHESIZE)**：一旦收集到足够的信息，便编译并呈现最终的解答。
 
-This cycle repeats autonomously until the model has comprehensive, verified information to answer your question with high confidence.
+该循环会自动重复，直到模型获得全面且经核实的信息，以高度确信地回答您的问题。
 
-### Key Advantages
+### 关键优势 {#key-advantages}
 
-**🎯 Adaptive Precision**: The model doesn't just search once and accept whatever results appear. Instead, it continuously refines its search strategy based on what it discovers. If initial broad searches return surface-level information, the model automatically pivots to more specific technical terms, product names, version numbers, or specialized terminology. Each iteration becomes progressively more targeted, drilling down from general concepts to specific details, ensuring the final answer is both comprehensive and precise.
+**🎯 自适应精度 (Adaptive Precision)**：模型不仅仅是搜索一次然后接受弹出的任何结果。相反，它会根据所发现的内容不断细化其搜索策略。如果最初的宽泛搜索返回的是表层信息，模型会自动转向更具体的专业术语、产品名称、版本号或特定词汇。每一次迭代都会变得越来越有针对性，从通用概念逐步深挖到具体细节，以确保最终答案既全面又精准。
 
-**🔗 Deep Link Following & Discovery**: Unlike traditional RAG systems that only use search result snippets, the model can read full pages when snippets aren't sufficient. Even more powerfully, **when the model uses `fetch_url` to read a page, it can discover and follow new URLs mentioned within that content**. For example, if a fetched page references a technical specification document, an official changelog, or a related research paper, the model can autonomously call `fetch_url` again on those discovered URLs to dive even deeper. This creates a natural "web browsing" behavior where the model follows citation chains, explores linked resources, and builds a comprehensive understanding by reading multiple interconnected sources—just like a human researcher would.
+**🔗 深度链接追踪与探索 (Deep Link Following & Discovery)**：与仅使用搜索结果片段的传统 RAG 系统不同，模型在片段摘要不足时可以阅读整页内容。更强大的是，**当模型使用 `fetch_url` 阅读页面时，它可以发现并追踪该内容中提及的新 URL**。例如，如果抓取到的页面引用了某份技术规范文档、官方变更日志 (changelog) 或相关的研究论文，模型可以自动再次对这些发现的 URL 调用 `fetch_url` 以进行更深入的探究。这创造了自然的“网页浏览”行为，模型跟随引用链条、探索链接资源，并通过阅读多个互相关联的源文件来建立全面的理解 —— 就像人类研究员所做的那样。
 
-**✅ Fact Verification & Cross-Referencing**: The model can autonomously verify information by cross-referencing multiple independent sources. If one source makes a claim, the model can search for corroborating evidence from authoritative sources, compare version numbers across official documentation, or validate facts against primary sources. This multi-source verification significantly reduces hallucination and increases answer reliability, as the model builds confidence by finding consistent information across diverse, credible sources.
+**✅ 事实验证与交叉引用 (Fact Verification & Cross-Referencing)**：模型可以通过交叉引用多个独立的来源来自动验证信息。如果某个来源提出了某项主张，模型可以搜索来自权威来源的佐证，在官方文档中比对版本号，或向主要来源证实事实。这种多源验证显著减少了幻觉 (hallucination) 并提高了答案的可靠性，因为模型能通过在不同的可信来源之间找到一致的信息来建立确信度。
 
-**🧩 Intelligent Gap Filling**: If initial search results miss key information or only partially address the question, the model identifies these gaps and automatically conducts follow-up searches with different terms, alternative phrasings, or more specific queries. For example, if searching for "React performance issues" doesn't yield information about a specific optimization technique, the model might refine its search to "React useMemo optimization" or "React.memo vs useMemo comparison" to fill the knowledge gap. This ensures comprehensive coverage of complex topics that might require multiple search angles.
+**🧩 智能补全缺口 (Intelligent Gap Filling)**：如果初步的搜索结果遗漏了关键信息或仅部分解答了问题，模型会识别出这些缺口，并自动使用不同的术语、替代性表达或更具体的查询开展后续搜索。例如，如果搜索“React 性能问题”没有产生关于特定优化技术的信息，模型可能会将搜索精细化为“React useMemo 优化”或“React.memo vs useMemo 比较”来填补该知识缺口。这确保了对可能需要多个搜索角度的复杂主题的全面覆盖。
 
-**🌐 Multi-Source Synthesis**: The model doesn't just return information from a single source—it synthesizes insights from multiple web pages, documentation sites, forums, and articles into a coherent, well-rounded answer. This synthesis provides broader context, acknowledges different perspectives, and presents a more complete picture than any single source could provide.
+**🌐 多源综合 (Multi-Source Synthesis)**：模型不仅会返回单一来源的信息 —— 它还能将来自多个网页、文档网站、论坛和文章的见解综合为一个通顺、全面的回答。相比任何单一来源，这种综合分析能提供更广泛的上下文、吸纳不同的视角并呈现更完整的全貌。
 
-**📚 Context-Aware Source Selection**: The model intelligently decides whether to rely on search snippets (when they contain sufficient information) or to fetch full pages (when deeper detail is needed). It can also determine when to stop researching—avoiding unnecessary tool calls while ensuring thoroughness. This balance between efficiency and comprehensiveness makes agentic search both fast and reliable.
+**📚 感知上下文的源文件选择 (Context-Aware Source Selection)**：模型能智能地决定是依赖搜索片段摘要（在其包含足够信息时），还是去抓取整页内容（在需要更深层次的细节时）。它还能确定何时应当停止 research —— 从而在确保彻底性的同时，避免产生不必要的工具调用。这种在效率和全面性之间的平衡使得智能体搜索既快速又可靠。
 
-This iterative loop of **Thought → Action → Thought** continues until the model has sufficient information to answer your request with maximum accuracy.
+这种 **Thought（思考）→ Action（行动）→ Thought（思考）** 的迭代闭环将不断持续，直到模型拥有足够的信息以最高准确度回答您的请求。
 
-:::info Learn More About Interleaved Thinking
-For more details on how Interleaved Thinking works across all agentic tools (not just web search), see the [**Interleaved Thinking Guide**](/features/extensibility/plugin/tools#interleaved-thinking).
+:::info 了解更多关于交织思维的信息
+欲了解关于交织思维如何在所有智能体工具（不仅限于网页搜索）中工作的更多详情，请参见 [**交织思维指南**](/features/extensibility/plugin/tools#interleaved-thinking)。
 :::
 
-## Next Steps
+## 下一步 {#next-steps}
 
-- **Save your findings**: Learn how to [save web search results directly to your Knowledge Base](./save-to-knowledge).
-- **Troubleshoot**: If you encounter issues, check the [Web Search Troubleshooting Guide](/troubleshooting/web-search).
+- **保存您的发现**：学习如何[将网页搜索结果直接保存到您的知识库](./save-to-knowledge)。
+- **故障排查**：如果遇到问题，请查看 [网页搜索故障排查指南](/troubleshooting/web-search)。

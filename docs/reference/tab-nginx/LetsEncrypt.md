@@ -1,43 +1,43 @@
-### Let's Encrypt
+### Let's Encrypt {#lets-encrypt}
 
-Let's Encrypt provides free SSL certificates trusted by most browsers, ideal for securing your production environment. 🔐
+Let's Encrypt 提供了大多数浏览器都信任的免费 SSL 证书，是保护您生产环境安全的理想选择。 🔐
 
-This guide uses a two-phase approach:
+本指南使用双阶段方法：
 
-1.  **Phase 1:** Temporarily run Nginx to prove you own the domain and get a certificate from Let's Encrypt.
-2.  **Phase 2:** Reconfigure Nginx to use the new certificate for a secure HTTPS connection.
+1. **第一阶段：** 临时运行 Nginx 以证明您拥有该域名，并从 Let's Encrypt 获取证书。
+2. **第二阶段：** 重新配置 Nginx 以使用新证书，从而建立安全的 HTTPS 连接。
 
-#### Prerequisites
+#### 前提条件 {#prerequisites}
 
-  * A **domain name** (e.g., `my-webui.com`) with a **DNS `A` record** pointing to your server's public IP address.
-  * **Docker** and **Docker Compose** installed on your server.
-  * Basic understanding of running commands in a terminal.
+* 一个**域名**（例如：`my-webui.com`），且其 **DNS `A` 记录** 已指向您服务器的公网 IP 地址。
+* 服务器上已安装 **Docker** 和 **Docker Compose**。
+* 具备在终端运行命令的基础知识。
 
 :::info
-**Heads up\!** Let's Encrypt **cannot** issue certificates for an IP address. You **must** use a domain name.
+**请注意！** Let's Encrypt **无法**为 IP 地址签发证书。您**必须**使用域名。
 :::
 
 -----
 
-### Step 1: Initial Setup for Certificate Validation
+### 步骤 1：证书验证的初始设置 {#step-1-initial-setup-for-certificate-validation}
 
-First, we'll set up the necessary files and a temporary Nginx configuration that allows Let's Encrypt's servers to verify your domain.
+首先，我们将设置必要的文件和临时的 Nginx 配置，以便 Let's Encrypt 的服务器验证您的域名。
 
-1. **Make sure you followed the [Prerequisites](#prerequisites) above.**
+1. **确保您已满足上述[前提条件](#prerequisites)。**
 
-2. **Create the Directory Structure**
+2. **创建目录结构**
 
-    From your project's root directory, run this command to create folders for your Nginx configuration and Let's Encrypt certificates:
+    在您的项目根目录下，运行以下命令为 Nginx 配置和 Let's Encrypt 证书创建文件夹：
 
     ```bash
     mkdir -p nginx/conf.d ssl/certbot/conf ssl/certbot/www
     ```
 
-3. **Create a Temporary Nginx Configuration**
+3. **创建临时 Nginx 配置**
 
-    Create the file `nginx/conf.d/open-webui.conf`. This initial config only listens on port 80 and serves the validation files for Certbot.
+    创建 `nginx/conf.d/open-webui.conf` 文件。该初始配置仅监听 80 端口，并为 Certbot 提供验证文件服务。
 
-    ⚠️ **Remember to replace `<YOUR_DOMAIN_NAME>`** with your actual domain.
+    ⚠️ **请务必将 `<YOUR_DOMAIN_NAME>` 替换为** 您的实际域名。
 
     ```nginx
     # nginx/conf.d/open-webui.conf
@@ -47,21 +47,21 @@ First, we'll set up the necessary files and a temporary Nginx configuration that
         listen [::]:80;
         server_name <YOUR_DOMAIN_NAME>;
 
-        # Route for Let's Encrypt validation challenges
+        # 用于 Let's Encrypt 验证挑战的路由
         location /.well-known/acme-challenge/ {
             root /var/www/certbot;
         }
 
-        # All other requests will be ignored for now
+        # 暂时忽略所有其他请求
         location / {
             return 404;
         }
     }
     ```
 
-4. **Update Your `docker-compose.yml`**
+4. **更新您的 `docker-compose.yml`**
 
-    Add the `nginx` service to your `docker-compose.yml` and ensure your `open-webui` service is configured to use the shared Docker network.
+    将 `nginx` 服务添加到您的 `docker-compose.yml` 中，并确保您的 `open-webui` 服务配置为使用共享的 Docker 网络。
 
     ```yaml
     services:
@@ -69,11 +69,11 @@ First, we'll set up the necessary files and a temporary Nginx configuration that
         image: nginx:alpine
         restart: always
         ports:
-          # Expose HTTP and HTTPS ports to the host machine
+          # 暴露 HTTP 和 HTTPS 端口到宿主机
           - "80:80"
           - "443:443"
         volumes:
-          # Mount Nginx configs and SSL certificate data
+          # 挂载 Nginx 配置和 SSL 证书数据
           - ./nginx/conf.d:/etc/nginx/conf.d
           - ./ssl/certbot/conf:/etc/letsencrypt
           - ./ssl/certbot/www:/var/www/certbot
@@ -83,13 +83,13 @@ First, we'll set up the necessary files and a temporary Nginx configuration that
           - open-webui-network
 
       open-webui:
-        # Your existing open-webui configuration...
+        # 您现有的 open-webui 配置...
         # ...
-        # Ensure it's on the same network
+        # 确保它位于同一个网络中
         networks:
           - open-webui-network
-        # Expose the port internally to the Docker network.
-        # You do NOT need to publish it to the host (e.g., no `ports` section is needed here).
+        # 在 Docker 网络内部暴露端口。
+        # 您不需要将其发布到宿主机（即此处不需要 `ports` 部分）。
         expose:
           - 8080
 
@@ -100,15 +100,15 @@ First, we'll set up the necessary files and a temporary Nginx configuration that
 
 -----
 
-### Step 2: Obtain the SSL Certificate
+### 步骤 2：获取 SSL 证书 {#step-2-obtain-the-ssl-certificate}
 
-Now we'll run a script that uses Docker to fetch the certificate.
+现在我们将运行一个使用 Docker 来获取证书的脚本。
 
-1.  **Create the Certificate Request Script**
+1. **创建证书请求脚本**
 
-    Create an executable script named `enable_letsencrypt.sh` in your project root.
+    在您的项目根目录中创建一个名为 `enable_letsencrypt.sh` 的可执行脚本。
 
-    ⚠️ **Remember to replace `<YOUR_DOMAIN_NAME>` and `<YOUR_EMAIL_ADDRESS>`** with your actual information.
+    ⚠️ **请务必将 `<YOUR_DOMAIN_NAME>` 和 `<YOUR_EMAIL_ADDRESS>` 替换为** 您的实际信息。
 
     ```bash
     #!/bin/bash
@@ -117,12 +117,12 @@ Now we'll run a script that uses Docker to fetch the certificate.
     DOMAIN="<YOUR_DOMAIN_NAME>"
     EMAIL="<YOUR_EMAIL_ADDRESS>"
 
-    echo "### Obtaining SSL certificate for $DOMAIN ###"
+    echo "### 正在获取 $DOMAIN 的 SSL 证书 ###"
 
-    # Start Nginx to serve the challenge
+    # 启动 Nginx 以服务于验证挑战
     docker compose up -d nginx
 
-    # Run Certbot in a container to get the certificate
+    # 在容器中运行 Certbot 以获取证书
     docker run --rm \
       -v "./ssl/certbot/conf:/etc/letsencrypt" \
       -v "./ssl/certbot/www:/var/www/certbot" \
@@ -136,25 +136,25 @@ Now we'll run a script that uses Docker to fetch the certificate.
       -d "$DOMAIN"
 
     if [[ $? != 0 ]]; then
-        echo "Error: Failed to obtain SSL certificate."
+        echo "错误：获取 SSL 证书失败。"
         docker compose stop nginx
         exit 1
     fi
 
-    # Stop Nginx before we apply the final config
+    # 在应用最终配置之前停止 Nginx
     docker compose stop nginx
-    echo "### Certificate obtained successfully! ###"
+    echo "### 证书获取成功！ ###"
     ```
 
-2.  **Make the Script Executable**
+2. **使脚本可执行**
 
     ```bash
     chmod +x enable_letsencrypt.sh
     ```
 
-3.  **Run the Script**
+3. **运行脚本**
 
-    Execute the script. It will automatically start Nginx, request the certificate, and then stop Nginx.
+    执行脚本。它将自动启动 Nginx，请求证书，然后停止 Nginx。
 
     ```bash
     ./enable_letsencrypt.sh
@@ -162,30 +162,32 @@ Now we'll run a script that uses Docker to fetch the certificate.
 
 -----
 
-### Important: Caching Configuration
+### 重要提示：缓存配置 {#important-caching-configuration}
 
-When using NGINX with Open WebUI, proper caching is crucial for performance while ensuring authentication remains secure. The configuration below includes:
+当将 Nginx 与 Open WebUI 结合使用时，合理的缓存对于性能至关重要，同时需要确保身份验证保持安全。以下配置包含：
 
-- **Cached**: Static assets (CSS, JS, fonts, images) for better performance
-- **Not Cached**: Authentication endpoints, API calls, SSO/OAuth callbacks, and session data
-- **Result**: Faster page loads without breaking login functionality
+- **已缓存的资源**：静态资源（CSS, JS, 字体, 图片）以获得更好的性能
+- **未缓存的资源**：身份验证端点、API 调用、SSO/OAuth 回调和会话数据
+- **效果**：更快的页面加载速度，且不会破坏登录功能
 
-The configuration below implements these rules automatically.
+以下配置将自动应用这些规则。
 
-### Step 3: Finalize Nginx Configuration for HTTPS
+-----
 
-With the certificate saved in your `ssl` directory, you can now update the Nginx configuration to enable HTTPS.
+### 步骤 3：完成 Nginx 的 HTTPS 配置 {#step-3-finalize-nginx-configuration-for-https}
 
-1.  **Update the Nginx Configuration for SSL**
+证书保存到您的 `ssl` 目录后，您现在可以更新 Nginx 配置以启用 HTTPS。
 
-    **Replace the entire contents** of `nginx/conf.d/open-webui.conf` with the final configuration below.
+1. **更新 SSL 的 Nginx 配置**
 
-    ⚠️ **Replace all 4 instances of `<YOUR_DOMAIN_NAME>`** with your domain.
+    **替换** `nginx/conf.d/open-webui.conf` 的全部内容为以下最终配置。
+
+    ⚠️ **请将所有 4 处的 `<YOUR_DOMAIN_NAME>` 替换为** 您的域名。
 
     ```nginx
     # nginx/conf.d/open-webui.conf
 
-    # Redirect all HTTP traffic to HTTPS
+    # 将所有 HTTP 流量重定向到 HTTPS
     server {
         listen 80;
         listen [::]:80;
@@ -234,7 +236,7 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
             expires -1;
         }
 
-        # Profile and model images - cached for performance
+        # 用户头像和模型图片 - 缓存以提升性能
         location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
             proxy_pass http://open-webui:8080;
             proxy_http_version 1.1;
@@ -243,7 +245,7 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
 
-            # Cache images for 1 day
+            # 缓存图片 1 天
             expires 1d;
             add_header Cache-Control "public, max-age=86400";
         }
@@ -256,7 +258,7 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
 
-            # Cache static assets for 7 days
+            # 缓存静态资源 7 天
             expires 7d;
             add_header Cache-Control "public, immutable";
         }
@@ -271,7 +273,7 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
             
-            # Extended timeout for long LLM completions (30 minutes)
+            # 延长针对较长 LLM 生成时间的超时配置（30 分钟）
             proxy_read_timeout 1800;
             proxy_send_timeout 1800;
             proxy_connect_timeout 1800;
@@ -285,9 +287,9 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
     }
     ```
 
-2.  **Launch All Services**
+2. **启动所有服务**
 
-    Start both Nginx and Open WebUI with the final, secure configuration.
+    使用最终的安全配置启动 Nginx 和 Open WebUI。
 
     ```bash
     docker compose up -d
@@ -295,25 +297,25 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
 
 -----
 
-### Step 4: Access Your Secure WebUI
+### 步骤 4：访问您的安全 WebUI {#step-4-access-your-secure-webui}
 
-You can now access your Open WebUI instance securely via HTTPS.
+您现在可以通过 HTTPS 安全地访问您的 Open WebUI 实例。
 
 ➡️ **`https://<YOUR_DOMAIN_NAME>`**
 
 -----
 
-### (Optional) Step 5: Setting Up Automatic Renewal
+### （可选）步骤 5：设置自动续期 {#optional-step-5-setting-up-automatic-renewal}
 
-Let's Encrypt certificates expire every 90 days. You should set up a `cron` job to renew them automatically.
+Let's Encrypt 证书的有效期为 90 天。您应该设置一个 `cron` 定时任务来自动续期它们。
 
-1.  Open the crontab editor:
+1. 打开 crontab 编辑器：
 
     ```bash
     sudo crontab -e
     ```
 
-2.  Add the following line to run a renewal check every day at 3:30 AM. It will only renew if the certificate is close to expiring.
+2. 添加以下行以在每天凌晨 3:30 运行续期检查。它只会在证书接近过期时进行续期。
 
     ```cron
     30 3 * * * /usr/bin/docker run --rm -v "<absolute_path>/ssl/certbot/conf:/etc/letsencrypt" -v "<absolute_path>/ssl/certbot/www:/var/www/certbot" certbot/certbot renew --quiet --webroot --webroot-path=/var/www/certbot --deploy-hook "/usr/bin/docker compose -f <absolute_path>/docker-compose.yml restart nginx"

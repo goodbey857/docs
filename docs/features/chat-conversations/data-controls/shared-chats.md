@@ -1,44 +1,44 @@
 ---
 sidebar_position: 2
-title: "🔗 Shared Chats"
+title: "🔗 共享聊天"
 ---
 
-Open WebUI provides a centralized dashboard to manage every chat conversation you have shared. This feature allows users to audit their shared content and quickly revoke access if needed.
+Open WebUI 提供了一个集中式仪表板，用于管理您共享的每一次聊天对话。此功能允许用户审计其共享的内容，并在需要时快速撤销访问权限。
 
-:::info
-This page documents the **management dashboard** for shared chats. For information on how to share chats, see [Chat Sharing](/features/chat-conversations/chat-features/chatshare).
+:::info 信息
+本页记录的是共享聊天的**管理仪表板**。有关如何共享聊天的信息，请参阅 [聊天共享](/features/chat-conversations/chat-features/chatshare)。
 :::
 
-## Accessing the Management Dashboard
+## 访问管理仪表板 {#accessing-the-management-dashboard}
 
-1. Click on your **profile name** or avatar in the bottom-left corner of the sidebar.
-2. Select **Settings** from the menu.
-3. Navigate to the **Data Controls** tab.
-4. Locate the **Shared Chats** row and click the **Manage** button.
+1. 点击侧边栏左下角的**个人资料名称**或头像。
+2. 从菜单中选择 **Settings**（设置）。
+3. 导航到 **Data Controls**（数据控制）标签页。
+4. 找到 **Shared Chats**（共享聊天）行，然后点击 **Manage**（管理）按钮。
 
-## Dashboard Features
+## 仪表板功能 {#dashboard-features}
 
-The **Shared Chats** modal provides a unified interface for your public content:
+**Shared Chats** 弹窗为您的公开内容提供了一个统一的界面：
 
-- **Centralized List**: View all conversations that have an active share link.
-- **Search & Filter**: Quickly find specific shared chats by title. The search bar includes a **500ms debounce** to ensure smooth performance while typing.
-- **Advanced Sorting**: Organize your shared history by:
-  - **Updated At** (Default)
-  - **Title**
-- **Copy Link**: Use the **Clipboard icon** next to any entry to instantly copy the share URL back to your clipboard.
-- **Revoke Access (Unshare)**: Use the **Unshare icon** (represented by a slashed link) to deactivate a share link.
-    - :::warning
-      Revoking access immediately invalidates the link. Anyone attempting to visit the URL will receive a "Not Found" error. This action is permanent, though you can generate a *new* unique link by sharing the chat again from the main interface.
+- **集中式列表**：查看所有具有活动共享链接的对话。
+- **搜索与过滤**：通过标题快速寻找特定的共享聊天。搜索栏包含 **500ms 的 debounce（防抖处理）**，以确保输入时的流畅性能。
+- **高级排序**：按以下方式组织您的共享历史：
+  - **更新时间**（默认）
+  - **标题**
+- **复制链接**：使用每个条目旁边的**剪贴板图标**，立即将共享 URL 复制回您的剪贴板。
+- **撤销访问权限（取消共享）**：使用**取消共享图标**（由一条带斜线的链接表示）来停用共享链接。
+    - :::warning 警告
+      撤销访问权限会立即使链接失效。任何尝试访问该 URL 的人都会收到 “Not Found”（未找到）错误。此操作是永久性的，不过您可以通过从主界面再次共享该聊天来生成一个*新的*唯一链接。
       :::
-- **Pagination**: Efficiently browse through your history using the "Load More" functionality at the bottom of the list.
+- **分页**：使用列表底部的 “Load More”（加载更多）功能，高效浏览您的历史记录。
 
-## FAQ
+## 常见问题 {#faq}
 
-**Q: Does unsharing a chat delete the original conversation?**  
-**A:** No. Unsharing only deletes the public link. Your original chat history remains completely intact.
+**Q: 取消共享聊天会删除原始对话吗？**  
+**A:** 不会。取消共享只会删除公开链接。您的原始聊天历史记录仍完全保留。
 
-**Q: Can I manage chats I've shared on the community platform here?**  
-**A:** No. This dashboard manages links generated on your local instance. For community-shared content, see [Deleting Shared Chats](/features/chat-conversations/chat-features/chatshare#deleting-shared-chats).
+**Q: 我可以在这里管理我在社区平台上共享的聊天吗？**  
+**A:** 不能。此仪表板管理的是在您本地实例上生成的链接。对于社区共享的内容，请参阅 [删除共享聊天](/features/chat-conversations/chat-features/chatshare#deleting-shared-chats)。
 
-**Q: If I delete my original chat, what happens to the shared link?**  
-**A:** Deleting a chat also immediately invalidates and deletes any associated share links.
+**Q: 如果我删除了我的原始聊天，共享链接会发生什么？**  
+**A:** 删除聊天也会立即使用与之关联的任何共享链接失效并被删除。

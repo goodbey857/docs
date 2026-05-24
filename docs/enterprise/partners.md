@@ -1,34 +1,34 @@
 ---
 sidebar_position: 7
-title: "Partners & Agencies"
+title: "合作伙伴"
 ---
 
-We carefully select our partners to maintain the highest standards and provide the best experience to our community.
+我们精心筛选合作伙伴，以保持行业最高标准，并为我们的社区提供最优质的体验。
 
-### For Agencies and Solutions Providers
+### 面向机构和解决方案提供商 {#for-agencies-and-solutions-providers}
 
-If you are a **consulting agency**, **AI services provider**, or **reseller**, please **do not** contact enterprise sales directly. As noted in our guidelines, direct sales inquiries from agencies may not receive a response.
+如果您是**咨询机构**、**AI 服务提供商**或**转售商**，请**不要**直接联系企业销售。正如我们的指南中所述，来自此类机构的直接销售咨询可能无法收到回复。
 
-Instead, we ask that you **fill out our partnership interest form**:
+相反，我们要求您**填写我们的合作伙伴意向表单**：
 
-🔗 **[Apply to Partner Network](https://forms.gle/SemdgxjFXpHmdCby6)**
+🔗 **[申请加入合作伙伴网络](https://forms.gle/SemdgxjFXpHmdCby6)**
 
-#### Eligibility & Expectations
+#### 准入资格与期望 {#eligibility--expectations}
 
-To ensure alignment with our mission, please note the following criteria for partners:
+为了确保与我们的使命保持一致，请注意以下针对合作伙伴的评估标准：
 
-* **Company Maturity:** We prioritize mature organizations. Generally, companies **less than 5 years old are not eligible** except in exceptional cases.
-* **Capacity:** Our program receives a high volume of requests. Being on the waitlist **does not guarantee a response**.
-* **Communication:** Please **do not follow up** or send additional messages after applying.
+* **公司成熟度**：我们优先考虑成熟的组织。通常，成立**不足 5 年**的公司不具备申请资格，特别优秀的特殊情况除外。
+* **处理容量**：我们的项目收到海量的申请。处于等待名单中**并不保证会获得回复**。
+* **沟通方式**：在提交申请后，请**不要进行催促跟进**或发送额外的信息。
 
-### Direct Client Deployments
+### 客户直接部署 {#direct-client-deployments}
 
-If you have an **end-client** who is ready to move forward and is committed to purchasing an **Enterprise License** immediately, you may facilitate the introduction.
+如果您有**终端客户**准备向前推进，并承诺立即购买**企业版授权**，您可以协助其引荐。
 
-Please contact us directly with:
+请直接联系我们，并提供以下信息：
 
-1. Your agency details.
-2. The client's company name and official work email domain.
-3. The expected number of end users (seats) to be deployed.
+1. 您的机构详情。
+2. 客户的公司名称和官方工作邮箱域名。
+3. 计划部署的预期最终用户数（席位）。
 
-[**Contact Sales for Immediate Client Deployment**](mailto:sales@openwebui.com)
+[**联系销售进行即时客户部署**](mailto:sales@openwebui.com)

@@ -1,116 +1,115 @@
 ---
 sidebar_position: 1
-title: "Samsung Semiconductor Inc."
-description: "How Samsung Semiconductor built a secure, self-hosted AI platform with Open WebUI to boost research and development efficiency, cutting workflows from days to hours."
-keywords: ["Samsung Semiconductor AI", "Open WebUI case study", "on-prem AI platform", "enterprise LLM", "private AI deployment", "Kubernetes AI", "RAG internal data", "AI productivity", "secure generative AI", "LLM for R&D"]
+title: "三星半导体"
+description: "三星半导体（Samsung Semiconductor Inc.）如何通过部署 Open WebUI 构建了一个安全、自托管的 AI 平台来提高研发效率，将相关工作流处理时间从几天缩减到几小时。"
+keywords: ["三星半导体 AI", "Open WebUI 案例研究", "本地私有化 AI 平台", "企业级 LLM", "私有化 AI 部署", "Kubernetes AI", "RAG 内部数据", "AI 生产力", "安全生成式 AI", "研发级 LLM"]
 ---
 
-# Samsung Semiconductor Accelerates R&D With Private, On-Prem AI Platform Powered by Open WebUI
+# 三星半导体基于 Open WebUI 构建本地私有化 AI 平台加速研发效率
 
-![Samsung Semiconductor, Inc.](/images/enterprise/customers/samsung-semiconductor/hero.png)
+![三星半导体](/images/enterprise/customers/samsung-semiconductor/hero.png)
 
-## Overview
+## 概述 {#overview}
 
 :::info
-How Samsung Semiconductor built a secure, self-hosted AI platform with **Open WebUI** to boost research and development efficiency, cutting workflows **from days to hours**.
+三星半导体（Samsung Semiconductor Inc.）如何通过部署 **Open WebUI** 构建了一个安全、自托管的 AI 平台以提高其研发效率，将原本繁重的工作流处理时间**从几天缩短到几小时**。
 :::
 
-### At a Glance
+### 一览 {#at-a-glance}
 
-- **Users**: 1,000 - 4,999 employees
-- **Region**: United States (data residency enforced)
-- **Industry**: Semiconductor
-- **Deployment**: On-prem Kubernetes cluster
-- **Models**: Internal LLMs + SLMs
-- **Time-to-deploy**: 14-day pilot, full rollout in 30 days
-- **Adoption**: 40% active use in first week, stabilized at 5-10% daily actives
-- **Key Results**: 30% faster development cycles, seamless internal adoption
+- **用户规模**：1,000 - 4,999 名员工
+- **区域分布**：美国（强制执行数据驻留）
+- **所属行业**：半导体制造/研发
+- **部署方式**：本地 Kubernetes 集群
+- **模型接入**：内部专属 LLM + SLM（轻量级模型）
+- **部署耗时**：14 天试点，30 天内实现全员推广
+- **使用粘性**：首周实现 40% 的活跃采纳率，日活跃用户稳定在总员工数的 5-10%
+- **关键成效**：研发周期缩短 30%，实现内部无缝推广采纳
 
+## 关于三星半导体（Samsung Semiconductor Inc.） {#about-samsung-semiconductor-inc}
 
-## About Samsung Semiconductor Inc.
+[三星半导体（Samsung Semiconductor Inc., SSI）](https://semiconductor.samsung.com/) 致力于交付全球顶尖的半导体解决方案，包括 DRAM、SSD 固态硬盘、处理器和图像传感器。SSI 以持续创新为核心动力，为全球技术领导者提供支持，并为数据中心、移动设备和 AI 系统提供强劲的技术底座。
 
-[Samsung Semiconductor Inc. (SSI)](https://semiconductor.samsung.com/) delivers cutting-edge semiconductor solutions including DRAM, SSD, processors, and image sensors. With innovation at its core, the company supports global technology leaders and powers advancements across data centers, mobile devices, and AI systems.
+## 面临挑战：安全、灵活且具规模 disintegration 的 AI {#the-challenge-secure-flexible-ai-at-scale}
 
-## The Challenge: Secure, Flexible AI at Scale
+随着 SSI 内部各个团队自发尝试使用生成式 AI 工具，公司领导层明确意识到需要一个**自托管的 AI 界面**，以在**加速创新与合规控制**之间取得精妙平衡。
 
-As teams across SSI began experimenting with generative AI tools, leadership identified a need for a **self-hosted AI interface** that balanced **innovation with control**.
+核心目标：为员工提供一个可信赖的、能直接使用大语言模型（LLMs）的工作环境，同时绝不妥协数据安全性或合规性要求。
 
-The goal: provide employees a trusted environment to work with large language models (LLMs) without compromising data security or compliance.
+**核心需求**
 
-**Key Requirements**
+- **简单且极其可靠**的聊天机器人部署方式
+- 与内部 **Active Directory（基于 SSO）** 无缝集成
+- **完整的审计追踪**和可导出的日志文件
+- **严格的数据驻留政策**和内部局域网络边界限制
+- 对插件访问权限和安全防护栏的**自主控制权**
 
-- **Simple, reliable** chatbot deployment
-- Integration with internal **Active Directory (SSO)**
-- **Full audit trails** and exportable logs
-- **Strict data residency** and internal networking
-- **Control** over plugin access and guardrails
+基于 SaaS 的公开 AI 工具虽然响应速度快，但严重缺乏 SSI 所要求的极高灵活性和安全治理。SSI 迫切需要一个可以自行托管、可审计且可以随着业务发展持续迭代而免受任何供应商锁定的平台。
 
-SaaS-based AI tools offered speed but lacked flexibility and governance. SSI required a platform they could host, audit, and evolve, without vendor lock-in.
+## 解决方案：Kubernetes 上的 Open WebUI {#the-solution-open-webui-on-kubernetes}
 
-## The Solution: Open WebUI on Kubernetes
-Open WebUI was selected for its **open architecture, flexibility, and rapid proof-of-concept capabilities**. Within two weeks, SSI’s AI/ML engineering team had a production-ready deployment running inside their secure on-prem Kubernetes cluster.
+SSI 最终选择了 Open WebUI，因其具备**完全开放的架构、极佳的灵活性和极其迅速的概念验证（PoC）落地能力**。在短短两周内，SSI 的 AI/ML 工程团队就在其安全的本地 Kubernetes 集群内成功部署了生产就绪的平台。
 
-**Architecture Highlights**
-- **Compute / Orchestration**: Internal orchestration on Kubernetes
-- **Storage / Database**: Internal DB (encrypted and managed in-house)
-- **Networking**: Fully internal network isolation
-- **Logging / Monitoring**: SSI’s internal observability stack
-- **Security Controls**: Data residency enforced; internal user access controls
- 
+**架构亮点**
 
-> “Open WebUI gave us control across security, models, and UX, without vendor lock-in.” — Software Engineering, Samsung Semiconductor, Inc.
+- **算力与编排**：基于 Kubernetes 的内部编排服务
+- **存储与数据库**：内部专有数据库（支持自主加密和企业内部运维管理）
+- **网络安全**：完全物理隔离的内部局域网络
+- **日志与监控**：无缝对接 SSI 现有的内部可观测性分析栈
+- **安全控制**：强制执行数据驻留，严格且极具粒度的内部用户访问控制
 
-## Adoption & Enablement
+> “Open WebUI 让我们重新拥有了对安全性、模型接入和用户体验（UX）的完全控制权，同时免受任何第三方供应商的锁定。” —— 三星半导体（SSI）软件工程部
 
-To ensure smooth adoption, SSI launched a **14-day pilot with 100 analysts**. Following rapid success, Open WebUI was rolled out company-wide with two live training sessions and ongoing IT help desk support.
-Within 30 days:
+## 推广采纳与赋能 {#adoption--enablement}
 
-- 80% of targeted staff had adopted the platform
-- Daily active users stabilized at 5-10% of total employees
-- R&D teams reported **significant productivity improvements**
+为了确保顺利推广，SSI 首先开展了**为期 14 天的试点项目，覆盖 100 名核心分析师**。随着试点取得瞩目的成功，Open WebUI 通过两场全员直播培训和持续的 IT 服务台技术支持，在全公司范围内进行了全面推广。
 
-> “Open WebUI provides users with an environment similar to commercial tools, giving them a sense of familiarity, and at the same time, it has the advantage of improving usability with its simple and intuitive design.” — AI/ML Engineering, Samsung Semiconductor, Inc.
+在短短 30 天内：
 
-## Results: Speed, Adoption, and Control
+- 80% 的目标员工成为了该平台的常态化使用者
+- 日活跃用户稳定保持在总员工数的 5-10%
+- 研发团队报告了**极其显著的效率与生产力提升**
 
-![Screenshot of Open WebUI showing Samsung Semiconductor, Inc. internal AI chatbot interface.](/images/enterprise/customers/samsung-semiconductor/open-webui.png)
+> “Open WebUI 为用户提供了与商业级大模型工具非常类似的交互环境，极大地带给了他们熟悉感。与此同时，其简约直观的交互设计带来了显著的可用性提升。” —— 三星半导体（SSI）AI/ML 工程部
 
+## 取得成果：效率、采纳与安全控制 {#results-speed-adoption-and-control}
 
+![三星半导体内部 AI 对话界面截图](/images/enterprise/customers/samsung-semiconductor/open-webui.png)
 
-### 01. Development Speed
+### 01. 研发效率显著提高 {#01-development-speed}
 
-R&D and software development teams reported development cycles shortened by an estimated **30%**, accelerating iteration and innovation.
+研发和软件开发团队报告说，整体研发周期预计**缩短了约 30%**，极大地加速了迭代和创新步伐。
 
-### 02. Adoption & Usability
+### 02. 极佳的采纳率与易用性 {#02-adoption--usability}
 
-Over **40% of employees** became active users within the first week, citing simplicity and responsiveness.
+首周内**超过 40% 的员工** 转化为平台的活跃用户，其极简的交互和极速的响应赢得了员工的广泛青睐。
 
-### 03. Security & Compliance
+### 03. 安全合规更有保障 {#03-security--compliance}
 
-- **Private, on-premises deployment** supported compliance with internal data residency requirements.
-- Built-in access control and logging supported **governance without slowing** teams.
+- **完全私有化的本地部署** 完美契合了公司严格的内部数据驻留要求。
+- 内置的用户访问控制和详尽日志记录，在不阻碍团队工作效率的同时**保障了安全治理**。
 
-## Why Samsung Chose Open WebUI
+## 三星为何选择 Open WebUI {#why-samsung-chose-open-webui}
 
-Open WebUI stood out as a strong fit, offering:
-- **Full control** over models, data, and extensions
-- **Self-hosted flexibility** with enterprise-grade UI
-- **Rapid deployment** and minimal IT overhead
-- **High compatibility** with existing AI applications
+Open WebUI 的高度适配性完美满足了三星的期望：
 
-The platform empowered teams to collaborate confidently and securely, accelerating the path from idea to insight.
+- 对模型、数据和扩展能力拥有**完全的控制权**
+- **自托管的灵活性**，且具备企业级的优秀 UI/UX
+- **部署效率极高**，且仅需极低的 IT 运维成本
+- 与现有的 AI 应用系统具备**极高的兼容性**
 
-## What’s Next
+该平台使得团队能够高度自信且安全地开展协同创新，极大地缩短了从创意构思到成果转化的全过程。
 
-Samsung Semiconductor plans to continue expanding its AI infrastructure with Open WebUI, integrating additional internal models and optimizing RAG performance over proprietary research datasets.
+## 展望未来 {#whats-next}
 
+三星半导体计划进一步扩展由 Open WebUI 驱动的 AI 基础设施，接入更多内部自研大模型，并针对公司内部专有研究数据集持续优化 RAG（检索增强生成）系统的问答性能。
 
 ---
 
 :::tip
 
-**Looking for an [Enterprise Plan](https://docs.openwebui.com/enterprise)?** — **[Speak with Our Sales Team Today!](https://docs.openwebui.com/enterprise)**
+**正在寻找 [企业版计划](https://docs.openwebui.com/enterprise)?** —— **[立即与我们的销售团队联系！](https://docs.openwebui.com/enterprise)**
 
-Get **enhanced capabilities**, including **custom theming and branding**, **Service Level Agreement (SLA) support**, **Long-Term Support (LTS) versions**, and **more!**
+获取**更强大的功能**，包括**自定义主题与品牌展示（白标）**、**服务等级协议（SLA）支持**、**长期支持（LTS）版本**等等！
 
 :::

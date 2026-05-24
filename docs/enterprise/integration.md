@@ -1,58 +1,57 @@
 ---
 sidebar_position: 4
-title: "Integration"
+title: "集成与扩展"
 ---
 
-### Make Open WebUI Your Own
+### 打造专属的 Open WebUI {#make-open-webui-your-own}
 
-Off-the-shelf software rarely fits enterprise workflows perfectly. Teams have established processes, specific model requirements, and brand standards that generic tools can't accommodate.
+现成的商业软件很少能完美契合企业复杂的工作流。通用工具无法满足团队已有的业务流程、特定的模型要求和品牌标准。
 
-Open WebUI is built differently. From the interface your users see to the AI models powering their work, every layer is designed for customization, without requiring you to fork the codebase or maintain a separate build.
+Open WebUI 的构建方式与众不同。从用户看到的界面到支撑其工作的 AI 模型，每一层都专为定制而设计，无需您 Fork 分支修改核心代码库，也不需要维护单独的编译版本。
 
+### AI 模型集成 {#ai-model-integration}
 
-### AI Model Integration
+#### 将任何模型连接到任何工作流 {#connect-any-model-to-any-workflow}
 
-#### Connect Any Model to Any Workflow
+您组织的 AI 需求是独一无二的。您可能基于专有数据对模型进行了微调（Fine-tuning），可能出于合规原因必须使用特定的云端提供商，或者不同部门的各种使用场景需要不同的模型。
 
-Your organization's AI needs are unique. Maybe you have fine-tuned models on proprietary data. Perhaps you are committed to specific providers for compliance reasons. Or you need different models for different use cases across departments.
+Open WebUI 支持极其灵活的模型集成：
 
-Open WebUI supports flexible model integration:
+* **专属微调模型**：连接您专为组织特定业务领域开发或微调的模型。
+* **第三方提供商**：集成满足您的合规要求和性能要求的商业 AI 服务。
+* **本地化部署模型**：完全在本地运行模型，以实现最大程度的数据控制并降低网络延迟。
+* **多模型环境**：为不同的团队提供不同的模型，或根据特定需求构建多模型智能体（Agentic）工作流。
 
-* **Proprietary Models** ,  Connect models you have developed or fine-tuned specifically for your organization's domain.
-* **Third-Party Providers** ,  Integrate commercial AI services that meet your compliance and performance requirements.
-* **Local Models** ,  Run models entirely on-premise for maximum data control and reduced latency.
-* **Multi-Model Environments** ,  Offer different models to different teams, or build multi-model agentic workflows based on specific needs.
+#### 面向企业工作流的模型优化 {#model-optimization-for-enterprise-workflows}
 
-#### Model Optimization for Enterprise Workflows
+除了基本的连接之外，Open WebUI 的企业级服务还包括针对您的具体使用场景优化模型性能的专业指导：
 
-Beyond basic connectivity, Open WebUI's enterprise offerings include guidance on optimizing model performance for your specific use cases:
+* **微调咨询**：与我们的团队合作，针对您的行业专业词汇和使用模式优化模型。
+* **性能基准测试**：评估不同模型在处理您的实际工作流需求时的性能表现。
+* **成本优化**：在模型能力与 Token 消耗成本之间取得平衡，实现可持续的规模化部署。
 
-* **Fine-Tuning Consultation** ,  Work with our team to optimize models for your domain vocabulary and use patterns.
-* **Performance Benchmarking** ,  Understand how different models perform against your actual workflow requirements.
-* **Cost Optimization** ,  Balance model capability against token costs for sustainable deployment at scale.
+### 可扩展性与平台集成 {#extensibility--platform-integration}
 
-### Extensibility & Platform Integration
+#### 旨在扩展，而非替代 {#built-to-extend-not-replace}
 
-#### Built to Extend, Not Replace
+企业软件生态系统非常复杂，您最不需要的就是又一个信息孤岛。Open WebUI 的模块化架构意味着它可以与您现有的基础设施*协同工作*，而不是相互冲突：
 
-Enterprise software ecosystems are complex. The last thing you need is another silo. Open WebUI's modular architecture means it works *with* your existing infrastructure, not against it:
-
-| Integration Type | Examples |
+| 集成类型 | 示例 |
 | :--- | :--- |
-| **Identity Systems** | LDAP, Active Directory, SSO providers (SAML, OIDC). |
-| **Enterprise Tools** | Connect to internal APIs, databases, and business systems. |
-| **Workflow Automation** | Integrate with existing automation pipelines and orchestration tools. |
-| **Observability** | Feed logs and metrics into your existing monitoring stack. |
+| **身份认证系统** | LDAP, Active Directory, 以及主流 SSO 提供商（SAML, OIDC）。 |
+| **企业级工具** | 连接到内部 API、数据库和核心业务系统。 |
+| **工作流自动化** | 与现有的自动化流水线和编排工具无缝集成。 |
+| **可观测性** | 将日志和指标数据接入您现有的监控技术栈中。 |
 
-#### Extend Without Forking
+#### 无需 Fork 代码库即可扩展 {#extend-without-forking}
 
-Open WebUI's plugin and pipeline architecture allows you to add functionality without modifying core code:
+Open WebUI 的插件和管道（Pipelines）架构允许您在不修改核心代码的情况下添加功能：
 
-* **Custom Workflows** ,  Build organization-specific AI workflows that reflect your actual business processes.
-* **Data Connectors** ,  Create integrations that pull context from your internal knowledge bases.
-* **Specialized Interfaces** ,  Develop custom UI components for specific departmental needs.
-* **Automation Hooks** ,  Trigger actions in external systems based on AI interactions.
+* **自定义工作流**：构建能体现您真实业务流程的组织专属 AI 工作流。
+* **数据连接器**：创建从内部知识库拉取上下文信息的定制集成。
+* **专业化界面**：针对特定部门的需求开发自定义 UI 组件。
+* **自动化钩子**：根据 AI 交互触发外部系统中的联动操作。
 
 --- 
 
-[**Contact Enterprise Sales → sales@openwebui.com**](mailto:sales@openwebui.com)
+[**联系企业销售 → sales@openwebui.com**](mailto:sales@openwebui.com)

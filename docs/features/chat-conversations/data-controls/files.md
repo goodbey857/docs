@@ -1,65 +1,67 @@
 ---
 sidebar_position: 5
-title: "📁 File Management"
+title: "📁 文件管理"
 ---
 
-Open WebUI provides a comprehensive file management system that allows you to upload, organize, and utilize your documents across various features like Knowledge Bases and RAG.
+Open WebUI 提供了一个全面的文件管理系统，允许您在知识库（Knowledge Bases）和 RAG 等各种功能中上传、组织和利用您的文档。
 
-## Centralized File Manager
+## 集中式文件管理器 {#centralized-file-manager}
 
-The **Centralized File Manager** provides a unified interface to view, search, and manage every file you have uploaded to your Open WebUI instance, whether it was uploaded directly to a chat or into a Knowledge Base.
+**集中式文件管理器**提供了一个统一的界面，用于查看、搜索和管理您上传到 Open WebUI 实例的每个文件，无论它是直接上传到聊天中还是上传到知识库中。
 
-### Accessing the File Manager
+### 访问文件管理器 {#accessing-the-file-manager}
 
-1. Click on your **profile name** or avatar in the bottom-left corner.
-2. Select **Settings** from the menu.
-3. Navigate to the **Data Controls** tab.
-4. Locate the **Manage Files** row and click the **Manage** button.
+1. 点击左下角的**个人资料名称**或头像。
+2. 从菜单中选择 **Settings**（设置）。
+3. 导航到 **Data Controls**（数据控制）标签页。
+4. 找到 **Manage Files**（管理文件）行，然后点击 **Manage**（管理）按钮。
 
-### Key Features
+### 关键功能 {#key-features}
 
-The File Manager modal offers several powerful tools for maintaining your data:
+文件管理器弹窗提供了几种用于维护数据的强大工具：
 
-- **Universal Search**: Quickly find any file by its filename using the integrated search bar.
-- **Advanced Sorting**: Organize your file list by:
-  - **Filename**: Sort alphabetically to find specific documents.
-  - **Created At**: See your most recent uploads or find older files.
-- **File Details**: View important information at a glance, including:
-  - **File Size**: See how much space each document occupies (e.g., KB, MB).
-  - **Upload Date**: Track when each file was added to your instance.
-- **Built-in Viewer**: Click on any file to open the **File Item Viewer**, which displays the file's metadata and specific details (such as size and type).
-- **Safe Deletion**: Easily remove files you no longer need.
-  - :::info **Knowledge Base Cleanup**
-    When you delete a file through the File Manager, Open WebUI automatically performs a deep cleanup. It removes the file from all associated Knowledge Bases and deletes its corresponding vector embeddings, ensuring your database stays clean and efficient.
+- **通用搜索**：使用集成的搜索栏，通过文件名快速查找任何文件。
+- **高级排序**：按以下方式组织您的文件列表：
+  - **文件名**：按字母顺序排序以寻找特定的文档。
+  - **创建时间**：查看您最近上传的文件或寻找较旧的文件。
+- **文件详情**：一目了然地查看重要信息，包括：
+  - **文件大小**：查看每个文档占用了多少空间（例如 KB、MB）。
+  - **上传日期**：追踪每个文件添加到实例中的时间。
+- **内置查看器**：点击任何文件以打开 **File Item Viewer**（文件项查看器），它会显示文件的元数据和具体详情（如大小和类型）。
+- **安全删除**：轻松移除您不再需要的文件。
+  - :::info 知识库清理
+    当您通过文件管理器删除文件时，Open WebUI 会自动执行深度清理。它会从所有关联的知识库中移除该文件，并删除其对应的向量嵌入（vector embeddings），以确保您的数据库保持干净和高效。
     :::
 
-## Using Files in Open WebUI
+## 在 Open WebUI 中使用文件 {#using-files-in-open-webui}
 
-Files are at the heart of the platform's advanced capabilities:
+文件是平台各项高级能力的核心：
 
-### 1. Retrieval Augmented Generation (RAG)
-By uploading documents (PDFs, Word docs, text files, etc.), you can ground your AI's responses in your own data.
-- **Chat Uploads**: Simply drag and drop files into a chat or use the upload icon.
-- **Knowledge Bases**: Add files to structured collections for more permanent and organized retrieval.
+### 1. 检索增强生成 (RAG) {#1-retrieval-augmented-generation-rag}
 
-### 2. File Metadata
-Every file carries metadata that helps both you and the AI understand its context. This includes content type, original filename, and size.
+通过上传文档（PDF、Word 文档、文本文件等），您可以将 AI 的回答置于您自己的数据中。
+- **聊天上传**：只需将文件拖放到聊天中，或使用上传图标。
+- **知识库**：将文件添加到结构化集合中，以实现更持久和有条理的检索。
 
-## Best Practices
+### 2. 文件元数据 {#2-file-metadata}
 
-- **Naming Conventions**: Use clear, descriptive filenames. This improves the accuracy of the File Manager's search and helps you identify specific documents.
-- **Regular Audits**: Periodically use the **Manage Files** dashboard to delete old or redundant documents. This saves disk/database space and improves the performance of your system by ensuring only relevant data is retained.
+每个文件都带有元数据，帮助您和 AI 理解其上下文。这包括内容类型、原始文件名和大小。
 
-## FAQ
+## 最佳实践 {#best-practices}
 
-**Q: If I delete a file, is it gone from my chats?**  
-**A:** Yes. Deleting a file via the File Manager removes it from the system entirely. Any chat that referenced that file using RAG will no longer be able to pull information from it.
+- **命名规范**：使用清晰、描述性的文件名。这可以提高文件管理器搜索的准确性，并帮助您识别特定文档。
+- **定期审计**：定期使用 **Manage Files** 仪表板来删除陈旧或冗余的文档。这可以节省磁盘/数据库空间，并通过确保仅保留相关数据来提高系统的性能。
 
-**Q: Can I download my files back from the File Manager?**  
-**A:** Currently, the File Manager focuses on viewing metadata and management (deletion). To download a file, you should typically access it from the original chat or Knowledge Base where it was used.
+## 常见问题 {#faq}
 
-**Q: Are there limits on the number of files I can manage?**  
-**A:** There is no hard-coded limit in Open WebUI. The scalability depends on your storage (disk/S3) and your Vector Database (e.g., ChromaDB, PGVector).
+**Q: 如果我删除了一个文件，它会从我的聊天中消失吗？**  
+**A:** 会的。通过文件管理器删除文件会将其从系统中彻底移除。任何使用 RAG 引用该文件的聊天都将无法再从中获取信息。
 
-**Q: Does managing files require Admin privileges?**  
-**A:** Regular users can manage their *own* uploaded files. Administrators have additional tools to manage global files and configuration via the Admin Panel.
+**Q: 我可以从文件管理器中将我的文件下载回来吗？**  
+**A:** 目前，文件管理器主要专注于元数据查看和管理（删除）。要下载文件，您通常应该从使用该文件的原始聊天或知识库中进行访问。
+
+**Q: 我可以管理的文件数量有限制吗？**  
+**A:** Open WebUI 中没有硬编码的限制。可扩展性取决于您的存储（磁盘/S3）以及您的向量数据库（Vector Database，例如 ChromaDB, PGVector）。
+
+**Q: 管理文件需要管理员（Admin）权限吗？**  
+**A:** 普通用户可以管理他们*自己*上传的文件。管理员拥有额外的工具，可以通过 Admin Panel（管理员面板）管理全局文件和配置。

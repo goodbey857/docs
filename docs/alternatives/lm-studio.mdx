@@ -2,111 +2,109 @@
 sidebar_position: 3
 title: "Open WebUI & LM Studio"
 sidebar_label: "Open WebUI & LM Studio"
-description: "How Open WebUI and LM Studio work together. Two approaches to local AI that pair well."
+description: "介绍 Open WebUI 与 LM Studio 如何协同工作。这两个本地 AI 方案各有千秋且可完美搭配。"
 keywords: ["Open WebUI vs LM Studio", "LM Studio alternative", "local AI interface", "open webui alternative", "open webui comparison"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use LM Studio with Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Start LM Studio's local API server and add `http://localhost:1234/v1` as a connection in Open WebUI."}}, {"@type": "Question", "name": "How do LM Studio and Open WebUI work together?", "acceptedAnswer": {"@type": "Answer", "text": "LM Studio handles model management and local inference on your desktop. Open WebUI can add web-based multi-user access, knowledge bases, and team features. A lot of people use LM Studio as the backend and Open WebUI as the frontend."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我可以在 Open WebUI 中使用 LM Studio 吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。启动 LM Studio 的本地 API 服务器，在 Open WebUI 中将 `http://localhost:1234/v1` 添加为连接即可。"}}, {"@type": "Question", "name": "LM Studio 和 Open WebUI 是如何协同工作的？", "acceptedAnswer": {"@type": "Answer", "text": "LM Studio 负责管理您桌面上本地模型的管理与推理。Open WebUI 则能添加基于 Web 的多用户访问、知识库以及团队功能。许多人使用 LM Studio 作为后端，配合 Open WebUI 作为前端。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & LM Studio
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[LM Studio](https://lmstudio.ai/) has nailed the desktop experience for local AI. The built-in model browser makes discovering and downloading models from Hugging Face effortless, the inference performance is solid, and the UI is clean and intuitive. For anyone who wants to run local models without touching a terminal, LM Studio is a strong option.
+[LM Studio](https://lmstudio.ai/) 在本地 AI 的桌面体验方面做得堪称完美。其内置的模型浏览器让发现并从 Hugging Face 下载模型变得毫不费力，推理性能卓越，且用户界面整洁直观。对于任何希望运行本地模型但又不想触碰终端命令行的人来说，LM Studio 都是一个极具分量的选择。
 
-Proprietary · Free for personal and commercial use
-
----
-
-## What LM Studio Does Well
-
-- **Model browser** for discovering, downloading, and managing models from Hugging Face with a GUI
-- **Model search and filtering** to find exactly the right model by size, architecture, or quantization
-- **Quantization preview** so you can see how different quantization levels affect model quality before downloading
-- **Strong performance** with solid hardware utilization (Metal, CUDA) for fast local inference
-- **OpenAI-compatible API server** that serves your local models to any application that speaks the OpenAI API
-- **MCP support** for connecting to Model Context Protocol servers for extended tool use
-- **RAG capabilities** with built-in document-based chat for local files
-- **Prompt templates** with a library of pre-configured prompts for common tasks
-- **Free for everyone** for both personal and commercial use
-- **Cross-platform** on macOS, Windows, and Linux
-- **Developer-friendly** local API server for integrating local models into your projects
+专有软件 · 个人及商业用途完全免费
 
 ---
 
-## What Open WebUI Does Well
+## LM Studio 的优势 {#what-lm-studio-does-well}
 
-- **Full web platform** with multi-user chat, Notes, Channels, Automations, Open Terminal, and more
-- **Any provider** so you can use LM Studio's local models alongside OpenAI, Anthropic, Google, and others
-- **Deep RAG & Knowledge** with 9 vector databases, 5 extraction engines, and hybrid search with reranking
-- **Python extensibility** with custom tools, pipelines, MCP, and OpenAPI integration
-- **Team features** including RBAC, SSO/OIDC/LDAP, SCIM 2.0, analytics, and evaluation arena
-- **Scales from one to thousands** via Docker, Kubernetes, and pip
+- **模型浏览器**，提供图形界面来轻松发现、下载和管理来自 Hugging Face 的模型
+- **模型搜索与过滤**，支持按大小、架构或量化方式精确寻获理想模型
+- **量化预览**，在下载前便可预览不同量化级别对模型质量的影响
+- **性能强劲**，出色的硬件利用率（支持 Metal, CUDA），实现极速本地推理
+- **兼容 OpenAI 的 API 服务器**，面向任何支持 OpenAI API 的应用提供本地模型服务
+- **MCP 支持**，可连接到 Model Context Protocol（模型上下文协议）服务器以扩展工具调用能力
+- **RAG 能力**，支持对本地文件进行内置的、基于文档的聊天
+- **Prompt 模板**，自带针对常见任务的预配置 Prompt 库
+- **完全免费**，支持个人和商业用途
+- **跨平台**，支持 macOS, Windows 和 Linux
+- **开发者友好**，配备本地 API 服务器，便于在您的项目中集成本地模型
 
 ---
 
-## At a Glance
+## Open WebUI 的优势 {#what-open-webui-does-well}
+
+- **完整的 Web 平台**，包含多用户 Chat、Notes、Channels、Automations、Open Terminal 等功能
+- **任何提供商**，将 LM Studio 的本地模型与 OpenAI, Anthropic, Google 等的模型并排使用
+- **深度 RAG 与知识库**，提供 9 种向量数据库、5 种提取引擎，支持结合重排的混合检索
+- **Python 扩展性**，支持自定义工具、Pipelines、MCP 以及 OpenAPI 集成
+- **团队功能**，包括 RBAC、SSO/OIDC/LDAP、SCIM 2.0、分析统计仪表盘和模型竞技场（Arena）
+- **弹性伸缩**，支持从单人扩展至上千用户，提供 Docker、Kubernetes 和 pip 支持
+
+---
+
+## 一览 {#at-a-glance}
 
 | | Open WebUI | LM Studio |
 | :--- | :--- | :--- |
-| **Approach** | Self-hosted web platform for teams and individuals | Desktop app for local model management and chat |
-| **Model management** | Connects to model runners (Ollama, etc.) | Built-in model browser with Hugging Face integration |
-| **Multi-provider** | Local + cloud models in one interface | Focused on local models |
-| **Knowledge & RAG** | 9 vector DBs, 5 extraction engines, hybrid search | Built-in document chat |
-| **Multi-user** | SSO, RBAC, SCIM, teams | Personal desktop use |
-| **Extensibility** | Python tools, MCP, OpenAPI, pipelines | MCP support |
-| **API server** | Full API | OpenAI-compatible local server |
-| **Pricing** | Free community edition; Enterprise plans available | Free for personal and commercial use |
+| **定位方案** | 面向团队和个人的自托管 Web 平台 | 用于本地模型管理和对话的桌面应用 |
+| **模型管理** | 连接到模型运行器（Ollama 等） | 内置模型浏览器，无缝集成 Hugging Face |
+| **多提供商** | 本地 + 云端模型统一界面 | 专注于本地模型 |
+| **知识库与 RAG** | 9 种向量数据库、5 种提取引擎、混合检索 | 内置文档聊天 |
+| **多用户支持** | SSO, RBAC, SCIM, 团队协作 | 个人桌面使用 |
+| **扩展性** | Python 工具、MCP、OpenAPI、Pipelines | 支持 MCP |
+| **API 服务器** | 完整 API | 兼容 OpenAI 的本地服务器 |
+| **价格** | 免费社区版；提供 Enterprise 方案 | 个人和商业用途完全免费 |
 
 ---
 
-## When to Use Each
+## 如何选择 {#when-to-use-each}
 
-**Choose LM Studio if** you want the best desktop experience for discovering and running local models. The model browser makes it easy to explore what's available on Hugging Face, compare quantizations, and get running quickly.
+**如果您想获得在桌面上探索和运行本地模型的最优体验，请选择 LM Studio**。模型浏览器能让您轻松探索 Hugging Face 上的资源，对比不同的量化精度，并快速跑起来。
 
-**Choose Open WebUI if** you want a web-based platform with team access, persistent knowledge bases, or the ability to use local models alongside cloud providers like OpenAI, Anthropic, and Google.
+**如果您需要一个具有团队访问权限、持久化知识库，或者可以同时结合 OpenAI, Anthropic, Google 等云端服务与本地模型的 Web 端平台，请选择 Open WebUI**。
 
-**Use both.** LM Studio's model browser and management are excellent for finding and running models. Open WebUI can connect to LM Studio's API server to add web access, knowledge bases, and team features on top.
-
----
-
-## Use Them Together
-
-LM Studio's OpenAI-compatible API server works well as a backend for Open WebUI. You can use LM Studio to manage and serve your local models, then connect Open WebUI to LM Studio's API.
-
-**How to connect:**
-
-1. In LM Studio, start the local API server (default port 1234)
-2. In Open WebUI, go to **Admin → Settings → Connections**
-3. Add a new OpenAI-compatible connection with URL `http://localhost:1234/v1`
-4. Your LM Studio models will appear in the model selector
+**两者结合使用。** LM Studio 的模型浏览器和管理功能在寻找并运行模型方面无与伦比。而 Open WebUI 可以连接到 LM Studio 的 API 服务器，在此之上补充 Web 端访问、知识库和团队协作能力。
 
 ---
 
-*LM Studio makes local models accessible on the desktop. Open WebUI adds a web-based platform layer. Both are making local AI more useful.*
+## 协同使用 {#use-them-together}
 
-**Ready to try Open WebUI?** [Get started →](/getting-started)
+LM Studio 兼容 OpenAI 的 API 服务器可以完美作为 Open WebUI 的后端。您可以使用 LM Studio 来管理和提供本地模型服务，然后将 Open WebUI 连接到 LM Studio 的 API。
 
+**如何连接：**
 
-
----
-
-## Frequently Asked Questions
-
-**Can I use LM Studio with Open WebUI?**
-Yes. Start LM Studio's local API server and add `http://localhost:1234/v1` as a connection in Open WebUI.
-
-**How do LM Studio and Open WebUI work together?**
-LM Studio handles model management and local inference on your desktop. Open WebUI can add web-based multi-user access, knowledge bases, and team features. A lot of people use LM Studio as the backend and Open WebUI as the frontend.
-
-**Is LM Studio free?**
-Yes. LM Studio is free for personal and commercial use, though it is proprietary software.
+1. 在 LM Studio 中启动本地 API 服务器（默认端口为 1234）
+2. 在 Open WebUI 中，前往 **Admin → Settings → Connections**
+3. 添加一个新的兼容 OpenAI 的连接，填入 URL `http://localhost:1234/v1`
+4. 您的 LM Studio 模型将显示在模型选择器中
 
 ---
 
-**Related:** [Open WebUI & Ollama](/alternatives/ollama) · [Open WebUI & llama.cpp](/alternatives/llama-cpp) · [Open WebUI & Jan](/alternatives/jan)
+*LM Studio 在桌面上拉近了人们与本地模型的距离。Open WebUI 则在 Web 端拓宽了平台的上限。两者都在让本地 AI 变得更加有用。*
+
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
+
+---
+
+## 常见问题解答 {#frequently-asked-questions}
+
+**我可以在 Open WebUI 中使用 LM Studio 吗？**
+是的。启动 LM Studio 的本地 API 服务器，在 Open WebUI 中将 `http://localhost:1234/v1` 添加为连接即可。
+
+**LM Studio 和 Open WebUI 是如何协同工作的？**
+LM Studio 负责管理您桌面上本地模型的管理与推理。Open WebUI 则能添加基于 Web 的多用户访问、知识库以及团队功能。许多人使用 LM Studio 作为后端，配合 Open WebUI 作为前端。
+
+**LM Studio 是免费的吗？**
+是的。LM Studio 对个人和商业用途完全免费，尽管它是专有闭源软件。
+
+---
+
+**相关阅读：** [Open WebUI & Ollama](/alternatives/ollama) · [Open WebUI & llama.cpp](/alternatives/llama-cpp) · [Open WebUI & Jan](/alternatives/jan)

@@ -1,30 +1,30 @@
 ---
 sidebar_position: 10
-title: "Reasoning & Thinking Models"
+title: "推理与思考模型"
 ---
 
+# 推理与思考模型 {#reasoning-thinking-models}
 
-# Reasoning & Thinking Models
+Open WebUI 对表现出“思考”或“推理”行为的模型（如 DeepSeek R1、OpenAI o1 等）提供了一流的原生支持。这些模型通常会在输出最终答案之前，在内部生成思维链（Chains of Thought）。
 
-Open WebUI provides first-class support for models that exhibit "thinking" or "reasoning" behaviors (such as DeepSeek R1, OpenAI o1, and others). These models often generate internal chains of thought before providing a final answer.
+## 思考标签的工作原理 {#how-thinking-tags-work}
 
-## How Thinking Tags Work
+当模型生成推理内容时，它通常会将该内容包裹在特定的 XML 标签中（例如 `<think>...</think>` 或 `<thought>...</thought>`）。
 
-When a model generates reasoning content, it typically wraps that content in specific XML-like tags (e.g., `<think>...</think>` or `<thought>...</thought>`). 
+Open WebUI 会自动：
+1. **检测**模型输出流中的这些标签。
+2. **提取**标签之间的内容。
+3. **渲染**提取到的内容到一个可折叠的 UI 元素中，该元素被标记为“思考（Thought）”或“正在思考（Thinking）”。
 
-Open WebUI automatically:
-1.  **Detects** these tags in the model's output stream.
-2.  **Extracts** the content between the tags.
-3.  **Renders** the extracted content in a collapsible UI element labeled "Thought" or "Thinking".
+这样既能保持主对话界面的整洁，同时又允许您查看模型的内部处理过程。
 
-This keeps the main chat interface clean while still giving you access to the model's internal processing.
+## `reasoning_tags` 参数 {#reasoning-tags-parameter}
 
-## The `reasoning_tags` Parameter
+您可以使用 `reasoning_tags` 参数自定义 Open WebUI 应该识别哪些标签。这可以在**每次对话**或**每个模型**的维度上进行设置。
 
-You can customize which tags Open WebUI should look for using the `reasoning_tags` parameter. This can be set on a **per-chat** or **per-model** basis.
+### 默认标签 {#default-tags}
 
-### Default Tags
-By default, Open WebUI looks for several common reasoning tag pairs:
+默认情况下，Open WebUI 会识别几种常见的推理标签对：
 - `<think>`, `</think>`
 - `<thinking>`, `</thinking>`
 - `<reason>`, `</reason>`
@@ -32,119 +32,120 @@ By default, Open WebUI looks for several common reasoning tag pairs:
 - `<thought>`, `</thought>`
 - `<|begin_of_thought|>`, `<|end_of_thought|>`
 
-### Customization
-If your model uses different tags, you can provide a list of tag pairs in the `reasoning_tags` parameter. Each pair is a tuple or list of the opening and closing tag.
+### 自定义 {#customization}
 
-## Configuration & Behavior
+如果您的模型使用不同的标签，您可以在 `reasoning_tags` 参数中提供一个标签对列表。每个标签对都是一个由开始标签和结束标签组成的元组或列表。
 
-- **Stripping from Payload**: The `reasoning_tags` parameter itself is an Open WebUI-specific control and is **stripped** from the payload before being sent to the LLM backend (OpenAI, Ollama, etc.). This ensures compatibility with providers that do not recognize this parameter.
-- **Chat History**: Reasoning content is preserved in chat history and **sent back to the model** across turns. When building messages for subsequent requests, Open WebUI serializes the reasoning content with its original tags (e.g., `<think>...</think>`) and includes it in the assistant message's `content` field. This allows the model to "remember" its previous reasoning steps across the entire conversation.
-- **UI Rendering**: Internally, reasoning blocks are processed and rendered using a specialized UI component. When saved or exported, they may be represented as HTML `<details type="reasoning">` tags.
+## 配置与行为 {#configuration-behavior}
+
+- **从 Payload 中移除**：`reasoning_tags` 参数本身是 Open WebUI 特有的控制项，在发送给 LLM 后端（OpenAI, Ollama 等）之前会从 Payload 中**移除**。这确保了与不识别此参数的提供商的兼容性。
+- **对话历史**：推理内容会保留在对话历史中，并在轮次之间**发送回模型**。在构建后续请求的消息时，Open WebUI 会使用其原始标签（如 `<think>...</think>`）对推理内容进行序列化，并将其包含在 assistant 消息的 `content` 字段中。这使模型能够在整个对话中“记住”其先前的推理步骤。
+- **UI 渲染**：在内部，推理块使用专门的 UI 组件进行处理和渲染。在保存或导出时，它们可能会被表示为 HTML 的 `<details type="reasoning">` 标签。
 
 ---
 
-## Open WebUI Settings
+## Open WebUI 设置 {#open-webui-settings}
 
-Open WebUI provides several built-in settings to configure reasoning model behavior. These can be found in:
+Open WebUI 提供了几个内置设置来配置推理模型的行为。这些设置可以在以下位置找到：
 
-- **Chat Controls** (sidebar) → **Advanced Parameters** — per-chat settings
-- **Workspace** → **Models** → **Edit Model** → **Advanced Parameters** — per-model settings (Admin only)
-- **Admin Panel** → **Settings** → **Models** → select a model → **Advanced Parameters** — alternative per-model settings location
+- 侧边栏的 **对话控制（Chat Controls）** → **高级参数（Advanced Parameters）** —— 每次对话的设置
+- **工作区（Workspace）** → **模型（Models）** → **编辑模型（Edit Model）** → **高级参数（Advanced Parameters）** —— 每个模型的设置（仅限管理员）
+- **管理员面板（Admin Panel）** → **设置（Settings）** → **模型（Models）** → 选择一个模型 → **高级参数（Advanced Parameters）** —— 另一个每个模型设置的位置
 
-### Reasoning Tags Setting
+### 推理标签设置 {#reasoning-tags-setting}
 
-This setting controls how Open WebUI parses and displays thinking/reasoning blocks:
+此设置控制 Open WebUI 如何解析和显示思考/推理块：
 
-| Option | Description |
+| 选项 | 描述 |
 |--------|-------------|
-| **Default** | Uses the system default behavior |
-| **Enabled** | Explicitly enables reasoning tag detection using default `<think>...</think>` tags |
-| **Disabled** | Turns off reasoning tag detection entirely |
-| **Custom** | Allows you to specify custom start and end tags |
+| **默认（Default）** | 使用系统默认行为 |
+| **已启用（Enabled）** | 显式启用推理标签检测，使用默认的 `<think>...</think>` 标签 |
+| **已禁用（Disabled）** | 完全关闭推理标签检测 |
+| **自定义（Custom）** | 允许您指定自定义的开始和结束标签 |
 
-#### Using Custom Tags
+#### 使用自定义标签 {#using-custom-tags}
 
-If your model uses non-standard reasoning tags (e.g., `<reasoning>...</reasoning>` or `[思考]...[/思考]`), select **Custom** and enter:
+如果您的模型使用非标准的推理标签（例如 `<reasoning>...</reasoning>` 或 `[思考]...[/思考]`），请选择 **自定义（Custom）** 并输入：
 
-- **Start Tag**: The opening tag (e.g., `<reasoning>`)
-- **End Tag**: The closing tag (e.g., `</reasoning>`)
+- **开始标签（Start Tag）**：开始标签（例如 `<reasoning>`）
+- **结束标签（End Tag）**：结束标签（例如 `</reasoning>`）
 
-This is useful for:
-- Models with localized thinking tags
-- Custom fine-tuned models with unique tag formats
-- Models that use XML-style reasoning markers
+这适用于：
+- 具有本地化思考标签的模型
+- 具有独特标签格式的自定义微调模型
+- 使用 XML 风格推理标记的模型
 
-### think (Ollama)
+### think (Ollama) {#think-ollama}
 
-This Ollama-specific setting enables or disables the model's built-in reasoning feature:
+此 Ollama 特有的设置可以启用或禁用模型内置的推理功能：
 
-| Option | Description |
+| 选项 | 描述 |
 |--------|-------------|
-| **Default** | Uses Ollama's default behavior |
-| **On** | Explicitly enables thinking mode for the model |
-| **Off** | Disables thinking mode |
+| **默认（Default）** | 使用 Ollama 的默认行为 |
+| **开启（On）** | 显式为模型启用思考模式 |
+| **关闭（Off）** | 禁用思考模式 |
 
 :::note
-This setting sends the `think` parameter directly to Ollama. It's separate from how Open WebUI parses the response—you may need both this setting AND proper reasoning tags configuration for the full experience.
+此设置会将 `think` 参数直接发送给 Ollama。它与 Open WebUI 如何解析回复是分开的 —— 您可能同时需要此设置以及正确的推理标签配置才能获得完整体验。
 :::
 
-### Reasoning Effort
+### 推理力度（Reasoning Effort） {#reasoning-effort}
 
-For models that support variable reasoning depth (like some API providers), this setting controls how much effort the model puts into reasoning:
+对于支持可变推理深度（如某些 API 提供商）的模型，此设置控制模型在推理上付出的力度：
 
-- Common values: `low`, `medium`, `high`
-- Some providers accept numeric values
+- 常见值：`low`, `medium`, `high`
+- 某些提供商接受数字值
 
 :::info
-Reasoning Effort is only applicable to models from specific providers that support this parameter. It has no effect on local Ollama models.
+推理力度（Reasoning Effort）仅适用于来自支持此参数的特定提供商的模型。它对本地 Ollama 模型没有影响。
 :::
 
 ---
 
-## Interleaved Thinking with Tool Calls
+## 推理与工具调用的交织（Interleaved Thinking） {#interleaved-thinking-with-tool-calls}
 
-When a model uses **native function calling** (tool use) within a single turn, Open WebUI preserves the reasoning content and sends it back to the API for subsequent calls within that turn. This enables true "interleaved thinking" where:
+当模型在单轮对话中使用**原生函数调用**（工具使用）时，Open WebUI 会保留推理内容，并将其发送回 API，以便在该轮次的后续调用中使用。这实现了真正的“推理与工具调用交织”，其中：
 
-1. Model generates reasoning → makes a tool call
-2. Tool executes and returns results
-3. Model receives: original messages + previous reasoning + tool call + tool result
-4. Model continues reasoning → may make more tool calls or provide final answer
-5. Process repeats until the turn completes
+1. 模型生成推理 → 进行工具调用
+2. 工具执行并返回结果
+3. 模型接收到：原始消息 + 先前的推理 + 工具调用 + 工具结果
+4. 模型继续推理 → 可能会进行更多工具调用或提供最终答案
+5. 重复该过程直到该轮对话完成
 
-### How It Works
+### 工作原理 {#how-it-works}
 
-During a multi-step tool calling turn, Open WebUI:
+在多步骤工具调用轮次中，Open WebUI 会：
 
-1. **Captures** reasoning content from the model's response (via `reasoning_content`, `reasoning`, or `thinking` fields in the delta)
-2. **Stores** it in content blocks alongside tool calls
-3. **Serializes** the reasoning with its original tags (e.g., `<think>...</think>`) when building messages for the next API call
-4. **Includes** the serialized content in the assistant message's `content` field
+1. 从模型的响应中**捕获**推理内容（通过 delta 中的 `reasoning_content`、`reasoning` 或 `thinking` 字段）
+2. 将其与工具调用一起**存储**在内容块中
+3. 在构建下一次 API 调用的消息时，使用其原始标签（例如 `<think>...</think>`）对推理进行**序列化**
+4. 将序列化后的内容**包含**在 assistant 消息的 `content` 字段中
 
-This ensures the model has access to its previous thought process when deciding on subsequent actions within the same turn.
+这确保了模型在同一轮次内决定后续操作时，能够访问其先前的思考过程。
 
-### How Reasoning Is Sent Back
+### 推理内容如何被发送回去 {#how-reasoning-is-sent-back}
 
-There are two parallel paths, and which one applies depends on **how the prior turn's reasoning was captured** — not on the provider you're sending to.
+存在两条并行的路径，适用哪一条取决于**前一轮的推理内容是如何被捕获的** —— 而不取决于您发送到的提供商。
 
-#### Path 1 — Reasoning embedded in `content` (default for most providers)
+#### 路径 1 —— 嵌入在 `content` 中的推理内容（大多数提供商的默认行为） {#path-1-reasoning-embedded-in-content}
 
-When a model streams reasoning as `<think>…</think>` (or any other configured tag pair) inline in its content, Open WebUI keeps those tags as part of `message.content`. On the next turn the message is forwarded to the LLM verbatim, tags and all. Nothing is dropped, no provider-specific handling kicks in. This is the path you're most likely already on — it is also what the [Interleaved Thinking with Tool Calls](#interleaved-thinking-with-tool-calls) section above describes.
+当模型在其内容中内联以 `<think>…</think>`（或任何其他配置的标签对）的形式流式传输推理时，Open WebUI 会将这些标签保留为 `message.content` 的一部分。在下一轮中，该消息会被逐字转发给 LLM，保留所有标签。没有任何内容被丢弃，也不需要特定于提供商的处理。这可能是您已经在使用的路径 —— 它也是上面 [推理与工具调用的交织](#interleaved-thinking-with-tool-calls) 部分所描述的路径。
 
-#### Path 2 — Reasoning captured into a structured `output` array
+#### 路径 2 —— 捕获到结构化 `output` 数组中的推理内容 {#path-2-reasoning-captured-into-a-structured-output-array}
 
-If the upstream stream emits `reasoning_content` / `reasoning` / `thinking` deltas (rather than text tags) — typical for **OpenAI o-series**, **DeepSeek's official API**, **llama.cpp** with reasoning enabled, or **Ollama** with the `--reasoning-parser` flag — Open WebUI captures those deltas into a separate `reasoning` item inside the assistant message's `output` array. The displayed `content` only contains a `<details type="reasoning">` block for the UI; the structured form lives on `output`.
+如果上游流发出了 `reasoning_content` / `reasoning` / `thinking` 的 delta（而不是文本标签）—— 这对于 **OpenAI o 系列**、**DeepSeek 官方 API**、启用了推理的 **llama.cpp** 或带 `--reasoning-parser` 标志的 **Ollama** 来说非常典型 —— Open WebUI 会将这些 delta 捕获到 assistant 消息的 `output` 数组中的独立 `reasoning` 项中。显示的 `content` 仅包含一个用于 UI 的 `<details type="reasoning">` 块；而结构化形式保留在 `output` 中。
 
-When that message is replayed to the LLM (within a tool-call loop or on the next user turn), Open WebUI rebuilds it from `output` rather than forwarding the rendered `content`. The format used for the rebuilt reasoning depends on the **connection's `Provider` setting** (**Admin Settings → Connections → OpenAI → Provider** dropdown — options are `Default`, `Azure OpenAI`, `llama.cpp`; Ollama connections are detected automatically):
+当该消息被重放到 LLM（在工具调用循环中或在下一轮用户对话中）时，Open WebUI 会从 `output` 重建它，而不是转发渲染后的 `content`。用于重建推理的格式取决于**连接的 `Provider` 设置**（**管理员设置 → 连接 → OpenAI → 提供商** 下拉菜单 —— 选项有 `Default`、`Azure OpenAI`、`llama.cpp`；Ollama 连接会自动检测）：
 
-| Connection `Provider` | Rebuilt reasoning format |
+| 连接 `Provider` | 重建推理的格式 |
 | :--- | :--- |
-| Ollama (auto-detected) | Wrapped in tags inside `content`: `<think>…</think>` |
-| `llama.cpp` | Top-level `reasoning_content` field on the assistant message |
-| `Default` / `Azure OpenAI` | Reasoning is **omitted** from the rebuilt message |
+| Ollama（自动检测） | 包裹在 `content` 内的标签中：`<think>…</think>` |
+| `llama.cpp` | assistant 消息上的顶级 `reasoning_content` 字段 |
+| `Default` / `Azure OpenAI` | 推理内容在重建的消息中被**忽略（Omitted）** |
 
-The "omit on default/strict" choice is deliberate: OpenAI, Azure OpenAI, Vertex AI, and similar Chat Completions APIs reject assistant messages with unknown fields, and they don't expect their own reasoning echoed back on the next call (they manage continuity stateside via `previous_response_id` for the Responses API, or simply don't need it). Pipe functions and filters can re-inject reasoning in a provider-specific shape when needed.
+选择“在默认/严格模式下忽略”是深思熟虑的：OpenAI、Azure OpenAI、Vertex AI 和类似的 Chat Completions APIs 会拒绝包含未知字段的 assistant 消息，并且它们不希望在下一次调用时回传它们自己的推理内容（它们在 Responses API 中通过 `previous_response_id` 在状态端管理连贯性，或者根本不需要它）。Pipe 函数和过滤器可以在需要时以特定于提供商的形式重新注入推理。
 
-For Ollama, a rebuilt message looks like:
+对于 Ollama，重建后的消息类似于：
 
 ```json
 {
@@ -154,7 +155,7 @@ For Ollama, a rebuilt message looks like:
 }
 ```
 
-For a `llama.cpp` connection it looks like:
+对于 `llama.cpp` 连接，它类似于：
 
 ```json
 {
@@ -165,48 +166,48 @@ For a `llama.cpp` connection it looks like:
 }
 ```
 
-### Provider Compatibility
+### 提供商兼容性 {#provider-compatibility}
 
-| Provider type | Path 1 (tags in `content`) | Path 2 (structured `output`) |
+| 提供商类型 | 路径 1（`content` 中的标签） | 路径 2（结构化 `output`） |
 | :--- | :--- | :--- |
-| OpenAI-compatible APIs that emit `<think>` tags inline (DeepSeek-R1 via Ollama, Qwen3 with the reasoning parser, etc.) | ✅ Round-trips automatically. | n/a |
-| Ollama (connection auto-tagged as `ollama`) | ✅ Round-trips. | ✅ Rebuilt as `<think>…</think>` in `content`. |
-| llama.cpp (connection *Provider* set to `llama.cpp`) | ✅ Round-trips if the model uses tags. | ✅ Rebuilt as `reasoning_content` field. |
-| OpenAI o-series (Responses API) | n/a — o-series doesn't expose reasoning text. | ⚠️ Reasoning continuity is handled by `previous_response_id`, not by re-sending content. |
-| OpenAI / Azure / Vertex AI (Chat Completions, *Provider* `Default`) | ✅ Tags pass through as text — most strict providers tolerate them. | ⚠️ Structured reasoning is omitted on rebuild (use a pipe/filter to re-inject if you need it). |
-| Anthropic (extended thinking) | ⚠️ Tags work, but the native API expects `{"type": "thinking"}` blocks for true extended thinking — use a [pipe function](/features/extensibility/plugin/functions/pipe). | ❌ Not natively supported. |
+| 内联发出 `<think>` 标签的 OpenAI 兼容 APIs（通过 Ollama 的 DeepSeek-R1、带推理解析器的 Qwen3 等） | ✅ 自动往返。 | 不适用 |
+| Ollama（连接自动标记为 `ollama`） | ✅ 往返。 | ✅ 在 `content` 中重建为 `<think>…</think>`。 |
+| llama.cpp（连接 *Provider* 设置为 `llama.cpp`） | ✅ 如果模型使用标签，支持往返。 | ✅ 重建为 `reasoning_content` 字段。 |
+| OpenAI o 系列（Responses API） | 不适用 —— o 系列不暴露推理文本。 | ⚠️ 推理连贯性由 `previous_response_id` 处理，而不是通过重新发送内容。 |
+| OpenAI / Azure / Vertex AI (Chat Completions, *Provider* `Default`) | ✅ 标签以文本形式通过 —— 大多数严格的提供商都容许它们。 | ⚠️ 重建时忽略结构化推理（如果需要，请使用 pipe/filter 重新注入）。 |
+| Anthropic（extended thinking 深度思考） | ⚠️ 标签有效，但原生 API 期望 `{"type": "thinking"}` 块以实现真正的深度思考 —— 请使用 [pipe function](/features/extensibility/plugin/functions/pipe)。 | ❌ 原生不支持。 |
 
-### Important Notes
+### 重要注意事项 {#important-notes}
 
-- **Detection is unchanged.** Reasoning is detected from incoming streams the same way it always was — `<think>`-style tag matching for Path 1, `reasoning_content` / `reasoning` / `thinking` deltas for Path 2. The provider-aware behavior added here only governs how Path 2 reasoning is **rebuilt** when the message is replayed.
-- **Within-turn vs. cross-turn use the same logic.** The same rebuild rules apply whether Open WebUI is sending the message inside a multi-step tool-call loop or building the payload for a fresh user turn.
-- **Most users are on Path 1.** Models that emit `<think>` tags inline (the DeepSeek-R1 family on Ollama, Qwen3, MiniMax M2.5, etc.) keep their reasoning in `content` and continue to round-trip without any provider configuration.
+- **检测逻辑未改变。** 从输入流中检测推理内容的方式与以往完全相同 —— 路径 1 使用 `<think>` 样式的标签匹配，路径 2 使用 `reasoning_content` / `reasoning` / `thinking` delta。这里添加的提供商感知行为仅控制在重放消息时如何**重建**路径 2 的推理内容。
+- **轮内和轮际使用相同的逻辑。** 无论 Open WebUI 是在多步骤工具调用循环中发送消息，还是为新的用户轮次构建 Payload，都适用相同的重建规则。
+- **大多数用户处于路径 1。** 内联发出 `<think>` 标签的模型（Ollama 上的 DeepSeek-R1 系列、Qwen3、MiniMax M2.5 等）将其推理保留在 `content` 中，并继续在没有做任何提供商配置的情况下进行往返。
 
 ---
 
-## Streaming vs Non-Streaming
+## 流式与非流式 {#streaming-vs-non-streaming}
 
-### Streaming Mode (Default)
+### 流式模式（默认） {#streaming-mode-default}
 
-In streaming mode (`stream: true`), Open WebUI processes tokens as they arrive and can detect reasoning blocks in real-time. This generally works well without additional configuration.
+在流式模式下（`stream: true`），Open WebUI 会在 Token 到达时对其进行处理，并可以实时检测推理块。这通常在没有额外配置的情况下也能工作得很好。
 
-### Non-Streaming Mode
+### 非流式模式 {#non-streaming-mode}
 
-In non-streaming mode (`stream: false`), the entire response is returned at once. **This is where most parsing issues occur** because:
+在非流式模式下（`stream: false`），整个响应会一次性返回。**这是大多数解析问题发生的地方**，因为：
 
-1. The response arrives as a single block of text
-2. Without the reasoning parser, no post-processing separates the `<think>` content
-3. The raw response is displayed as-is
+1. 响应作为一个单一的文本块到达
+2. 没有推理解析器，就没有后处理来分离 `<think>` 内容
+3. 原始响应会按原样显示
 
-:::info Important
-If you're using non-streaming requests (via API or certain configurations), **the reasoning parser is essential** for proper thinking block separation.
+:::info 重要
+如果您使用非流式请求（通过 API 或某些特定配置），**推理解析器对于正确分离思考块至关重要**。
 :::
 
 ---
 
-## API Usage
+## API 使用 {#api-usage}
 
-When using the Open WebUI API with reasoning models:
+在通过推理模型使用 Open WebUI API 时：
 
 ```json
 {
@@ -218,17 +219,17 @@ When using the Open WebUI API with reasoning models:
 }
 ```
 
-**Recommendation:** Use `"stream": true` for the most reliable reasoning block parsing.
+**建议：** 使用 `"stream": true` 以获得最可靠的推理块解析。
 
 ---
 
-## Troubleshooting
+## 问题排查 {#troubleshooting}
 
-### Thinking Content Merged with Final Answer
+### 思考内容与最终答案合并 {#thinking-content-merged-with-final-answer}
 
-**Symptom:** When using a reasoning model, the entire response (including `<think>...</think>` blocks) is displayed as the final answer, instead of being separated into a hidden/collapsible thinking section.
+**症状：** 使用推理模型时，整个响应（包括 `<think>...</think>` 块）都作为最终答案显示，而不是被分离到隐藏/可折叠的思考部分。
 
-**Example of incorrect display:**
+**错误显示的示例：**
 
 ```text
 <think>
@@ -241,175 +242,176 @@ I think that's a solid approach. Let me write the code now.
 Here's a complete code snippet that demonstrates a sticky header using CSS and JavaScript...
 ```
 
-**Expected behavior:** The thinking content should be hidden or collapsible, with only the final answer visible.
+**预期行为：** 思考内容应该是隐藏或可折叠的，仅最终答案可见。
 
-### For Ollama Users
+### 针对 Ollama 用户 {#for-ollama-users}
 
-The most common cause is that Ollama is not configured with the correct **reasoning parser**. When running Ollama, you need to specify the `--reasoning-parser` flag to enable proper parsing of thinking blocks.
+最常见的原因是 Ollama 没有配置正确的**推理解析器（reasoning parser）**。运行 Ollama 时，您需要指定 `--reasoning-parser` 标志以启用对思考块的正确解析。
 
-#### Step 1: Configure the Reasoning Parser
+#### 步骤 1：配置推理解析器 {#step-1-configure-the-reasoning-parser}
 
-When starting Ollama, add the `--reasoning-parser` flag:
+启动 Ollama 时，添加 `--reasoning-parser` 标志：
 
 ```bash
-# For DeepSeek-R1 style reasoning (recommended for most models)
+# 针对 DeepSeek-R1 风格的推理（推荐用于大多数模型）
 ollama serve --reasoning-parser deepseek_r1
 
-# Alternative parsers (if the above doesn't work for your model)
+# 备用解析器（如果上述解析器对您的模型不起作用）
 ollama serve --reasoning-parser qwen3
 ollama serve --reasoning-parser deepseek_v3
 ```
 
-:::tip Recommended Parser
-For most reasoning models, including Qwen3 and DeepSeek variants, use `--reasoning-parser deepseek_r1`. This parser handles the standard `<think>...</think>` format used by most reasoning models.
+:::tip 推荐的解析器
+对于大多数推理模型，包括 Qwen3 和 DeepSeek 变体，请使用 `--reasoning-parser deepseek_r1`。此解析器处理大多数推理模型使用的标准 `<think>...</think>` 格式。
 :::
 
-#### Step 2: Restart Ollama
+#### 步骤 2：重启 Ollama {#step-2-restart-ollama}
 
-After adding the flag, restart the Ollama service:
+添加标志后，重启 Ollama 服务：
 
 ```bash
-# Stop Ollama
-# On Linux/macOS:
+# 停止 Ollama
+# 在 Linux/macOS 上：
 pkill ollama
 
-# On Windows (PowerShell):
+# 在 Windows 上 (PowerShell)：
 Stop-Process -Name ollama -Force
 
-# Start with the reasoning parser
+# 带着推理解析器启动
 ollama serve --reasoning-parser deepseek_r1
 ```
 
-#### Step 3: Verify in Open WebUI
+#### 步骤 3：在 Open WebUI 中验证 {#step-3-verify-in-open-webui}
 
-1. Go to Open WebUI and start a new chat with your reasoning model
-2. Ask a question that requires reasoning (e.g., a math problem or logic puzzle)
-3. The response should now show the thinking content in a collapsible section
+1. 前往 Open WebUI 并与您的推理模型开始新的对话
+2. 提出一个需要推理的问题（例如，数学题或逻辑谜题）
+3. 响应现在应该在一个可折叠的部分中显示思考内容
 
-### Available Reasoning Parsers
+### 可用的推理解析器 {#available-reasoning-parsers}
 
-| Parser | Description | Use Case |
+| 解析器 | 描述 | 使用场景 |
 |--------|-------------|----------|
-| `deepseek_r1` | DeepSeek R1 format | Most reasoning models, including Qwen3 |
-| `deepseek_v3` | DeepSeek V3 format | Some DeepSeek variants |
-| `qwen3` | Qwen3-specific format | If `deepseek_r1` doesn't work with Qwen |
+| `deepseek_r1` | DeepSeek R1 格式 | 大多数推理模型，包括 Qwen3 |
+| `deepseek_v3` | DeepSeek V3 格式 | 某些 DeepSeek 变体 |
+| `qwen3` | Qwen3 特有格式 | 如果 `deepseek_r1` 对 Qwen 不起作用 |
 
-### Troubleshooting Checklist
+### 问题排查清单 {#troubleshooting-checklist}
 
-#### 1. Verify Ollama Is Running with Reasoning Parser
+#### 1. 验证 Ollama 是否带推理解析器运行 {#1-verify-ollama-is-running-with-reasoning-parser}
 
-Check if Ollama was started with the correct flag:
+检查 Ollama 启动时是否带了正确的标志：
 
 ```bash
-# Check the Ollama process
+# 检查 Ollama 进程
 ps aux | grep ollama
-# or on Windows:
+# 或在 Windows 上：
 Get-Process -Name ollama | Format-List *
 ```
 
-Look for `--reasoning-parser` in the command line arguments.
+在命令行参数中寻找 `--reasoning-parser`。
 
-#### 2. Check Model Compatibility
+#### 2. 检查模型兼容性 {#2-check-model-compatibility}
 
-Not all models output reasoning in the same format. Verify your model's documentation for:
+并非所有模型都以相同的格式输出推理。请查看您的模型文档以验证：
 
-- What tags it uses for thinking content (e.g., `<think>`, `<reasoning>`, etc.)
-- Whether it requires specific prompting to enable thinking mode
+- 它使用什么标签来包裹思考内容（例如 `<think>`、`<reasoning>` 等）
+- 它是否需要特定的 Prompt 来启用思考模式
 
-#### 3. Test with Streaming Enabled
+#### 3. 测试启用流式传输 {#3-test-with-streaming-enabled}
 
-If non-streaming isn't working, try enabling streaming in your chat:
+如果非流式传输不起作用，请尝试在您的对话中启用流式传输：
 
-1. Go to **Chat Controls** (sidebar)
-2. Ensure streaming is enabled (this is the default)
-3. Test the model again
+1. 前往 **对话控制（Chat Controls）**（侧边栏）
+2. 确保已启用流式传输（这是默认设置）
+3. 再次测试模型
 
-#### 4. Check Open WebUI Version
+#### 4. 检查 Open WebUI 版本 {#4-check-open-webui-version}
 
-Ensure you're running the latest version of Open WebUI, as reasoning model support continues to improve:
+确保您运行的是最新版本的 Open WebUI，因为对推理模型的支持在不断改进：
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main
 ```
 
-#### 5. Verify the Model Response Format
+#### 5. 验证模型回复格式 {#5-verify-the-model-response-format}
 
-Use the Ollama CLI directly to check what format your model outputs:
+直接使用 Ollama CLI 检查您的模型输出什么格式：
 
 ```bash
 ollama run your-model:tag "Explain step by step: What is 15 + 27?"
 ```
 
-Look for `<think>` tags in the output. If they're not present, the model may require specific system prompts to enable thinking mode.
+在输出中寻找 `<think>` 标签。如果它们不存在，模型可能需要特定的系统 Prompt 来启用思考模式。
 
-### Reasoning Lost Between Tool Calls
+### 工具调用之间推理丢失 {#reasoning-lost-between-tool-calls}
 
-**Symptom:** The model seems to "forget" what it was thinking about after a tool call completes.
+**症状：** 工具调用完成后，模型似乎“忘记”了它之前在想什么。
 
-**Possible Causes:**
-1. The model doesn't output reasoning in a captured format (`reasoning_content`, `reasoning`, or `thinking` delta fields)
-2. The model uses text-based thinking tags that aren't being parsed as reasoning blocks
+**可能的原因：**
+1. 模型没有以被捕获的格式输出推理（`reasoning_content`、`reasoning` 或 `thinking` delta 字段）
+2. 模型使用基于文本的思考标签，这些标签没有被解析为推理块
 
-**Solution:** Check if your model outputs reasoning through:
-- Structured delta fields (`reasoning_content`, `reasoning`, `thinking`)
-- Text-based tags that Open WebUI detects (ensure reasoning tag detection is enabled)
+**解决方案：** 检查您的模型是否通过以下方式输出推理：
+- 结构化 delta 字段（`reasoning_content`、`reasoning`、`thinking`）
+- Open WebUI 检测的基于文本的标签（确保启用了推理标签检测）
 
-### Anthropic Extended Thinking Not Working with Tool Calls
+### Anthropic Extended Thinking 无法与工具调用配合使用 {#anthropic-extended-thinking-not-working-with-tool-calls}
 
-**Symptom:** Using Anthropic's Claude models with extended thinking enabled, but tool calls fail with errors like:
+**症状：** 在启用了 extended thinking 的情况下使用 Anthropic 的 Claude 模型，但工具调用失败并报错：
 
 ```
 Expected `thinking` or `redacted_thinking`, but found `text`. When `thinking` is enabled, 
 a final `assistant` message must start with a thinking block.
 ```
 
-**Cause:** This is a fundamental architectural difference. Open WebUI follows the **OpenAI Chat Completions API standard** and does not natively support Anthropic's proprietary API format. Anthropic's extended thinking requires structured content blocks with `{"type": "thinking"}` or `{"type": "redacted_thinking"}`, which are Anthropic-specific formats that don't exist in the OpenAI standard.
+**原因：** 这是一个根本性的架构差异。Open WebUI 遵循 **OpenAI Chat Completions API 标准**，原生不支持 Anthropic 的专有 API 格式。Anthropic 的 extended thinking 需要包含 `{"type": "thinking"}` 或 `{"type": "redacted_thinking"}` 的结构化内容块，这些是 Anthropic 特有的格式，在 OpenAI 标准中并不存在。
 
-Open WebUI serializes reasoning as text wrapped in tags (e.g., `<think>...</think>`) inside the message content field. This works with OpenAI-compatible APIs but does not satisfy Anthropic's requirement for structured thinking blocks.
+Open WebUI 在消息内容字段内将推理序列化为被标签包裹的文本（例如 `<think>...</think>`）。这适用于 OpenAI 兼容的 API，但不满足 Anthropic 对结构化思考块的要求。
 
-**Why Open WebUI Doesn't Support This Natively:**
+**为什么 Open WebUI 不原生支持此格式：**
 
-There is no standard way for storing reasoning content as part of the API payload across different providers. If Open WebUI implemented support for one provider's format, it would likely break existing deployments for many other inference providers. Given the wide variety of backends Open WebUI supports, we follow the OpenAI Completions API as the common standard. For more details on this architectural decision, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
+在不同的提供商之间，没有标准的方法来将推理内容存储为 API Payload 的一部分。如果 Open WebUI 实现了对某个提供商格式的支持，它可能会破坏许多其他推理提供商的现有部署。鉴于 Open WebUI 支持广泛的后端，我们遵循 OpenAI Completions API 作为通用标准。有关此架构决定的更多详细信息，请参阅我们的 **[关于协议支持的 FAQ](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**。
 
-**Workarounds:**
+**权宜之计：**
 
-1. **Use a Pipe Function**: Create a custom [pipe function](/features/extensibility/pipelines/pipes) that converts Open WebUI's text-based thinking format to Anthropic's structured thinking blocks before sending requests to the Anthropic API.
+1. **使用 Pipe 函数**：创建一个自定义的 [pipe function](/features/extensibility/pipelines/pipes)，在向 Anthropic API 发送请求之前，将 Open WebUI 基于文本的思考格式转换为 Anthropic 的结构化思考块。
 
-2. **Disable Extended Thinking**: If you don't need extended thinking for tool-calling workflows, disable it to avoid the format mismatch.
+2. **禁用 Extended Thinking**：如果您在工具调用工作流中不需要思考过程，请将其禁用以避免格式不匹配。
 
 :::note
-This limitation applies specifically to combining Anthropic's extended thinking with tool calls. Extended thinking works without tool calls, and tool calls work without extended thinking—the issue only occurs when using both features together via the Anthropic API.
+此限制专门适用于将 Anthropic 的 extended thinking 与工具调用结合使用。Extended thinking 在没有工具调用时可以工作，工具调用在没有 extended thinking 时也可以工作 —— 只有在通过 Anthropic API 同时使用这两个功能时才会发生此问题。
 :::
 
-### Stateful Reasoning Models (GPT-5.2, etc.)
+### 有状态推理模型（GPT-5.2 等） {#stateful-reasoning-models-gpt-52-etc}
 
-**Symptom:** Using a model that hides its reasoning (stateful/internal reasoning), and reasoning is not being preserved.
+**症状：** 使用隐藏其推理的模型（有状态/内部推理），且推理内容未被保留。
 
-**Cause:** Some newer models (like GPT-5.2) keep their reasoning internal and don't expose it in the API response. Open WebUI can only preserve reasoning that is actually returned by the model.
+**原因：** 一些较新的模型（如 GPT-5.2）将推理保留在内部，并不在 API 响应中暴露。Open WebUI 只能保留模型实际返回的推理内容。
 
-**Behavior:** If the model returns a reasoning summary instead of full reasoning content, that summary is what gets preserved and sent back.
+**行为：** 如果模型返回的是推理摘要而不是完整的推理内容，那么被保留并发送回去的将是该摘要。
 
 ---
 
-## Frequently Asked Questions
+## 常见问题解答 {#frequently-asked-questions}
 
-### Why is the thinking block showing as raw text?
-If the model uses tags that are not in the default list and have not been configured in `reasoning_tags`, Open WebUI will treat them as regular text. You can fix this by adding the correct tags to the `reasoning_tags` parameter in the Model Settings or Chat Controls.
+### 为什么思考块显示为原始文本？ {#why-is-the-thinking-block-showing-as-raw-text}
 
-### Does the model see its own thinking?
+如果模型使用的标签不在默认列表中，并且未在 `reasoning_tags` 中进行配置，Open WebUI 将把它们视为普通文本。您可以通过在“模型设置”或“对话控制”中将正确的标签添加到 `reasoning_tags` 参数来解决此问题。
 
-**Yes.** Reasoning content is preserved and sent back to the model in both scenarios:
+### 模型能看到它自己的思考吗？ {#does-the-model-see-its-own-thinking}
 
-- **Within the same turn (during tool calls)**: **Yes**. When a model makes tool calls, Open WebUI preserves the reasoning content and sends it back to the API as part of the assistant message. This enables the model to maintain context about what it was thinking when it made the tool call.
+**是的。** 推理内容会在以下两种场景中被保留并发送回模型：
 
-- **Across different turns**: **Yes**. When building messages for subsequent requests, Open WebUI serializes reasoning content from previous turns with its original tags (e.g., `<think>...</think>`) and includes it in the assistant message's `content` field. This allows the model to reference its previous reasoning throughout the conversation.
+- **在同一轮对话中（工具调用期间）**：**是的**。当模型进行工具调用时，Open WebUI 会保留推理内容并将其作为 assistant 消息的一部分发送回 API。这使模型能够保持关于它在进行工具调用时在想什么的上下文。
 
-### How is reasoning sent during tool calls?
+- **跨不同轮次**：**是的**。在构建后续请求的消息时，Open WebUI 会使用其原始标签（例如 `<think>...</think>`）对前几轮的推理内容进行序列化，并将其包含在 assistant 消息的 `content` 字段中。这允许模型在整个对话中引用其先前的推理。
 
-When tool calls are involved, reasoning is serialized as text with its original tags and included in the assistant message's `content` field. For example:
+### 在工具调用期间推理内容是如何发送的？ {#how-is-reasoning-sent-during-tool-calls}
+
+当涉及工具调用时，推理会被序列化为带原始标签的文本，并包含在 assistant 消息的 `content` 字段中。例如：
 
 ```
 <think>Let me search for the current weather...</think>
 ```
 
-This text-based format works with most OpenAI-compatible providers. However, some providers (like Anthropic) may expect structured thinking content blocks in a specific format—Open WebUI currently uses text-based serialization rather than provider-specific structured formats.
+这种基于文本的格式适用于大多数 OpenAI 兼容的提供商。然而，某些提供商（如 Anthropic）可能期望特定格式的结构化思考内容块 —— Open WebUI 目前使用基于文本的序列化，而不是特定于提供商的结构化格式。

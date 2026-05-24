@@ -1,17 +1,17 @@
-# Podman Quadlets (systemd)
+# Podman Quadlets (systemd) {#podman-quadlets-systemd}
 
-Podman Quadlets allow you to manage containers as native systemd services. This is the recommended way to run production containers on Linux distributions that use systemd (like Fedora, RHEL, Ubuntu, etc.).
+Podman Quadlets 允许您将容器作为原生的 systemd 服务进行管理。对于使用 systemd 的 Linux 发行版（如 Fedora, RHEL, Ubuntu 等），这是在生产环境中运行容器的推荐方式。
 
-## 🛠️ Setup
+## 🛠️ 安装配置 {#-setup}
 
-1. **Create the configuration directory:**
-   For a rootless user deployment:
+1. **创建配置目录：**
+   对于非 root 用户的无特权部署（Rootless）：
    ```bash
    mkdir -p ~/.config/containers/systemd/
    ```
 
-2. **Create the container file:**
-   Create a file named `~/.config/containers/systemd/open-webui.container` with the following content:
+2. **创建容器配置文件：**
+   创建一个名为 `~/.config/containers/systemd/open-webui.container` 的文件，其内容如下：
 
    ```ini title="open-webui.container"
    [Unit]
@@ -24,8 +24,8 @@ Podman Quadlets allow you to manage containers as native systemd services. This 
    PublishPort=3000:8080
    Volume=open-webui:/app/backend/data
    
-   # Networking: Pasta is used by default in Podman 5+
-   # If you need to access host services (like Ollama on the host):
+   # 网络：Pasta 是 Podman 5+ 中的默认网络驱动
+   # 如果您需要访问宿主机上的服务（如宿主机上的 Ollama）：
    AddHost=host.containers.internal:host-gateway
 
    [Service]
@@ -35,34 +35,34 @@ Podman Quadlets allow you to manage containers as native systemd services. This 
    WantedBy=default.target
    ```
 
-3. **Reload systemd and start the service:**
+3. **重载 systemd 并启动服务：**
    ```bash
    systemctl --user daemon-reload
    systemctl --user start open-webui
    ```
 
-4. **Enable auto-start on boot:**
+4. **启用开机自启：**
    ```bash
    systemctl --user enable open-webui
    ```
 
-## 📊 Management
+## 📊 状态管理 {#-management}
 
-- **Check status:**
+- **检查状态：**
   ```bash
   systemctl --user status open-webui
   ```
 
-- **View logs:**
+- **查看日志：**
   ```bash
   journalctl --user -u open-webui -f
   ```
 
-- **Stop service:**
+- **停止服务：**
   ```bash
   systemctl --user stop open-webui
   ```
 
-:::tip Updating
-To update the image, simply pull the new version (`podman pull ghcr.io/open-webui/open-webui:main`) and restart the service (`systemctl --user restart open-webui`).
+:::tip 更新镜像
+若要更新镜像，只需拉取新版本（`podman pull ghcr.io/open-webui/open-webui:main`）并重启该服务（`systemctl --user restart open-webui`）。
 :::

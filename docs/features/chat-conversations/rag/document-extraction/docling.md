@@ -1,29 +1,29 @@
 ---
 sidebar_position: 3
-title: "Docling Document Extraction"
+title: "Docling 文档提取"
 ---
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-## 🐤 Docling Document Extraction
+## 🐤 Docling 文档提取 {#docling-document-extraction}
 
-This documentation provides a step-by-step guide to integrating Docling with Open WebUI. Docling is a document processing library designed to transform a wide range of file formats—including PDFs, Word documents, spreadsheets, HTML, and images—into structured data such as JSON or Markdown. With built-in support for layout detection, table parsing, and language-aware processing, Docling streamlines document preparation for AI applications like search, summarization, and retrieval-augmented generation, all through a unified and extensible interface.
+本篇文档提供了将 Docling 与 Open WebUI 集成的逐步指南。Docling 是一个文档处理库，旨在将包括 PDF、Word 文档、电子表格、HTML 和图像在内的广泛文件格式转换为结构化数据（例如 JSON 或 Markdown）。凭借内置的版面检测、表格解析和语言感知处理支持，Docling 通过一个统一且可扩展的接口，简化了用于搜索、摘要和检索增强生成 (RAG) 等 AI 应用的文档准备工作。
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-- Open WebUI instance
-- Docker installed on your system
-- Docker network set up for Open WebUI
+- Open WebUI 实例
+- 系统中已安装 Docker
+- 为 Open WebUI 设置了 Docker 网络
 
-## Integration Steps
+## 集成步骤 {#integration-steps}
 
-### Step 1: Run Docling-Serve Container
+### 步骤 1：运行 Docling-Serve 容器 {#step-1-run-docling-serve-container}
 
-**Basic CPU deployment:**
+**基础 CPU 部署：**
 
 ```bash
 docker run -p 5001:5001 \
@@ -31,7 +31,7 @@ docker run -p 5001:5001 \
   quay.io/docling-project/docling-serve
 ```
 
-**GPU deployment (NVIDIA CUDA):**
+**GPU 部署 (NVIDIA CUDA)：**
 
 ```bash
 docker run --gpus all -p 5001:5001 \
@@ -39,7 +39,7 @@ docker run --gpus all -p 5001:5001 \
   quay.io/docling-project/docling-serve-cu128
 ```
 
-**Recommended production deployment with Docker Compose:**
+**推荐的生产环境 Docker Compose 部署：**
 
 ```yaml
 version: "3.8"
@@ -50,21 +50,21 @@ services:
     ports:
       - "5001:5001"
     environment:
-      # Enable the web UI for testing
+      # 启用用于测试的 Web UI
       - DOCLING_SERVE_ENABLE_UI=true
-      # CRITICAL: Required for picture description with external LLM APIs
+      # 关键设置：在使用外部 LLM API 进行图像描述时需要
       - DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true
-      # Maximum wait time for sync requests (seconds) - increase for large documents
+      # 同步请求的最大等待时间（秒）—— 针对大文档请调大
       - DOCLING_SERVE_MAX_SYNC_WAIT=600
-      # Number of local engine workers
+      # 本地引擎 worker 的数量
       - DOCLING_SERVE_ENG_LOC_NUM_WORKERS=2
-      # CPU thread configuration
+      # CPU 线程配置
       - OMP_NUM_THREADS=4
       - MKL_NUM_THREADS=4
-      # IMPORTANT: Keep at 1 to avoid "Task Not Found" errors
+      # 重要提示：保持为 1 以避免出现 "Task Not Found" 错误
       - UVICORN_WORKERS=1
     restart: unless-stopped
-    # For GPU support with NVIDIA:
+    # 针对 NVIDIA 的 GPU 支持：
     deploy:
       resources:
         reservations:
@@ -74,48 +74,48 @@ services:
               capabilities: [gpu]
 ```
 
-:::danger Important: UVICORN_WORKERS Setting
+:::danger 重要提示：UVICORN_WORKERS 设置
 
-When using `UVICORN_WORKERS` greater than 1 with the default `LocalOrchestrator`, you will encounter **"Task Not Found (404)"** errors. This happens because each worker maintains its own in-memory task store, making tasks created by one worker inaccessible to another.
+当将 `UVICORN_WORKERS` 设置为大于 1 且使用默认的 `LocalOrchestrator` 时，您将会遇到 **“Task Not Found (404)”**（找不到任务）错误。这是因为每个 worker 都在内存中维护着自己独立的任务存储，从而导致一个 worker 创建的任务无法被另一个 worker 访问。
 
-**Always use `UVICORN_WORKERS=1`** unless you have configured a shared state mechanism like Redis.
+**请始终使用 `UVICORN_WORKERS=1`**，除非您已经配置了类似于 Redis 这样的共享状态机制。
 
 :::
 
-### Step 2: Configure Open WebUI
+### 步骤 2：配置 Open WebUI {#step-2-configure-open-webui}
 
-1. Log in to your Open WebUI instance
-2. Navigate to **Admin Panel** → **Settings** → **Documents**
-3. Change the **Default** content extraction engine dropdown to **Docling**
-4. Set the extraction engine URL to `http://host.docker.internal:5001` (Docker) or `http://localhost:5001` (native)
-5. Save the changes
+1. 登录您的 Open WebUI 实例。
+2. 导航至 **Admin Panel** → **Settings** → **Documents**。
+3. 将 **Default** 内容提取引擎下拉菜单更改为 **Docling**。
+4. 将提取引擎 URL 设置为 `http://host.docker.internal:5001`（Docker 环境）或 `http://localhost:5001`（原生环境）。
+5. 保存更改。
 
-### Step 3: Configure Picture Description (Optional)
+### 步骤 3：配置图像描述（可选） {#step-3-configure-picture-description-optional}
 
-To enable AI-powered image description within documents:
+要在文档中启用基于 AI 的图像描述：
 
-1. In the **Documents** tab, activate **Describe Pictures in Documents**
-2. Choose a description mode: `local` or `API`
-   - **local**: Vision model runs within the Docling container itself
-   - **API**: Docling calls an external service (e.g., Ollama, OpenAI-compatible endpoint)
+1. 在 **Documents** 选项卡中，启用 **Describe Pictures in Documents**。
+2. 选择描述模式：`local`（本地）或 `API`。
+   - **local**：视觉模型在 Docling 容器内自身运行。
+   - **API**：Docling 调用外部服务（例如 Ollama、兼容 OpenAI 的端点）。
 
-:::danger Required for API Mode
+:::danger API 模式必备设置
 
-When using `API` mode (calling external services like Ollama), you **MUST** set the following environment variable on docling-serve:
+当使用 `API` 模式（调用类似于 Ollama 的外部服务）时，您**必须**在 docling-serve 上设置以下环境变量：
 
 ```bash
 DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true
 ```
 
-Without this, Docling will reject requests to external services with an `OperationNotAllowed` error.
+如果不设置此项，Docling 将拒绝向外部服务发送的请求，并返回 `OperationNotAllowed` 错误。
 
 :::
 
-#### JSON Configuration Examples
+#### JSON 配置示例 {#json-configuration-examples}
 
-Make sure your configuration is **valid JSON**!
+确保您的配置是**有效的 JSON**！
 
-**Local Model Configuration:**
+**本地模型配置：**
 
 ```json
 {
@@ -128,7 +128,7 @@ Make sure your configuration is **valid JSON**!
 }
 ```
 
-**API Configuration (Ollama):**
+**API 配置 (Ollama)：**
 
 ```json
 {
@@ -141,39 +141,39 @@ Make sure your configuration is **valid JSON**!
 }
 ```
 
-## Docling-Serve Environment Variables Reference
+## Docling-Serve 环境变量参考 {#docling-serve-environment-variables-reference}
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 描述 |
 |----------|---------|-------------|
-| `DOCLING_SERVE_ENABLE_UI` | `false` | Enable the web UI at `/ui` endpoint |
-| `DOCLING_SERVE_ENABLE_REMOTE_SERVICES` | `false` | **Required** for API-based picture description |
-| `DOCLING_SERVE_MAX_SYNC_WAIT` | `120` | Max seconds to wait for synchronous requests |
-| `DOCLING_SERVE_ENG_LOC_NUM_WORKERS` | `1` | Number of local engine workers |
-| `DOCLING_SERVE_ARTIFACTS_PATH` | `/app/data` | Path to store model artifacts |
-| `UVICORN_WORKERS` | `1` | Number of Uvicorn workers (**keep at 1!**) |
-| `OMP_NUM_THREADS` | `4` | OpenMP thread count for CPU processing |
-| `MKL_NUM_THREADS` | `4` | Intel MKL thread count |
+| `DOCLING_SERVE_ENABLE_UI` | `false` | 在 `/ui` 端点启用 Web UI |
+| `DOCLING_SERVE_ENABLE_REMOTE_SERVICES` | `false` | **必需设置**，用于基于 API 的图像描述 |
+| `DOCLING_SERVE_MAX_SYNC_WAIT` | `120` | 等待同步请求的最大秒数 |
+| `DOCLING_SERVE_ENG_LOC_NUM_WORKERS` | `1` | 本地引擎 worker 数量 |
+| `DOCLING_SERVE_ARTIFACTS_PATH` | `/app/data` | 存储模型构件的路径 |
+| `UVICORN_WORKERS` | `1` | Uvicorn worker 数量（**保持为 1 ！**） |
+| `OMP_NUM_THREADS` | `4` | 用于 CPU 处理的 OpenMP 线程数 |
+| `MKL_NUM_THREADS` | `4` | Intel MKL 线程数 |
 
-## Docling Parameters Reference (Open WebUI)
+## Docling 参数参考 (Open WebUI) {#docling-parameters-reference-open-webui}
 
-Configure via `DOCLING_PARAMS` JSON in **Admin Settings > Documents** or via environment variable.
+通过 **Admin Settings > Documents** 中的 `DOCLING_PARAMS` JSON 或通过环境变量进行配置。
 
-| Parameter | Type | Description | Allowed Values |
+| 参数 | 类型 | 描述 | 允许的值 |
 |-----------|------|-------------|----------------|
-| `pdf_backend` | `string` | PDF parsing engine | `dlparse_v1`, `dlparse_v2`, `dlparse_v4`, `pypdfium2` |
-| `table_mode` | `string` | Table extraction quality | `fast`, `accurate` |
-| `ocr_engine` | `string` | OCR library | `tesseract`, `easyocr`, `ocrmac`, `rapidocr` |
-| `do_ocr` | `bool` | Enable OCR | `true`, `false` |
-| `force_ocr` | `bool` | Force OCR on digital PDFs | `true`, `false` |
-| `pipeline` | `string` | Processing complexity | `standard`, `fast` |
-| `ocr_lang` | `list[string]` | OCR languages | See note below |
+| `pdf_backend` | `string` | PDF 解析引擎 | `dlparse_v1`, `dlparse_v2`, `dlparse_v4`, `pypdfium2` |
+| `table_mode` | `string` | 表格提取质量 | `fast`, `accurate` |
+| `ocr_engine` | `string` | OCR 库 | `tesseract`, `easyocr`, `ocrmac`, `rapidocr` |
+| `do_ocr` | `bool` | 启用 OCR | `true`, `false` |
+| `force_ocr` | `bool` | 对数字版 PDF 强制执行 OCR | `true`, `false` |
+| `pipeline` | `string` | 处理复杂度 | `standard`, `fast` |
+| `ocr_lang` | `list[string]` | OCR 语言 | 见下方说明 |
 
-:::tip Language Codes
-- **Tesseract**: 3-letter ISO 639-2 (e.g., `eng`, `deu`, `fra`)
-- **EasyOCR**: 2-letter ISO 639-1 (e.g., `en`, `de`, `fr`)
+:::tip 语言代码
+- **Tesseract**：3 字母的 ISO 639-2（例如 `eng`、`deu`、`fra`）
+- **EasyOCR**：2 字母的 ISO 639-1（例如 `en`、`de`、`fr`）
 :::
 
-**Example Configuration:**
+**示例配置：**
 
 ```json
 {
@@ -185,60 +185,60 @@ Configure via `DOCLING_PARAMS` JSON in **Admin Settings > Documents** or via env
 }
 ```
 
-## Verifying the Integration
+## 验证集成 {#verifying-the-integration}
 
-1. Access the Docling UI at `http://127.0.0.1:5001/ui`
-2. Upload a test document and verify it returns markdown output
-3. In Open WebUI, upload a file to a knowledge base and confirm processing completes
+1. 访问位于 `http://127.0.0.1:5001/ui` 的 Docling UI。
+2. 上传一个测试文档，并验证它返回了 Markdown 输出。
+3. 在 Open WebUI 中，将文件上传到知识库，并确认处理完成。
 
-## Troubleshooting
+## 故障排查 {#troubleshooting}
 
-### "Task result not found. Please wait for a completion status."
+### "Task result not found. Please wait for a completion status." {#task-result-not-found-please-wait-for-a-completion-status}
 
-**Cause**: Multiple Uvicorn workers with in-memory task storage.
+**原因**：多个 Uvicorn worker 与内存任务存储并存。
 
-**Solution**: Set `UVICORN_WORKERS=1` in your docling-serve configuration.
+**解决方案**：在您的 docling-serve 配置中设置 `UVICORN_WORKERS=1`。
 
-### "Connections to remote services is only allowed when set explicitly"
+### "Connections to remote services is only allowed when set explicitly" {#connections-to-remote-services-is-only-allowed-when-set-explicitly}
 
-**Cause**: Picture description API mode requires explicit opt-in.
+**原因**：图像描述 API 模式需要显式启用。
 
-**Solution**: Add `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true` to your docling-serve environment.
+**解决方案**：在您的 docling-serve 环境中添加 `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`。
 
-### 404 Not Found on `/v1alpha/convert/file`
+### /v1alpha/convert/file 出现 404 Not Found 错误 {#404-not-found-on-v1alphaconvertfile}
 
-**Cause**: Using outdated docling-serve version or Open WebUI version.
+**原因**：使用了过时的 docling-serve 版本或 Open WebUI 版本。
 
-**Solution**: 
-- Update Open WebUI to the latest version (uses `/v1/convert/file`)
-- Update docling-serve to v1.0+ (uses `/v1` API)
+**解决方案**：
+- 将 Open WebUI 更新到最新版本（使用 `/v1/convert/file`）。
+- 将 docling-serve 更新到 v1.0+（使用 `/v1` API）。
 
-### Timeout errors on large documents
+### 大型文档出现超时错误 {#timeout-errors-on-large-documents}
 
-**Cause**: `DOCLING_SERVE_MAX_SYNC_WAIT` is too low for document processing time.
+**原因**：`DOCLING_SERVE_MAX_SYNC_WAIT` 相对文档处理所需时间设置得过低。
 
-**Solution**: Increase `DOCLING_SERVE_MAX_SYNC_WAIT` (e.g., `600` for 10 minutes).
+**解决方案**：增大 `DOCLING_SERVE_MAX_SYNC_WAIT`（例如设为 `600`，表示 10 分钟）。
 
-### OCR not working or incorrect language detection
+### OCR 无法工作或语言检测不正确 {#ocr-not-working-or-incorrect-language-detection}
 
-**Cause**: Wrong `ocr_lang` format for the selected OCR engine.
+**原因**：所选 OCR 引擎的 `ocr_lang` 格式有误。
 
-**Solution**: 
-- Tesseract uses 3-letter codes: `["eng", "deu"]`
-- EasyOCR uses 2-letter codes: `["en", "de"]`
+**解决方案**：
+- Tesseract 使用 3 字母代码：`["eng", "deu"]`
+- EasyOCR 使用 2 字母代码：`["en", "de"]`
 
-### "Error calling Docling" with no specific details
+### "Error calling Docling"（无具体错误详情） {#error-calling-docling-with-no-specific-details}
 
-**Steps to diagnose:**
-1. Check docling-serve logs: `docker logs docling-serve`
-2. Test Docling directly via the UI at `http://localhost:5001/ui`
-3. Verify network connectivity between Open WebUI and docling-serve containers
+**诊断步骤**：
+1. 检查 docling-serve 日志：`docker logs docling-serve`。
+2. 直接通过位于 `http://localhost:5001/ui` 的 UI 测试 Docling。
+3. 验证 Open WebUI 和 docling-serve 容器之间的网络连接。
 
-## Conclusion
+## 结论 {#conclusion}
 
-Integrating Docling with Open WebUI enhances document processing capabilities significantly. Key points to remember:
+将 Docling 与 Open WebUI 集成能显著提升您的文档处理能力。请务必记住以下关键要点：
 
-- **Always set `UVICORN_WORKERS=1`** to avoid task routing issues
-- **Enable `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`** when using API-based picture description
-- **Increase `DOCLING_SERVE_MAX_SYNC_WAIT`** for large documents
-- **Validate JSON syntax** in all configuration fields
+- **始终将 `UVICORN_WORKERS=1`** 以避免任务路由问题。
+- 当使用基于 API 的图像描述时，**启用 `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`**。
+- 针对大型文档，**增大 `DOCLING_SERVE_MAX_SYNC_WAIT`**。
+- **验证所有配置字段中的 JSON 语法**。

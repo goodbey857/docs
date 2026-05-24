@@ -3,93 +3,93 @@ sidebar_position: 3
 title: "MCP Support"
 ---
 
-This documentation explains how to easily set up and deploy the [**MCP (Model Context Protocol)-to-OpenAPI proxy server** (mcpo)](https://github.com/open-webui/mcpo) provided by Open WebUI. Learn how you can expose MCP-based tool servers using standard, familiar OpenAPI endpoints suitable for end-users and developers.
+本篇文档介绍了如何轻松设置和部署 Open WebUI 提供的 [**MCP (Model Context Protocol) 到 OpenAPI 代理服务器** (mcpo)](https://github.com/open-webui/mcpo)。了解如何使用适用于终端用户和开发人员的标准、熟悉的 OpenAPI 端点来暴露基于 MCP 的工具服务器。
 
-:::info
-This page covers `mcpo`, the MCP-to-OpenAPI bridge. If you want Open WebUI's native MCP support, see [Model Context Protocol (MCP)](/features/extensibility/mcp).
+:::info 信息
+本页介绍的是 `mcpo`（MCP 到 OpenAPI 桥接器）。如果您想了解 Open WebUI 原生的 MCP 支持，请参阅 [Model Context Protocol (MCP)](/features/extensibility/mcp)。
 :::
 
-:::danger Critical for Persistence
-If you connect Open WebUI to this proxy using an API Key or Auth Token, you **MUST** set `WEBUI_SECRET_KEY` in your Open WebUI Docker config. If this key changes (e.g., on container restart), Open WebUI will fail to decrypt the stored credentials for your tool.
+:::danger ⚠️ 凭据持久化的关键提示
+如果您使用 API Key 或 Auth Token（身份验证令牌）将 Open WebUI 连接 to 此代理，您 **必须** 在 Open WebUI Docker 配置中设置 `WEBUI_SECRET_KEY`。如果该密钥发生变化（例如在容器重启时），Open WebUI 将无法解密为您工具存储的凭据。
 :::
 
-### 📌 What is the MCP Proxy Server?
+### 📌 什么是 MCP 代理服务器？ {#what-is-the-mcp-proxy-server}
 
-The MCP-to-OpenAPI proxy server lets you use tool servers implemented with MCP (Model Context Protocol) directly via standard REST/OpenAPI APIs—no need to manage unfamiliar or complicated custom protocols. If you're an end-user or application developer, this means you can interact easily with powerful MCP-based tooling directly through familiar REST-like endpoints.
+MCP 到 OpenAPI 代理服务器允许您直接通过标准的 REST/OpenAPI API 来使用通过 MCP (Model Context Protocol) 实现的工具服务器——无需管理陌生或复杂的自定义协议。如果您是终端用户或应用程序开发人员，这意味着您可以直接通过熟悉的类似于 REST 的端点，轻松地与强大的基于 MCP 的工具进行交互。
 
-### 💡 Why Use mcpo?
+### 💡 为什么使用 mcpo？ {#why-use-mcpo}
 
-While MCP tool servers are powerful and flexible, they commonly communicate via standard input/output (stdio)—often running on your local machine where they can easily access your filesystem, environment, and other native system capabilities.
+虽然 MCP 工具服务器功能强大且灵活，但它们通常通过标准输入/输出（stdio）进行通信——通常在您的本地机器上运行，这样它们可以轻松访问您的文件系统、环境变量和其他原生系统功能。
 
-That’s a strength—but also a limitation.
+这是一项优势——但也是一项限制。
 
-If you want to deploy your main interface (like Open WebUI) on the cloud, you quickly run into a problem: your cloud instance can’t speak directly to an MCP server running locally on your machine via stdio.
+如果您想在云端部署您的主界面（如 Open WebUI），您很快就会遇到一个问题：您的云端实例无法直接通过 stdio 与您本地机器上运行 of MCP 服务器进行通信。
 
-[That’s where mcpo comes in with a game-changing solution.](https://github.com/open-webui/mcpo)
+[这就是 mcpo 带来的颠覆性解决方案大显身手的地方。](https://github.com/open-webui/mcpo)
 
-MCP servers typically rely on raw stdio communication, which is:
+MCP 服务器通常依赖于原始的 stdio 通信，这具有以下限制：
 
-- 🔓 Inherently insecure across environments
-- ❌ Incompatible with most modern tools, UIs, or platforms
-- 🧩 Lacking critical features like authentication, documentation, and error handling
+- 🔓 跨环境时本质上是不安全的
+- ❌ 与大多数现代工具、UI 或平台不兼容
+- 🧩 缺乏身份验证、文档和错误处理等关键功能
 
-The mcpo proxy addresses those issues:
+mcpo 代理解决了这些问题：
 
-- ✅ Instantly compatible with existing OpenAPI tools, SDKs, and clients
-- 🛡 Wraps your tools with secure, scalable, and standards-based HTTP endpoints
-- 🧠 Auto-generates interactive OpenAPI documentation for every tool, entirely config-free
-- 🔌 Uses plain HTTP—no socket setup, daemon juggling, or platform-specific glue code
+- ✅ 立即与现有的 OpenAPI 工具、SDK 和客户端兼容
+- 🛡 用安全、可扩展且基于标准的 HTTP 端点来包裹您的工具
+- 🧠 为每个工具自动生成交互式的 OpenAPI 文档，完全免配置
+- 🔌 使用纯 HTTP——无需设置 Socket、无需管理守护进程，也无需编写平台特定的胶水代码
 
-So even though adding mcpo might at first seem like "just one more layer"—in reality, it simplifies everything while giving you:
+因此，尽管一开始添加 mcpo 看起来像是“多了一层”——但实际上，它简化了一切，同时为您提供了：
 
-- Better integration ✅
-- Better security ✅
-- Better scalability ✅
-- Happier developers & users ✅
+- 更好的集成 ✅
+- 更好的安全性 ✅
+- 更好的可扩展性 ✅
+- 更满意的开发人员与用户 ✅
 
-✨ With mcpo, your local-only AI tools become cloud-ready, UI-friendly, and instantly interoperable—typically without changing your tool server code.
+✨ 借助 mcpo，您仅在本地可用的 AI 工具将变得具备云就绪性、对 UI 友好，并且能立即实现互操作——通常无需更改您的工具服务器代码。
 
-:::tip
-**Events Supported**: While mcpo exposes MCP tools as OpenAPI endpoints, they can still emit events (status updates, notifications) via Open WebUI's [event REST endpoint](/features/extensibility/plugin/development/events#-external-tool-events). Open WebUI automatically passes the required `X-Open-WebUI-Chat-Id` and `X-Open-WebUI-Message-Id` headers to your tool. However, interactive events requiring user input are only available for native Python tools.
+:::tip 提示
+**事件支持**：虽然 mcpo 将 MCP 工具暴露为 OpenAPI 端点，但它们仍然可以通过 Open WebUI 的 [事件 REST 端点](/features/extensibility/plugin/development/events#-external-tool-events) 发送事件（状态更新、通知）。Open WebUI 会自动将所需的 `X-Open-WebUI-Chat-Id` 和 `X-Open-WebUI-Message-Id` 响应头传递给您的工具。然而，需要用户输入的交互式事件仅对原生 Python 工具可用。
 :::
 
-### ✅ Quickstart: Running the Proxy Locally
+### ✅ 快速开始：在本地运行代理 {#quickstart-running-the-proxy-locally}
 
-Here's how simple it is to launch the MCP-to-OpenAPI proxy server using the lightweight, easy-to-use tool **mcpo** ([GitHub Repository](https://github.com/open-webui/mcpo)):
+以下是使用轻量、易用的工具 **mcpo** ([GitHub 仓库](https://github.com/open-webui/mcpo)) 启动 MCP 到 OpenAPI 代理服务器的简单步骤：
 
-1. **Prerequisites**
-   - **Python 3.8+** with `pip` installed.
-   - MCP-compatible application (for example: `mcp-server-time`)
-   - (Optional but recommended) `uv` installed for faster startup and zero-config convenience.
+1. **前提条件**
+   - 已安装 `pip` 的 **Python 3.8+**。
+   - 兼容 MCP 的应用程序（例如：`mcp-server-time`）。
+   - （可选但推荐）已安装 `uv`，以实现更快的启动和零配置的便利性。
 
-2. **Install mcpo**
+2. **安装 mcpo**
 
-Using **uv** (recommended):
+使用 **uv**（推荐）：
 
 ```bash
 uvx mcpo --port 8000 -- your_mcp_server_command
 ```
 
-Or using `pip`:
+或者使用 `pip`：
 
 ```bash
 pip install mcpo
 mcpo --port 8000 -- your_mcp_server_command
 ```
 
-3. 🚀 **Run the Proxy Server**
+3. 🚀 **运行代理服务器**
 
-To start your MCP-to-OpenAPI proxy server, you need an MCP-compatible tool server. If you don't have one yet, the MCP community provides various ready-to-use MCP server implementations.
+要启动您的 MCP 到 OpenAPI 代理服务器，您需要一个兼容 MCP 的工具服务器。如果您目前还没有，MCP 社区提供了各种开箱即用的 MCP 服务器实现。
 
-✨ **Where to find MCP Servers?**
+✨ **在哪里可以找到 MCP 服务器？**
 
-You can discover officially supported MCP servers at the following repository example:
+您可以在以下示例仓库中发现官方支持的 MCP 服务器：
 
-- [modelcontextprotocol/servers on GitHub](https://github.com/modelcontextprotocol/servers)
+- [GitHub 上的 modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers)
 
-For instance, the popular **Time MCP Server** is documented [here](https://github.com/modelcontextprotocol/servers/blob/main/src/time/README.md), and is typically referenced clearly in the README, inside the provided MCP configuration. Specifically, the README states:
+例如，广受欢迎的 **Time MCP Server** 在[此处](https://github.com/modelcontextprotocol/servers/blob/main/src/time/README.md)有详细记录，并且通常在 README 中的 MCP 配置内有明确引用。具体来说，README 指出：
 
-> Add to your Claude settings:
+> 添加到您的 Claude 设置中：
 >
 > ```json
 > "mcpServers": {
@@ -100,112 +100,112 @@ For instance, the popular **Time MCP Server** is documented [here](https://githu
 > }
 > ```
 
-🔑 **Translating this MCP setup to a quick local proxy command**:
+🔑 **将此 MCP 设置转化为快速的本地代理命令**：
 
-You can easily run the recommended MCP server (`mcp-server-time`) directly through the **MCP-to-OpenAPI proxy** (`mcpo`) like this:
+您可以很容易地通过 **MCP 到 OpenAPI 代理**（`mcpo`）直接运行推荐的 MCP 服务器（`mcp-server-time`），如下所示：
 
 ```bash
 uvx mcpo --port 8000 -- uvx mcp-server-time --local-timezone=America/New_York
 ```
 
-That's it! You're now running the MCP-to-OpenAPI Proxy locally and exposing the powerful **MCP Time Server** through standard OpenAPI endpoints accessible at:
+就这么简单！您现在已经在本地运行了 MCP 到 OpenAPI 代理，并通过标准的 OpenAPI 端点暴露了强大的 **MCP Time Server**，可以通过以下地址访问：
 
-- 📖 **Interactive OpenAPI Documentation:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
+- 📖 **交互式 OpenAPI 文档：** [`http://localhost:8000/docs`](http://localhost:8000/docs)
 
-Feel free to replace `uvx mcp-server-time --local-timezone=America/New_York` with your preferred MCP Server command from other available MCP implementations found in the official repository.
+您可以随意将 `uvx mcp-server-time --local-timezone=America/New_York` 替换为您在官方仓库中找到的其他可用 MCP 实现中的首选 MCP 服务器命令。
 
-🤝 **To integrate with Open WebUI after launching the server, check our [docs](https://docs.openwebui.com/openapi-servers/open-webui/).**
+🤝 **要在启动服务器后将其与 Open WebUI 集成，请查看我们的 [文档](https://docs.openwebui.com/openapi-servers/open-webui/)。**
 
-### 🚀 Accessing the Generated APIs
+### 🚀 访问生成的 API {#accessing-the-generated-apis}
 
-As soon as it starts, the MCP Proxy (`mcpo`) automatically:
+启动后，MCP 代理（`mcpo`）会自动执行以下操作：
 
-- Discovers MCP tools dynamically and generates REST endpoints.
-- Creates interactive, human-readable OpenAPI documentation accessible at:
+- 动态发现 MCP 工具并生成 REST 端点。
+- 创建交互式、易读的 OpenAPI 文档，可通过以下地址访问：
   - `http://localhost:8000/docs`
 
-Simply call the auto-generated API endpoints directly via HTTP clients, AI agents, or other OpenAPI tools of your preference.
+只需直接通过 HTTP 客户端、AI 智能体（agents）或您偏好的其他 OpenAPI 工具来调用自动生成的 API 端点。
 
-### 📖 Example Workflow for End-Users
+### 📖 终端用户的示例工作流 {#example-workflow-for-end-users}
 
-Assuming you started the above server command (`uvx mcp-server-time`):
+假设您启动了上述服务器命令（`uvx mcp-server-time`）：
 
-- Visit your local API documentation at `http://localhost:8000/docs`.
-- Select a generated endpoint (e.g., `/get_current_time`) and use the provided interactive form.
-- Click "**Execute**" and instantly receive your response.
+- 访问您本地位于 `http://localhost:8000/docs` 的 API 文档。
+- 选择一个生成的端点（例如 `/get_current_time`）并使用提供的交互式表单。
+- 点击“**Execute**”并立即收到您的响应。
 
-No complex setup—just REST APIs ready to use.
+无需复杂的设置——只需准备好可供使用的 REST API。
 
-## 🚀 Deploying in Production (Example)
+## 🚀 在生产环境中部署（示例） {#deploying-in-production-example}
 
-Deploying your MCP-to-OpenAPI proxy (powered by mcpo) is straightforward. Here's how to easily Dockerize and deploy it to cloud or VPS solutions:
+部署您的 MCP 到 OpenAPI 代理（由 mcpo 提供支持）非常简单。以下是如何轻松对其进行 Docker 化并将其部署到云端或 VPS 解决方案的方法：
 
-### 🐳 Dockerize your Proxy Server using mcpo
+### 🐳 使用 mcpo 将您的代理服务器 Docker 化 {#dockerize-your-proxy-server-using-mcpo}
 
-1. **Dockerfile Example**
+1. **Dockerfile 示例**
 
-Create the following `Dockerfile` inside your deployment directory:
+在您的部署目录中创建以下 `Dockerfile`：
 
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
 RUN pip install mcpo uv
 
-# Replace with your MCP server command; example: uvx mcp-server-time
+# 替换为您的 MCP 服务器命令；例如：uvx mcp-server-time
 CMD ["uvx", "mcpo", "--host", "0.0.0.0", "--port", "8000", "--", "uvx", "mcp-server-time", "--local-timezone=America/New_York"]
 ```
 
-2. **Build & Run the Container Locally**
+2. **在本地构建并运行容器**
 
 ```bash
 docker build -t mcp-proxy-server .
 docker run -d -p 8000:8000 mcp-proxy-server
 ```
 
-3. **Deploying Your Container**
+3. **部署您的容器**
 
-Push to DockerHub or another registry:
+推送到 DockerHub 或另一个镜像托管服务：
 
 ```bash
 docker tag mcp-proxy-server yourdockerusername/mcp-proxy-server:latest
 docker push yourdockerusername/mcp-proxy-server:latest
 ```
 
-Deploy using Docker Compose, Kubernetes YAML manifests, or your favorite cloud container services (AWS ECS, Azure Container Instances, Render.com, or Heroku).
+使用 Docker Compose、Kubernetes YAML 清单或您喜爱的云容器服务（AWS ECS, Azure Container Instances, Render.com 或 Heroku）进行部署。
 
-✔️ Your production MCP servers are now available via REST APIs!
+✔️ 您的生产级 MCP 服务器现在可以通过 REST API 进行访问了！
 
-## 🧑‍💻 Technical Details and Background
+## 🧑‍💻 技术细节与背景 {#technical-details-and-background}
 
-### 🍃 How It Works (Technical Summary)
+### 🍃 工作原理（技术总结） {#how-it-works-technical-summary}
 
-- **Dynamic Schema Discovery & Endpoints:** At server startup, the proxy connects to the MCP server to query available tools. It automatically builds FastAPI endpoints based on the MCP tool schemas, creating concise and clear REST endpoints.
+- **动态 Schema 发现与端点生成：** 在服务器启动时，代理连接到 MCP 服务器以查询可用的工具。它根据 MCP 工具 schema 自动构建 FastAPI 端点，创建简洁明了在大 REST 端点。
 
-- **OpenAPI Auto-documentation:** Endpoints generated are seamlessly documented and available via FastAPI's built-in Swagger UI (`/docs`). No extra doc writing required.
+- **OpenAPI 自动文档化：** 生成的端点会被无缝记录归档，并可通过 FastAPI 内置的 Swagger UI（`/docs`）获取。无需编写额外的文档。
 
-- **Asynchronous & Performant**: Built on robust asynchronous libraries, designed for speed and reliability with concurrent users.
+- **异步与高性能**：构建在强大的异步库之上，专为多并发用户的速度和可靠性而设计。
 
-### 📚 Under the Hood:
+### 📚 底层原理 {#under-the-hood}
 
-- FastAPI (Automatic routing & docs generation)
-- MCP Client (Standard MCP integration & schema discovery)
-- Standard JSON over HTTP (Easy integration)
+- FastAPI（自动路由与文档生成）
+- MCP 客户端（标准 MCP 集成与 Schema 发现）
+- 基于 HTTP 的标准 JSON（轻松集成）
 
-## ⚡️ Why is the MCP-to-OpenAPI Proxy Superior?
+## ⚡️ 为什么 MCP 到 OpenAPI 代理更优越？ {#why-is-the-mcp-to-openapi-proxy-superior}
 
-Here's why leveraging MCP servers through OpenAPI via the proxy approach is significantly better and why Open WebUI enthusiastically supports it:
+以下是为什么通过代理方法利用 OpenAPI 使用 MCP 服务器明显更好，以及为什么 Open WebUI 热烈支持该方法的原因：
 
-- **User-friendly & Familiar Interface**: No custom clients; just HTTP REST endpoints you already know.
-- **Instant Integration**: Immediately compatible with thousands of existing REST/OpenAPI tools, SDKs, and services.
-- **Powerful & Automatic Docs**: Built-in Swagger UI documentation is automatically generated, up-to-date, and maintained.
-- **No New Protocol overhead**: Eliminates the necessity to directly handle MCP-specific protocol complexities and socket communication issues.
-- **Established Security & Stability**: Inherits well-established HTTPS transport, standard auth methods (JWT, API keys), solid async libraries, and FastAPI's robust framework.
-- **Future-Proof**: MCP proxy uses existing, stable, standard REST/OpenAPI formats with broad community support and ongoing evolution.
+- **用户友好且熟悉的界面**：没有自定义客户端；只有您已经熟知的 HTTP REST 端点。
+- **即时集成**：立即可与数以千计的现有 REST/OpenAPI 工具、SDK 和服务兼容。
+- **强大且自动化的文档**：自动生成、实时更新且易于维护的内置 Swagger UI 文档。
+- **没有新的协议开销**：消除了直接处理 MCP 特定协议复杂性和 Socket 通信问题的必要性。
+- **成熟的安全性与稳定性**：继承了成熟的 HTTPS 传输、标准身份验证方法（JWT, API keys）、稳固的异步库以及 FastAPI 的强大框架。
+- **面向未来**：MCP 代理使用现有的、稳定的、标准的 REST/OpenAPI 格式，拥有广泛的社区支持和持续的演进。
 
-🌟 **Bottom line:** MCP-to-OpenAPI makes your powerful MCP-based AI tools broadly accessible through intuitive, reliable, and scalable REST endpoints. Open WebUI proudly supports and recommends this approach.
+🌟 **底部结论：** MCP 到 OpenAPI 通过直观、可靠且可扩展的 REST 端点，使您强大的基于 MCP 的 AI 工具能够被广泛访问。Open WebUI 自豪地支持并推荐这种方法。
 
-## 📢 Community & Support
+## 📢 社区与支持 {#community-support}
 
-- For questions, suggestions, or feature requests, please use our [GitHub Issue tracker](https://github.com/open-webui/openapi-servers/issues) or join our [Community Discussions](https://github.com/open-webui/openapi-servers/discussions).
+- 对于问题、建议或功能请求，请使用我们的 [GitHub Issue 追踪器](https://github.com/open-webui/openapi-servers/issues) 或加入我们的 [社区讨论区](https://github.com/open-webui/openapi-servers/discussions)。
 
-Happy integrations! 🌟🚀
+祝您集成愉快！🌟🚀

@@ -1,6 +1,7 @@
-# Docker Desktop Extension
-Docker has released an Open WebUI Docker extension that uses Docker Model Runner for inference. You can read their getting started blog here: [Run Local AI with Open WebUI + Docker Model Runner](https://www.docker.com/blog/open-webui-docker-desktop-model-runner/)
+# Docker Desktop 扩展 {#docker-desktop-extension}
 
-You can find troubleshooting steps for the extension in their Github repository: [Open WebUI Docker Extension - Troubleshooting](https://github.com/rw4lll/open-webui-docker-extension?tab=readme-ov-file#troubleshooting)
+Docker 官方已经发布了一个使用 Docker Model Runner 进行推理的 Open WebUI Docker 扩展。您可以在此处阅读他们的入门博客：[Run Local AI with Open WebUI + Docker Model Runner](https://www.docker.com/blog/open-webui-docker-desktop-model-runner/)。
 
-While this is an amazing resource to try out Open WebUI with little friction, it is not an officially supported installation method - you may run into unexpected bugs or behaviors while using it. For example, you are not able to log in as different users in the extension since it is designed to be for a single local user. If you run into issues using the extension, please submit an issue on the extension's [Github repository](https://github.com/rw4lll/open-webui-docker-extension). 
+您可以在其 GitHub 仓库中找到该扩展的排错步骤：[Open WebUI Docker Extension - Troubleshooting](https://github.com/rw4lll/open-webui-docker-extension?tab=readme-ov-file#troubleshooting)。
+
+虽然这是以较低摩擦力尝试体验 Open WebUI 的绝佳资源，但它并不是官方支持的安装方法——在使用它时，您可能会遇到未预期的 Bug 或行为。例如，您无法在扩展中登录为不同的用户，因为它是专门针对单个本地用户设计的。如果您在使用该扩展时遇到问题，请在扩展的 [GitHub 仓库](https://github.com/rw4lll/open-webui-docker-extension) 中提交 Issue。

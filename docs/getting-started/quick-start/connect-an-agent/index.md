@@ -1,61 +1,61 @@
 ---
 sidebar_position: 0
-title: "Connect an Agent"
+title: "连接智能体"
 ---
 
-# 🤖 Connect an Agent
+# 🤖 连接智能体
 
-**Use Open WebUI as the chat frontend for autonomous AI agents.**
+**将 Open WebUI 用作自主 AI 智能体（Agent）的聊天前端。**
 
-AI agents go beyond simple model providers. They can execute terminal commands, read and write files, search the web, manage memory, and chain complex workflows. Because many agent frameworks expose an **OpenAI-compatible API**, Open WebUI can serve as a polished, full-featured chat interface for them with minimal setup.
-
----
-
-## How Is This Different from a Provider?
-
-When you [connect a provider](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible), you're connecting to a **model**. It receives your message and returns a response. That's it.
-
-When you connect an **agent**, you're connecting to an autonomous system that can:
-
-- 🖥️ **Run terminal commands** on your machine
-- 📁 **Read and write files** in your workspace
-- 🔍 **Search the web** for real-time information
-- 🧠 **Maintain memory** across conversations
-- 🧩 **Use skills and plugins** to extend its capabilities
-- 🔗 **Chain multiple tool calls** to solve complex tasks
-
-The agent decides when and how to use these tools based on your message, and Open WebUI displays the results in a familiar chat interface.
+AI 智能体比简单的模型提供商更进一步。它们可以执行终端命令、读写文件、搜索网页、管理记忆并链式处理复杂的工作流。由于许多智能体框架都暴露了**兼容 OpenAI 的 API**，因此 Open WebUI 可以仅需极少配置就为它们提供精致且功能齐全的对话界面。
 
 ---
 
-## Available Agents
+## 这与模型提供商有什么不同？ {#how-is-this-different-from-a-provider}
 
-| Agent | Description | Guide |
+当您[连接模型提供商](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)时，您连接的是一个**模型**。它接收您的消息并返回一个响应。仅此而已。
+
+而当您连接一个**智能体（Agent）**时，您连接的是一个自主系统，它可以：
+
+- 🖥️ 在您的机器上**运行终端命令**
+- 📁 在您的工作区中**读写文件**
+- 🔍 **搜索网页**以获取实时信息
+- 🧠 在对话之间**保持记忆**
+- 🧩 **使用技能和插件**来扩展其能力
+- 🔗 **链式调用多个工具**来解决复杂的任务
+
+智能体会根据您的消息决定何时以及如何使用这些工具，而 Open WebUI 会在熟悉的对话界面中显示结果。
+
+---
+
+## 可用的智能体（Agent） {#available-agents}
+
+| 智能体 | 描述 | 指南 |
 |-------|-------------|-------|
-| **Hermes Agent** | Autonomous agent by Nous Research with terminal, file ops, web search, memory, and extensible skills | [Set up Hermes Agent →](./hermes-agent) |
-| **OpenClaw** | Open-source self-hosted agent framework with shell access, file operations, web browsing, and messaging channel integrations | [Set up OpenClaw →](./openclaw) |
+| **Hermes Agent** | 由 Nous Research 提供的自主智能体，具有终端、文件操作、网页搜索、记忆和可扩展的技能 | [Set up Hermes Agent →](./hermes-agent) |
+| **OpenClaw** | 开源自托管智能体框架，具有 Shell 访问、文件操作、网页浏览和即时通讯渠道集成功能 | [Set up OpenClaw →](./openclaw) |
 
 ---
 
-## How It Works
+## 工作原理 {#how-it-works}
 
-Regardless of which agent you connect, the architecture is the same:
+无论您连接哪个智能体，其架构都是相同的：
 
 ```
 ┌──────────────┐         ┌──────────────────┐         ┌──────────────┐
-│              │  HTTP    │                  │  Tools  │              │
-│  Open WebUI  │────────▶│   Agent Gateway  │────────▶│  Terminal,   │
-│  (frontend)  │◀────────│   (API server)   │◀────────│  Files, Web  │
-│              │  Stream  │                  │  Results│              │
+│              │  HTTP    │                  │  工具     │              │
+│  Open WebUI  │────────▶│  智能体网关      │────────▶│  终端、文件、│
+│  (前端)      │◀────────│  (API 服务器)    │◀────────│  网页        │
+│              │  流式    │                  │  结果    │              │
 └──────────────┘         └──────────────────┘         └──────────────┘
 ```
 
-1. **You type a message** in Open WebUI
-2. Open WebUI sends it to the agent's API server (just like it would to OpenAI)
-3. The agent **decides which tools to use**, executes them, and reasons about the results
-4. The final response **streams back** to Open WebUI with optional progress indicators
-5. You see the response in the familiar chat interface, with full conversation history, user accounts, and all Open WebUI features
+1. **您在 Open WebUI 中键入一条消息**
+2. Open WebUI 将其发送到智能体的 API 服务器（就像发送给 OpenAI 一样）
+3. 智能体**决定使用哪些工具**，执行它们，并对结果进行推理
+4. 最终响应**流式传回**给 Open WebUI，并带有可选的进度指示器
+5. 您在熟悉的对话界面中看到响应，并具有完整的对话历史记录、用户账户和所有 Open WebUI 功能
 
 :::tip
-Because agents speak the standard OpenAI Chat Completions protocol, adding one is as simple as adding the URL and API key in **Admin Settings → Connections → OpenAI**. No plugins, no pipes, no middleware required.
+因为智能体采用的是标准的 OpenAI Chat Completions 协议，所以添加一个智能体就像在**管理员设置 → 外部连接 → OpenAI**中添加 URL 和 API Key 一样简单。无需任何插件、管道（Pipes）或中间件。
 :::

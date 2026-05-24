@@ -2,100 +2,98 @@
 sidebar_position: 2
 title: "Open WebUI & llama.cpp"
 sidebar_label: "Open WebUI & llama.cpp"
-description: "How to connect llama-server to Open WebUI. Integration guide for two essential local AI tools."
+description: "如何将 llama-server 连接到 Open WebUI。这两个关键本地 AI 工具的集成指南。"
 keywords: ["Open WebUI vs llama.cpp", "llama.cpp frontend", "llama-server alternative", "llama.cpp web UI", "llama-server web interface", "open webui alternative", "open webui comparison"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I connect llama-server to Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. llama-server exposes an OpenAI-compatible API. Add `http://localhost:8081/v1` as a connection in Open WebUI and your models appear automatically."}}, {"@type": "Question", "name": "Does Open WebUI support llama-server's multi-model routing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If you're running llama-server in router mode with multiple models, Open WebUI will detect and list all available models through the API."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我可以将 llama-server 连接到 Open WebUI 吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。llama-server 提供了一个兼容 OpenAI 的 API。在 Open WebUI 中添加 `http://localhost:8081/v1` 作为连接，您的模型就会自动显示出来。"}}, {"@type": "Question", "name": "Open WebUI 支持 llama-server 的多模型路由吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。如果您在带有多个模型的路由模式下运行 llama-server，Open WebUI 会通过 API 自动检测并列出所有可用模型。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & llama.cpp
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp) by Georgi Gerganov is one of the most important projects in the AI ecosystem, and we mean that. Without llama.cpp, the local AI movement as we know it wouldn't exist. It proved that you could run serious models on consumer hardware, introduced the GGUF format that became the industry standard, and inspired an entire generation of tools. And with `llama-server`, it's not just an engine anymore: it has its own built-in web interface and OpenAI-compatible API ready to go.
+Georgi Gerganov 发起的 [llama.cpp](https://github.com/ggml-org/llama.cpp) 是 AI 生态系统中最具分量的项目之一。我们真心如此认为：如果没有 llama.cpp，我们所知的本地 AI 运动就不可能存在。它证明了您完全可以在消费级硬件上运行大型模型，引入了成为行业标准的 GGUF 格式，并启发了整整一代的工具。随着 `llama-server` 的推出，它已不仅仅是一个引擎，更自带了内置 Web 界面和开箱即用的兼容 OpenAI 的 API。
 
-[GitHub](https://github.com/ggml-org/llama.cpp) · [MIT License](https://github.com/ggml-org/llama.cpp/blob/main/LICENSE)
-
----
-
-## What llama.cpp Does Well
-
-- **State-of-the-art inference performance** on consumer hardware, consistently pushing what's possible
-- **Built-in web interface** via `llama-server`, ready to use out of the box
-- **Broad hardware support** including CPU, CUDA, Metal, Vulkan, and SYCL
-- **GGUF format** that became the quantized model standard for the entire industry
-- **Quantization options** from Q2 to Q8 with multiple strategies for different quality/speed tradeoffs
-- **Speculative decoding** for faster generation using draft models
-- **Flash Attention** and other advanced inference optimizations
-- **Grammar-constrained generation** for structured outputs (JSON, code, etc.)
-- **OpenAI-compatible API** via `llama-server` so any tool can connect to it
-- **Multi-model router mode** for serving multiple models from one endpoint
-- **One of the most actively developed projects in AI** with a pace of commits that's hard to match
-- **MIT licensed** and genuinely community-driven
+[GitHub](https://github.com/ggml-org/llama.cpp) · [MIT 许可证](https://github.com/ggml-org/llama.cpp/blob/main/LICENSE)
 
 ---
 
-## What Open WebUI Does Well
+## llama.cpp 的优势 {#what-llama-cpp-does-well}
 
-- **Rich web platform** with full chat, conversations, history, organization, and search
-- **Knowledge & RAG** with 9 vector databases, 5 extraction engines, and hybrid search with reranking
-- **Python extensibility** including custom tools, MCP servers, pipelines, and community extensions
-- **Multi-provider support** to use llama.cpp models alongside OpenAI, Anthropic, Google, and others
-- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
-- **Open Terminal** providing a full computing environment for code execution
-- **Multi-user support** from one person to thousands
-
----
-
-## When to Use Each
-
-**Use llama.cpp directly if** you want maximum control over inference. It gives you fine-grained tuning of quantization, context sizes, batch processing, and hardware utilization that no wrapper can match. The built-in web UI works well for solo use.
-
-**Add Open WebUI if** you want a richer interface, knowledge bases, team access, or the ability to connect other providers alongside llama.cpp. Open WebUI talks to `llama-server` via its OpenAI-compatible API.
-
-**Use both.** llama.cpp handles inference with maximum performance. Open WebUI handles the platform layer with knowledge, tools, and collaboration.
+- **前沿的推理性能**，在消费级硬件上不断突破性能极限
+- **内置 Web 界面**，通过 `llama-server` 即可开箱即用
+- **广泛的硬件支持**，包括 CPU, CUDA, Metal, Vulkan 和 SYCL
+- **GGUF 格式**，已成为全行业的量化模型标准
+- **量化选项丰富**，支持从 Q2 到 Q8 等多种量化策略，以在质量与速度间权衡
+- **投机采样（Speculative decoding）**，通过草稿模型（draft model）实现更快的生成速度
+- **Flash Attention** 以及其他先进的推理优化
+- **语法限制生成**，可生成结构化输出（如 JSON、代码等）
+- **兼容 OpenAI 的 API**，通过 `llama-server` 方便任何工具接入
+- **多模型路由模式**，支持在单个终结点（endpoint）下提供多个模型服务
+- **AI 领域最活跃的项目之一**，提交代码的更新频率几乎无人能及
+- **MIT 许可证开源**，且完全由社区驱动
 
 ---
 
-## Use Them Together
+## Open WebUI 的优势 {#what-open-webui-does-well}
 
-llama.cpp's `llama-server` exposes an OpenAI-compatible API, which means Open WebUI can connect to it directly. Use llama.cpp for high-performance inference, Open WebUI for the platform layer.
+- **功能丰富的 Web 平台**，提供完整的 Chat、对话、历史记录、分类管理和搜索
+- **知识库与 RAG**，提供 9 种向量数据库、5 种提取引擎，以及结合重排的混合检索
+- **Python 扩展性**，支持自定义工具、MCP 服务器、Pipelines 以及社区扩展
+- **多提供商支持**，可将 llama.cpp 模型与 OpenAI, Anthropic, Google 等的模型并排使用
+- **团队平台**，包括 Channels、Notes、Automations、RBAC、SSO/OIDC/LDAP 和 SCIM 2.0
+- **Open Terminal**，提供用于代码执行的完整计算环境
+- **多用户支持**，从单人到成千上万用户均可轻松承载
+
+---
+
+## 如何选择 {#when-to-use-each}
+
+**如果您想完全控制推理，请直接使用 llama.cpp**。它能提供极其精细的量化、上下文大小、批处理和硬件利用率调优，这是任何外壳包装器都无法比拟的。其内置的 Web UI 非常适合单人使用。
+
+**如果您需要更丰富的界面、知识库、团队访问权限，或者希望在 llama.cpp 之外接入其他提供商，请搭配使用 Open WebUI**。Open WebUI 可以通过兼容 OpenAI 的 API 与 `llama-server` 进行通信。
+
+**两者结合使用。** llama.cpp 以卓越的性能负责模型推理。Open WebUI 则负责平台层，包含知识库、工具和团队协作。
+
+---
+
+## 协同使用 {#use-them-together}
+
+llama.cpp 的 `llama-server` 提供了兼容 OpenAI 的 API，这意味着 Open WebUI 可以直接与之连接。使用 llama.cpp 进行高性能推理，搭配 Open WebUI 处理平台层。
 
 ```bash
-# Start llama-server
+# 启动 llama-server
 llama-server -m your-model.gguf --port 8081
 
-# Point Open WebUI at it
-# In Admin → Settings → Connections, add:
+# 将 Open WebUI 指向它
+# 在 Admin → Settings → Connections 中，添加：
 # URL: http://localhost:8081/v1
 ```
 
 ---
 
-*llama.cpp made local AI possible. Open WebUI builds a platform layer on top. They work well together.*
+*llama.cpp 让本地 AI 成为可能。Open WebUI 则在之上建立了平台层。它们协同工作，相得益彰。*
 
-**Ready to try Open WebUI?** [Get started →](/getting-started)
-
-
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
 
 ---
 
-## Frequently Asked Questions
+## 常见问题解答 {#frequently-asked-questions}
 
-**Can I connect llama-server to Open WebUI?**
-Yes. llama-server exposes an OpenAI-compatible API. Add `http://localhost:8081/v1` as a connection in Open WebUI and your models appear automatically.
+**我可以将 llama-server 连接 to Open WebUI 吗？**
+是的。llama-server 提供了一个兼容 OpenAI 的 API。在 Open WebUI 中添加 `http://localhost:8081/v1` 作为连接，您的模型就会自动显示出来。
 
-**Does Open WebUI support llama-server's multi-model routing?**
-Yes. If you're running llama-server in router mode with multiple models, Open WebUI will detect and list all available models through the API.
+**Open WebUI 支持 llama-server 的多模型路由吗？**
+是的。如果您在带有多个模型的路由模式下运行 llama-server，Open WebUI 会通过 API 自动检测并列出所有可用模型。
 
-**Is llama.cpp free?**
-Yes. llama.cpp is MIT licensed and free for any use.
+**llama.cpp 是免费的吗？**
+是的。llama.cpp 采用 MIT 许可证开源，完全免费使用。
 
 ---
 
-**Related:** [Open WebUI & Ollama](/alternatives/ollama) · [Open WebUI & LM Studio](/alternatives/lm-studio) · [Open WebUI & Jan](/alternatives/jan)
+**相关阅读：** [Open WebUI & Ollama](/alternatives/ollama) · [Open WebUI & LM Studio](/alternatives/lm-studio) · [Open WebUI & Jan](/alternatives/jan)

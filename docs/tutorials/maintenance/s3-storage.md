@@ -3,70 +3,70 @@ sidebar_position: 40
 title: "S3 Storage"
 ---
 
-# 🪣 Switching to S3 Storage
+# 🪣 切换到 S3 存储
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-This guide provides instructions on how to switch the default `local` storage in Open WebUI config to Amazon S3.
+本指南提供了如何将 Open WebUI 配置中的默认 `local`（本地）存储切换为 Amazon S3 的说明。
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-In order to follow this tutorial, you must have the following:
+为了跟随本教程，您必须具备以下条件：
 
-- An active AWS account
-- An active AWS Access Key and Secret Key
-- IAM permissions in AWS to create and put objects in S3
-- Docker installed on your system
+- 一个活跃的 AWS 账户
+- 一个活跃的 AWS Access Key 和 Secret Key
+- AWS 中的 IAM 权限，以在 S3 中创建和放置对象
+- 系统上已安装 Docker
 
-## What is Amazon S3
+## 什么是 Amazon S3 {#what-is-amazon-s3}
 
-Direct from AWS' website:
+直接引自 AWS 官方网站：
 
-"Amazon S3 is an object storage service that offers industry-leading scalability, data availability, security, and performance. Store and protect any amount of data for a range of use cases, such as data lakes, websites, cloud-native applications, backups, archive, machine learning, and analytics. Amazon S3 is designed for 99.999999999% (11 9's) of durability, and stores data for millions of customers all around the world."
+“Amazon S3 是一种对象存储服务，提供行业领先的扩展性、数据可用性、安全性和性能。您可以存储和保护任意数量的数据，适用于各种用例，例如数据湖、网站、云原生应用程序、备份、归档、机器学习和分析。Amazon S3 的设计耐用性达到了 99.999999999%（11 个 9），为全球数百万客户存储数据。”
 
-To learn more about S3, visit: [Amazon S3's Official Page](https://aws.amazon.com/s3/)
+要了解有关 S3 的更多信息，请访问：[Amazon S3 官方页面](https://aws.amazon.com/s3/)
 
-# How to Set-Up
+# 如何设置
 
-## 1. Required environment variables
+## 1. 必需的环境变量 {#1-required-environment-variables}
 
-In order to configure this option, you need to gather the following environment variables:
+要配置此选项，您需要收集以下环境变量：
 
-| **Open-WebUI Environment Variable** | **Example Value**                           |
+| **Open-WebUI 环境变量** | **示例值** |
 |-------------------------------------|---------------------------------------------|
-| `S3_ACCESS_KEY_ID`                  | ABC123                                      |
-| `S3_SECRET_ACCESS_KEY`              | SuperSecret                                 |
-| `S3_ENDPOINT_URL`                   | https://s3.us-east-1.amazonaws.com          |
-| `S3_REGION_NAME`                    | us-east-1                                   |
-| `S3_BUCKET_NAME`                    | my-awesome-bucket-name                      |
+| `S3_ACCESS_KEY_ID` | ABC123 |
+| `S3_SECRET_ACCESS_KEY` | SuperSecret |
+| `S3_ENDPOINT_URL` | https://s3.us-east-1.amazonaws.com |
+| `S3_REGION_NAME` | us-east-1 |
+| `S3_BUCKET_NAME` | my-awesome-bucket-name |
 
-- S3_ACCESS_KEY_ID: This is an identifier for your AWS account's access key. You get this from the AWS Management Console or AWS CLI when creating an access key.
-- S3_SECRET_ACCESS_KEY: This is the secret part of your AWS access key pair. It's provided when you create an access key in AWS and should be stored securely.
-- S3_ENDPOINT_URL: This URL directs to your S3 service endpoint and can typically be found in AWS service documentation or account settings.
-- S3_REGION_NAME: This is the AWS region where your S3 bucket resides, like "us-east-1". You can identify this from the AWS Management Console under your S3 bucket details.
-- S3_BUCKET_NAME: This is the unique name of your S3 bucket, which you specified when creating the bucket in AWS.
+- S3_ACCESS_KEY_ID：这是您的 AWS 账户 Access Key 的标识符。您可以在创建 Access Key 时从 AWS Management Console 或 AWS CLI 获取此信息。
+- S3_SECRET_ACCESS_KEY：这是您的 AWS 访问密钥对的机密部分。它在您于 AWS 中创建访问密钥时提供，并应妥善安全地存储。
+- S3_ENDPOINT_URL：此 URL 指向您的 S3 服务端点，通常可以在 AWS 服务文档或账户设置中找到。
+- S3_REGION_NAME：这是您的 S3 Bucket 所在的 AWS 区域，例如 "us-east-1"。您可以从 AWS Management Console 的 S3 Bucket 详情中识别此信息。
+- S3_BUCKET_NAME：这是您的 S3 Bucket 的唯一名称，您在 AWS 中创建 Bucket 时指定的。
 
-For a complete list of the available S3 endpoint URLs, see: [Amazon S3 Regular Endpoints](https://docs.aws.amazon.com/general/latest/gr/s3.html)
+有关可用 S3 端点 URL 的完整列表，请参阅：[Amazon S3 常规端点](https://docs.aws.amazon.com/general/latest/gr/s3.html)
 
-See all the `Cloud Storage` configuration options in the [Open-WebUI Cloud Storage Config](https://docs.openwebui.com/reference/env-configuration#cloud-storage) documentation.
+在 [Open-WebUI 云存储配置](https://docs.openwebui.com/reference/env-configuration#cloud-storage) 文档中查看所有 `Cloud Storage` 配置选项。
 
-## 2. Run Open-WebUI
+## 2. 运行 Open-WebUI {#2-run-open-webui}
 
-Before we launch our instance of Open-WebUI, there is one final environment variable called `STORAGE_PROVIDER` we need to set. This variable tells Open-WebUI which provider you want to use. By default, `STORAGE_PROVIDER` is empty which means Open-WebUI uses local storage.
+在我们启动 Open-WebUI 实例之前，还需要设置最后一个名为 `STORAGE_PROVIDER` 的环境变量。此变量指示 Open-WebUI 您想要使用哪个服务商。默认情况下，`STORAGE_PROVIDER` 为空，这意味着 Open-WebUI 使用本地存储。
 
-| **Storage Provider** | **Type** | **Description**                                                                                 | **Default** |
+| **存储服务商 (Storage Provider)** | **类型** | **描述** | **默认值** |
 |----------------------|----------|-------------------------------------------------------------------------------------------------|-------------|
-| `local`              | str      | Defaults to local storage if an empty string (`' '`) is provided                                | Yes         |
-| `s3`                 | str      | Uses S3 client library and related environment variables mentioned in Amazon S3 Storage         | No          |
-| `gcs`                | str      | Uses GCS client library and related environment variables mentioned in Google Cloud Storage     | No          |
+| `local` | str | 如果提供空字符串（`' '`），则默认使用本地存储 | 是 |
+| `s3` | str | 使用 S3 客户端库及 Amazon S3 存储中提到的相关环境变量 | 否 |
+| `gcs` | str | 使用 GCS 客户端库及 Google Cloud Storage 中提到的相关环境变量 | 否 |
 
-To use Amazon S3, we need to set `STORAGE_PROVIDER` to "S3" along with all the environment variables we gathered in Step 1 (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_ENDPOINT_URL`, `S3_REGION_NAME`, `S3_BUCKET_NAME`).
+要使用 Amazon S3，我们需要将 `STORAGE_PROVIDER` 设置为 "S3"，并配置我们在步骤 1 中收集的所有环境变量（`S3_ACCESS_KEY_ID`、`S3_SECRET_ACCESS_KEY`、`S3_ENDPOINT_URL`、`S3_REGION_NAME`、`S3_BUCKET_NAME`）。
 
-Here, I'm also setting the `ENV` to "dev", which will allow us to see the Open-WebUI Swagger docs so we can further test and confirm the S3 storage set-up is working as expected.
+在此处，我还将 `ENV` 设置为 "dev"，这将允许我们查看 Open-WebUI Swagger 文档，以便我们可以进一步测试并确认 S3 存储设置正在按预期工作。
 
 ```sh
 docker run -d \
@@ -83,20 +83,20 @@ docker run -d \
   ghcr.io/open-webui/open-webui:main
 ```
 
-## 3. Test the set-up
+## 3. 测试设置 {#3-test-the-setup}
 
-Now that we have Open-WebUI running, let's upload a simple `Hello, World` text file and test our set-up.
+现在我们已经让 Open-WebUI 运行起来了，让我们上传一个简单的 `Hello, World` 文本文件并测试我们的设置。
 
-![Upload a file in Open-WebUI](/images/tutorials/amazon-s3/amazon-s3-upload-file.png)
+![在 Open-WebUI 中上传文件](/images/tutorials/amazon-s3/amazon-s3-upload-file.png)
 
-And confirm that we're getting a response from the selected LLM.
+并确认我们从选定的 LLM 获得了响应。
 
-![Get a response in Open-WebUI](/images/tutorials/amazon-s3/amazon-s3-oui-response.png)
+![在 Open-WebUI 中获得响应](/images/tutorials/amazon-s3/amazon-s3-oui-response.png)
 
-Great! Looks like everything is worked as expected in Open-WebUI. Now let's verify that the text file was indeed uploaded and stored in the specified S3 bucket. Using the AWS Management Console, we can see that there is now a file in the S3 bucket. In addition to the name of the file we uploaded (`hello.txt`) you can see the object's name was appended with a unique ID. This is how Open-WebUI tracks all the files uploaded.
+太棒了！看来 Open-WebUI 中的一切都按预期工作。现在让我们验证该文本文件是否确实已上传并存储在指定的 S3 Bucket 中。通过 AWS Management Console，我们可以看到 S3 Bucket 中现在确实有一个文件。除了我们上传的文件名（`hello.txt`）外，您还可以看到该对象的名称被追加了一个唯一的 ID。这就是 Open-WebUI 跟踪所有上传文件的方式。
 
-![Get a response in Open-WebUI](/images/tutorials/amazon-s3/amazon-s3-object-in-bucket.png)
+![在 Open-WebUI 中获得响应](/images/tutorials/amazon-s3/amazon-s3-object-in-bucket.png)
 
-Using Open-WebUI's swagger docs, we can get all the information related to this file using the `/api/v1/files/{id}` endpoint and passing in the unique ID (4405fabb-603e-4919-972b-2b39d6ad7f5b).
+使用 Open-WebUI 的 Swagger 文档，我们可以通过 `/api/v1/files/{id}` 端点并传入唯一 ID（4405fabb-603e-4919-972b-2b39d6ad7f5b）来获取与此文件相关的所有信息。
 
-![Inspect the file by ID](/images/tutorials/amazon-s3/amazon-s3-get-file-by-id.png)
+![按 ID 检查文件](/images/tutorials/amazon-s3/amazon-s3-get-file-by-id.png)

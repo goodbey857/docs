@@ -1,312 +1,312 @@
 ---
 sidebar_position: 1050
-title: "Analytics"
+title: "分析 (Analytics)"
 ---
 
-# Analytics
+# 分析 (Analytics)
 
-The **Analytics** feature in Open WebUI provides administrators with comprehensive insights into usage patterns, token consumption, and model performance across their instance. This powerful tool helps you understand how your users are interacting with AI models and make data-driven decisions about resource allocation and model selection.
+Open WebUI 中的**分析 (Analytics)**功能为管理员提供了关于其实例的使用模式、Token 消耗和模型性能的全面洞察。这一强大的工具可以帮助您了解用户是如何与 AI 模型进行交互的，并就资源分配和模型选择做出数据驱动的决策。
 
-:::info Admin-Only Feature
-Analytics is only accessible to users with **admin** role. Access it via **Admin Panel > Analytics**.
+:::info 管理员专属功能
+分析功能仅对具有 **admin** 角色的用户开放。您可以通过 **Admin Panel > Analytics** 进行访问。
 :::
 
-:::tip Disabling Analytics
+:::tip 禁用分析功能
 
-If you don't need the Analytics tab, you can hide it entirely by setting the [`ENABLE_ADMIN_ANALYTICS`](/reference/env-configuration#enable_admin_analytics) environment variable to `False`. This prevents the analytics API router from being mounted and removes the tab from the admin navigation. A restart is required for this change to take effect.
+如果您不需要“分析”标签页，可以通过将 [`ENABLE_ADMIN_ANALYTICS`](/reference/env-configuration#enable_admin_analytics) 环境变量设置为 `False` 来完全隐藏它。这将阻止挂载分析 API 路由，并从管理员导航中移除该标签页。此更改需要重启服务才能生效。
 
 :::
 
-## Overview
+## 概述 {#overview}
 
-The Analytics dashboard gives you a bird's-eye view of your Open WebUI instance's activity, including:
+分析仪表盘让您可以鸟瞰 Open WebUI 实例的活动，包括：
 
-- **Message volume** across different models and time periods
-- **Token usage** tracking for cost estimation and resource planning
-- **User activity** patterns to understand engagement
-- **Time-series data** showing trends over hours, days, or months
+- 跨不同模型和时间段的**消息量**
+- 用于成本估算和资源规划的 **Token 使用情况**跟踪
+- 用于了解用户参与度的**用户活跃度**模式
+- 显示小时、天或月度趋势的**时间序列数据**
 
-All analytics data is derived from the message history stored in your instance's database. When the Analytics feature is enabled, Open WebUI automatically tracks and indexes messages to provide fast, queryable insights.
-
----
-
-## Accessing Analytics
-
-1. Log in with an **admin** account
-2. Navigate to **Admin Panel** (click your profile icon → Admin Panel)
-3. Click on the **Analytics** tab in the admin navigation
+所有分析数据都源自存储在您实例数据库中的消息历史记录。启用分析功能后，Open WebUI 会自动跟踪并对消息建立索引，以提供快速、可查询的洞察。
 
 ---
 
-## Dashboard Features
+## 访问分析 (Analytics) {#accessing-analytics}
 
-### Time Period Selection
+1. 使用 **admin** 账户登录
+2. 导航至 **Admin Panel**（点击您的头像 → Admin Panel）
+3. 点击管理员导航中的 **Analytics** 标签页
 
-At the top right of the Analytics dashboard, you can filter all data by time period:
+---
 
-- **Last 24 hours** - Hourly granularity for real-time monitoring
-- **Last 7 days** - Daily overview of the past week
-- **Last 30 days** - Monthly snapshot
-- **Last 90 days** - Quarterly trends
-- **All time** - Complete historical data
+## 仪表盘功能 {#dashboard-features}
 
-Your selected time period is **automatically saved** and persists across browser sessions.
+### 时间段选择 {#time-period-selection}
 
-### Group Filtering
+在分析仪表盘的右上角，您可以按时间段过滤所有数据：
 
-If you have [user groups](/features/authentication-access/rbac/groups) configured, the Analytics dashboard allows filtering by group:
+- **最近 24 小时 (Last 24 hours)** - 按小时展示粒度，适用于实时监控
+- **最近 7 天 (Last 7 days)** - 过去一周的每日概览
+- **最近 30 天 (Last 30 days)** - 月度快照
+- **最近 90 天 (Last 90 days)** - 季度趋势
+- **全部时间 (All time)** - 完整的历史数据
 
-- Use the **group dropdown** next to the time period selector
-- Select a specific group to view analytics **only for users in that group**
-- Choose "All Users" to see instance-wide analytics
+您选择的时间段将**自动保存**，并在不同的浏览器会话中保持一致。
 
-This is useful for:
-- **Department-level reporting** - Track usage for specific teams
-- **Cost allocation** - Attribute token consumption to business units
-- **Pilot programs** - Monitor adoption within test groups
+### 用户组过滤 {#group-filtering}
 
-All metrics on the page update automatically when you change the time period or group filter.
+如果您配置了[用户组](/features/authentication-access/rbac/groups)，分析仪表盘允许按组进行过滤：
 
-### Summary Statistics
+- 使用时间段选择器旁边的**用户组下拉菜单**
+- 选择特定组以**仅查看该组中用户的分析数据**
+- 选择“所有用户 (All Users)”以查看实例范围内的分析数据
 
-The dashboard header displays key metrics for the selected time period:
+这对于以下场景非常有用：
+- **部门级报告** - 跟踪特定团队的使用情况
+- **成本分配** - 将 Token 消耗归因于各个业务部门
+- **试点项目** - 监控测试组内的采用情况
 
-- **Total Messages** - Number of assistant responses generated
-- **Total Tokens** - Sum of all input and output tokens processed
-- **Total Chats** - Number of unique conversations
-- **Total Users** - Number of users who sent messages
+当您更改时间段或用户组过滤器时，页面上的所有指标都会自动更新。
 
-:::note Message Counting
-Analytics counts **assistant responses** rather than user messages. This provides a more accurate measure of AI model usage and token consumption.
+### 摘要统计数据 {#summary-statistics}
+
+仪表盘头部显示了所选时间段内的关键指标：
+
+- **总消息数 (Total Messages)** - 生成的助手响应数量
+- **总 Token 数 (Total Tokens)** - 处理的所有输入和输出 Token 的总和
+- **总聊天数 (Total Chats)** - 唯一对话的数量
+- **总用户数 (Total Users)** - 发送消息的用户数量
+
+:::note 消息统计说明
+分析功能统计的是**助手响应 (assistant responses)**的数量，而不是用户消息的数量。这能更准确地衡量 AI 模型的使用情况和 Token 消耗。
 :::
 
-### Message Timeline Chart
+### 消息时间线图表 {#message-timeline-chart}
 
-The interactive timeline chart visualizes message volume over time, broken down by model. Key features:
+交互式时间线图表按模型细分，可视化了随时间变化的消息量。关键功能：
 
-- **Hourly or Daily granularity** - Automatically adjusts based on selected time period
-- **Multi-model visualization** - Shows up to 8 models with distinct colors
-- **Hover tooltips** - Display exact counts and percentages for each model at any point in time
-- **Trend identification** - Quickly spot usage patterns, peak hours, and model adoption
+- **小时或每日粒度** - 根据所选的时间段自动调整
+- **多模型可视化** - 使用不同的颜色显示最多 8 个模型
+- **悬停提示** - 显示在任何时间点每个模型的准确数量和百分比
+- **趋势识别** - 快速发现使用模式、高峰时段和模型采用情况
 
-This chart helps you:
-- Identify busy periods for capacity planning
-- Track model adoption after deployment
-- Detect unusual activity spikes
-- Monitor the impact of changes or announcements
+此图表有助于您：
+- 识别繁忙时段以进行容量规划
+- 在部署后跟踪模型的采用情况
+- 检测异常的活动激增
+- 监控变更或公告的影响
 
-### Model Usage Table
+### 模型使用情况表格 {#model-usage-table}
 
-A detailed breakdown of how each model is being used:
+每个模型使用情况的详细细分：
 
-| Column | Description |
+| 列名 | 描述 |
 |--------|-------------|
-| **#** | Rank by message count |
-| **Model** | Model name with icon |
-| **Messages** | Total assistant responses generated |
-| **Tokens** | Total tokens (input + output) consumed |
-| **%** | Percentage share of total messages |
+| **#** | 按消息数量排序的排名 |
+| **模型 (Model)** | 带有图标的模型名称 |
+| **消息数 (Messages)** | 生成的助手响应总数 |
+| **Token 数 (Tokens)** | 消耗的总 Token 数（输入 + 输出） |
+| **占比 (%)** | 占总消息数的百分比份额 |
 
-**Features:**
-- **Sortable columns** - Click column headers to sort by name or message count
-- **Model icons** - Visual identification with profile images
-- **Token tracking** - See which models consume the most resources
-- **Clickable rows** - Click any model to open the [Model Details Modal](#model-details-modal)
+**功能：**
+- **可排序的列** - 点击列标题可按名称或消息数进行排序
+- **模型图标** - 通过头像进行直观的视觉识别
+- **Token 跟踪** - 查看哪些模型消耗的资源最多
+- **可点击的行** - 点击任何模型行即可打开 [模型详情模态框](#model-details-modal)
 
-**Use cases:**
-- Identify your most popular models
-- Calculate cost per model (by multiplying tokens by provider rates)
-- Decide which models to keep or remove
-- Plan infrastructure upgrades based on usage
+**使用场景：**
+- 找出您最受欢迎的模型
+- 计算每个模型的成本（通过将 Token 数乘以服务商的费率）
+- 决定保留或移除哪些模型
+- 根据使用情况规划基础设施升级
 
-### Model Details Modal
+### 模型详情模态框 {#model-details-modal}
 
-Clicking on any model row opens a detailed modal with two tabs:
+点击任何模型行会打开一个包含两个标签页的详细模态框：
 
-#### Overview Tab
+#### Overview 标签页 {#overview-tab}
 
-The Overview tab provides:
+Overview 标签页提供：
 
-- **Feedback Activity Chart** - Visual history of user feedback (thumbs up/down) over time
-  - Toggle between **30 days**, **1 year**, or **All time** views
-  - Weekly aggregation for longer time ranges
-- **Tags** - Most common chat tags associated with this model (top 10)
+- **反馈活动图表 (Feedback Activity Chart)** - 用户反馈（点赞/踩）随时间变化的视觉历史记录
+  - 可在 **最近 30 天**、**最近 1 年**或**全部时间**视图之间切换
+  - 较长时间范围内按周聚合
+- **标签 (Tags)** - 与该模型相关联的最常见聊天标签（前 10 个）
 
-This helps you understand:
-- How users perceive model quality over time
-- Which topics/use cases the model is handling
-- Trends in user satisfaction
+这有助于您了解：
+- 用户随着时间的推移如何看待模型质量
+- 模型正在处理哪些主题/使用场景
+- 用户满意度的趋势
 
-#### Chats Tab
+#### Chats 标签页 {#chats-tab}
 
-:::info Admin Chat Access Required
-The Chats tab is only visible when [**`ENABLE_ADMIN_CHAT_ACCESS`**](/reference/env-configuration#enable_admin_chat_access) is enabled in your instance settings.
+:::info 需要管理员聊天访问权限
+Chats 标签页仅在实例设置中启用了 [**`ENABLE_ADMIN_CHAT_ACCESS`**](/reference/env-configuration#enable_admin_chat_access) 时才可见。
 :::
 
-The Chats tab shows conversations that used this model:
+Chats 标签页显示了使用该模型的对话：
 
-- **User info** - Who started each chat
-- **Preview** - First message of each conversation
-- **Timestamp** - When the chat was last updated
-- **Click to open** - Navigate directly to the shared chat view
+- **用户信息** - 谁发起了每次聊天
+- **预览** - 每次对话的第一条消息
+- **时间戳** - 聊天最后更新的时间
+- **点击打开** - 直接导航到共享的聊天视图
 
-This is useful for:
-- Understanding how users interact with specific models
-- Auditing model usage for quality assurance
-- Finding example conversations for training or documentation
+这对于以下场景非常有用：
+- 了解用户如何与特定模型进行交互
+- 审计模型使用情况以进行质量保证
+- 寻找用于训练或编写文档的示例对话
 
-### User Activity Table
+### 用户活跃度表格 {#user-activity-table}
 
-Track user engagement and token consumption per user:
+跟踪每个用户的用户参与度和 Token 消耗情况：
 
-| Column | Description |
+| 列名 | 描述 |
 |--------|-------------|
-| **#** | Rank by activity |
-| **User** | Username with profile picture |
-| **Messages** | Total messages sent by this user |
-| **Tokens** | Total tokens consumed by this user |
+| **#** | 按活跃度排序的排名 |
+| **用户 (User)** | 带有头像的用户名 |
+| **消息数 (Messages)** | 该用户发送的消息总数 |
+| **Token 数 (Tokens)** | 该用户消耗的总 Token 数 |
 
-**Features:**
-- **Sortable columns** - Organize by name or activity level
-- **User identification** - Profile pictures and display names
-- **Token attribution** - See resource consumption per user
+**功能：**
+- **可排序的列** - 按名称或活跃度级别进行组织
+- **用户标识** - 头像和显示名称
+- **Token 归因** - 查看每个用户的资源消耗情况
 
-**Use cases:**
-- Monitor power users and their token consumption
-- Identify inactive or low-usage accounts
-- Plan user quotas or rate limits
-- Calculate per-user costs for billing purposes
+**使用场景：**
+- 监控核心用户及其 Token 消耗
+- 识别不活跃或低使用率的账户
+- 规划用户配额或速率限制
+- 出于计费目的计算单用户成本
 
 ---
 
-## Token Usage Tracking
+## Token 使用情况跟踪 {#token-usage-tracking}
 
-### What Are Tokens?
+### 什么是 Token？ {#what-are-tokens}
 
-Tokens are the units that language models use to process text. Both the **input** (your prompt) and **output** (the model's response) consume tokens. Most AI providers charge based on token usage, making token tracking essential for cost management.
+Token 是语言模型用来处理文本的单位。**输入**（您的 Prompt）和**输出**（模型的响应）都会消耗 Token。大多数 AI 服务商都根据 Token 使用情况收费，这使得 Token 跟踪对于成本管理至关重要。
 
-### How Token Tracking Works
+### Token 跟踪是如何工作的 {#how-token-tracking-works}
 
-Open WebUI automatically captures token usage from model responses and stores it with each message. The Analytics feature aggregates this data to show:
+Open WebUI 会自动从模型响应中捕获 Token 使用情况，并将其与每条消息一起存储。分析功能聚合这些数据以显示：
 
-- **Input tokens** - Tokens in user prompts and context
-- **Output tokens** - Tokens in model responses
-- **Total tokens** - Sum of input and output
+- **输入 Token (Input tokens)** - 用户 Prompt 和上下文中的 Token
+- **输出 Token (Output tokens)** - 模型响应中的 Token
+- **总 Token (Total tokens)** - 输入和输出之和
 
-Token data is normalized across different model providers (OpenAI, Ollama, llama.cpp, etc.) to provide consistent metrics regardless of which backend you're using.
+Token 数据在不同的模型服务商（OpenAI, Ollama, llama.cpp 等）之间进行了标准化，以便无论您使用的是哪个后端，都能提供一致的指标。
 
-### Token Usage Metrics
+### Token 使用情况指标 {#token-usage-metrics}
 
-The **Token Usage** section (accessible via the Tokens endpoint or dashboard) provides:
+**Token 使用情况**部分（可通过 Tokens 接口或仪表盘访问）提供：
 
-- **Per-model token breakdown** - Input, output, and total tokens for each model
-- **Total token consumption** - Instance-wide token usage
-- **Message count correlation** - Tokens per message for efficiency analysis
+- **单模型 Token 细分** - 每个模型的输入、输出和总 Token
+- **总 Token 消耗** - 实例范围内的 Token 使用情况
+- **消息数量关联** - 每条消息的 Token 数，用于效率分析
 
-:::tip Cost Estimation
-To estimate costs, multiply the token counts by your provider's pricing:
+:::tip 成本估算
+要估算成本，请将 Token 数量乘以您服务商的定价：
 ```
-Cost = (input_tokens × input_price) + (output_tokens × output_price)
+成本 = (输入 Token × 输入单价) + (输出 Token × 输出单价)
 ```
 
-Example for GPT-4:
-- Input: 1,000,000 tokens × $0.03/1K = $30
-- Output: 500,000 tokens × $0.06/1K = $30
-- **Total: $60**
+以 GPT-4 为例：
+- 输入：1,000,000 tokens × $0.03/1K = $30
+- 输出：500,000 tokens × $0.06/1K = $30
+- **总计：$60**
 :::
 
 ---
 
-## Use Cases
+## 使用场景 {#use-cases}
 
-### 1. Resource Planning
+### 1. 资源规划 {#1-resource-planning}
 
-**Scenario:** You're running Open WebUI for a team and need to plan infrastructure capacity.
+**场景：** 您正在为一个团队运行 Open WebUI，需要规划基础设施容量。
 
-**How Analytics helps:**
-- View the **Message Timeline** to identify peak usage hours
-- Check **Model Usage** to see which models need more resources
-- Monitor **Token Usage** to estimate future costs
-- Track **User Activity** to plan for team growth
+**分析功能如何提供帮助：**
+- 查看**消息时间线**以识别高峰使用时段
+- 检查**模型使用情况**以查看哪些模型需要更多资源
+- 监控 **Token 使用情况**以估算未来的成本
+- 跟踪**用户活跃度**以规划团队的扩张
 
-### 2. Model Evaluation
+### 2. 模型评估 {#2-model-evaluation}
 
-**Scenario:** You've deployed several models and want to know which ones your users prefer.
+**场景：** 您部署了多个模型，想知道您的用户更喜欢哪一个。
 
-**How Analytics helps:**
-- Compare **message counts** across models to see adoption rates
-- Check **token efficiency** (tokens per message) to identify verbose models
-- Monitor **trends** in the timeline chart after introducing new models
-- Combine with the [Evaluation feature](/features/administration/evaluation/) for quality insights
+**分析功能如何提供帮助：**
+- 比较各模型的**消息数量**以查看采用率
+- 检查 **Token 效率**（每条消息的 Token 数）以识别冗长的模型
+- 在引入新模型后监控时间线图表中的**趋势**
+- 结合[评估功能](/features/administration/evaluation/)以获得质量洞察
 
-### 3. Cost Management
+### 3. 成本管理 {#3-cost-management}
 
-**Scenario:** You're using paid API providers and need to control costs.
+**场景：** 您使用的是付费 API 服务商，需要控制成本。
 
-**How Analytics helps:**
-- Track **total token consumption** by model and user
-- Identify **high-usage users** for quota discussions
-- Compare **token costs** across different model providers
-- Set up regular reviews using time-period filters
+**分析功能如何提供帮助：**
+- 按模型和用户跟踪**总 Token 消耗**
+- 识别**高使用率用户**以便进行配额讨论
+- 比较不同模型服务商之间的 **Token 成本**
+- 使用时间段过滤器设置定期审查
 
-### 4. User Engagement
+### 4. 用户参与度 {#4-user-engagement}
 
-**Scenario:** You want to understand how your team is using AI tools.
+**场景：** 您想了解您的团队是如何使用 AI 工具的。
 
-**How Analytics helps:**
-- Monitor **active users** vs. registered accounts
-- Identify **power users** who might need support or training
-- Track **adoption trends** over time
-- Correlate usage with team initiatives or training sessions
+**分析功能如何提供帮助：**
+- 监控**活跃用户**与注册账户的比例
+- 识别可能需要支持或培训的**核心用户**
+- 跟踪随着时间推移的**采用趋势**
+- 将使用情况与团队的主动性或培训课程相关联
 
-### 5. Compliance & Auditing
+### 5. 合规与审计 {#5-compliance-auditing}
 
-**Scenario:** Your organization requires usage reporting for compliance.
+**场景：** 您的组织需要合规性使用报告。
 
-**How Analytics helps:**
-- Generate **activity reports** for specific time periods
-- Track **user attribution** for all AI interactions
-- Monitor **model usage** for approved vs. unapproved models
-- Export data via API for external reporting tools
+**分析功能如何提供帮助：**
+- 生成特定时间段的**活动报告**
+- 跟踪所有 AI 交互的**用户归因**
+- 监控已授权模型与未授权模型的**模型使用情况**
+- 通过 API 导出数据以供外部报告工具使用
 
 ---
 
-## Technical Details
+## 技术细节 {#technical-details}
 
-### Data Storage
+### 数据存储 {#data-storage}
 
-Analytics data is stored in the `chat_message` table, which contains:
+分析数据存储在 `chat_message` 表中，该表包含：
 
-- **Message content** - User and assistant messages
-- **Metadata** - Model ID, user ID, timestamps
-- **Token usage** - Input, output, and total tokens
-- **Relationships** - Links to parent messages and chats
+- **消息内容** - 用户和助手消息
+- **元数据** - 模型 ID、用户 ID、时间戳
+- **Token 使用情况** - 输入、输出和总 Token
+- **关系** - 指向父消息和聊天的链接
 
-When you enable Analytics (via migration), Open WebUI:
-1. Creates the `chat_message` table with optimized indexes
-2. **Backfills existing messages** from your chat history
-3. **Dual-writes** new messages to both the chat JSON and the message table
+当您（通过迁移）启用分析功能时，Open WebUI：
+1. 创建具有优化索引的 `chat_message` 表
+2. 从您的聊天历史记录中**回填现有消息**
+3. 将新消息**双写**到聊天 JSON 和消息表中
 
-This dual-write approach ensures:
-- **Backward compatibility** - Existing features continue working
-- **Fast queries** - Analytics doesn't impact chat performance
-- **Data consistency** - All messages are captured
+这种双写方法可确保：
+- **向后兼容性** - 现有功能继续正常工作
+- **快速查询** - 分析不会影响聊天性能
+- **数据一致性** - 捕获所有消息
 
-### Database Indexes
+### 数据库索引 {#database-indexes}
 
-The following indexes optimize analytics queries:
+以下索引优化了分析查询：
 
-- `chat_id` - Fast lookup of all messages in a chat
-- `user_id` - Quick user activity reports
-- `model_id` - Efficient model usage queries
-- `created_at` - Time-range filtering
-- Composite indexes for common query patterns
+- `chat_id` - 快速查找聊天中的所有消息
+- `user_id` - 快速生成用户活动报告
+- `model_id` - 高效的模型使用查询
+- `created_at` - 时间范围过滤
+- 针对常见查询模式的复合索引
 
-### API Endpoints
+### API 接口端点 {#api-endpoints}
 
-For advanced users and integrations, Analytics provides REST API endpoints:
+对于高级用户和集成，分析功能提供了 REST API 端点：
 
-**Dashboard Endpoints:**
+**仪表盘端点：**
 ```
 GET /api/v1/analytics/summary
 GET /api/v1/analytics/models
@@ -316,22 +316,22 @@ GET /api/v1/analytics/daily
 GET /api/v1/analytics/tokens
 ```
 
-**Model Detail Endpoints:**
+**模型详情端点：**
 ```
-GET /api/v1/analytics/models/{model_id}/chats    # Get chats using this model
-GET /api/v1/analytics/models/{model_id}/overview # Get feedback history and tags
+GET /api/v1/analytics/models/{model_id}/chats    # 获取使用该模型的聊天
+GET /api/v1/analytics/models/{model_id}/overview # 获取反馈历史和标签
 ```
 
-**Common Query Parameters:**
+**常用查询参数：**
 
-| Parameter | Type | Description |
+| 参数名 | 类型 | 描述 |
 |-----------|------|-------------|
-| `start_date` | int | Unix timestamp (epoch seconds) - start of range |
-| `end_date` | int | Unix timestamp (epoch seconds) - end of range |
-| `group_id` | string | Filter to a specific user group (optional) |
+| `start_date` | int | Unix 时间戳（秒） - 范围起点 |
+| `end_date` | int | Unix 时间戳（秒） - 范围终点 |
+| `group_id` | string | 过滤到特定用户组（可选） |
 
-:::tip API Access
-All Analytics endpoints require admin authentication. Include your admin bearer token:
+:::tip API 访问说明
+所有分析端点都需要管理员身份验证。请在请求中包含您的管理员 Bearer Token：
 ```bash
 curl -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
   "https://your-instance.com/api/v1/analytics/summary?group_id=abc123"
@@ -340,49 +340,49 @@ curl -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
 
 ---
 
-## Privacy & Data Considerations
+## 隐私与数据注意事项 {#privacy-data-considerations}
 
-### What Gets Tracked?
+### 哪些数据会被跟踪？ {#what-gets-tracked}
 
-Analytics tracks:
-- ✅ Message timestamps and counts
-- ✅ Token usage per message
-- ✅ Model IDs and user IDs
-- ✅ Chat IDs and message relationships
+分析跟踪：
+- ✅ 消息时间戳和数量
+- ✅ 每条消息的 Token 使用情况
+- ✅ 模型 ID 和用户 ID
+- ✅ 聊天 ID 和消息关系
 
-Analytics **does not** track:
-- ❌ Message content display in the dashboard (only metadata)
-- ❌ External sharing or exports
-- ❌ Individual message content outside the database
+分析**不会**跟踪：
+- ❌ 仪表盘中消息内容的显示（仅显示元数据）
+- ❌ 外部共享或导出
+- ❌ 数据库之外的单个消息内容
 
-### Data Retention
+### 数据留存 {#data-retention}
 
-Analytics data follows your instance's chat retention policy. When you delete:
-- **A chat** - All associated messages are removed from analytics
-- **A user** - All their messages are disassociated
-- **Message history** - Analytics data is also cleared
+分析数据遵循您实例的聊天留存政策。当您删除：
+- **聊天** - 所有关联的消息将从分析中移除
+- **用户** - 他们的所有消息都将被取消关联
+- **消息历史** - 分析数据也将被清除
 
 ---
 
-## Frequently Asked Questions
+## 常见问题 {#frequently-asked-questions}
 
-### Why are message counts different from what I expected?
+### 为什么消息数量与我的预期不同？ {#why-are-message-counts-different-from-what-i-expected}
 
-Analytics counts **assistant responses**, not user messages. If a chat has 10 user messages and 10 assistant responses, the count is 10. This provides a more accurate measure of AI usage and token consumption.
+分析功能统计的是**助手响应**，而不是用户消息。如果一次聊天有 10 条用户消息和 10 条助手响应，则计数为 10。这能更准确地衡量 AI 使用情况和 Token 消耗。
 
-### How accurate is token tracking?
+### Token 跟踪有多准确？ {#how-accurate-is-token-tracking}
 
-Token accuracy depends on your model provider:
-- **OpenAI/Anthropic** - Exact counts from API responses
-- **Ollama** - Accurate for models with token reporting
-- **llama.cpp** - Reports tokens when available
-- **Custom providers** - Depends on implementation
+Token 准确度取决于您的模型服务商：
+- **OpenAI/Anthropic** - 来自 API 响应的确切计数
+- **Ollama** - 对于支持 Token 报告的模型是准确的
+- **llama.cpp** - 在可用时报告 Token
+- **自定义服务商** - 取决于具体实现
 
-Missing token data appears as 0 in analytics.
+缺失的 Token 数据在分析中显示为 0。
 
-### Can I export analytics data?
+### 我可以导出分析数据吗？ {#can-i-export-analytics-data}
 
-Yes, via the API endpoints. Use tools like `curl`, Python scripts, or BI tools to fetch and export data:
+可以，通过 API 端点即可。使用 `curl`、Python 脚本或 BI 工具等来获取并导出数据：
 
 ```bash
 curl -H "Authorization: Bearer TOKEN" \
@@ -392,22 +392,22 @@ curl -H "Authorization: Bearer TOKEN" \
 
 ---
 
-## Summary
+## 总结 {#summary}
 
-Open WebUI's Analytics feature transforms your instance into a data-driven platform by providing:
+Open WebUI 的分析 (Analytics) 功能通过提供以下内容，将您的实例转变为数据驱动的平台：
 
-- 📊 **Real-time insights** into model and user activity
-- 💰 **Token tracking** for cost management and optimization  
-- 📈 **Trend analysis** to understand usage patterns over time
-- 👥 **User engagement** metrics for community building
-- 🔒 **Privacy-focused** design keeping all data on your instance
+- 📊 对模型和用户活动的**实时洞察**
+- 💰 用于成本管理和优化的 **Token 跟踪**
+- 📈 用于了解随着时间推移的使用模式的**趋势分析**
+- 👥 用于社区建设的**用户参与度**指标
+- 🔒 将所有数据保留在您实例上的**隐私核心**设计
 
-Whether you're managing a personal instance or a large organizational deployment, Analytics gives you the visibility needed to optimize performance, control costs, and better serve your users.
+无论您是管理个人实例还是大型组织部署，分析功能都提供了优化性能、控制成本和更好服务用户所需的可见性。
 
 ---
 
-## Related Features
+## 相关功能 {#related-features}
 
-- [**Evaluation**](/features/administration/evaluation/) - Measure model quality through user feedback
-- [**RBAC**](/features/authentication-access/rbac) - Control access to models and features per user
-- [**Data Controls**](/features/chat-conversations/data-controls/) - Manage chat history and exports
+- [**评估 (Evaluation)**](/features/administration/evaluation/) - 通过用户反馈来衡量模型质量
+- [**RBAC**](/features/authentication-access/rbac) - 控制每个用户对模型和功能的访问权限
+- [**数据控制**](/features/chat-conversations/data-controls/) - 管理聊天历史记录和导出

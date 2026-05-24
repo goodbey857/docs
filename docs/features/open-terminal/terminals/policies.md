@@ -3,102 +3,106 @@ sidebar_position: 3
 title: "Policies"
 ---
 
-# Policies
+# 策略 (Policies) {#policies}
 
-Policies are named environment profiles that define what a terminal container looks like: its image, resource limits, storage, environment variables, and idle timeout. They let you offer different terminal environments to different teams from a single orchestrator.
+策略（Policies）是具名的环境配置文件，用于定义终端容器的规格：镜像、资源限制、存储、环境变量和空闲超时。它们允许您从单个编排器为不同的团队提供不同的终端环境。
 
-For example, you might create a `data-science` policy with a large image, 4 CPU cores, and 16 GiB of memory, while a `development` policy uses the default slim image with 1 CPU and 2 GiB.
+例如，您可以创建一个 `data-science` 策略，指定大型镜像、4 个 CPU 核心和 16 GiB 内存，而 `development` 策略则使用默认的 slim 镜像，配备 1 个 CPU 和 2 GiB 内存。
 
 ---
 
-## How policies work
+## 策略如何工作 {#how-policies-work}
 
 ```mermaid
 flowchart LR
-    A["Admin creates<br/>policies via API"] --> B["Admin creates<br/>connections in<br/>Open WebUI"]
-    B --> C["Each connection<br/>references a policy_id"]
-    C --> D["User opens terminal"]
-    D --> E["Open WebUI routes to<br/>/p/{policy_id}/..."]
-    E --> F["Orchestrator provisions<br/>container with policy spec"]
+    A["管理员通过<br/>API 创建策略"] --> B["管理员在<br/>Open WebUI 中创建连接"]
+    B --> C["每个连接都<br/>引用一个 policy_id"]
+    C --> D["用户打开终端"]
+    D --> E["Open WebUI 路由至<br/>/p/{policy_id}/..."]
+    E --> F["编排器根据<br/>策略规格配置容器"]
 ```
 
-1. **Admin creates policies** on the orchestrator via its REST API (see the API reference at the end of this page).
-2. **Admin creates terminal connections** in Open WebUI under **Settings → Connections → Open Terminal**. Each connection includes a `policy_id` field that maps it to a policy on the orchestrator.
-3. **Users open a terminal.** Open WebUI routes the request through `/p/{policy_id}/...`, and the orchestrator provisions (or reuses) a container matching that policy's spec.
+1. **管理员创建策略**：通过编排器的 REST API 在编排器上创建策略（请参阅本页末尾的 API 参考）。
+2. **管理员创建终端连接**：在 Open WebUI 中的 **Settings → Connections → Open Terminal** 下创建连接。每个连接都包含一个 `policy_id` 字段，将其映射到编排器上的特定策略。
+3. **用户打开终端**：Open WebUI 将请求路由到 `/p/{policy_id}/...`，随后编排器配置（或重用）符合该策略规格的容器。
 
-Each user gets their own isolated container per policy. If a user has access to two connections with different policies, they get two independent terminals.
+每个用户在每个策略下都会获得自己独立的容器。如果一个用户可以访问具有不同策略的两个连接，他们将获得两个独立的终端。
 
 ---
 
-## Policy fields
+## 策略字段 {#policy-fields}
 
-All fields are optional. When a field is omitted, the orchestrator falls back to its global default (set via environment variables).
+所有字段均为可选。当省略某个字段时，编排器将回退到其全局默认值（通过环境变量设置）。
 
-| Field | Type | Default | Description |
+| 字段 | 类型 | 默认值 | 描述 |
 | :--- | :--- | :--- | :--- |
-| `image` | string | `TERMINALS_IMAGE` · `ghcr.io/open-webui/open-terminal:latest` | Container image to run |
-| `cpu_limit` | string | No limit | Maximum CPU (e.g., `"2"`, `"500m"`) |
-| `memory_limit` | string | No limit | Maximum memory (e.g., `"4Gi"`, `"512Mi"`) |
-| `storage` | string | None (ephemeral) | Persistent volume size (e.g., `"10Gi"`). When absent, the container uses ephemeral storage that is lost when the container is removed. |
-| `storage_mode` | string | `TERMINALS_KUBERNETES_STORAGE_MODE` · `per-user` | How persistent volumes are provisioned: `per-user`, `shared`, or `shared-rwo`. See [Storage modes](#storage-modes). Only applies to Kubernetes backends. |
-| `env` | object | `{}` | Key-value environment variables injected into the container |
-| `idle_timeout_minutes` | integer | `TERMINALS_IDLE_TIMEOUT_MINUTES` · `0` (disabled) | Minutes of inactivity before the container is stopped and removed |
+| `image` | string | `TERMINALS_IMAGE` · `ghcr.io/open-webui/open-terminal:latest` | 要运行的容器镜像 |
+| `cpu_limit` | string | 无限制 | 最大 CPU（例如，`"2"`、`"500m"`） |
+| `memory_limit` | string | 无限制 | 最大内存（例如，`"4Gi"`、`"512Mi"`） |
+| `storage` | string | 无（临时存储） | 持久化卷的大小（例如，`"10Gi"`）。缺失时，容器将使用临时存储，容器被移除时数据将丢失。 |
+| `storage_mode` | string | `TERMINALS_KUBERNETES_STORAGE_MODE` · `per-user` | 持久化卷的配置方式：`per-user`、`shared` 或 `shared-rwo`。请参阅 [存储模式](#storage-modes)。仅适用于 Kubernetes 后端。 |
+| `env` | object | `{}` | 注入到容器内的键值对环境变量 |
+| `idle_timeout_minutes` | integer | `TERMINALS_IDLE_TIMEOUT_MINUTES` · `0`（已禁用） | 容器在停止并移除前的无活动空闲时间（分钟） |
 
-### Storage modes
+### 存储模式 {#storage-modes}
 
-The `storage_mode` field controls how persistent volumes are allocated on Kubernetes backends. It has no effect on the Docker backend (which always bind-mounts a host directory).
+`storage_mode` 字段控制在 Kubernetes 后端如何分配持久化卷。它对 Docker 后端没有影响（Docker 后端总是直接绑定挂载宿主机目录）。
 
-| Mode | Behavior | PVC access mode |
+| 模式 | 行为 | PVC 访问模式 |
 | :--- | :--- | :--- |
-| `per-user` | Each user gets their own PVC. Full isolation. | ReadWriteOnce |
-| `shared` | A single PVC is shared by all users, with each user's data in a `subPath` under their user ID. Requires a storage class that supports ReadWriteMany (e.g., NFS, EFS). | ReadWriteMany |
-| `shared-rwo` | A single ReadWriteOnce PVC is shared. All terminal pods are scheduled to the same node via pod affinity (Kubernetes ensures they all land on the machine that has the volume mounted). Useful when ReadWriteMany storage is unavailable. | ReadWriteOnce |
+| `per-user` | 每个用户获得自己专属的 PVC。完全隔离。 | ReadWriteOnce |
+| `shared` | 所有用户共享单个 PVC，每个用户的数据存储在以其用户 ID 命名的 `subPath` 下。需要支持 ReadWriteMany 的存储类（例如 NFS、EFS）。 | ReadWriteMany |
+| `shared-rwo` | 共享单个 ReadWriteOnce PVC。所有终端 Pod 都通过 Pod 亲和性（affinity）调度到同一个节点上（Kubernetes 确保它们全部运行在挂载了该卷的机器上）。在 ReadWriteMany 存储不可用时非常有用。 | ReadWriteOnce |
 
-**ReadWriteOnce (RWO)** means the volume can only be mounted by pods on a single node at a time. **ReadWriteMany (RWX)** means multiple nodes can mount and write to the volume simultaneously.
+**ReadWriteOnce (RWO)** 意味着该卷一次只能被单个节点上的 Pod 挂载。**ReadWriteMany (RWX)** 意味着多个节点可以同时挂载并向该卷写入数据。
 
-### Environment variables
+### 环境变量 {#environment-variables}
 
-The `env` field injects arbitrary key-value pairs as environment variables in the terminal container. Common uses:
+`env` 字段在终端容器中以环境变量的形式注入任意的键值对。常见用途：
 
-- **API keys:** give users access to LLM APIs, cloud services, etc.
-- **Egress filtering:** set `OPEN_TERMINAL_ALLOWED_DOMAINS` to restrict outbound network access (e.g., `"*.pypi.org,github.com"`). When this variable is present, the Docker backend automatically adds the `NET_ADMIN` capability to the container.
-- **Custom configuration:** any setting your terminal image supports
+- **API 密钥**：向用户提供对 LLM API、云服务等的访问权限。
+- **出口过滤**：设置 `OPEN_TERMINAL_ALLOWED_DOMAINS` 以限制出站网络访问（例如，`"*.pypi.org,github.com"`）。当存在此变量时，Docker 后端会自动为容器添加 `NET_ADMIN` 能力。
+- **自定义配置**：您的终端镜像支持的任何其他设置。
 
 :::warning
-Environment variables in a policy are visible to the terminal user (they can run `env` in the shell). Do not store secrets here that users should not see.
+
+策略中的环境变量对终端用户是完全可见的（他们可以在 shell 中运行 `env` 查看）。请勿在此处存储用户不应看到的敏感机密。
+
 :::
 
 ---
 
-## Managing policies
+## 管理策略 {#managing-policies}
 
-Policies are managed from the Open WebUI admin panel under **Settings → Connections → Open Terminal**. From there you can create, edit, and delete policies, assign them to terminal connections, and restrict access by group.
+您可以在 Open WebUI 管理面板中的 **Settings → Connections → Open Terminal** 下管理策略。在其中您可以创建、编辑和删除策略，将它们分配给终端连接，并按用户组限制访问。
 
 :::info
-Updating a policy does not affect running terminals. The new spec applies the next time a container is provisioned for that policy (e.g., after the old one is reaped by idle timeout or manually deleted).
+
+更新策略不会影响当前正在运行的终端。新规格将在下一次为该策略配置容器时应用（例如，在旧容器因空闲超时被回收或被手动删除之后）。
+
 :::
 
 ---
 
-## Connecting policies to Open WebUI
+## 将策略连接到 Open WebUI {#connecting-policies-to-open-webui}
 
-Once a policy exists on the orchestrator, you wire it up in Open WebUI so users can reach it.
+一旦在编排器上创建了策略，您就需要在 Open WebUI 中将其串联起来，以便用户可以访问。
 
-### 1. Add a terminal connection
+### 1. 添加终端连接 {#1-add-a-terminal-connection}
 
-In the Open WebUI admin panel, go to **Settings → Connections** and add an Open Terminal connection:
+在 Open WebUI 管理面板中，转到 **Settings → Connections** 并添加一个 Open Terminal 连接：
 
-| Field | Value |
+| 字段 | 值 |
 | :--- | :--- |
-| **URL** | The orchestrator's URL (e.g., `http://terminals-orchestrator:3000`) |
-| **API Key** | The orchestrator's `TERMINALS_API_KEY` |
-| **Policy ID** | The policy name you created (e.g., `data-science`) |
+| **URL** | 编排器的 URL（例如，`http://terminals-orchestrator:3000`） |
+| **API Key** | 编排器的 `TERMINALS_API_KEY` |
+| **Policy ID** | 您创建的策略名称（例如，`data-science`） |
 
-When you save, Open WebUI routes all requests for this connection through `/p/data-science/...` on the orchestrator.
+保存后，Open WebUI 会将该连接的所有请求通过编排器上的 `/p/data-science/...` 进行路由。
 
-### 2. Restrict access with groups
+### 2. 使用用户组限制访问 {#2-restrict-access-with-groups}
 
-Each terminal connection supports **access grants** that control which users or groups can see it. This lets you offer different policies to different teams:
+每个终端连接都支持**授权许可 (access grants)**，用于控制哪些用户或用户组可以看到它。这允许您为不同的团队提供不同的策略：
 
 ```json
 [
@@ -125,59 +129,61 @@ Each terminal connection supports **access grants** that control which users or 
 ]
 ```
 
-In this example, the engineering group sees only the `development` terminal, while the data team sees only the `data-science` terminal. A user who belongs to both groups would see both.
+在此示例中，研发团队（engineering）只能看到 `development` 终端，而数据团队（data-team）只能看到 `data-science` 终端。同时属于这两个组的用户则可以看到这两个终端。
 
 ---
 
-## Global Resource Limits
+## 全局资源限制 {#global-resource-limits}
 
-Administrators can set global limits on the orchestrator that **clamp** policy values, preventing any policy from exceeding the allowed maximums. These are set as environment variables on the orchestrator itself:
+管理员可以在编排器上设置全局限制来**限制（clamp）**策略值，防止任何策略超出允许的最大值。这些限制在编排器本身的环境变量中设置：
 
-| Environment variable | Example | Description |
+| 环境变量 | 示例 | 描述 |
 | :--- | :--- | :--- |
-| `TERMINALS_MAX_CPU` | `8` | Maximum CPU any policy can request. Policies requesting more are silently clamped to this value. |
-| `TERMINALS_MAX_MEMORY` | `32Gi` | Maximum memory any policy can request |
-| `TERMINALS_MAX_STORAGE` | `100Gi` | Maximum persistent storage any policy can request |
-| `TERMINALS_ALLOWED_IMAGES` | `ghcr.io/open-webui/*,gcr.io/my-org/*` | Comma-separated glob patterns. If set, a policy's `image` must match at least one pattern or the request is rejected with HTTP 400. |
+| `TERMINALS_MAX_CPU` | `8` | 任何策略可以请求的最大 CPU。请求更多 CPU 的策略会被静默限制为该值。 |
+| `TERMINALS_MAX_MEMORY` | `32Gi` | 任何策略可以请求的最大内存 |
+| `TERMINALS_MAX_STORAGE` | `100Gi` | 任何策略可以请求的最大持久化存储大小 |
+| `TERMINALS_ALLOWED_IMAGES` | `ghcr.io/open-webui/*,gcr.io/my-org/*` | 以逗号分隔的通配符（glob）模式。如果设置，策略的 `image` 必须与至少一个模式匹配，否则请求将被拒绝并返回 HTTP 400。 |
 
-These limits are enforced at policy creation and update time. If a policy's `cpu_limit` is `"16"` but `TERMINALS_MAX_CPU` is `"8"`, the stored value is silently clamped to `"8"`.
+这些限制在策略创建和更新时强制执行。如果策略的 `cpu_limit` 为 `"16"`，但 `TERMINALS_MAX_CPU` 为 `"8"`，则保存的值会被静默限制为 `"8"`。
 
 :::tip
-Global resource limits give platform administrators a safety net. They can delegate policy creation to team leads while ensuring no single policy can consume an unreasonable amount of cluster resources.
+
+全局资源限制为平台管理员提供了一张安全网。他们可以将策略创建委托给团队主管，同时确保没有任何单一策略会消耗不合理数量的集群资源。
+
 :::
 
 ---
 
-## The "default" policy
+## “default” 默认策略 {#the-default-policy}
 
-If you haven't created any policies, you don't need to. The orchestrator works out of the box using its global environment variables as the effective default:
+如果您没有创建任何策略，也完全不需要担心。编排器开箱即用，会将其全局环境变量作为事实上的默认设置：
 
-| Setting | Environment variable |
+| 设置 | 环境变量 |
 | :--- | :--- |
-| Image | `TERMINALS_IMAGE` |
-| Idle timeout | `TERMINALS_IDLE_TIMEOUT_MINUTES` |
-| Storage mode | `TERMINALS_KUBERNETES_STORAGE_MODE` |
+| 镜像 | `TERMINALS_IMAGE` |
+| 空闲超时 | `TERMINALS_IDLE_TIMEOUT_MINUTES` |
+| 存储模式 | `TERMINALS_KUBERNETES_STORAGE_MODE` |
 
-This zero-config fallback applies when a terminal connection in Open WebUI has no `policy_id` set (or the orchestrator receives a request without a `/p/` prefix). No database entry is needed; it's equivalent to a single-policy deployment.
+当 Open WebUI 中的终端连接未设置 `policy_id`（或者编排器收到没有 `/p/` 前缀的请求）时，将应用这种零配置回退。此时不需要数据库条目，这相当于单策略部署。
 
-If you later create a policy named `default` in the database, its fields are merged with the global settings (policy values take precedence).
+如果您随后在数据库中创建了名为 `default` 的策略，其字段将与全局设置合并（策略值优先）。
 
 ---
 
 <details>
-<summary>API reference (for programmatic access)</summary>
+<summary>API 参考（用于程序化访问）</summary>
 
-All endpoints are prefixed with `/api/v1` on the orchestrator and require the `Authorization: Bearer {TERMINALS_API_KEY}` header.
+编排器上的所有端点均以 `/api/v1` 为前缀，并需要携带 `Authorization: Bearer {TERMINALS_API_KEY}` 请求头。
 
-| Method | Endpoint | Description |
+| 方法 | 终结点 | 描述 |
 | :--- | :--- | :--- |
-| `GET` | `/policies` | List all policies |
-| `POST` | `/policies` | Create a new policy (body: `{ "id": "...", "data": { ... } }`). Returns 409 if it already exists. |
-| `GET` | `/policies/{policy_id}` | Get a single policy |
-| `PUT` | `/policies/{policy_id}` | Create or update a policy (body: `PolicyData` fields) |
-| `DELETE` | `/policies/{policy_id}` | Delete a policy |
+| `GET` | `/policies` | 列出所有策略 |
+| `POST` | `/policies` | 创建新策略（Body：`{ "id": "...", "data": { ... } }`）。如果已存在则返回 409。 |
+| `GET` | `/policies/{policy_id}` | 获取单个策略 |
+| `PUT` | `/policies/{policy_id}` | 创建或更新策略（Body：包含 `PolicyData` 字段） |
+| `DELETE` | `/policies/{policy_id}` | 删除策略 |
 
-### Request body: PolicyData
+### 请求体：PolicyData
 
 ```json
 {
@@ -191,9 +197,9 @@ All endpoints are prefixed with `/api/v1` on the orchestrator and require the `A
 }
 ```
 
-All fields are optional. Omitted fields inherit from the orchestrator's global defaults.
+所有字段均为可选。省略的字段将继承自编排器的全局默认值。
 
-### Response body: PolicyResponse
+### 响应体：PolicyResponse
 
 ```json
 {
@@ -215,30 +221,30 @@ All fields are optional. Omitted fields inherit from the orchestrator's global d
 
 ---
 
-## Example: multi-team setup
+## 示例：多团队设置 {#example-multi-team-setup}
 
-A company with three teams (Engineering, Data Science, and Interns) wants different terminal environments.
+一家拥有三个团队（研发、数据科学和实习生）的公司希望拥有不同的终端环境。
 
-### 1. Create policies in Open WebUI
+### 1. 在 Open WebUI 中创建策略 {#1-create-policies-in-open-webui}
 
-In the admin panel under **Settings → Connections → Open Terminal**, create three policies:
+在管理面板的 **Settings → Connections → Open Terminal** 下，创建三个策略：
 
-| Policy | Image | CPU | Memory | Storage | Idle timeout |
+| 策略 | 镜像 | CPU | 内存 | 存储 | 空闲超时 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `engineering` | Default | 2 | 4Gi | 10Gi | 120 min |
-| `data-science` | Custom data science image | 8 | 32Gi | 50Gi | 60 min |
-| `intern` | Default | 1 | 1Gi | None | 15 min |
+| `engineering` | 默认 | 2 | 4Gi | 10Gi | 120 分钟 |
+| `data-science` | 自定义数据科学镜像 | 8 | 32Gi | 50Gi | 60 分钟 |
+| `intern` | 默认 | 1 | 1Gi | 无 | 15 分钟 |
 
-### 2. Create terminal connections
+### 2. 创建终端连接 {#2-create-terminal-connections}
 
-Add three connections, each pointing to the same orchestrator URL but with different `policy_id` values: `engineering`, `data-science`, and `intern`.
+添加三个连接，全部指向同一个编排器 URL，但使用不同的 `policy_id` 值：`engineering`、`data-science` 和 `intern`。
 
-### 3. Assign groups
+### 3. 分配用户组 {#3-assign-groups}
 
-Use access grants on each connection to restrict visibility:
+在每个连接上使用授权许可来限制可见性：
 
-- **Engineering connection** → `engineering` group
-- **Data Science connection** → `data-science` group
-- **Intern connection** → `interns` group
+- **研发团队连接** → 分配给 `engineering` 组
+- **数据科学连接** → 分配给 `data-science` 组
+- **实习生连接** → 分配给 `interns` 组
 
-Users in the `engineering` group see only the Engineering terminal. Data scientists see only theirs. Interns get limited resources with auto-cleanup after 15 minutes of inactivity.
+属于 `engineering` 组的用户只能看到研发终端。数据科学家只能看到他们自己的终端。实习生获得有限的资源，并在无活动 15 分钟后自动清理。

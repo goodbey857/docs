@@ -5,21 +5,21 @@ title: "LibreTranslate"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要做出贡献？请查看贡献教程。
 
 :::
 
-## Overview
+## Overview {#overview}
 
-LibreTranslate is a free and open-source machine translation API that supports a wide range of languages. LibreTranslate is a self hosted, offline capable, and easy to setup, and unlike other APIs, it doesn't rely on proprietary providers such as Google or Azure to perform translations. Instead, its translation engine is powered by the open source [Argos Translate](https://github.com/argosopentech/argos-translate) library. You can integrate LibreTranslate with Open WebUI to leverage its machine translation capabilities. This documentation provides a step-by-step guide to setting up LibreTranslate in Docker and configuring the integration within Open WebUI.
+LibreTranslate 是一个免费且开源的机器翻译 API，支持多种语言。LibreTranslate 具有自托管、支持离线且易于设置的特点，与其他 API 不同，它不依赖于 Google 或 Azure 等闭源商业提供商来执行翻译。相反，它的翻译引擎由开源的 [Argos Translate](https://github.com/argosopentech/argos-translate) 库驱动。您可以将 LibreTranslate 与 Open WebUI 集成，以利用其机器翻译功能。本篇文档提供了一个分步指南，指导您如何在 Docker 中设置 LibreTranslate 并配置其在 Open WebUI 中的集成。
 
-## Setting up LibreTranslate in Docker
+## Setting up LibreTranslate in Docker {#setting-up-libretranslate-in-docker}
 
-To set up LibreTranslate in Docker, follow these steps:
+要在 Docker 中设置 LibreTranslate，请按照以下步骤操作：
 
-### Step 1: Create a Docker Compose File
+### Step 1: Create a Docker Compose File {#step-1-create-a-docker-compose-file}
 
-Create a new file named `docker-compose.yml` in a directory of your choice. Add the following configuration to the file:
+在您选择的目录中创建一个名为 `docker-compose.yml` 的新文件。将以下配置添加到该文件中：
 
 ```yml
 services:
@@ -44,9 +44,9 @@ volumes:
   libretranslate_api_keys:
 ```
 
-### Step 2: Create a `stack.env` File
+### Step 2: Create a `stack.env` File {#step-2-create-a-stackenv-file}
 
-Create a new file named `stack.env` in the same directory as your `docker-compose.yml` file. Add the following configuration to the file:
+在 `docker-compose.yml` 文件所在的同一目录下创建一个名为 `stack.env` 的新文件。将以下配置添加到该文件中：
 
 ```bash
 
@@ -64,48 +64,48 @@ LT_THREADS="12"
 LT_FRONTEND_TIMEOUT="2000"
 ```
 
-### Step 3: Run the Docker Compose File
+### Step 3: Run the Docker Compose File {#step-3-run-the-docker-compose-file}
 
-Run the following command to start the LibreTranslate service:
+运行以下命令启动 LibreTranslate 服务：
 
 ```bash
 docker-compose up -d
 ```
 
-This will start the LibreTranslate service in detached mode.
+这将在后台（detached 模式）启动 LibreTranslate 服务。
 
-## Configuring the Integration in Open WebUI
+## Configuring the Integration in Open WebUI {#configuring-the-integration-in-open-webui}
 
-Once you have LibreTranslate up and running in Docker, you can configure the integration within Open WebUI. There are several community integrations available, including:
+一旦您在 Docker 中成功运行了 LibreTranslate，您就可以在 Open WebUI 中配置此集成。目前有几种社区集成可用，包括：
 
-- [LibreTranslate Filter Function](https://openwebui.com/posts/4993ae7e-bd2a-41dc-9e88-9941854495cc)
-- [LibreTranslate Action Function](https://openwebui.com/posts/103a14c1-174a-4445-bb9b-d48640e43b07)
-- [MultiLanguage LibreTranslate Action Function](https://openwebui.com/posts/f250971e-8163-4a0b-a30c-45fdfb2ba4f8)
-- [LibreTranslate Filter Pipeline](https://github.com/open-webui/pipelines/blob/main/examples/filters/libretranslate_filter_pipeline.py)
+- [LibreTranslate Filter 过滤器函数 (Filter Function)](https://openwebui.com/posts/4993ae7e-bd2a-41dc-9e88-9941854495cc)
+- [LibreTranslate 动作函数 (Action Function)](https://openwebui.com/posts/103a14c1-174a-4445-bb9b-d48640e43b07)
+- [多语言 LibreTranslate 动作函数 (MultiLanguage LibreTranslate Action Function)](https://openwebui.com/posts/f250971e-8163-4a0b-a30c-45fdfb2ba4f8)
+- [LibreTranslate 过滤器管道 (Filter Pipeline)](https://github.com/open-webui/pipelines/blob/main/examples/filters/libretranslate_filter_pipeline.py)
 
-Choose the integration that best suits your needs and follow the instructions to configure it within Open WebUI.
+选择最适合您需求的集成方式，并按照说明在 Open WebUI 中进行配置。
 
-Supported languages for the LibreTranslate pipeline & function:
-Really just all the languages that can be found within LibreTranslate, but here is the list:
+LibreTranslate 管道与函数支持的语言：
+实际上就是 LibreTranslate 中能找到的所有语言，具体列表如下：
 
 ```txt
 Albanian, Arabic, Azerbaijani, Bengali, Bulgarian, Catalan, Valencian, Chinese, Czech, Danish, Dutch, English, Flemish, Esperanto, Estonian, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Persian, Polish, Portuguese, Romanian, Moldavian, Moldovan, Russian, Slovak, Slovenian, Spanish, Castilian, Swedish, Tagalog, Thai, Turkish, Ukrainian, Urdu
 ```
 
-## Troubleshooting
+## Troubleshooting {#troubleshooting}
 
-- Make sure the LibreTranslate service is running and accessible.
-- Verify that the Docker configuration is correct.
-- Check the LibreTranslate logs for any errors.
+- 确保 LibreTranslate 服务正在运行且可访问。
+- 验证 Docker 配置是否正确。
+- 检查 LibreTranslate 日志以查找任何错误。
 
-## Benefits of Integration
+## Benefits of Integration {#benefits-of-integration}
 
-Integrating LibreTranslate with Open WebUI provides several benefits, including:
+将 LibreTranslate 与 Open WebUI 集成能带来以下几个优势：
 
-- Machine translation capabilities for a wide range of languages.
-- Improved text analysis and processing.
-- Enhanced functionality for language-related tasks.
+- 支持多种语言的机器翻译功能。
+- 改进文本分析与处理。
+- 增强语言相关任务的功能。
 
-## Conclusion
+## Conclusion {#conclusion}
 
-Integrating LibreTranslate with Open WebUI is a straightforward process that can enhance the functionality of your Open WebUI instance. By following the steps outlined in this documentation, you can set up LibreTranslate in Docker and configure the integration within Open WebUI.
+将 LibreTranslate 与 Open WebUI 集成是一个非常直接的过程，能够提升您的 Open WebUI 实例功能。通过遵循本篇文档中概述的步骤，您可以在 Docker 中设置 LibreTranslate 并配置其在 Open WebUI 中的集成。

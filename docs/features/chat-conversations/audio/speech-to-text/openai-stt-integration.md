@@ -1,51 +1,51 @@
 ---
 sidebar_position: 0
-title: "OpenAI STT Integration"
+title: "OpenAI STT 集成"
 ---
 
-# Using OpenAI for Speech-to-Text
+# 使用 OpenAI 进行语音转文本 {#using-openai-for-speech-to-text}
 
-This guide covers how to use OpenAI's Whisper API for Speech-to-Text with Open WebUI. This provides cloud-based transcription without needing local GPU resources.
+本指南介绍如何在 Open WebUI 中使用 OpenAI 的 Whisper API 进行语音转文本 (STT)。这提供了一种无需本地 GPU 资源便可实现云端音频转录的方案。
 
-:::tip Looking for TTS?
-See the companion guide: [Using OpenAI for Text-to-Speech](/features/chat-conversations/audio/text-to-speech/openai-tts-integration)
+:::tip 正在寻找 TTS？
+请参阅配套指南：[使用 OpenAI 进行文本转语音](/features/chat-conversations/audio/text-to-speech/openai-tts-integration)
 :::
 
-## Requirements
+## 要求 {#requirements}
 
-- An OpenAI API key with access to the Audio API
-- Open WebUI installed and running
+- 拥有 Audio API 访问权限的 OpenAI API Key
+- 已安装并运行的 Open WebUI
 
-## Quick Setup (UI)
+## 快速设置 (UI) {#quick-setup-ui}
 
-1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
-4. Configure the following:
+1. 点击您的**头像图标**（左下角）
+2. 选择 **管理员面板 (Admin Panel)**
+3. 点击 **设置 (Settings)** → **音频 (Audio)** 选项卡
+4. 配置以下内容：
 
-| Setting | Value |
+| 设置 | 值 |
 |---------|-------|
-| **Speech-to-Text Engine** | `OpenAI` |
+| **语音转文本引擎 (Speech-to-Text Engine)** | `OpenAI` |
 | **API Base URL** | `https://api.openai.com/v1` |
-| **API Key** | Your OpenAI API key |
-| **STT Model** | `whisper-1` |
-| **Supported Content Types** | Leave empty for defaults, or set `audio/wav,audio/mpeg,audio/webm` |
+| **API Key** | 您的 OpenAI API Key |
+| **STT 模型 (STT Model)** | `whisper-1` |
+| **支持的内容类型 (Supported Content Types)** | 留空以使用默认值，或设置为 `audio/wav,audio/mpeg,audio/webm` |
 
-5. Click **Save**
+5. 点击**保存**
 
-## Available Models
+## 可用模型 {#available-models}
 
-| Model | Description |
+| 模型 | 描述 |
 |-------|-------------|
-| `whisper-1` | OpenAI's Whisper large-v2 model, hosted in the cloud |
+| `whisper-1` | 托管在云端的 OpenAI Whisper large-v2 模型 |
 
 :::info
-OpenAI currently only offers `whisper-1`. For more model options, use Local Whisper (built into Open WebUI) or other providers like Deepgram.
+OpenAI 目前仅提供 `whisper-1`。如需更多模型选项，请使用本地 Whisper（Open WebUI 内置）或其他提供商（如 Deepgram）。
 :::
 
-## Environment Variables Setup
+## 环境变量设置 {#environment-variables-setup}
 
-If you prefer to configure via environment variables:
+如果您更倾向于通过环境变量进行配置：
 
 ```yaml
 services:
@@ -56,81 +56,81 @@ services:
       - AUDIO_STT_OPENAI_API_BASE_URL=https://api.openai.com/v1
       - AUDIO_STT_OPENAI_API_KEY=sk-...
       - AUDIO_STT_MODEL=whisper-1
-    # ... other configuration
+    # ... 其他配置
 ```
 
-### All STT Environment Variables (OpenAI)
+### 所有 STT 环境变量 (OpenAI) {#all-stt-environment-variables-openai}
 
-| Variable | Description | Default |
+| 变量 | 描述 | 默认值 |
 |----------|-------------|---------|
-| `AUDIO_STT_ENGINE` | Set to `openai` | empty (uses local Whisper) |
-| `AUDIO_STT_OPENAI_API_BASE_URL` | OpenAI API base URL | `https://api.openai.com/v1` |
-| `AUDIO_STT_OPENAI_API_KEY` | Your OpenAI API key | empty |
-| `AUDIO_STT_MODEL` | STT model | `whisper-1` |
-| `AUDIO_STT_SUPPORTED_CONTENT_TYPES` | Allowed audio MIME types | `audio/*,video/webm` |
+| `AUDIO_STT_ENGINE` | 设置为 `openai` | 空（使用本地 Whisper） |
+| `AUDIO_STT_OPENAI_API_BASE_URL` | OpenAI API Base URL | `https://api.openai.com/v1` |
+| `AUDIO_STT_OPENAI_API_KEY` | 您的 OpenAI API Key | 空 |
+| `AUDIO_STT_MODEL` | STT 模型 | `whisper-1` |
+| `AUDIO_STT_SUPPORTED_CONTENT_TYPES` | 允许的音频 MIME 类型 | `audio/*,video/webm` |
 
-### Supported Audio Formats
+### 支持的音频格式 {#supported-audio-formats}
 
-By default, Open WebUI accepts `audio/*` and `video/webm` for transcription. If you need to restrict or expand supported formats, set `AUDIO_STT_SUPPORTED_CONTENT_TYPES`:
+默认情况下，Open WebUI 接受 `audio/*` 和 `video/webm` 进行转录。如果您需要限制或扩展支持的格式，可以设置 `AUDIO_STT_SUPPORTED_CONTENT_TYPES`：
 
 ```yaml
 environment:
   - AUDIO_STT_SUPPORTED_CONTENT_TYPES=audio/wav,audio/mpeg,audio/webm
 ```
 
-OpenAI's Whisper API supports: `mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, `webm`
+OpenAI 的 Whisper API 支持的格式有：`mp3`、`mp4`、`mpeg`、`mpga`、`m4a`、`wav`、`webm`。
 
-## Using STT
+## 使用 STT {#using-stt}
 
-1. Click the **microphone icon** in the chat input
-2. Speak your message
-3. Click the microphone again or wait for silence detection
-4. Your speech will be transcribed and appear in the input box
+1. 点击聊天输入框中的**麦克风图标**
+2. 说话输入您的消息
+3. 再次点击麦克风，或等待静音检测自动停止
+4. 您的语音将被转录并显示在输入框中
 
-## OpenAI vs Local Whisper
+## OpenAI 与本地 Whisper 对比 {#openai-vs-local-whisper}
 
-| Feature | OpenAI Whisper API | Local Whisper |
+| 特性 | OpenAI Whisper API | 本地 Whisper |
 |---------|-------------------|---------------|
-| **Latency** | Network dependent | Faster for short clips |
-| **Cost** | Per-minute pricing | Free (uses your hardware) |
-| **Privacy** | Audio sent to OpenAI | Audio stays local |
-| **GPU Required** | No | Recommended for speed |
-| **Model Options** | `whisper-1` only | tiny, base, small, medium, large |
+| **延迟** | 取决于网络状况 | 短音频转录速度更快 |
+| **成本** | 按分钟计费 | 免费（消耗您的本地硬件） |
+| **隐私** | 音频发送到 OpenAI | 音频保留在本地 |
+| **需要 GPU** | 不需要 | 推荐使用以提升速度 |
+| **模型选项** | 仅 `whisper-1` | tiny, base, small, medium, large |
 
-Choose **OpenAI** if:
-- You don't have a GPU
-- You want consistent performance
-- Privacy isn't a concern
+选择 **OpenAI** 的场景：
+- 您没有 GPU 硬件
+- 您希望获得稳定的性能表现
+- 您不担心隐私问题
 
-Choose **Local Whisper** if:
-- You want free transcription
-- You need audio to stay private
-- You have a GPU for acceleration
+选择 **本地 Whisper** 的场景：
+- 您希望进行免费的音频转录
+- 您的音频数据必须保持私密
+- 您拥有可以用于加速的 GPU
 
-## Troubleshooting
+## 故障排除 {#troubleshooting}
 
-### Microphone Not Working
+### 麦克风无法工作 {#microphone-not-working}
 
-1. Ensure you're using HTTPS or localhost
-2. Check browser microphone permissions
-3. See [Microphone Access Issues](/troubleshooting/audio#microphone-access-issues)
+1. 确保您正在使用 HTTPS 或 localhost
+2. 检查浏览器的麦克风权限
+3. 参阅 [麦克风访问问题](/troubleshooting/audio#microphone-access-issues)
 
-### Transcription Errors
+### 转录错误 {#transcription-errors}
 
-1. Check your OpenAI API key is valid
-2. Verify the API Base URL is correct
-3. Check container logs for error messages
+1. 检查您的 OpenAI API Key 是否有效
+2. 验证 API Base URL 是否正确
+3. 查看容器日志以获取错误消息
 
-### Language Issues
+### 语言问题 {#language-issues}
 
-OpenAI's Whisper API automatically detects language. If you need to force a specific language, consider using Local Whisper with the `WHISPER_LANGUAGE` environment variable.
+OpenAI 的 Whisper API 会自动检测语言。如果您需要强制使用特定的语言，建议考虑使用本地 Whisper 并配置 `WHISPER_LANGUAGE` 环境变量。
 
-For more troubleshooting, see the [Audio Troubleshooting Guide](/troubleshooting/audio).
+有关更多故障排除信息，请参阅 [音频故障排除指南](/troubleshooting/audio)。
 
-## Cost Considerations
+## 成本考量 {#cost-considerations}
 
-OpenAI charges per minute of audio for STT. See [OpenAI Pricing](https://platform.openai.com/docs/pricing) for current rates.
+OpenAI 收取每分钟音频的 STT 费用。请查看 [OpenAI 定价](https://platform.openai.com/docs/pricing) 了解当前价格。
 
 :::tip
-For free STT, use **Local Whisper** (the default) or the browser's **Web API** for basic transcription.
+如需免费 STT，请使用 **本地 Whisper**（默认）或浏览器的 **Web API** 进行基础转录。
 :::

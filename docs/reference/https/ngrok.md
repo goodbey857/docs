@@ -1,30 +1,30 @@
 ---
 sidebar_position: 2
-title: "HTTPS using ngrok"
+title: "使用 ngrok 配置 HTTPS"
 ---
 
-# HTTPS using ngrok
+# 使用 ngrok 配置 HTTPS {#https-using-ngrok}
 
-**Instant public HTTPS for your local Open WebUI. Zero config, zero open ports.**
+**为您的本地 Open WebUI 提供即时公共 HTTPS。零配置，零开放端口。**
 
-ngrok creates a secure tunnel from a public URL to your local machine. It's the fastest way to get HTTPS working for development, demos, or testing features that require a secure context (like Voice Calls).
+ngrok 可以在公共 URL 与您的本地机器之间创建一条安全的隧道。这是为开发、演示或测试需要安全上下文（如语音通话）的功能而让 HTTPS 快速运行起来的最快方式。
 
-:::tip When to use ngrok
-ngrok is ideal for **development and testing**. For production deployments, use a reverse proxy like [Nginx](/reference/https/nginx) or [Caddy](/reference/https/caddy), or a [Cloudflare Tunnel](/reference/https/cloudflare-tunnel) for zero-trust access.
+:::tip 何时使用 ngrok
+ngrok 是**开发和测试**的理想选择。对于生产环境部署，建议使用 [Nginx](/reference/https/nginx) 或 [Caddy](/reference/https/caddy) 等反向代理，或使用 [Cloudflare Tunnel](/reference/https/cloudflare-tunnel) 获得零信任访问。
 :::
 
 ---
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-| Requirement | Details |
+| 要求 | 细节 |
 | :--- | :--- |
-| **Open WebUI** | Running locally on port `8080` (default) |
-| **ngrok account** | Free at [ngrok.com](https://ngrok.com), provides a stable authtoken |
+| **Open WebUI** | 本地运行于端口 `8080`（默认） |
+| **ngrok 账号** | 免费注册于 [ngrok.com](https://ngrok.com)，提供稳定的授权 Token (authtoken) |
 
 ---
 
-## 1. Install ngrok
+## 1. 安装 ngrok {#1-install-ngrok}
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
@@ -51,38 +51,38 @@ curl -sSL https://ngrok-agent.s3.amazonaws.com/ngrok-v3-stable-linux-amd64.tgz \
 choco install ngrok
 ```
 
-Or download directly from [ngrok.com/download](https://ngrok.com/download).
+或者直接从 [ngrok.com/download](https://ngrok.com/download) 下载。
 
   </TabItem>
 </Tabs>
 
-## 2. Authenticate
+## 2. 身份验证 {#2-authenticate}
 
 ```bash
 ngrok config add-authtoken YOUR_AUTH_TOKEN
 ```
 
-Find your authtoken at [dashboard.ngrok.com/get-started/your-authtoken](https://dashboard.ngrok.com/get-started/your-authtoken).
+在 [dashboard.ngrok.com/get-started/your-authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) 查找您的授权 Token。
 
-## 3. Start the tunnel
+## 3. 启动隧道 {#3-start-the-tunnel}
 
 ```bash
 ngrok http 8080
 ```
 
-ngrok outputs a public URL like:
+ngrok 将输出一个公共 URL，形如：
 
-```
+```text
 Forwarding  https://a1b2-203-0-113-42.ngrok-free.app → http://localhost:8080
 ```
 
-Open that `https://` URL in your browser. You're done.
+在浏览器中打开该 `https://` URL 即可。设置完成。
 
 ---
 
-## Configure Open WebUI
+## 配置 Open WebUI {#configure-open-webui}
 
-Set `WEBUI_URL` so OAuth callbacks and internal links resolve correctly:
+设置 `WEBUI_URL` 以确保 OAuth 回调和内部链接可以正确解析：
 
 ```bash
 docker run -d \
@@ -94,40 +94,40 @@ docker run -d \
 ```
 
 :::warning
-ngrok free-tier URLs change every time you restart the tunnel. Update `WEBUI_URL` accordingly, or use a [ngrok custom domain](https://ngrok.com/docs/guides/how-to-set-up-a-custom-domain/) (paid) for a stable URL.
+ngrok 免费版 URL 在每次重启隧道时都会改变。请相应地更新 `WEBUI_URL`，或者使用（付费的）[ngrok 自定义域名](https://ngrok.com/docs/guides/how-to-set-up-a-custom-domain/) 获得一个固定的 URL。
 :::
 
 ---
 
-## Custom domain (optional)
+## 自定义域名（可选） {#custom-domain-optional}
 
-With a paid ngrok plan, claim a fixed subdomain so your URL never changes:
+使用付费的 ngrok 方案可以申请一个固定的子域名，使得您的 URL 永远不会改变：
 
 ```bash
 ngrok http 8080 --url=your-name.ngrok-free.app
 ```
 
-This gives you a permanent URL you can set once in `WEBUI_URL` and forget.
+这给您提供了一个永久的 URL，您只需在 `WEBUI_URL` 中设置一次即可一劳永逸。
 
 ---
 
-## Quick reference
+## 快速参考 {#quick-reference}
 
-| What | Command / Value |
+| 操作/内容 | 命令 / 数值 |
 | :--- | :--- |
-| Start tunnel | `ngrok http 8080` |
-| Custom domain | `ngrok http 8080 --url=your-name.ngrok-free.app` |
-| Dashboard | [dashboard.ngrok.com](https://dashboard.ngrok.com) |
-| Inspect traffic | `http://localhost:4040` (ngrok's local inspector) |
-| Set CORS origin | `CORS_ALLOW_ORIGIN=https://your-name.ngrok-free.app` |
+| 启动隧道 | `ngrok http 8080` |
+| 自定义域名 | `ngrok http 8080 --url=your-name.ngrok-free.app` |
+| 控制面板 | [dashboard.ngrok.com](https://dashboard.ngrok.com) |
+| 流量监控检查 | `http://localhost:4040`（ngrok 本地控制台） |
+| 设置 CORS 源 | `CORS_ALLOW_ORIGIN=https://your-name.ngrok-free.app` |
 
 ---
 
-## Limitations
+## 局限性 {#limitations}
 
-| Concern | Detail |
+| 关注点 | 细节 |
 | :--- | :--- |
-| **Free-tier URLs rotate** | URL changes on every restart unless you use a custom domain |
-| **Interstitial warning** | Free-tier shows an ngrok splash page on first visit |
-| **Not for production** | ngrok adds latency and is a single point of failure; use a reverse proxy or Cloudflare Tunnel instead |
-| **Rate limits** | Free tier has connection rate limits; paid plans remove them |
+| **免费版 URL 轮换** | 每次重启隧道时 URL 都会改变，除非您使用自定义域名 |
+| **过渡警告页面** | 免费版在首次访问时会显示一个 ngrok 的过渡引导页 |
+| **非生产环境设计** | ngrok 会增加网络延迟且存在单点故障风险；建议在生产环境使用反向代理或 Cloudflare Tunnel |
+| **速率限制** | 免费版有连接速率限制；付费计划则移除了这些限制 |

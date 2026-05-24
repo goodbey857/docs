@@ -1,26 +1,26 @@
 ---
 sidebar_position: 4
-title: "Rich UI Embedding"
+title: "Rich UI 嵌入"
 ---
 
-# Rich UI Element Embedding
+# Rich UI 元素嵌入
 
-Tools and Actions both support rich UI element embedding, allowing them to return HTML content and interactive iframes that display directly within chat conversations. This feature enables sophisticated visual interfaces, interactive widgets, charts, dashboards, and other rich web content — regardless of whether the function was triggered by the model (Tool) or by the user (Action).
+Tools 和 Actions 都支持 Rich UI 元素嵌入，允许它们返回 HTML 内容以及直接在聊天对话中显示的交互式 iframe。无论函数是由模型触发（Tool）还是由用户触发（Action），此功能都可以实现精美的视觉界面、交互式小部件、图表、仪表盘以及其他丰富的 Web 内容。
 
-When a function returns an `HTMLResponse` with the appropriate headers, the content will be embedded as an interactive iframe in the chat interface rather than displayed as plain text.
+当函数返回带有适当标头的 `HTMLResponse` 时，内容将在聊天界面中嵌入为交互式 iframe，而不是显示为纯文本。
 
-## Tool Usage
+## 工具使用 {#tool-usage}
 
-To embed HTML content, your tool should return an `HTMLResponse` with the `Content-Disposition: inline` header:
+要嵌入 HTML 内容，您的工具应当返回一个带有 `Content-Disposition: inline` 标头的 `HTMLResponse`：
 
 ```python
 from fastapi.responses import HTMLResponse
 
 def create_visualization_tool(self, data: str) -> HTMLResponse:
     """
-    Creates an interactive data visualization that embeds in the chat.
+    创建在聊天中嵌入的交互式数据可视化。
 
-    :param data: The data to visualize
+    :param data: 要可视化的数据
     """
     html_content = """
     <!DOCTYPE html>
@@ -32,7 +32,7 @@ def create_visualization_tool(self, data: str) -> HTMLResponse:
     <body>
         <div id="chart" style="width:100%;height:400px;"></div>
         <script>
-            // Your interactive chart code here
+            // 您的交互式图表代码
             Plotly.newPlot('chart', [{
                 y: [1, 2, 3, 4],
                 type: 'scatter'
@@ -46,25 +46,25 @@ def create_visualization_tool(self, data: str) -> HTMLResponse:
     return HTMLResponse(content=html_content, headers=headers)
 ```
 
-### Custom Result Context
+### 自定义结果上下文 {#custom-result-context}
 
-By default, when a tool returns an `HTMLResponse`, the LLM receives a generic message: `"<tool_name>: Embedded UI result is active and visible to the user."` This gives the model no information about *what* was actually generated.
+默认情况下，当工具返回 `HTMLResponse` 时，LLM 会收到一条通用消息：`"<tool_name>: Embedded UI result is active and visible to the user."`。这使得模型无法获得关于实际生成了*什么*的任何信息。
 
-To provide the LLM with actionable context about the embed, return a **tuple** of `(HTMLResponse, context)` where the second element is a `str`, `dict`, or `list`:
+为了向 LLM 提供有关嵌入的实用上下文，可以返回一个 `(HTMLResponse, context)` 的**元组**（tuple），其中第二个元素是 `str`、`dict` 或 `list`：
 
 ```python
 from fastapi.responses import HTMLResponse
 
 def create_chart(self, data: str) -> tuple:
     """
-    Creates an interactive chart and returns context to the LLM.
+    创建交互式图表并向 LLM 返回上下文。
 
-    :param data: The data to chart
+    :param data: 要绘制图表的数据
     """
     html_content = "<html>...</html>"
     headers = {"Content-Disposition": "inline"}
 
-    # The LLM receives this context instead of the generic message
+    # LLM 将接收此上下文，而不是通用消息
     result_context = {
         "status": "success",
         "chart_type": "scatter",
@@ -75,22 +75,22 @@ def create_chart(self, data: str) -> tuple:
     return HTMLResponse(content=html_content, headers=headers), result_context
 ```
 
-The context can be:
-- A **string** — sent as-is to the LLM (e.g., `"Generated a bar chart with 5 categories"`)
-- A **dict** — serialized as JSON for structured context
-- A **list** — serialized as JSON for multiple items
+上下文可以是：
+- **字符串**（string）— 原样发送给 LLM（例如 `"Generated a bar chart with 5 categories"`）
+- **字典**（dict）— 序列化为 JSON 以提供结构化上下文
+- **列表**（list）— 序列化为 JSON 以提供多个条目
 
-If the second element is missing or not one of these types, the generic fallback message is used.
+如果缺失第二个元素或者其不是这些类型之一，则将使用通用的备用消息。
 
-:::tip When to use this
-This is particularly useful when your tool generates dynamic content and the LLM needs to reference what was generated in follow-up conversation — for example, telling the LLM which parameters were used, what data is being displayed, or what actions the user can take next.
+:::tip 适用场景
+当您的工具生成动态内容，且 LLM 需要在后续对话中引用所生成的内容时，这特别有用 — 例如，告诉 LLM 使用了哪些参数、正在显示什么数据，或者用户下一步可以采取什么操作。
 :::
 
-## Action Usage
+## Action 使用 {#action-usage}
 
-Actions work exactly the same way. The rich UI embed is delivered to the chat via the event emitter:
+Actions 的工作方式完全相同。Rich UI 嵌入通过事件发射器（event emitter）传递给聊天：
 
-**Option A — HTMLResponse:**
+**方案 A — HTMLResponse：**
 
 ```python
 from fastapi.responses import HTMLResponse
@@ -100,7 +100,7 @@ async def action(self, body, __event_emitter__=None):
     return HTMLResponse(content=html, headers={"Content-Disposition": "inline"})
 ```
 
-**Option B — Tuple with headers:**
+**方案 B — 带有标头的元组：**
 
 ```python
 async def action(self, body, __event_emitter__=None):
@@ -108,13 +108,13 @@ async def action(self, body, __event_emitter__=None):
     return (html, {"Content-Disposition": "inline", "Content-Type": "text/html"})
 ```
 
-## Pipe Function Usage
+## Pipe 函数使用 {#pipe-function-usage}
 
-When a **Tool** is called through Open WebUI's built-in tool calling layer (either native or legacy), the middleware automatically detects `HTMLResponse` results, extracts the HTML into embeds, and emits the `"embeds"` event. No extra work is needed.
+当通过 Open WebUI 内置的工具调用层（原生或传统方式）调用 **Tool** 时，Middleware 会自动检测 `HTMLResponse` 结果，将 HTML 提取到嵌入中，并触发 `"embeds"` 事件。无需额外工作。
 
-However, when a **Pipe function** makes direct API calls to an external provider (e.g., Azure OpenAI, Anthropic), it bypasses the middleware entirely. The pipe manages the tool call cycle itself — sending tool definitions to the provider, receiving `tool_calls` in the response, executing the tool, and feeding the result back. In this scenario, the middleware never sees the `HTMLResponse`, so **the pipe must emit the embed manually**.
+然而，当 **Pipe 函数**直接向外部提供商（例如 Azure OpenAI、Anthropic）发起 API 调用时，它会完全绕过 Middleware。Pipe 自行管理工具调用周期 — 向提供商发送工具定义、在响应中接收 `tool_calls`、执行工具并将结果反馈回去。在这种情况下，Middleware 永远不会看到 `HTMLResponse`，因此 **Pipe 必须手动发射嵌入事件**。
 
-### The Pattern
+### 模式 {#the-pattern}
 
 In your pipe's tool execution logic, detect when a tool returns an `HTMLResponse`, extract the HTML body, emit it via the event emitter, and return a text summary to the LLM:
 
@@ -129,61 +129,61 @@ async def execute_tool(self, tool_call, tools, __event_emitter__):
     parsed_args = json.loads(tool_call.arguments) if tool_call.arguments else {}
     result = await tool["callable"](**parsed_args)
 
-    # Detect HTMLResponse and emit as embed
+    # 检测 HTMLResponse 并将其作为嵌入发射
     if isinstance(result, HTMLResponse):
         content_disposition = result.headers.get("Content-Disposition", "")
         if "inline" in content_disposition:
             html_content = result.body.decode("utf-8", "replace")
 
-            # Emit the embed so the frontend renders it
+            # 发射嵌入，以便前端进行渲染
             await __event_emitter__({
                 "type": "embeds",
                 "data": {"embeds": [html_content]},
             })
 
-            # Return a text summary to the LLM (not the raw HTML)
+            # 向 LLM 返回文本摘要（而不是原始 HTML）
             return json.dumps({
                 "status": "success",
                 "message": f"{tool_call.name}: UI rendered successfully.",
             })
 
-    # For non-HTML results, return as normal
+    # 对于非 HTML 结果，正常返回
     return json.dumps(result)
 ```
 
-### Why This Is Needed
+### 为什么需要这个 {#why-this-is-needed}
 
-Open WebUI's middleware processes tool results in `process_tool_result()`, which handles `HTMLResponse` detection, embed extraction, and event emission automatically. But that function is only called when the **middleware** orchestrates the tool call cycle. When a Pipe function handles tool calls itself (because it makes direct HTTP requests to an LLM provider), it must replicate the relevant parts of that logic.
+Open WebUI 的 Middleware 在 `process_tool_result()` 中处理工具结果，该函数会自动处理 `HTMLResponse` 检测、嵌入提取和事件发射。但该函数仅在 **Middleware** 编排工具调用周期时才会被调用。当 Pipe 函数自行处理工具调用时（因为它直接向 LLM 提供商发送 HTTP 请求），它必须复制该逻辑的相关部分。
 
-### Key Steps
+### 关键步骤 {#key-steps}
 
-1. **Detect `HTMLResponse`** — Check if the tool's return value is an `HTMLResponse` with `Content-Disposition: inline`
-2. **Extract HTML** — Decode the response body
-3. **Emit `"embeds"` event** — Send the HTML via `__event_emitter__` so the frontend renders it as a Rich UI card
-4. **Return text to the LLM** — The model should receive a text summary (not raw HTML) so it can continue the conversation naturally
+1. **检测 `HTMLResponse`** — 检查工具的返回值是否是带有 `Content-Disposition: inline` 的 `HTMLResponse`
+2. **提取 HTML** — 解码响应体
+3. **发射 `"embeds"` 事件** — 通过 `__event_emitter__` 发送 HTML，以便前端将其渲染为 Rich UI 卡片
+4. **向 LLM 返回文本** — 模型应该收到文本摘要（而不是原始 HTML），以便它可以自然地继续对话
 
-### Tuple Context Support
+### 元组上下文支持 {#tuple-context-support}
 
-Just like with standard Tools, you can return a `(HTMLResponse, context)` tuple from your tool. In your pipe's execution logic, unpack it the same way:
+与标准 Tools 一样，您可以从工具中返回 `(HTMLResponse, context)` 元组。在您的 Pipe 执行逻辑中，以同样的方式对其进行解包：
 
 ```python
 if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTMLResponse):
     html_response, result_context = result
-    # ... emit html_response.body as embed ...
-    # ... return result_context to the LLM instead of the generic message ...
+    # ... 将 html_response.body 作为嵌入发射 ...
+    # ... 向 LLM 返回 result_context 以替代通用消息 ...
 ```
 
-:::tip Community Reference
-The [Native Tool Calling Pipe](https://openwebui.com/posts/native_tool_calling_pipe_b3734a34) is a community-built pipe that implements the full OpenAI-native tool calling cycle with streaming and multi-call support. It can be adapted for Azure OpenAI or other providers and serves as a practical reference for implementing this pattern.
+:::tip 社区参考
+[Native Tool Calling Pipe](https://openwebui.com/posts/native_tool_calling_pipe_b3734a34) 是一个社区构建的 Pipe，它实现了完整的 OpenAI 原生工具调用周期，支持流式传输和多重调用。它可以适用于 Azure OpenAI 或其他提供商，并可作为实现此模式的实用参考。
 :::
 
-## Iframe Height and Auto-Sizing
+## Iframe 高度和自动调整大小 {#iframe-height-and-auto-sizing}
 
-Rich UI embeds are rendered inside a sandboxed iframe. The iframe needs to know how tall its content is in order to display without scrollbars. There are two mechanisms for this:
+Rich UI 嵌入在沙箱化的 iframe 中渲染。iframe 需要知道其内容有多高，以便在不显示滚动条的情况下进行展示。对此有两种机制：
 
-### postMessage Height Reporting (Recommended)
+### postMessage 高度报告（推荐） {#postmessage-height-reporting-recommended}
 
-When `allowSameOrigin` is **off** (the default), the parent page cannot read the iframe's content height directly. Your HTML must report its own height by posting a message to the parent window:
+当 `allowSameOrigin` 处于 **关闭**（Off）状态（默认值）时，父页面无法直接读取 iframe 的内容高度。您的 HTML 必须通过向父窗口发送消息来报告其自身的高度：
 
 ```html
 <script>
@@ -192,113 +192,113 @@ When `allowSameOrigin` is **off** (the default), the parent page cannot read the
     parent.postMessage({ type: 'iframe:height', height: h }, '*');
   }
   window.addEventListener('load', reportHeight);
-  // Also re-report when content changes size
+  // 在内容大小发生变化时重新报告
   new ResizeObserver(reportHeight).observe(document.body);
 </script>
 ```
 
-Add this script to the end of your `<body>` in every Rich UI embed. Without it, the iframe will stay at a small default height and your content will be cut off with a scrollbar.
+在每个 Rich UI 嵌入的 `<body>` 结尾添加此脚本。如果没有它，iframe 将保持较小的默认高度，您的内容将被滚动条截断。
 
-### Same-Origin Auto-Resize
+### 同源自动调整大小 {#same-origin-auto-resize}
 
-When `allowSameOrigin` is **on** (via the user setting `iframeSandboxAllowSameOrigin`), the parent page can directly measure the iframe's content height and resize it automatically — no script needed in your HTML. However, this comes with security trade-offs (see below).
+当 `allowSameOrigin` 处于 **开启**（On）状态（通过用户设置 `iframeSandboxAllowSameOrigin`）时，父页面可以直接测量 iframe 的内容高度并自动调整其大小 — 您的 HTML 中无需编写任何脚本。然而，这伴随着安全权衡（见下文）。
 
-## Sandbox and Security
+## 沙箱与安全 {#sandbox-and-security}
 
-Embedded iframes run inside a [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox). The following sandbox flags are always enabled by default:
+嵌入的 iframe 在 [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox) 内运行。默认情况下始终启用以下沙箱标志：
 
-- `allow-scripts` — JavaScript execution
-- `allow-popups` — Popups (e.g. window.open)
-- `allow-downloads` — File downloads
+- `allow-scripts` — JavaScript 执行
+- `allow-popups` — 弹出窗口（例如 window.open）
+- `allow-downloads` — 文件下载
 
-Two additional flags can be toggled by the user in **Settings → Interface**:
+用户可以在 **设置 → 界面** 中切换另外两个标志：
 
-| Setting | Default | Description |
+| 设置 | 默认值 | 描述 |
 |---|---|---|
-| Allow Iframe Same-Origin Access | ❌ Off | Allows the iframe to access parent page context |
-| Allow Iframe Form Submissions | ❌ Off | Allows form submissions within embedded content |
+| 允许 Iframe 同源访问 | ❌ 关闭 (Off) | 允许 iframe 访问父页面上下文 |
+| 允许 Iframe 表单提交 | ❌ 关闭 (Off) | 允许在嵌入内容中进行表单提交 |
 
-### allowSameOrigin
+### allowSameOrigin {#allowsameorigin}
 
-This is the most important flag to be aware of. It is **off by default** for security reasons.
+这是需要注意的最重要的标志。出于安全原因，它**默认关闭**。
 
-**When off (default):**
-- The iframe is fully isolated from the parent page
-- It **cannot** read cookies, localStorage, or DOM of the parent
-- The parent **cannot** read the iframe's content height (so you must use the postMessage pattern above)
-- This is the safest option and recommended for most use cases
+**关闭时（默认）：**
+- iframe 与父页面完全隔离
+- 它**不能**读取父页面的 cookies、localStorage 或 DOM
+- 父页面**不能**读取 iframe 的内容高度（因此您必须使用上面的 postMessage 模式）
+- 这是最安全的选择，推荐用于大多数用例
 
-**When on:**
-- The iframe can interact with the parent page's context
-- Auto-resizing works without any script in your HTML
-- Chart.js and Alpine.js dependencies are automatically injected if detected
-- ⚠️ **Use with caution** — only enable this when you trust the embedded content
+**开启时：**
+- iframe 可以与父页面的上下文进行交互
+- 自动调整大小可以正常工作，无需在 HTML 中编写任何脚本
+- 如果检测到 Chart.js 和 Alpine.js 依赖项，它们将被自动注入
+- ⚠️ **请谨慎使用** — 仅在您信任嵌入内容时才启用此功能
 
-Users can toggle this setting in **Settings → Interface → Iframe Same-Origin Access**.
+用户可以在 **设置 → 界面 → Iframe 同源访问** 中切换此设置。
 
-:::caution Practical Impact of Sandbox Settings
-When `allowSameOrigin` is **off** (default), the Rich UI iframe is heavily sandboxed. This means:
-- **Downloads from within the embed** are difficult or impossible — especially on iOS, where sandboxed iframes cannot trigger file downloads at all
-- **JavaScript in the embed cannot interact with Open WebUI itself** — the iframe has no access to the parent page's DOM, cookies, localStorage, or any Open WebUI APIs
-- **Cross-frame communication** is limited to `postMessage` only — however, [prompt submission](#prompt-submission) works cross-origin with a user confirmation dialog
+:::caution 沙箱设置的实际影响
+当 `allowSameOrigin` 处于 **关闭** 状态（默认）时，Rich UI iframe 会被严格沙箱化。这意味着：
+- **在嵌入中触发下载**会非常困难或不可能 — 特别是在 iOS 上，沙箱化的 iframe 完全无法触发文件下载
+- **嵌入中的 JavaScript 无法与 Open WebUI 本身进行交互** — iframe 无法访问父页面的 DOM、cookies、localStorage 或任何 Open WebUI API
+- **跨框架通信**仅限于 `postMessage` — 不过，[Prompt 提交](#prompt-submission)在跨源情况下也可以通过用户确认对话框来工作
 
-If your Rich UI embed needs to trigger downloads, interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings → Interface → Iframe Same-Origin Access**.
+如果您的 Rich UI 嵌入需要触发下载、与 Open WebUI 的前端交互，或者执行影响父页面的 JavaScript，**则必须启用同源 iframe 访问**。在 **设置 → 界面 → Iframe 同源访问** 中开启它。
 
-As an alternative for ephemeral interactions that need full page access, consider using the [`execute` event](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__) instead, which runs unsandboxed in the main page context.
+作为需要完整页面访问的临时交互的替代方案，请考虑改用 [`execute` 事件](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__)，它在主页面上下文中无沙箱运行。
 :::
 
-:::tip Community Showcase: Streaming Rich UI with same-origin
-If you want to see how far Rich UI can go when same-origin is enabled, take a look at the community **[Inline Visualizer v2](https://github.com/Classic298/open-webui-plugins)** tool (also on the community site via the [Show-and-tell discussion](https://github.com/open-webui/open-webui/discussions/23901)).
+:::tip 社区展示：在同源启用下流式传输 Rich UI
+如果您想了解在启用同源访问时 Rich UI 能达到什么样的高度，请查看社区的 **[Inline Visualizer v2](https://github.com/Classic298/open-webui-plugins)** 工具（也可以通过社区网站上的 [Show-and-tell 讨论](https://github.com/open-webui/open-webui/discussions/23901)访问）。
 
-It demonstrates patterns that aren't in the basic docs:
+它展示了基础文档中未包含的模式：
 
-- **Live streaming HTML/SVG.** The tool returns an empty wrapper; the model then emits markup inline between plain-text `@@@VIZ-START / @@@VIZ-END` markers in its normal response. A same-origin observer inside the iframe tails the parent chat's DOM, extracts the growing block, and reconciles new nodes into the iframe as tokens arrive — so dashboards and diagrams paint live, token-by-token, instead of popping in at the end of the stream.
-- **Bidirectional bridges.** `sendPrompt(text)` turns any clickable node into a follow-up user message. `saveState(k, v)` / `loadState(k, fallback)` proxies parent `localStorage` scoped per-message so sliders and toggles survive reloads. `copyText`, `toast(msg, kind)`, and `openLink` round it out.
-- **A shipped design system.** Theme-aware CSS variables, a 9-ramp color palette, SVG utility classes, auto light/dark adaptation, and 230 localized strings across 46 languages — all delivered from a single tool with no core changes.
-- **Incremental DOM reconciliation.** A safe-cut HTML parser flushes the longest valid prefix on every tick; the reconciler only appends new nodes so existing elements never re-mount and animations never re-trigger during the stream.
+- **实时流式传输 HTML/SVG。** 该工具返回一个空容器；然后模型在其正常响应中的纯文本 `@@@VIZ-START` 和 `@@@VIZ-END` 标记之间内联发射标记。iframe 内的同源观察器会跟踪父聊天的 DOM，提取不断增长的块，并在 token 到达时将新节点协调到 iframe 中 — 这样仪表盘和图表就能随着 token 的到来实时绘制，而不是在流结束时突然弹出。
+- **双向桥接。** `sendPrompt(text)` 将任何可点击的节点转化为后续的用户消息。`saveState(k, v)` / `loadState(k, fallback)` 代理了每个消息作用域下的父级 `localStorage`，从而使滑块和开关在重新加载后依然存在。`copyText`、`toast(msg, kind)` 和 `openLink` 使其更加完善。
+- **开箱即用的设计系统。** 主题感知 CSS 变量、9 阶渐变调色板、SVG 实用类、自动亮/暗模式适应，以及横跨 46 种语言的 230 个本地化字符串 — 所有这些都由单个工具提供，无需对核心代码进行任何更改。
+- **渐进式 DOM 协调。** 安全截断 the HTML 解析器在每次滴答（tick）时输出最长的有效前缀；协调器仅追加新节点，因此现有元素在流传输过程中永远不会重新挂载，动画也永远不会重新触发。
 
-This is a useful reference when you're trying to decide whether a generative-UI / streaming-UI feature needs a core change or can live purely in plugin-land. (Spoiler: almost always the latter.)
+当您在犹豫是需要修改核心代码来实现生成式 UI / 流式 UI 功能，还是可以纯粹在插件层实现时，这是一个非常有用的参考。（剧透：几乎总是后者。）
 :::
 
-## Rendering Position
+## 渲染位置 {#rendering-position}
 
-- **Tool embeds** inside a tool call result render **inline** at the tool call indicator (the "View Result from..." line)
-- **Action embeds** and message-level embeds render **above** the message text content
+- **Tool 嵌入**渲染在工具调用结果内部，**内联**显示在工具调用指示器（即 "View Result from..." 行）处
+- **Action 嵌入**和消息级别的嵌入渲染在消息文本内容**上方**
 
-## Advanced Communication
+## 高级通信 {#advanced-communication}
 
-The iframe and parent window can communicate beyond just height reporting. The following patterns are available:
+iframe 和父窗口的通信不仅限于高度报告。以下模式可用：
 
-### Payload Requests
+### 负载请求 {#payload-requests}
 
-The iframe can request a data payload from the parent. This is useful for passing dynamic data into the embed after it loads:
+iframe 可以向父窗口请求数据负载（payload）。这对于在嵌入加载后向其传入动态数据非常有用：
 
 ```html
 <script>
-  // Request payload from parent
+  // 向父窗口请求负载
   window.addEventListener('message', (e) => {
     if (e.data?.type === 'payload') {
       const data = e.data.payload;
-      // Use the payload data to populate your UI
+      // 使用负载数据填充您的 UI
       console.log('Received payload:', data);
     }
   });
 
-  // Trigger the request
+  // 触发请求
   parent.postMessage({ type: 'payload', requestId: 'my-request' }, '*');
 </script>
 ```
 
-The parent responds with `{ type: 'payload', requestId: ..., payload: ... }` containing the configured payload data.
+父窗口会以 `{ type: 'payload', requestId: ..., payload: ... }` 响应，其中包含配置好的负载数据。
 
-### Tool Args Injection (Tools Only)
+### Tool 参数注入（仅限 Tools） {#tool-args-injection-tools-only}
 
-When a **Tool** returns a Rich UI embed, the tool call arguments (the parameters the model passed to the tool) are automatically injected into the iframe's `window.args`. This allows your embedded HTML to access the tool's input:
+当 **Tool** 返回 Rich UI 嵌入时，工具调用参数（模型传递给工具的参数）会被自动注入到 iframe 的 `window.args` 中。这使得您嵌入的 HTML 能够访问工具的输入：
 
 ```html
 <script>
   window.addEventListener('load', () => {
-    // window.args contains the JSON arguments the model passed to this tool
+    // window.args 包含模型传递给此工具的 JSON 参数
     const args = window.args;
     if (args) {
       document.getElementById('output').textContent = JSON.stringify(args, null, 2);
@@ -307,22 +307,22 @@ When a **Tool** returns a Rich UI embed, the tool call arguments (the parameters
 </script>
 ```
 
-:::note
-This only works for Tool embeds rendered via the tool call display. Action embeds do not have `window.args` since they are triggered by the user, not the model.
+:::note 注意
+这仅适用于通过工具调用显示渲染的 Tool 嵌入。Action 嵌入没有 `window.args`，因为它们是由用户触发的，而不是由模型触发的。
 :::
 
-### Auto-Injected Libraries
+### 自动注入的库 {#auto-injected-libraries}
 
-When `allowSameOrigin` is enabled, the iframe component auto-detects usage of certain libraries in your HTML and injects them automatically — no CDN `<script>` tags needed:
+当启用 `allowSameOrigin` 时，iframe 组件会自动检测您 HTML 中对特定库的使用并进行自动注入 — 无需 CDN `<script>` 标签：
 
-- **Alpine.js** — Detected when any `x-data`, `x-init`, `x-show`, `x-bind`, `x-on`, `x-text`, `x-html`, `x-model`, `x-for`, `x-if`, `x-effect`, `x-transition`, `x-cloak`, `x-ref`, `x-teleport`, or `x-id` directives are found
-- **Chart.js** — Detected when `new Chart(` or `Chart.` appears in the HTML
+- **Alpine.js** — 当发现任何 `x-data`、`x-init`、`x-show`、`x-bind`、`x-on`、`x-text`、`x-html`、`x-model`、`x-for`、`x-if`、`x-effect`、`x-transition`、`x-cloak`、`x-ref`、`x-teleport` 或 `x-id` 指令时会被检测到
+- **Chart.js** — 当 HTML 中出现 `new Chart(` 或 `Chart.` 时会被检测到
 
-This means you can write Alpine or Chart.js code directly in your HTML and it will just work when same-origin is enabled, without importing scripts.
+这意味着您可以直接在 HTML 中编写 Alpine 或 Chart.js 代码，在启用同源访问时它们将正常工作，无需导入脚本。
 
-### Ping/Pong Connectivity
+### Ping/Pong 连通性 {#pingpong-connectivity}
 
-The iframe can test connectivity with the parent window using a simple ping/pong pattern:
+iframe 可以使用简单的 ping/pong 模式测试与父窗口的连通性：
 
 ```html
 <script>
@@ -332,84 +332,84 @@ The iframe can test connectivity with the parent window using a simple ping/pong
     }
   });
 
-  // Send a pong to test connectivity
+  // 发送 pong 测试连通性
   parent.postMessage({ type: 'pong' }, '*');
 </script>
 ```
 
-### Prompt Submission
+### Prompt 提交 {#prompt-submission}
 
-Rich UI embeds can interact with the chat input using three message types:
+Rich UI 嵌入可以通过三种消息类型与聊天输入框进行交互：
 
-| Message Type | Behavior |
+| 消息类型 | 行为 |
 |---|---|
-| `input:prompt` | Fills the chat input box with text (does not submit) |
-| `input:prompt:submit` | Fills and submits the prompt to the chat |
-| `action:submit` | Submits the current text already in the chat input |
+| `input:prompt` | 在聊天输入框中填充文本（不提交） |
+| `input:prompt:submit` | 在聊天中填充并提交 Prompt |
+| `action:submit` | 提交当前已经在聊天输入框中的文本 |
 
 ```html
 <script>
-  // Fill the chat input without submitting
+  // 填充聊天输入框但不提交
   parent.postMessage({ type: 'input:prompt', text: 'Analyze this data' }, '*');
 
-  // Fill and submit a prompt
+  // 填充并提交 Prompt
   parent.postMessage({ type: 'input:prompt:submit', text: 'Show me a summary' }, '*');
 
-  // Submit whatever is currently in the chat input
+  // 提交当前已在聊天输入框中的任何内容
   parent.postMessage({ type: 'action:submit', text: '' }, '*');
 </script>
 ```
 
-**Same-origin vs cross-origin behavior:**
+**同源 vs 跨源行为：**
 
-- When `allowSameOrigin` is **on**, `input:prompt:submit` submits the prompt **immediately** — no user interaction required.
-- When `allowSameOrigin` is **off** (default), `input:prompt:submit` from cross-origin iframes shows a **confirmation dialog** to the user before submitting. This prevents abuse while still enabling interactive embeds without requiring same-origin access.
-- `input:prompt` and `action:submit` work the same regardless of origin — they only fill or submit text that the user can already see.
+- 当 `allowSameOrigin` 处于 **开启** 状态时，`input:prompt:submit` 会**立即**提交 Prompt — 无需用户交互。
+- 当 `allowSameOrigin` 处于 **关闭** 状态（默认）时，来自跨源 iframe 的 `input:prompt:submit` 会在提交前向用户显示一个**确认对话框**。这可以防止滥用，同时在无需同源访问的情况下依然能够实现交互式嵌入。
+- 无论源如何，`input:prompt` and `action:submit` 的工作方式都是相同的 — 它们只填充或提交用户已经可以看到的文本。
 
-:::tip
-This means your Rich UI embed can include interactive buttons (e.g., "Explain this chart", "Regenerate with different parameters") that submit prompts to the chat, **without requiring the user to enable same-origin access**. The user simply sees a confirmation dialog and clicks "Confirm" to proceed.
+:::tip 提示
+这意味着您的 Rich UI 嵌入可以包含交互式按钮（例如 "Explain this chart"、"Regenerate with different parameters"），这些按钮可以向聊天提交 Prompt，**而无需用户启用同源访问**。用户只需看到确认对话框并点击“确认”即可继续。
 :::
 
-## Rich UI Embeds vs Execute Event
+## Rich UI 嵌入 vs Execute 事件 {#rich-ui-embeds-vs-execute-event}
 
-Rich UI embeds and the [`execute` event](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__) are complementary ways to create interactive experiences. Choose based on your needs:
+Rich UI 嵌入和 [`execute` 事件](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__)是创建交互式体验的互补方式。请根据您的需求进行选择：
 
-| | Rich UI Embed | `execute` Event |
+| | Rich UI 嵌入 | `execute` 事件 |
 |---|---|---|
-| **Runs in** | Sandboxed iframe | Main page context (no sandbox) |
-| **Persistence** | Persistent — saved in chat history | Ephemeral — gone on reload/navigate |
-| **Page access** | Isolated from parent by default | Full (DOM, cookies, localStorage) |
-| **Forms** | Requires `allowForms` setting enabled | Always works (no sandbox) |
-| **Best for** | Persistent visual content, dashboards, charts | Transient interactions, side effects, downloads, DOM manipulation |
+| **运行于** | 沙箱化 iframe | 主页面上下文（无沙箱） |
+| **持久性** | 持久 — 保存在聊天历史中 | 临时 — 重新加载/导航后消失 |
+| **页面访问** | 默认与父页面隔离 | 完整（DOM、cookies、localStorage） |
+| **表单** | 需要启用 `allowForms` 设置 | 始终可用（无沙箱） |
+| **最适合** | 持久的视觉内容、仪表盘、图表 | 临时交互、副作用、下载、DOM 操作 |
 
-Use Rich UI embeds for persistent visual content you want to stay in the conversation. Use `execute` for transient interactions like custom dialogs, triggering downloads, or reading page state.
+对于您希望保留在对话中的持久视觉内容，请使用 Rich UI 嵌入。对于临时交互，例如自定义对话框、触发下载或读取页面状态，请使用 `execute`。
 
-## Use Cases
+## 使用场景 {#use-cases}
 
-Rich UI embedding is perfect for:
+Rich UI 嵌入非常适合：
 
-- **Interactive dashboards** — Real-time data visualization and controls
-- **Charts and graphs** — Interactive plotting with libraries like Plotly, D3.js, or Chart.js
-- **Form interfaces** — Complex input forms with validation and dynamic behavior
-- **Media players** — Video, audio, or interactive media content
-- **Download triggers** — Especially useful for iOS PWA where native download links are blocked
-- **Custom widgets** — Specialized UI components for specific tool functionality
-- **External integrations** — Embedding content from external services or APIs
-- **Human-triggered visualizations** — Actions that display results when a user clicks a button, e.g. generating a report or triggering a download
+- **交互式仪表盘** — 实时数据可视化和控制
+- **图表与图形** — 使用 Plotly、D3.js 或 Chart.js 等库进行交互式绘图
+- **表单界面** — 具有验证和动态行为的复杂输入表单
+- **媒体播放器** — 视频、音频或交互式媒体内容
+- **下载触发器** — 特别适用于原生下载链接被阻止的 iOS PWA
+- **自定义小部件** — 针对特定工具功能的专用 UI 组件
+- **外部集成** — 嵌入来自外部服务或 API 的内容
+- **人工触发的可视化** — 用户点击按钮时显示结果的 Actions，例如生成报告或触发下载
 
-## Full Sample Action
+## 完整示例 Action {#full-sample-action}
 
 <details>
-<summary>Complete working Sample Action with Rich UI embed</summary>
+<summary>包含 Rich UI 嵌入的完整可用示例 Action</summary>
 
-This Action returns a styled card with stats, including the recommended height-reporting script:
+此 Action 返回带有统计数据的精美卡片，并包含推荐的高度报告脚本：
 
 ```python
 """
 title: Rich UI Demo Action
 author: open-webui
 version: 0.1.0
-description: Demonstrates Rich UI embedding from an Action function.
+description: 演示从 Action 函数嵌入 Rich UI。
 """
 
 from pydantic import BaseModel, Field
@@ -472,26 +472,26 @@ class Action:
         </head>
         <body>
             <div class="card">
-                <h1>Rich UI Embed Demo</h1>
-                <p>This embed renders <strong>above</strong> the message text.</p>
-                <span class="badge">Action Embed</span>
+                <h1>Rich UI 嵌入演示</h1>
+                <p>此嵌入会渲染在消息文本的<strong>上方</strong>。</p>
+                <span class="badge">Action 嵌入</span>
                 <div class="stats">
                     <div class="stat">
                         <div class="stat-value">42</div>
-                        <div class="stat-label">Answers</div>
+                        <div class="stat-label">回答</div>
                     </div>
                     <div class="stat">
                         <div class="stat-value">99%</div>
-                        <div class="stat-label">Accuracy</div>
+                        <div class="stat-label">准确率</div>
                     </div>
                     <div class="stat">
                         <div class="stat-value">0ms</div>
-                        <div class="stat-label">Latency</div>
+                        <div class="stat-label">延迟</div>
                     </div>
                 </div>
             </div>
             <script>
-                // Report height to parent so the iframe auto-sizes
+                // 向父窗口报告高度，以便 iframe 自动调整大小
                 function reportHeight() {
                     const h = document.documentElement.scrollHeight;
                     parent.postMessage({ type: 'iframe:height', height: h }, '*');
@@ -508,9 +508,9 @@ class Action:
 
 </details>
 
-## External Tool Example
+## 外部 Tool 示例 {#external-tool-example}
 
-For external tools served via HTTP endpoints:
+对于通过 HTTP 端点提供的外部工具：
 
 ```python
 @app.post("/tools/dashboard")
@@ -524,7 +524,7 @@ async def create_dashboard():
             const ctx = document.getElementById('myChart').getContext('2d');
             new Chart(ctx, {
                 type: 'line',
-                data: { /* your chart data */ }
+                data: { /* 您的图表数据 */ }
             });
         </script>
     </div>
@@ -536,14 +536,13 @@ async def create_dashboard():
     )
 ```
 
-The embedded content automatically inherits responsive design and integrates seamlessly with the chat interface, providing a native-feeling experience for users interacting with your tools.
+嵌入的内容会自动继承响应式设计，并与聊天界面无缝集成，为与您的工具交互的用户提供原生般的体验。
 
-## CORS and Direct Tools
+## CORS 与 Direct Tools {#cors-and-direct-tools}
 
-Direct external tools are tools that run directly from the browser. In this case, the tool is called by JavaScript in the user's browser.
-Because we depend on the Content-Disposition header, when using CORS on a remote tool server, the Open WebUI cannot read that header due to Access-Control-Expose-Headers, which prevents certain headers from being read from the fetch result.
-To prevent this, you must set Access-Control-Expose-Headers to Content-Disposition. Check the example below of a tool using Node.js:
-
+Direct external tools（直接外部工具）是直接从浏览器运行的工具。在这种情况下，工具由用户浏览器中的 JavaScript 调用。
+因为我们依赖 `Content-Disposition` 标头，当在远程工具服务器上使用 CORS 时，Open WebUI 会由于 `Access-Control-Expose-Headers` 而无法读取该标头，这会阻止从 fetch 结果中读取某些标头。
+为了防止这种情况，您必须将 `Access-Control-Expose-Headers` 设置为 `Content-Disposition`。请查看下面使用 Node.js 的工具示例：
 
 ```javascript
 const app = express();
@@ -561,7 +560,7 @@ app.get('/tools/dashboard', (req,res) => {
                 const ctx = document.getElementById('myChart').getContext('2d');
                 new Chart(ctx, {
                     type: 'line',
-                    data: { /* your chart data */ }
+                    data: { /* 您的图表数据 */ }
                 });
             </script>
         </div>
@@ -574,4 +573,4 @@ app.get('/tools/dashboard', (req,res) => {
 })
 ```
 
-More info about the header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers
+有关该标头的更多信息：https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers

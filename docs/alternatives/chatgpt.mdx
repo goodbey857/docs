@@ -1,116 +1,115 @@
 ---
 sidebar_position: 30
-title: "Self-Hosted ChatGPT Alternative"
+title: "自托管 ChatGPT 替代方案"
 sidebar_label: "Open WebUI & ChatGPT"
-description: "Looking for a self-hosted ChatGPT alternative? Open WebUI connects to the OpenAI API and runs on your own infrastructure."
+description: "正在寻找自托管的 ChatGPT 替代方案？Open WebUI 能够连接到 OpenAI API 并运行在您自己的基础设施上。"
 keywords: ["Open WebUI vs ChatGPT", "ChatGPT alternative", "self-hosted ChatGPT", "ChatGPT alternative open source", "ChatGPT self-hosted", "open webui alternative", "open webui comparison"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I self-host ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Not ChatGPT itself, but Open WebUI connects to the OpenAI API so you can use the same models. Open WebUI runs on your infrastructure, though API calls still go to OpenAI."}}, {"@type": "Question", "name": "Can I use OpenAI models in Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add your OpenAI API key in Settings and all OpenAI models appear in the model selector."}}, {"@type": "Question", "name": "Is Open WebUI a ChatGPT alternative?", "acceptedAnswer": {"@type": "Answer", "text": "Open WebUI can connect to the OpenAI API, so you can use the same models. Open WebUI runs on your own infrastructure, though API calls still go to the provider. It also supports connecting to other providers."}}, {"@type": "Question", "name": "Can I use ChatGPT and local models together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Many users run OpenAI for complex reasoning alongside local models via Ollama for privacy-sensitive tasks, all in the same Open WebUI interface."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我可以自托管 ChatGPT 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能自托管 ChatGPT 本身，但 Open WebUI 可以连接到 OpenAI API，以便您使用相同的模型。Open WebUI 运行在您的基础设施上，但 API 调用仍会发送至 OpenAI。"}}, {"@type": "Question", "name": "我可以在 Open WebUI 中使用 OpenAI 模型吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。在设置中添加您的 OpenAI API 密钥，所有 OpenAI 模型都将显示在模型选择器中。"}}, {"@type": "Question", "name": "Open WebUI 是 ChatGPT 的替代方案吗？", "acceptedAnswer": {"@type": "Answer", "text": "Open WebUI 可以连接到 OpenAI API，从而使您能够使用相同的模型。Open WebUI 运行在您自己的基础设施上，不过 API 调用仍会发送至服务提供商。它还支持连接到其他提供商。"}}, {"@type": "Question", "name": "我可以将 ChatGPT 和本地模型一起使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。许多用户在同一个 Open WebUI 界面中，将 OpenAI 用于复杂的推理，同时通过 Ollama 运行本地模型来处理对隐私敏感的任务。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & ChatGPT
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[ChatGPT](https://chat.openai.com/) by OpenAI introduced hundreds of millions of people to AI and set the bar for what a conversational AI experience should feel like. We use it daily. GPT-5.5, the o-series reasoning models, and the constant pace of innovation have kept it at the forefront, and honestly, it keeps pushing us to make Open WebUI better too.
+OpenAI 开发的 [ChatGPT](https://chat.openai.com/) 让数以亿计的人了解了 AI，并为对话式 AI 体验树立了标杆。我们每天都在使用它。GPT-5.5、o 系列推理模型以及持续不断的创新步伐使其始终处于最前沿。坦率地说，这也一直推动着我们去将 Open WebUI 做得更好。
 
-Commercial · Free tier available
-
----
-
-## What ChatGPT Does Well
-
-- **Frontier models** including GPT-5.5, o3, and the o-series reasoning models
-- **Canvas** for collaborative document and code editing inside conversations
-- **Projects** for organizing conversations with persistent context and custom instructions
-- **Deep research** that synthesizes information across multiple sources into comprehensive reports
-- **Refined experience** from years of iteration on the interface
-- **GPT Store** with an ecosystem of custom GPTs built by the community
-- **Multimodal** with vision, voice, image generation (DALL-E), and code execution
-- **Memory** that remembers context across conversations
-- **Operator** for agentic web browsing and task automation
-- **Enterprise tier** with SSO, admin controls, and data privacy commitments
-- **Zero setup** where you sign up and start, no installation needed
+商业化 · 提供免费层级
 
 ---
 
-## What Open WebUI Does Well
+## ChatGPT 的优势 {#what-chatgpt-does-well}
 
-- **Self-hosted** so the platform itself runs on your hardware
-- **Any model, any provider** so you can use GPT-5.5 *and* Claude *and* Gemini *and* local models all in one interface
-- **Knowledge & RAG** for building knowledge bases from your documents with advanced retrieval
-- **Python extensibility** with custom tools, MCP servers, pipelines, and community extensions
-- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
-- **Open Terminal** providing a full sandboxed computing environment
-- **Free community edition** for unlimited users on your own infrastructure
+- **前沿模型**，包括 GPT-5.5、o3 以及 o 系列推理模型
+- **Canvas**，用于在对话中协作编辑文档和代码
+- **Projects**，用于管理带有持久上下文和自定义系统指令的对话
+- **深度研究**，可整合多个来源的信息以生成综合报告
+- **精致的体验**，界面经过数年的不断迭代与打磨
+- **GPT Store**，拥有由社区构建的定制化 GPT 生态系统
+- **多模态支持**，包含视觉、语音、图像生成（DALL-E）以及代码执行
+- **记忆功能**，可跨对话记住上下文
+- **Operator**，用于 Agent 网页浏览和任务自动化
+- **Enterprise 层级**，提供 SSO、管理员控制以及数据隐私承诺
+- **零配置**，只需注册即可开始使用，无需安装
 
 ---
 
-## At a Glance
+## Open WebUI 的优势 {#what-open-webui-does-well}
+
+- **自托管**，平台本身完全运行在您的硬件上
+- **任何模型、任何提供商**，让您可以在同一个界面中同时使用 GPT-5.5、Claude、Gemini 以及本地模型
+- **知识库与 RAG**，用于利用您的文档构建具有高级检索功能的知识库
+- **Python 扩展性**，支持自定义工具、MCP 服务器、Pipelines 以及社区扩展
+- **团队平台**，提供 Channels、Notes、Automations、RBAC、SSO/OIDC/LDAP 以及 SCIM 2.0
+- **Open Terminal**，提供完整的沙箱计算环境
+- **免费社区版**，支持在您自己的基础设施上供无限用户使用
+
+---
+
+## 一览 {#at-a-glance}
 
 | | Open WebUI | ChatGPT |
 | :--- | :--- | :--- |
-| **Models** | Any model from any provider | OpenAI models (GPT-5.5, o-series) |
-| **Data** | Self-hosted, your infrastructure | Cloud-hosted by OpenAI |
-| **Knowledge & RAG** | 9 vector DBs, 5 extraction engines, hybrid search | File upload with in-chat context |
-| **Custom agents** | Model agents with tools, knowledge, and parameters | Custom GPTs via GPT Store |
-| **Code execution** | Python in-browser + Open Terminal | Built-in code interpreter |
-| **Extensibility** | Python tools, MCP, OpenAPI, pipelines | GPT Actions and plugins |
-| **Pricing** | Free community edition; Enterprise plans available | Free tier, Plus, Team, and Enterprise plans |
+| **模型** | 任何提供商的任何模型 | OpenAI 模型（GPT-5.5、o 系列） |
+| **数据** | 自托管，运行在您的基础设施上 | 由 OpenAI 进行云端托管 |
+| **知识库与 RAG** | 9 种向量数据库、5 种提取引擎、混合检索 | 聊天内文件上传与上下文检索 |
+| **自定义 Agent** | 具备工具、知识库和参数的模型 Agent | 通过 GPT Store 提供的自定义 GPT |
+| **代码执行** | 浏览器内 Python 运行 + Open Terminal | 内置代码解释器 |
+| **扩展性** | Python 工具、MCP、OpenAPI、Pipelines | GPT Actions 和插件 |
+| **价格** | 免费社区版；提供 Enterprise 方案 | 免费版、Plus、Team 以及 Enterprise 方案 |
 
 ---
 
-## When to Use Each
+## 如何选择 {#when-to-use-each}
 
-**Choose ChatGPT if** you want the simplest possible path to frontier AI. No installation, no configuration, just sign up and start. The native experience with Canvas, Projects, and deep research features is polished and constantly improving.
+**如果您想要一条获取前沿 AI 最简单的途径，请选择 ChatGPT**。无需安装，无需配置，只需注册即可开始。带有 Canvas、Projects 和深度研究功能的原生体验不仅精致，而且在不断改进。
 
-**Choose Open WebUI if** you want to run on your own infrastructure, connect to multiple providers in one interface, build knowledge bases from your documents, or need team features like RBAC and SSO included in the free community edition.
+**如果您想在自己的基础设施上运行、在单个界面中连接多个提供商、利用文档构建知识库，或者需要免费社区版中包含的 RBAC 和 SSO 等团队功能，请选择 Open WebUI**。
 
-**Use both.** Many people do. Connect Open WebUI to the OpenAI API and use GPT-5.5 alongside Claude, Gemini, and local models, all in one place. Use ChatGPT directly when you want Canvas or deep research, and Open WebUI when you need your own knowledge bases or team workspace.
-
----
-
-## Use OpenAI Models Through Open WebUI
-
-Open WebUI connects to the OpenAI API, so all of OpenAI's models are available alongside Open WebUI's knowledge management, tools, and team features.
-
-**How to connect:**
-
-1. Get an API key from [platform.openai.com](https://platform.openai.com/)
-2. In Open WebUI, go to **Admin → Settings → Connections**
-3. Add a new OpenAI connection with your API key
-4. OpenAI models will appear in your model selector
-
-Many users run OpenAI models for complex reasoning alongside local models via Ollama for privacy-sensitive tasks, all in the same interface.
+**两者结合使用。** 许多人都在这么做。将 Open WebUI 连接到 OpenAI API，并在同一个地方同时使用 GPT-5.5、Claude、Gemini 以及本地模型。当您需要 Canvas 或深度研究时可以直接使用 ChatGPT，而当您需要自己的知识库或团队工作区时则使用 Open WebUI。
 
 ---
 
-*ChatGPT brought AI to the world. Open WebUI is one way to use those same models on your own infrastructure.*
+## 通过 Open WebUI 使用 OpenAI 模型 {#use-openai-models-through-open-webui}
 
-**Ready to try Open WebUI?** [Get started →](/getting-started)
+Open WebUI 可以连接到 OpenAI API，因此所有 OpenAI 模型都可以在 Open WebUI 的知识库管理、工具和团队功能中一并使用。
 
----
+**如何连接：**
 
-## Frequently Asked Questions
+1. 从 [platform.openai.com](https://platform.openai.com/) 获取 API key
+2. 在 Open WebUI 中，前往 **Admin → Settings → Connections**
+3. 添加一个新的 OpenAI 连接并填入您的 API key
+4. OpenAI 模型将显示在您的模型选择器中
 
-**Can I self-host ChatGPT?**
-Not ChatGPT itself, but Open WebUI connects to the OpenAI API so you can use the same models. Open WebUI runs on your infrastructure, though API calls still go to OpenAI.
-
-**Can I use OpenAI models in Open WebUI?**
-Yes. Add your OpenAI API key in Settings and all OpenAI models appear in the model selector.
-
-**Is Open WebUI a ChatGPT alternative?**
-Open WebUI can connect to the OpenAI API, so you can use the same models. Open WebUI runs on your own infrastructure, though API calls still go to the provider. It also supports connecting to other providers.
-
-**Can I use ChatGPT and local models together?**
-Yes. Many users run OpenAI for complex reasoning alongside local models via Ollama for privacy-sensitive tasks, all in the same Open WebUI interface.
-
+许多用户在同一个界面中，将 OpenAI 模型用于复杂的推理，同时通过 Ollama 运行本地模型来处理对隐私敏感的任务。
 
 ---
 
-**Related:** [Open WebUI & Claude](/alternatives/claude) · [Open WebUI & Gemini](/alternatives/gemini) · [Open WebUI & Ollama](/alternatives/ollama)
+*ChatGPT 将 AI 带给了全世界。而 Open WebUI 则是您在自己的基础设施上使用这些模型的选择之一。*
+
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
+
+---
+
+## 常见问题解答 {#frequently-asked-questions}
+
+**我可以自托管 ChatGPT 吗？**
+不能自托管 ChatGPT 本身，但 Open WebUI 可以连接到 OpenAI API，以便您使用相同的模型。Open WebUI 运行在您的基础设施上，但 API 调用仍会发送至 OpenAI。
+
+**我可以在 Open WebUI 中使用 OpenAI 模型吗？**
+是的。在设置中添加您的 OpenAI API 密钥，所有 OpenAI 模型都将显示在模型选择器中。
+
+**Open WebUI 是 ChatGPT 的替代方案吗？**
+Open WebUI 可以连接到 OpenAI API，从而使您能够使用相同的模型。Open WebUI 运行在您自己的基础设施上，不过 API 调用仍会发送至服务提供商。它还支持连接到其他提供商。
+
+**我可以将 ChatGPT 和本地模型一起使用吗？**
+是的。许多用户在同一个 Open WebUI 界面中，将 OpenAI 用于复杂的推理，同时通过 Ollama 运行本地模型来处理对隐私敏感的任务。
+
+---
+
+**相关阅读：** [Open WebUI & Claude](/alternatives/claude) · [Open WebUI & Gemini](/alternatives/gemini) · [Open WebUI & Ollama](/alternatives/ollama)

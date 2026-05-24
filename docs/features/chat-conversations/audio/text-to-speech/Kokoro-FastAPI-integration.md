@@ -1,28 +1,26 @@
 ---
 sidebar_position: 2
-title: "Kokoro-FastAPI Using Docker"
+title: "使用 Docker 部署 Kokoro-FastAPI"
 ---
 
 :::warning
-
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
-
+本教程为社区贡献，不属于 Open WebUI 官方支持内容。它仅作为如何针对特定用例定制 Open WebUI 的演示。想要参与贡献？请查看贡献教程。
 :::
 
-## What is `Kokoro-FastAPI`?
+## 什么是 Kokoro-FastAPI？ {#what-is-kokoro-fastapi}
 
-[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) is a dockerized FastAPI wrapper for the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model that implements the OpenAI API endpoint specification. It offers high-performance text-to-speech with impressive generation speeds.
+[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) 是一个基于 Docker 容器化的 FastAPI 封装器，专为 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 文本转语音 (TTS) 模型设计，并实现了 OpenAI API 端点规范。它提供高性能的文本转语音服务，具有令人惊叹的生成速度。
 
-## Key Features
+## 核心特性 {#key-features}
 
-- OpenAI-compatible Speech endpoint with inline voice combination
-- NVIDIA GPU accelerated or CPU Onnx inference
-- Streaming support with variable chunking
-- Multiple audio format support (`.mp3`, `.wav`, `.opus`, `.flac`, `.aac`, `.pcm`)
-- Integrated web interface on localhost:8880/web (or additional container in repo for gradio)
-- Phoneme endpoints for conversion and generation
+- 兼容 OpenAI 的 Speech 端点，支持在线多音色融合
+- NVIDIA GPU 加速推理或 CPU ONNX 推理
+- 支持可变分片的流式传输
+- 支持多种音频格式（`.mp3`, `.wav`, `.opus`, `.flac`, `.aac`, `.pcm`）
+- 在 `localhost:8880/web` 集成了 Web 界面（仓库中另提供 Gradio 容器）
+- 提供转换和生成的音素（Phoneme）端点
 
-## Voices
+## 音色 {#voices}
 
 - af
 - af_bella
@@ -38,31 +36,31 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 - bm_george
 - bm_lewis
 
-## Languages
+## 语言 {#languages}
 
 - en_us
 - en_uk
 
-## Requirements
+## 要求 {#requirements}
 
-- Docker installed on your system
-- Open WebUI running
-- For GPU support: NVIDIA GPU with CUDA 12.3
-- For CPU-only: No special requirements
+- 系统中已安装 Docker
+- Open WebUI 正在运行
+- 对于 GPU 支持：支持 CUDA 12.3 的 NVIDIA GPU
+- 对于纯 CPU：无特殊硬件要求
 
-## ⚡️ Quick start
+## ⚡️ 快速开始 {#quick-start}
 
-### You can choose between GPU or CPU versions
+### 您可以选择 GPU 或 CPU 版本 {#you-can-choose-between-gpu-or-cpu-versions}
 
-### GPU Version (Requires NVIDIA GPU with CUDA 12.8)
+### GPU 版本（需要支持 CUDA 12.8 的 NVIDIA GPU） {#gpu-version-requires-nvidia-gpu-with-cuda-128}
 
-Using docker run:
+使用 docker run 运行：
 
 ```bash
 docker run --gpus all -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-gpu
 ```
 
-Or docker compose, by creating a `docker-compose.yml` file and running `docker compose up`. For example:
+或者使用 docker compose，创建一个 `docker-compose.yml` 文件并运行 `docker compose up`。例如：
 
 ```yaml
 name: kokoro
@@ -83,20 +81,18 @@ services:
 ```
 
 :::info
-
-You may need to install and configure [the NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-
+您可能需要安装并配置 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)。
 :::
 
-### CPU Version (ONNX optimized inference)
+### CPU 版本（ONNX 优化推理） {#cpu-version-onnx-optimized-inference}
 
-With docker run:
+使用 docker run 运行：
 
 ```bash
 docker run -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu
 ```
 
-With docker compose:
+使用 docker compose 运行：
 
 ```yaml
 name: kokoro
@@ -108,44 +104,42 @@ services:
         restart: always
 ```
 
-## Setting up Open WebUI to use `Kokoro-FastAPI`
+## 设置 Open WebUI 以使用 Kokoro-FastAPI {#setting-up-open-webui-to-use-kokoro-fastapi}
 
-To use Kokoro-FastAPI with Open WebUI, follow these steps:
+若要在 Open WebUI 中使用 Kokoro-FastAPI，请按照以下步骤操作：
 
-- Open the Admin Panel and go to `Settings` -> `Audio`
-- Set your TTS Settings to match the following:
-- - Text-to-Speech Engine: OpenAI
-  - API Base URL: `http://localhost:8880/v1` # you may need to use `host.docker.internal` instead of `localhost`
-  - API Key: `not-needed`
-  - TTS Voice: `af_bella` # also accepts mapping of existing OAI voices for compatibility
-  - TTS Model: `kokoro`
+- 打开管理员面板 (Admin Panel)，转到 `设置` -> `音频` (Settings -> Audio)
+- 将您的 TTS 设置配置如下：
+  - **文本转语音引擎 (Text-to-Speech Engine)**: `OpenAI`
+  - **API Base URL**: `http://localhost:8880/v1` # 您可能需要使用 `host.docker.internal` 代替 `localhost`
+  - **API Key**: `not-needed`
+  - **TTS 音色 (TTS Voice)**: `af_bella` # 为了兼容性，也接受现有 OAI 音色的映射
+  - **TTS 模型 (TTS Model)**: `kokoro`
 
 :::info
-
-The default API key is the string `not-needed`. You do not have to change that value if you do not need the added security.
-
+默认的 API Key 为字符串 `not-needed`。如果您不需要额外的安全性，无需更改此值。
 :::
 
-## Building the Docker Container
+## 构建 Docker 容器 {#building-the-docker-container}
 
 ```bash
 git clone https://github.com/remsky/Kokoro-FastAPI.git
 cd Kokoro-FastAPI
-cd docker/cpu # or docker/gpu
+cd docker/cpu # 或 docker/gpu
 docker compose up --build
 ```
 
-**That's it!**
+**就这么简单！**
 
-For more information on building the Docker container, including changing ports, please refer to the [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) repository
+有关构建 Docker 容器（包括更改端口）的更多信息，请参考 [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) 仓库。
 
-## Troubleshooting
+## 故障排除 {#troubleshooting}
 
-### NVIDIA GPU Not Detected
+### 未检测到 NVIDIA GPU {#nvidia-gpu-not-detected}
 
-If the GPU version isn't using your GPU:
+如果 GPU 版本没有使用您的 GPU 进行推理：
 
-1. **Install NVIDIA Container Toolkit:**
+1. **安装 NVIDIA Container Toolkit**：
    ```bash
    # Ubuntu/Debian
    distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
@@ -155,39 +149,39 @@ If the GPU version isn't using your GPU:
    sudo systemctl restart docker
    ```
 
-2. **Verify GPU access:**
+2. **验证 GPU 访问权限**：
    ```bash
    docker run --rm --gpus all nvidia/cuda:12.2.0-base nvidia-smi
    ```
 
-### Connection Issues from Open WebUI
+### 来自 Open WebUI 的连接问题 {#connection-issues-from-open-webui}
 
-If Open WebUI can't reach Kokoro, this is usually a Docker networking issue. Choose the method that matches your setup:
+如果 Open WebUI 无法连接到 Kokoro，这通常是 Docker 的网络问题。请根据您的设置选择相匹配的方法：
 
-**Option 1 — Docker Desktop (Windows/Mac):**
+**选项 1 — Docker Desktop (Windows/Mac)**：
 
-Use `host.docker.internal` instead of `localhost`:http://host.docker.internal:8880/v1
+使用 `host.docker.internal` 代替 `localhost`：`http://host.docker.internal:8880/v1`
 
-**Option 2 — Docker Compose (same network):**
+**选项 2 — Docker Compose (相同网络)**：
 
-Use the service name directly:http://kokoro-fastapi-gpu:8880/v1
+直接使用服务名称：`http://kokoro-fastapi-gpu:8880/v1`
 
-**Option 3 — Docker Network (recommended for Linux):**
+**选项 3 — Docker 网络（Linux 推荐）**：
 
-If `host.docker.internal` doesn't work, create a shared Docker network:
+如果 `host.docker.internal` 无法工作，创建一个共享的 Docker 网络：
 
 ```bash
-# Create a Docker network
+# 创建 Docker 网络
 docker network create local-llm
 
-# Connect both containers to the network
+# 将两个容器都连接到该网络
 docker network connect local-llm open-webui
 docker network connect local-llm kokoro-fastapi
 
-# Restart both containers
+# 重启这两个容器
 docker restart open-webui kokoro-fastapi
 ```
 
-Then set your API Base URL to `http://kokoro-fastapi:8880/v1`
+Then，将您的 **API Base URL** 设置为 `http://kokoro-fastapi:8880/v1`
 
-- Verify the service is running: `curl http://localhost:8880/health`
+- 验证服务是否正常运行：`curl http://localhost:8880/health`

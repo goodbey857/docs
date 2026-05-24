@@ -5,51 +5,51 @@ title: "External"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，不属于 Open WebUI 团队的官方支持范围。它仅用于演示如何针对特定用例自定义 Open WebUI。想要贡献？请查看贡献教程。
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+有关与 Web Search 相关的所有环境变量的完整列表（包括并发设置、结果数量等），请参阅 [Environment Configuration 环境变量配置文档](/reference/env-configuration#web-search)。
 
 :::
 
-:::tip Troubleshooting
+:::tip 故障排除
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+在网页搜索时遇到问题？请参阅 [Web Search Troubleshooting Guide 网页搜索故障排除指南](/troubleshooting/web-search) 以获取常见问题的解决方案，例如代理配置、连接超时和空内容。
 
 :::
 
-## External Web Search API
+## 外部网页搜索 API (External Web Search API) {#external-web-search-api}
 
-This option allows you to connect Open WebUI to your own self-hosted web search API endpoint. This is useful if you want to:
+此选项允许您将 Open WebUI 连接到您自己托管的外部网页搜索 API 端点。如果您希望执行以下操作，这将非常有用：
 
-- Integrate a search engine not natively supported by Open WebUI.
-- Implement custom search logic, filtering, or result processing.
-- Use a private or internal search index.
+- 集成 Open WebUI 原生不支持的搜索引擎。
+- 实现自定义搜索逻辑、过滤或结果处理。
+- 使用私有或内部的搜索索引。
 
-### Open WebUI Setup
+### 安装与配置 {#open-webui-setup}
 
-1. Navigate to the Open WebUI `Admin Panel`.
-2. Go to the `Settings` tab and then select `Web Search`.
-3. Toggle `Enable Web Search` to the on position.
-4. Set `Web Search Engine` from the dropdown menu to `external`.
-5. Fill `External Search URL` with the full URL of your custom search API endpoint (e.g., `http://localhost:8000/search` or `https://my-search-api.example.com/api/search`).
-6. Fill `External Search API Key` with the secret API key required to authenticate with your custom search endpoint. Leave blank if your endpoint doesn't require authentication (not recommended for public endpoints).
-7. Click `Save`.
+1. 导航到 Open WebUI 的 `Admin Panel`（管理面板）。
+2. 前往 `Settings`（设置）选项卡，然后选择 `Web Search`（网页搜索）。
+3. 将 `Enable Web Search`（启用网页搜索）切换至开启位置。
+4. 将下拉菜单中的 `Web Search Engine`（网页搜索引擎）设置为 `external`。
+5. 在 `External Search URL` 框中填写您自定义搜索 API 端点的完整 URL（例如，`http://localhost:8000/search` 或 `https://my-search-api.example.com/api/search`）。
+6. 在 `External Search API Key` 框中填写用于向您的自定义搜索端点进行身份验证的机密 API Key。如果您的端点不需要身份验证，请留空（不建议公开端点使用）。
+7. 点击 `Save`（保存）。
 
 ![Open WebUI Admin panel showing External Search config](/images/tutorial_external_search.png)
 
-### API Specification
+### API 规范 (API Specification) {#api-specification}
 
-Open WebUI will interact with your `External Search URL` as follows:
+Open WebUI 将通过以下方式与您的 `External Search URL` 进行交互：
 
-- **Method:** `POST`
-- **Headers:**
+- **方法：** `POST`
+- **请求头 (Headers)：**
   - `Content-Type: application/json`
   - `Authorization: Bearer <YOUR_EXTERNAL_SEARCH_API_KEY>`
-- **Request Body (JSON):**
+- **请求体 (Request Body) (JSON)：**
 
     ```json
     {
@@ -58,11 +58,11 @@ Open WebUI will interact with your `External Search URL` as follows:
     }
     ```
 
-  - `query` (string): The search term entered by the user.
-  - `count` (integer): The suggested maximum number of results Open WebUI expects. Your API can return fewer results if necessary.
+  - `query`（字符串）：用户输入的搜索词。
+  - `count`（整数）：Open WebUI 期望的建议最大结果数。如果需要，您的 API 可以返回较少的结果。
 
-- **Expected Response Body (JSON):**
-    Your API endpoint *must* return a JSON array of search result objects. Each object should have the following structure:
+- **期望的响应体 (Response Body) (JSON)：**
+    您的 API 端点 *必须* 返回搜索结果对象的 JSON 数组。每个对象应包含以下结构：
 
     ```json
     [
@@ -80,15 +80,15 @@ Open WebUI will interact with your `External Search URL` as follows:
     ]
     ```
 
-  - `link` (string): The direct URL to the search result.
-  - `title` (string): The title of the web page.
-  - `snippet` (string): A descriptive text snippet from the page content relevant to the query.
+  - `link`（字符串）：指向搜索结果的直接 URL。
+  - `title`（字符串）：网页的标题。
+  - `snippet`（字符串）：网页内容中与查询相关的描述性文本片段。
 
-    If an error occurs or no results are found, your endpoint should ideally return an empty JSON array `[]`.
+    如果发生错误或未找到结果，您的端点理想情况下应返回一个空 JSON 数组 `[]`。
 
-### Example Implementation (Python/FastAPI)
+### 示例实现 (Python/FastAPI) {#example-implementation-pythonfastapi}
 
-Here is a simple example of a self-hosted search API using Python with FastAPI and the `duckduckgo-search` library.
+下面是一个使用 Python 配合 FastAPI 以及 `duckduckgo-search` 库的自托管搜索 API 简单示例。
 
 ```python
 import uvicorn

@@ -4,73 +4,73 @@ title: "Anthropic (Claude)"
 
 ---
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI supports **Anthropic's Claude models** natively through their OpenAI-compatible endpoint. Just plug in your API key and start chatting — no middleware, no pipes, no extra setup required.
+Open WebUI 原生支持 **Anthropic 的 Claude 模型**，这是通过其兼容 OpenAI 的端点实现的。只需填入您的 API Key 并开始对话——无需任何中间件、管道（Pipes）或额外的配置。
 
-Open WebUI includes a built-in compatibility layer that automatically detects Anthropic URLs, handles model discovery, and translates requests. Chat completions, streaming, and **tool calling** all work correctly out of the box.
+Open WebUI 包含一个内置的兼容层，该兼容层会自动检测 Anthropic 的 URL、处理模型发现，并翻译请求。对话补全（Chat completions）、流式传输（Streaming）和**工具调用（Tool calling）**均开箱即用。
 
-:::warning Anthropic's Compatibility Disclaimer
-Anthropic states that their OpenAI-compatible API is intended **for evaluation and testing**, not production workloads. In practice, everything — including tool calling — works as intended, but be aware of this official stance. For full Claude-native features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native `/v1/messages` API, which can be accessed via a [pipe function](/features/extensibility/plugin/functions/pipe) or a proxy like [LiteLLM](https://docs.litellm.ai/).
+:::warning Anthropic 的兼容性免责声明
+Anthropic 表示，其兼容 OpenAI 的 API 旨在**用于评估和测试**，而不是用于生产工作负载。在实践中，所有的功能（包括工具调用）均能按预期正常工作，但请知悉这一官方立场。如需体验完整的 Claude 原生功能（PDF 处理、引用、深度思考、Prompt 缓存），Anthropic 建议使用其原生的 `/v1/messages` API，这可以通过[管道（Pipe）函数](/features/extensibility/plugin/functions/pipe)或类似 [LiteLLM](https://docs.litellm.ai/) 的代理来访问。
 :::
 
 ---
 
-## Step 1: Get Your API Key
+## 步骤 1：获取您的 API Key {#step-1-get-your-api-key}
 
-1. Go to [console.anthropic.com](https://console.anthropic.com/).
-2. Create an account or sign in.
-3. Navigate to **API Keys** and generate a new key.
+1. 访问 [console.anthropic.com](https://console.anthropic.com/)。
+2. 创建一个账户或登录。
+3. 导航至 **API Keys** 并生成一个新 Key。
 
 ---
 
-## Step 2: Add the Connection in Open WebUI
+## 步骤 2：在 Open WebUI 中添加连接 {#step-2-add-the-connection-in-open-webui}
 
-1. Open Open WebUI in your browser.
-2. Go to ⚙️ **Admin Settings** → **Connections** → **OpenAI**.
-3. Click ➕ **Add Connection**.
-4. Enter the following:
+1. 在浏览器中打开 Open WebUI。
+2. 转到 ⚙️ **管理员设置** → **外部连接** → **OpenAI**。
+3. 点击 ➕ **添加连接**。
+4. 输入以下内容：
 
-| Setting | Value |
+| 设置项 | 值 |
 |---|---|
 | **URL** | `https://api.anthropic.com/v1` |
-| **API Key** | Your Anthropic API key |
+| **API Key** | 您的 Anthropic API Key |
 
-5. Click **Save**.
+5. 点击 **保存**。
 
 :::tip
-The URL field will suggest common provider endpoints as you type — just select the Anthropic URL from the dropdown.
+在您输入时，URL 字段会向您推荐常见的提供商端点——只需在下拉菜单中选择 Anthropic 的 URL 即可。
 :::
 
 ---
 
-## Step 3: Start Chatting!
+## 步骤 3：开始对话！ {#step-3-start-chatting}
 
-That's it! Open WebUI automatically detects the Anthropic endpoint and fetches available models. Select a Claude model from the model dropdown and you're good to go.
+大功告成！Open WebUI 会自动检测 Anthropic 的端点并获取可用模型。在模型下拉菜单中选择一个 Claude 模型，您就可以开始使用了。
 
-Streaming, multi-turn conversations, and tool calling all work seamlessly.
+流式传输、多轮对话和工具调用均可无缝协作。
 
-:::info Optional: Filter Models
-If you want only specific models to appear, you can add model IDs to the **Model IDs (Filter)** allowlist in the connection settings. Common model IDs:
+:::info 可选：过滤模型
+如果您只希望特定的模型出现，可以在连接设置中将模型 ID 添加到 **模型 ID (过滤)** 白名单中。常见的模型 ID：
 
-| Model | ID |
+| 模型 | ID |
 |---|---|
 | Claude Opus 4.6 | `claude-opus-4-6` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
 | Claude Haiku 4.5 | `claude-haiku-4-5` |
 
-Check [Anthropic's model documentation](https://docs.anthropic.com/en/docs/about-claude/models) for the latest available model IDs.
+有关最新可用的模型 ID，请查看 [Anthropic 官方模型文档](https://docs.anthropic.com/en/docs/about-claude/models)。
 :::
 
 ---
 
-## Managing Your Connection
+## 管理您的连接 {#managing-your-connection}
 
-You can **enable or disable** your Anthropic connection at any time using the toggle switch next to the connection entry. This lets you temporarily deactivate a provider without deleting the connection or losing your configuration.
+您可以随时使用连接条目旁边的开关来**启用或禁用**您的 Anthropic 连接。这使您可以临时停用某个提供商，而无需删除连接或丢失您的配置信息。
 
 ---
 
-## Learn More
+## 了解更多 {#learn-more}
 
-- **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** — Protocol design philosophy and setup for other providers.
-- **[Pipe Functions](/features/extensibility/plugin/functions/pipe)** — Use Anthropic's native API with full feature support via a pipe function.
+- **[兼容 OpenAI 的提供商](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** — 协议设计理念和其他提供商的设置方法。
+- **[管道（Pipe）函数](/features/extensibility/plugin/functions/pipe)** — 通过管道函数使用具备完整功能支持的 Anthropic 原生 API。

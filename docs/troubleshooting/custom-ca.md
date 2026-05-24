@@ -1,24 +1,24 @@
 ---
 sidebar_position: 90
-title: "Custom CA Store"
+title: "自定义 CA 证书库"
 ---
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程属于社区贡献，Open WebUI 官方团队不提供支持。它仅作为如何针对特定使用场景自定义 Open WebUI 的演示。想要贡献？欢迎查看贡献指南教程。
 
 :::
 
-If you get an `[SSL: CERTIFICATE_VERIFY_FAILED]` error when trying to run OI, most likely the issue is that you are on a network which intercepts HTTPS traffic (e.g., a corporate network).
+如果您在尝试运行 OI（Open WebUI）时遇到 `[SSL: CERTIFICATE_VERIFY_FAILED]` 错误，最有可能是因为您所处的网络会拦截 HTTPS 流量（例如在公司内网中）。
 
-To fix this, you will need to add the new cert into OI's truststore.
+要解决此问题，您需要将新的 CA 证书添加到 OI 的信任存储库（truststore）中。
 
-**For pre-built Docker image**:
+**针对预构建的 Docker 镜像**：
 
-1. Mount the certificate store from your host machine into the container by passing `--volume=/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro` as a command-line option to `docker run`
-2. Force python to use the system truststore by setting `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt` (see https://docs.docker.com/reference/cli/docker/container/run/#env)
+1. 通过在 `docker-run` 命令行选项中传入 `--volume=/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro`，将主机上的证书存储库挂载到容器内。
+2. 通过设置环境变量 `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt` 强制 Python 使用系统的信任存储库（参见 https://docs.docker.com/reference/cli/docker/container/run/#env）
 
-Example `compose.yaml` from [@KizzyCode](https://github.com/open-webui/open-webui/issues/1398#issuecomment-2258463210):
+来自 [@KizzyCode](https://github.com/open-webui/open-webui/issues/1398#issuecomment-2258463210) 的 `compose.yaml` 示例：
 
 ```yaml
 services:
@@ -39,13 +39,14 @@ services:
       - SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ```
 
-The `ro` flag mounts the CA store as read-only and prevents accidental changes to your host CA store
-**For local development**:
+`ro` 标志将 CA 证书库挂载为只读，这可以防止意外修改主机的 CA 证书库。
 
-You can also add the certificates in the build process by modifying the `Dockerfile`. This is useful if you want to make changes to the UI, for instance.
-Since the build happens in [multiple stages](https://docs.docker.com/build/building/multi-stage/), you have to add the cert into both
+**针对本地开发**：
 
-1. Frontend (`build` stage):
+您也可以通过在 `Dockerfile` 中进行修改，在构建（build）阶段将证书添加进去。如果您想修改 WebUI 的前端，这种方法很有用。
+由于构建是在[多阶段](https://docs.docker.com/build/building/multi-stage/)中进行的，因此您必须将证书同时添加到以下两个阶段：
+
+1. 前端（`build` 阶段）：
 
 ```dockerfile
 COPY package.json package-lock.json <YourRootCert>.crt ./
@@ -53,7 +54,7 @@ ENV NODE_EXTRA_CA_CERTS=/app/<YourRootCert>.crt
 RUN npm ci
 ```
 
-2. Backend (`base` stage):
+2. 后端（`base` 阶段）：
 
 ```dockerfile
 COPY <CorporateSSL.crt> /usr/local/share/ca-certificates/

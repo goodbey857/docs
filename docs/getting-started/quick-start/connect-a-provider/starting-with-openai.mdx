@@ -4,84 +4,84 @@ title: "OpenAI"
 
 ---
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI makes it easy to connect to **OpenAI** and **Azure OpenAI**. This guide will walk you through adding your API key, setting the correct endpoint, and selecting models — so you can start chatting right away.
+Open WebUI 可以轻松连接到 **OpenAI** 和 **Azure OpenAI**。本指南将引导您完成添加 API Key、设置正确的端点并选择模型的操作，以便您可以立即开始对话。
 
-For other providers that offer an OpenAI-compatible API (Google Gemini, Mistral, Groq, DeepSeek, and many more), see the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide. For Anthropic's Claude models, see the dedicated **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide.
+对于其他提供兼容 OpenAI 的 API 的提供商（Google Gemini, Mistral, Groq, DeepSeek 等等），请参阅 **[兼容 OpenAI 的提供商](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** 指南。对于 Anthropic 的 Claude 模型，请参阅专门的 **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** 指南。
 
 ---
 
-## Important: Protocols, Not Providers
+## 重要提示：关注协议而非提供商 {#important-protocols-not-providers}
 
-Open WebUI is a **protocol-centric** platform. While we provide first-class support for OpenAI models, we do so mainly through the **OpenAI Chat Completions API protocol**.
+Open WebUI 是一个**以协议为中心（Protocol-centric）**的平台。尽管我们对 OpenAI 模型提供了卓越的支持，但我们主要是通过 **OpenAI Chat Completions API 协议**来实现的。
 
-We focus on universal standards shared across dozens of providers, with experimental support for emerging standards like **[Open Responses](https://www.openresponses.org/)**. For a detailed explanation, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
+我们专注于在数十个提供商之间共享的通用标准，并对像 **[Open Responses](https://www.openresponses.org/)** 这样的新兴标准提供实验性支持。有关详细解释，请参阅我们 **[关于协议支持的 FAQ](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**。
 
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-## Step 1: Get Your OpenAI API Key
+## 步骤 1：获取您的 OpenAI API Key {#step-1-get-your-openai-api-key}
 
-- **OpenAI**: Get your key at [platform.openai.com/account/api-keys](https://platform.openai.com/account/api-keys)
-- **Azure OpenAI**: Get your key from the [Azure Portal](https://portal.azure.com/)
+- **OpenAI**：在 [platform.openai.com/account/api-keys](https://platform.openai.com/account/api-keys) 获取您的 Key
+- **Azure OpenAI**：在 [Azure Portal 门户](https://portal.azure.com/) 获取您的 Key
 
 ---
 
-## Step 2: Add the API Connection in Open WebUI
+## 步骤 2：在 Open WebUI 中添加 API 连接 {#step-2-add-the-api-connection-in-open-webui}
 
-Once Open WebUI is running:
+一旦 Open WebUI 启动并运行：
 
-1. Go to the ⚙️ **Admin Settings**.
-2. Navigate to **Connections > OpenAI > Manage** (look for the wrench icon).
-3. Click ➕ **Add New Connection**.
+1. 转到 ⚙️ **管理员设置**。
+2. 导航至 **外部连接 > OpenAI > 管理**（查找扳手图标）。
+3. 点击 ➕ **添加新连接**。
 
 <Tabs>
   <TabItem value="standard" label="OpenAI" default>
 
-  *   **Connection Type**: External
-  *   **URL**: `https://api.openai.com/v1`
-  *   **API Key**: Your secret key (starts with `sk-...`)
+  *   **连接类型 (Connection Type)**：外部 (External)
+  *   **URL**：`https://api.openai.com/v1`
+  *   **API Key**：您的机密 Key（以 `sk-...` 开头）
 
   </TabItem>
   <TabItem value="azure" label="Azure OpenAI">
 
-  For Microsoft Azure OpenAI deployments.
+  适用于微软 Azure OpenAI 部署。
 
-  1.  Find **Provider Type** and click the button labeled **OpenAI** to switch it to **Azure OpenAI**.
-  2.  **URL**: Your Azure Endpoint (e.g., `https://my-resource.openai.azure.com`).
-  3.  **API Version**: e.g., `2024-02-15-preview`.
-  4.  **API Key**: Your Azure API Key.
-  5.  **Model IDs (Deployments)**: You **must** add your specific Deployment Names here (e.g., `my-gpt4-deployment`).
+  1. 找到 **提供商类型 (Provider Type)** 并点击标有 **OpenAI** 的按钮将其切换为 **Azure OpenAI**。
+  2. **URL**：您的 Azure 端点 (例如 `https://my-resource.openai.azure.com`)。
+  3. **API 版本 (API Version)**：例如 `2024-02-15-preview`。
+  4. **API Key**：您的 Azure API Key。
+  5. **模型 ID (Deployments)**：您**必须**在此处添加您具体的部署名称 (例如 `my-gpt4-deployment`)。
 
   </TabItem>
 </Tabs>
 
-### Advanced Configuration
+### 高级配置 {#advanced-configuration}
 
-*   **Model IDs (Filter)**:
-    *   *Default (Empty)*: Auto-detects all available models from the provider.
-    *   *Set*: Acts as an **Allowlist**. Only the specific model IDs you enter here will be visible to users. Use this to hide older or expensive models.
+*   **模型 ID (过滤)**：
+    *   *默认 (留空)*：自动检测提供商所有可用的模型。
+    *   *设置*：充当**白名单**。只有在此处输入的特定模型 ID 才会对普通用户可见。使用此项可以隐藏老旧或昂贵的模型。
 
-*   **Prefix ID**:
-    *   If you connect multiple providers that have models with the same name (e.g., two providers both offering `llama3`), add a prefix here (e.g., `groq/`) to distinguish them. The model will appear as `groq/llama3`.
+*   **前缀 ID (Prefix ID)**：
+    *   如果您连接了多个拥有相同模型名称的提供商（例如两个提供商都提供 `llama3`），请在此处添加前缀（例如 `groq/`）以示区分。该模型将显示为 `groq/llama3`。
 
-4. Click **Save** ✅.
+4. 点击 **保存** ✅。
 
-This securely stores your credentials.
+这会安全地存储您的凭证信息。
 
-:::tip Connection Timeout Configuration
+:::tip 连接超时配置
 
-If your API provider is slow to respond or you're experiencing timeout issues, you can adjust the model list fetch timeout:
+如果您的 API 提供商响应较慢，或者您遇到了超时问题，可以调整模型列表获取的超时时间：
 
 ```bash
-# Increase timeout for slow networks (default is 10 seconds)
+# 针对慢速网络增加超时时间（默认是 10 秒）
 AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=15
 ```
 
-If you've saved an unreachable URL and the UI becomes unresponsive, see the [Model List Loading Issues](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for recovery options.
+如果您保存了一个无法访问的 URL 并导致 UI 变得无响应，请参阅 [模型列表加载问题](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) 故障排除指南以了解恢复选项。
 
 :::
 
@@ -89,26 +89,26 @@ If you've saved an unreachable URL and the UI becomes unresponsive, see the [Mod
 
 ---
 
-## Step 3: Start Using Models
+## 步骤 3：开始使用模型 {#step-3-start-using-models}
 
-Once your connection is saved, you can start using models right inside Open WebUI.
+一旦您的连接被保存，您就可以直接在 Open WebUI 中开始使用模型了。
 
-🧠 You don't need to download any models — just select one from the Model Selector and start chatting. If a model is supported by your provider, you'll be able to use it instantly via their API.
+🧠 您不需要下载任何模型——只需在模型选择器中选择一个即可开始对话。如果您的提供商支持该模型，您就可以通过其 API 立即使用它。
 
-Here's what model selection looks like:
+下面是模型选择器的外观示例：
 
 ![OpenAI Model Selector](/images/getting-started/quick-start/selector-openai.png)
 
-Simply choose GPT-4, o3-mini, or any compatible model offered by your provider.
+只需选择 GPT-4, o3-mini，或您的提供商提供的任何兼容模型即可。
 
 ---
 
-## All Set!
+## 准备就绪！ {#all-set}
 
-That's it! Your OpenAI API connection is ready to use.
+大功告成！您的 OpenAI API 连接已准备就绪。
 
-If you want to connect other providers, see the **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide or the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide for Google Gemini, Mistral, Groq, DeepSeek, and more.
+如果您还想要连接其他提供商，请参阅 **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** 指南，或针对 Google Gemini, Mistral, Groq, DeepSeek 等的 **[兼容 OpenAI 的提供商](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** 指南。
 
-If you run into issues or need additional support, visit our [help section](/troubleshooting).
+如果您遇到任何问题或需要额外支持，请访问我们的 [排错帮助部分](/troubleshooting)。
 
-Happy prompting! 🎉
+祝您提问愉快！ 🎉

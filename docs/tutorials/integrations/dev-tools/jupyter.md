@@ -4,89 +4,89 @@ title: "Jupyter Notebooks"
 ---
 
 > [!WARNING]
-> This documentation was created based on the current version (0.5.16) and is constantly being updated.
+> 本文档基于当前版本 (0.5.16) 创建，并且会持续更新。
 
-# Jupyter Notebook Integration
+# Jupyter Notebook 集成
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程由社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-Starting in v0.5.11, Open-WebUI released a new feature called `Jupyter Notebook Support in Code Interpreter`. This feature allow you to integrate Open-WebUI with Jupyter. There have already been several improvements to this feauture over the subsequent releases, so review the release notes carefully.
+自 v0.5.11 起，Open-WebUI 发布了一项名为 `Jupyter Notebook Support in Code Interpreter`（代码解释器中的 Jupyter Notebook 支持）的新功能。该功能允许您将 Open-WebUI 与 Jupyter 进行集成。在随后的版本中，此功能已经有了几处改进，因此请仔细阅读发布说明。
 
-This tutorial walks you through the basics of setting-up the connection between the two services.
+本教程将引导您完成两项服务之间连接设置的基本步骤。
 
-- [See v0.5.11 Release Notes](https://github.com/open-webui/open-webui/releases/tag/v0.5.11)
-- [See v0.5.15 Release Notes](https://github.com/open-webui/open-webui/releases/tag/v0.5.14)
+- [查看 v0.5.11 发布说明](https://github.com/open-webui/open-webui/releases/tag/v0.5.11)
+- [查看 v0.5.15 发布说明](https://github.com/open-webui/open-webui/releases/tag/v0.5.14)
 
-## What are Jupyter Notebooks
+## 什么是 Jupyter Notebooks {#what-are-jupyter-notebooks}
 
-Jupyter Notebook is an open-source web application that allows users to create and share documents containing live code, equations, visualizations, and narrative text. It's particularly popular in data science, scientific computing, and education because it enables users to combine executable code (in languages like Python, R, or Julia) with explanatory text, images, and interactive visualizations all in one document. Jupyter Notebooks are especially useful for data analysis and exploration because they allow users to execute code in small, manageable chunks while documenting their thought process and findings along the way. This format makes it easy to experiment, debug code, and create comprehensive, shareable reports that demonstrate both the analysis process and results.
+Jupyter Notebook 是一个开源的 Web 应用程序，允许用户创建和共享包含实时代码、公式、可视化以及叙述性文本的文档。它在数据科学、科学计算和教育领域特别受欢迎，因为它允许用户在单个文档中将可执行代码（如 Python、R 或 Julia 等语言）与说明性文本、图像和交互式可视化结合起来。Jupyter Notebooks 对于数据分析和探索特别有用，因为它们允许用户在文档化自己的思考过程和发现的同时，以小而易于管理的代码块执行代码。这种格式使用户能够轻松地进行实验、调试代码，并创建能够展示分析过程和结果的全面、可共享的报告。
 
-See Jupyter's website for more info at: [Project Juptyer](https://jupyter.org/)
+有关 Jupyter 的更多信息，请访问其官方网站：[Project Jupyter](https://jupyter.org/)
 
-## Step 0: Configuration Summary
+## 步骤 0：配置摘要 {#step-0-configuration-summary}
 
-Here is the target configuration we're going to set-up through this tutorial.
+以下是我们将通过本教程设置的目标配置。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-code-execution.png)
 
-# Step 1: Launch OUI and Jupyter
+# 步骤 1：启动 OUI 与 Jupyter
 
-To accomplish this, I used `docker-compose` to launch a stack that includes both services, along with my LLMs, but this should also work if run each docker container separately.
+为了实现这一点，我使用 `docker-compose` 启动了一个包含这两个服务以及我的 LLM 的技术栈，但如果分别运行每个 Docker 容器，效果也是一样的。
 
 ```yaml title="docker-compose.yml"
 version: "3.8"
 
 services:
-open-webui:
-image: ghcr.io/open-webui/open-webui:latest
-container_name: open-webui
-ports:
-- "3000:8080"
-volumes:
-- open-webui:/app/backend/data
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:latest
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui:/app/backend/data
 
-jupyter:
-image: jupyter/minimal-notebook:latest
-container_name: jupyter-notebook
-ports:
-- "8888:8888"
-volumes:
-- jupyter_data:/home/jovyan/work
-environment:
-- JUPYTER_ENABLE_LAB=yes
-- JUPYTER_TOKEN=123456
+  jupyter:
+    image: jupyter/minimal-notebook:latest
+    container_name: jupyter-notebook
+    ports:
+      - "8888:8888"
+    volumes:
+      - jupyter_data:/home/jovyan/work
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=123456
 
 volumes:
-open-webui:
-jupyter_data:
+  open-webui:
+  jupyter_data:
 ```
 
-You can launch the above stack by running the below command in the directory where the `docker-compose` file is saved:
+您可以在保存 `docker-compose` 文件的目录下运行以下命令来启动上述服务栈：
 
-```bash title="Run docker-compose"
+```bash title="运行 docker-compose"
 docker-compose up -d
 ```
 
-You should now be able to access both services at the following URLs:
+现在您应该能够通过以下 URL 访问这两个服务：
 
-| Service | URL |
+| 服务 | URL |
 | ---------- | ----------------------- |
 | Open-WebUI | `http://localhost:3000` |
 | Jupyter | `http://localhost:8888` |
 
-When accessing the Jupyter service, you will need the `JUPYTER_TOKEN` defined above. For this tutorial, I've picked a dummary token value of `123456`.
+访问 Jupyter 服务时，您需要使用上面定义的 `JUPYTER_TOKEN`。在本教程中，我选择了一个测试用的 Token 值 `123456`。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-token.png)
 
-# Step 2: Configure Code Execution for Jupyter
+# 步骤 2：为 Jupyter 配置代码执行
 
-Now that we have Open-WebUI and Jupter running, we need to configure Open-WebUI's Code Execution to use Jupyter under Admin Panel -> Settings -> Code Execution. Since Open-WebUI is constantly releasing and improving this feature, I recommend always reviewing the possible configuraitons in the [`configs.py` file](https://github.com/open-webui/open-webui/blob/6fedd72e3973e1d13c9daf540350cd822826bf27/backend/open_webui/routers/configs.py#L72) for the latest and greatest. As of v0.5.16, this includes the following:
+既然 Open-WebUI 和 Jupyter 已经运行起来，我们需要在 Admin Panel（管理面板）-> Settings（设置）-> Code Execution（代码执行）中配置 Open-WebUI 的代码执行，使其使用 Jupyter。由于 Open-WebUI 不断发布和改进该功能，我建议始终在 [`configs.py` 文件](https://github.com/open-webui/open-webui/blob/6fedd72e3973e1d13c9daf540350cd822826bf27/backend/open_webui/routers/configs.py#L72) 中查看可用的配置以获取最新内容。截至 v0.5.16，这包括以下内容：
 
-| Open-WebUI Env Var | Value |
+| Open-WebUI 环境变量 | 值 |
 | ------------------------------------- | -------------------------------- |
 | `ENABLE_CODE_INTERPRETER` | True |
 | `CODE_EXECUTION_ENGINE` | jupyter |
@@ -100,60 +100,60 @@ Now that we have Open-WebUI and Jupter running, we need to configure Open-WebUI'
 | `CODE_INTERPRETER_JUPYTER_AUTH_TOKEN` | 123456 |
 | `CODE_INTERPRETER_JUPYTER_TIMEOUT` | 60 |
 
-## Step 3: Test the Connection
+## 步骤 3：测试连接 {#step-3-test-the-connection}
 
-To start, let's confirm what's in our Jupyter directory. As you can see from the image below, we only have an empty `work` folder.
+首先，让我们确认 Jupyter 目录中有什么。如下图所示，我们只有一个空的 `work` 文件夹。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-empty.png)
 
-### Create a CSV
+### 创建 CSV {#create-a-csv}
 
-Let's run our first prompt. Make sure you've selected the `Code Execution` button.
+让我们运行我们的第一个提示词。确保您已选中 `Code Execution`（代码执行）按钮。
 
 ```txt
-Prompt: Create two CSV files using fake data. The first CSV should be created using vanilla python and the second CSV should be created using the pandas library. Name the CSVs data1.csv and data2.csv
+提示词：使用虚构数据创建两个 CSV 文件。第一个 CSV 应该使用原生 Python 创建，第二个 CSV 应该使用 Pandas 库创建。将这两个 CSV 分别命名为 data1.csv 和 data2.csv
 ```
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-create-csv.png)
 
-We can see the CSVs were created and are now accessible within Jupyter.
+我们可以看到 CSV 文件已经创建，现在可以在 Jupyter 中访问。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-view-csv.png)
 
-### Create a Visualization
+### 创建可视化图表 {#create-a-visualization}
 
-Let's run our second prompt. Again, make sure you've selected the `Code Execution` button.
+让我们运行第二个提示词。同样地，确保您已选中 `Code Execution` 按钮。
 
 ```txt
-Prompt: Create several visualizations in python using matplotlib and seaborn and save them to jupyter
+提示词：在 Python 中使用 Matplotlib 和 Seaborn 创建几个可视化图表，并将其保存到 Jupyter
 ```
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-create-viz.png)
 
-We can see the visualizations were created and are now accessible within Jupyter.
+我们可以看到可视化图表已经创建，现在可以在 Jupyter 中访问。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-view-viz.png)
 
-### Create a Notebook
+### 创建 Notebook {#create-a-notebook}
 
-Let's run our last prompt together. In this prompt, we'll create an entirely new notebook using just a prompt.
+让我们一起运行最后一个提示词。在这个提示词中，我们将仅使用提示词创建一个全新的 Notebook。
 
 ```txt
-Prompt: Write python code to read and write json files and save it to my notebook called notebook.ipynb
+提示词：编写 Python 代码来读取和写入 JSON 文件，并将其保存到我的名为 notebook.ipynb 的 Notebook 中
 ```
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-create-notebook.png)
 
-We can see the visualizations were created and are now accessible within Jupyter.
+我们可以看到 Notebook 已经创建，现在可以在 Jupyter 中访问。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-view-notebook.png)
 
-## Note about workflow
+## 关于工作流的注意事项 {#note-about-workflow}
 
-While testing this feature, I noticed several times that Open-WebUI would not automatically save the code or output generated within Open-WebUI to my instance of Jupyter. To force it to output the file/item I created, I often followed this two-step workflow, which first creates the code artifact I want and then asks it to save it to my instance of Jupyter.
+在测试此功能时，我多次注意到 Open-WebUI 不会自动将 Open-WebUI 中生成的代码或输出保存到我的 Jupyter 实例中。为了强制其输出我创建的文件/项目，我通常遵循以下两步工作流：首先创建我需要的代码工件，然后要求它将其保存到我的 Jupyter 实例中。
 
 ![Code Execution Configuration](/images/tutorials/jupyter/jupyter-workflow.png)
 
-## How are you using this feature?
+## 您是如何使用此功能的？ {#how-are-you-using-this-feature}
 
-Are you using the Code Execution feature and/or Jupyter? If so, please reach out. I'd love to hear how you're using it so I can continue adding examples to this tutorial of other awesome ways you can use this feature!
+您是否正在使用代码执行功能和/或 Jupyter？如果是这样，请联系我们。我很想听听您是如何使用它的，以便我可以继续向本教程添加其他出色用法的示例！

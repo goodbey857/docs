@@ -1,70 +1,70 @@
 ---
 sidebar_position: 5
-title: "Autocomplete"
+title: "输入自动补全"
 ---
 
-# ✨ Autocomplete
+# ✨ 输入自动补全 {#autocomplete}
 
-Open WebUI offers an **AI-powered Autocomplete** feature that suggests text completions in real-time as you type your prompt. It acts like a "Copilot" for your chat input, helping you craft prompts faster using your configured task model.
+Open WebUI 提供了由 **AI 驱动的输入自动补全 (Autocomplete)** 功能，可在您输入提示词时实时提供文本补全建议。它就如同您输入框的 “Copilot”（副驾驶），借助您配置的专用任务模型，协助您更高效地撰写提示词。
 
-## How It Works
+## 工作原理 {#how-it-works}
 
-When enabled, Open WebUI monitors your input in the chat box. When you pause typing, it sends your current text to a lightweight **Task Model**. This model predicts the likely next words or sentences, which appear as "ghost text" overlaying your input.
+启用后，Open WebUI 会监视您在聊天输入框中的键入内容。当您暂停输入时，它会将当前输入的文本发送给轻量级的**任务模型 (Task Model)**。该模型会预测接下来最可能出现的单词或句子，并以覆盖在输入框中的“虚线/幽灵文本 (ghost text)”形式呈现补全建议。
 
-- **Accept Suggestion**: Press `Tab` (or the `Right Arrow` key) to accept the suggestion.
-- **Reject/Ignore**: Simply keep typing to overwrite the suggestion.
+- **接受建议**：按下 `Tab` 键（或 `右箭头` 键）即可接受建议。
+- **拒绝/忽略**：直接继续打字即可覆盖并忽略补全建议。
 
-:::info
-**Performance Recommendation**
+:::info 性能建议
+自动补全功能的流畅度极大地依赖于您的**任务模型**的响应速度。我们强烈建议使用小体积、响应快速的**非推理 (non-reasoning)** 模型，以确保补全建议能够即时弹出。
 
-Autocomplete functionality relies heavily on the response speed of your **Task Model**. We recommend using a small, fast, **non-reasoning** model to ensure suggestions appear instantly.
+**推荐模型**：
+- **Llama 3.2** (1B 或 3B)
+- **Qwen 3** (0.6B 或 3B)
+- **Gemma 3** (1B 或 4B)
+- **GPT-5 Nano**（针对低延迟进行了专门优化）
 
-**Recommended Models:**
-- **Llama 3.2** (1B or 3B)
-- **Qwen 3** (0.6B or 3B)
-- **Gemma 3** (1B or 4B)
-- **GPT-5 Nano** (Optimized for low latency)
-
-Avoid using "Reasoning" models (e.g., o1, o3) or heavy Chain-of-Thought models for this feature, as the latency will make the autocomplete experience sluggish.
+请避免为该功能配置“推理 (Reasoning)”模型（如 o1、o3）或体量巨大的思维链 (Chain-of-Thought) 模型，因为其延迟会导致自动补全体验极为卡顿。
 :::
 
-## Configuration
+## 配置说明 {#configuration}
 
-The Autocomplete feature is controlled by a two-layer system: **Global** availability and **User** preference.
+自动补全功能由双层架构控制：**全局**可用性与**用户**偏好。
 
-### 1. Global Configuration (Admin)
+### 1. 全局配置（管理员） {#1-global-configuration-admin}
 
-Admins control whether the autocomplete feature is available on the server.
+管理员控制自动补全功能是否在服务器上全局可用。
 
-### 1. Configuring Autocomplete (Global)
+### 1. 配置自动补全（全局） {#1-configuring-autocomplete-global}
 
-**Admin Panel Settings:**
-Go to **Admin Settings > Interface > Task Model** and toggle **Autocomplete Generation**.
+**管理员面板设置**：
+转到 **管理员面板 (Admin Panel) > 设置 (Settings) > 界面 (Interface) > 任务模型 (Task Model)**，并开启 **自动补全生成 (Autocomplete Generation)**。
 
-### 2. User Configuration (Personal)
+### 2. 用户配置（个人） {#2-user-configuration-personal}
 
-Even if enabled globally, individual users can turn it off for themselves if they find it distracting.
+即使管理员在全局启用了此功能，如果个别用户觉得补全建议会打扰思路，仍可为自己关闭此项功能。
 
-- Go to **Settings > Interface**.
-- Toggle **Autocomplete Generation**.
+- 前往 **设置 (Settings) > 界面 (Interface)**。
+- 切换 **自动补全生成 (Autocomplete Generation)** 的开启状态。
 
 :::note
-If the Admin has disabled Autocomplete globally, users will **not** be able to enable it in their personal settings.
+如果管理员在全局禁用了自动补全，用户将**无法**在个人设置中将其开启。
 :::
 
-## Performance & Troubleshooting
+## 性能与故障排除 {#performance--troubleshooting}
 
-### Why aren't suggestions appearing?
-1. **Check Settings**: Ensure it is enabled in **both** Admin and User settings.
-2. **Task Model**: Go to **Admin Settings > Interface** and verify a **Task Model** is selected. If no model is selected, the feature cannot generate predictions.
-3. **Latency**: If your Task Model is large or running on slow hardware, predictions might arrive too late to be useful. Switch to a smaller model.
-4. **Reasoning Models**: Ensure you are **not** using a "Reasoning" model (like o1 or o3), as their internal thought process creates excessive latency that breaks real-time autocomplete.
+### 为什么没有显示补全建议？ {#why-arent-suggestions-appearing}
 
-### Performance Impact
-Autocomplete sends a request to your LLM essentially every time you pause typing (debounced).
-- **Local Models**: This can consume significant GPU/CPU resources on the host machine.
-- **API Providers**: This will generate a high volume of API calls (though usually with very short token counts). Be mindful of your provider's **Rate Limits** (Requests Per Minute/RPM and Tokens Per Minute/TPM) to avoid interruptions.
+1. **检查设置**：确认管理员设置和用户个人设置中均已开启该功能。
+2. **任务模型**：转到**管理员面板设置 > 界面**，验证是否已选择**任务模型**。如果未选择任何模型，该功能将无法生成预测。
+3. **延迟**：如果您的任务模型体量较大或运行在较慢的硬件上，预测建议可能会来不及生成。请切换到更小的模型。
+4. **推理模型**：确保您**没有**使用“推理”模型（如 o1 或 o3），因为它们内部复杂的思考过程会带来极高的延迟，从而破坏实时自动补全的即时体验。
+
+### 性能影响 {#performance-impact}
+
+每当您暂停输入时（防抖处理 debounced），自动补全都会向您的大语言模型 (LLM) 发送一次请求。
+- **本地模型**：这会在宿主机上消耗可观的 GPU/CPU 资源。
+- **API 服务商**：这会产生大量的 API 调用频次（尽管请求和生成的 Token 数量通常非常短）。请留意您的服务商所设定的**速率限制 (Rate Limits)**（每分钟请求数 RPM 和每分钟 Token数 TPM），以避免被限制调用。
 
 :::warning
-For multi-user instances running on limited local hardware, we recommend **disabling** Autocomplete to prioritize resources for actual chat generation.
+对于在受限本地硬件上运行的多用户实例，我们建议**禁用**自动补全功能，以将硬件资源优先分配给实际的聊天对话生成。
 :::

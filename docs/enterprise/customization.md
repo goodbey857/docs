@@ -1,36 +1,36 @@
 ---
 sidebar_position: 5
-title: "Customization"
+title: "个性化定制"
 ---
 
-### White-Labeling & Custom Theming
+### 白标与自定义主题 {#white-labeling-custom-theming}
 
-For organizations deploying AI tools to internal teams, or offering AI capabilities to clients, brand consistency matters. Open WebUI's enterprise licensing enables full white-labeling capabilities:
+对于向内部团队部署 AI 工具或向客户提供 AI 功能的组织而言，品牌的一致性至关重要。Open WebUI 的企业授权提供了完整的白标（White-labeling）定制能力：
 
-| Capability | What You Can Customize |
+| 定制维度 | 您可以自定义的内容 |
 | :--- | :--- |
-| **Visual Identity** | Replace default branding with your organization's logo, colors, and visual style. |
-| **Interface Theming** | Customize the look and feel to match your existing internal tools. |
-| **User Experience** | Tailor the interface to emphasize the workflows most relevant to your teams. |
+| **视觉识别 (Visual Identity)** | 用您组织的 Logo、色彩和视觉风格替换默认的品牌展示。 |
+| **界面主题 (Interface Theming)** | 自定义外观和风格，使其与您现有的内部工具相匹配。 |
+| **用户体验 (User Experience)** | 调整界面，以强调与您的团队最相关的工作流。 |
 
-#### Why This Matters
+#### 为什么这很重要 {#why-this-matters}
 
-When AI tools look and feel like part of your existing ecosystem, adoption increases. Users don't experience cognitive friction switching between "your tools" and "that AI thing", it becomes one seamless environment.
+当 AI 工具在视觉和体验上感觉像是您现有生态系统的一部分时，用户的使用率就会增加。用户在“您的工具”和“那个外部 AI”之间切换时不会产生认知摩擦，它会转变成一个无缝融为一体的体验环境。
 
-### What This Means for Your Organization
+### 这对您的组织意味着什么 {#what-this-means-for-your-organization}
 
-#### For Product Owners
+#### 针对产品负责人 {#for-product-owners}
 
-You are not forcing teams to adapt to the tool, the tool adapts to them. Customization options mean you can roll out AI capabilities that feel native to each department's workflow.
+您不是在强迫团队去适应工具，而是工具在适应他们。个性化定制选项意味着您可以推出与每个部门工作流高度契合的原生化 AI 功能。
 
-#### For IT Teams
+#### 针对 IT 团队 {#for-it-teams}
 
-Integration flexibility means Open WebUI slots into your existing architecture. You are not rebuilding identity management, recreating monitoring dashboards, or maintaining yet another authentication silo.
+集成的灵活性意味着 Open WebUI 可以轻松嵌入到您现有的架构中。您无需重新构建身份管理、重新创建监控仪表盘，也无需维护又一个孤立的身份验证系统。
 
-#### For Brand & Communications Teams
+#### 针对品牌与传播团队 {#for-brand-communications-teams}
 
-White-labeling helps AI tools meet the same brand standards as every other internal platform. No awkward "third-party app" aesthetic undermining your carefully maintained internal experience.
+白标定制可帮助 AI 工具达到与所有其他内部平台相同的品牌标准。不再会有尴尬的“第三方应用”视觉美感来破坏您精心维护的内部体验。
 
 --- 
 
-[**Contact Enterprise Sales → sales@openwebui.com**](mailto:sales@openwebui.com)
+[**联系企业销售 → sales@openwebui.com**](mailto:sales@openwebui.com)

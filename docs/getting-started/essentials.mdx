@@ -1,303 +1,303 @@
 ---
 sidebar_position: 5
-title: "Essentials for Open WebUI"
+title: "Open WebUI 必备核心"
 ---
 
-# Essentials for Open WebUI
+# Open WebUI 必备核心 (Essentials)
 
-You have installed Open WebUI, connected a provider, and had your first conversation. This page covers the six things that turn a basic chat UI into a setup that works well day-to-day. None of them are required, but most users end up reaching for all of them within the first week.
+您已经完成了 Open WebUI 的安装、连接了模型服务商，并进行了第一次 AI 对话。本页面涵盖了六大核心要素，能将一个基础的聊天 UI 升级为一套非常契合日常高频工作流的高效系统。这些要素虽然都不是强制要求的，但绝大多数用户在第一周内都会陆续用到它们。
 
-Work through in order, or jump to the section you need:
+您可以按顺序阅读，或直接跳转到您感兴趣的章节：
 
-1. [**Tool calling**](#tool-calling)
-2. [**Plugins**](#plugins)
-3. [**Task models**](#task-models)
-4. [**Context management**](#context-management)
-5. [**Basic RAG**](#basic-rag)
-6. [**Open Terminal**](#open-terminal)
-7. [**Troubleshooting**](#troubleshooting)
+1. [**工具调用 (Tool calling)**](#tool-calling)
+2. [**插件生态 (Plugins)**](#plugins)
+3. [**任务模型 (Task models)**](#task-models)
+4. [**上下文管理 (Context management)**](#context-management)
+5. [**基础检索增强生成 (Basic RAG)**](#basic-rag)
+6. [**打开终端 (Open Terminal)**](#open-terminal)
+7. [**常见故障排除 (Troubleshooting)**](#troubleshooting)
 
-:::tip Deploying for a team?
-If you are setting up Open WebUI for multiple users, also read the [**Scaling Open WebUI**](/getting-started/advanced-topics/scaling) guide. It covers infrastructure decisions (PostgreSQL, Redis, external vector databases, shared storage) that are separate from the feature-level essentials on this page. The two guides are additive — work through the essentials here for day-to-day usage, and the scaling guide for multi-user infrastructure.
+:::tip 正在为团队部署？
+如果您正在为多用户团队搭建 Open WebUI，请同步阅读 [**大规模扩展 Open WebUI**](/getting-started/advanced-topics/scaling) 指南。该指南涵盖了基础设施层面的决策（如 PostgreSQL 数据库、Redis 缓存、外部向量数据库、共享存储等），这与本页面侧重于功能层面的核心要素是相辅相成的。这两份指南相得益彰——阅读本篇以掌握日常使用的核心功能，阅读扩展指南以构建多用户基础设施。
 :::
-
----
-
-## Tool calling
-
-Without tools, an LLM can only generate text. With tools, it can look things up, run code, and take actions on your behalf. You attach a **Tool** to a chat (or to a model), and the model decides during its response when to call it and with what arguments. Open WebUI executes the call, feeds the result back, and the model continues with that new information.
-
-:::info Why this is first
-Tool calling is what turns a chat model into an agent. Getting this set up unlocks most of the advanced features covered in the rest of this page.
-:::
-
-There are two things worth understanding early on.
-
-### Understanding tool-calling modes
-
-Open WebUI has two ways of connecting a model to its tools, and a common source of confusion is that the one labeled "Default" is not the one most people should be using. The naming makes more sense once you understand the history and Open WebUI's design philosophy.
-
-:::tip Native Mode is recommended for most users
-**Default Mode** is the legacy approach and exists for broad compatibility. If your model supports function calling (most modern models do), **Native Mode** is the better choice. See below for how to switch.
-:::
-
-A core goal of Open WebUI is to support the widest possible range of models, from cutting-edge frontier APIs to tiny quantized models running on a Raspberry Pi. When Open WebUI first introduced tool calling, most models did not have built-in function-calling APIs. The only way to give a model tools was to describe them in the system prompt as plain text and then parse the model's response to figure out which tool it was trying to call. This prompt-based approach is what Open WebUI calls **Default Mode**. It was the original (and at the time, only) implementation, and it is now considered legacy handling. It remains the system default because it is the lowest common denominator: any model that can follow instructions in a system prompt can use it, no special API support required.
-
-Since then, most model providers have added native function-calling support. Open WebUI calls this **Native Mode**. The model receives tool definitions as a structured part of its API request and returns structured tool calls in its response. It is faster, more reliable, preserves KV cache, and is required for all of Open WebUI's built-in system tools (Memory, Notes, Knowledge, Web Search, Image Gen, Code Interpreter). All new tool-calling features are built for Native Mode. But it only works with models that actually expose a function-calling API, which is why it cannot be the universal default.
-
-In practice, most users should enable Native Mode. Every major current model supports it (OpenAI, Anthropic, Gemini, Llama 3.1+, Qwen 2.5+, DeepSeek, GLM, and others). You can set it once for your entire instance:
-
-:::tip Set Native Mode globally in one step
-**Admin Panel > Settings > Models** → click the **Settings** button at the **top right** of the models list → set **Function Calling = Native** → save. Every current and future model inherits the setting.
-:::
-
-- **Per model:** **Admin Panel > Settings > Models > [your model] > Model Parameters > Function Calling = Native**
-- **Per chat:** In the chat's **Chat Controls** (right sidebar)
-
-If you are running an older local model or a fine-tune that does not expose a function-calling API, keep that specific model on Default Mode. For everything else, Native Mode is the better choice.
-
-### Choosing tools to enable
-
-Many of the tools people look for are already built into Open WebUI and just need to be turned on: **web search**, **code execution**, **image generation**, **memory**, and **knowledge-base retrieval** are all available without installing any plugins. Once enabled, these appear automatically as system tools when using Native Mode.
-
-Most of these need a small amount of setup (choosing a provider, adding an API key, or enabling a toggle). Setup guides for the most popular ones:
-
-- [**Web Search**](/category/web-search) — connect a search provider (Google, Brave, DuckDuckGo, SearXNG and many more) so the model can look things up
-- [**Image Generation**](/features/chat-conversations/image-generation-and-editing/usage) — connect an image provider (OpenAI DALL-E, ComfyUI, Automatic1111, etc.) for in-chat image creation
-- [**Code Execution**](/features/chat-conversations/chat-features/code-execution/) — run code blocks directly in chat (Pyodide runs in-browser by default, or connect Jupyter for server-side execution)
-- [**Memory**](/features/chat-conversations/memory) — let the model remember facts about you across conversations
-
-For anything not built in, the [**Open WebUI Community site**](https://openwebui.com/) is worth browsing. A few categories to give a sense of what is available:
-
-- **Observability / cost tracking**: Langfuse, OpenLit, Portkey. Log every chat turn, token usage, and latency to your own stack.
-- **Smart-home / automation**: Home Assistant tools that let the model control devices, routines, and scenes.
-- **Research**: arXiv, PubMed, Semantic Scholar, Wolfram Alpha. Structured results with real citations.
-- **Issue tracking / messaging**: Jira, Linear, GitHub Issues, Slack, Discord, email.
-- **Databases / APIs**: read-only SQL against your own database, or calls to your internal API.
-- **Domain-specific**: weather, stocks, crypto, shipping tracking, recipes, and many more.
-
-Tools appear in the `+` menu in the chat input. The model only sees the tools you have enabled for that conversation.
-
-:::tip The community site is worth a look
-The [**Open WebUI Community**](https://openwebui.com/) hosts thousands of community-built plugins. Before writing anything yourself, browse what is already there: sort by popularity, filter by category, and skim a few pages. Most of the time, someone has already built what you need (or something close enough to fork).
-:::
-
-More detail:
-- [Tools reference](/features/extensibility/plugin/tools)
-- [Tool-calling modes (Default vs Native)](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)
-- [Open WebUI Community: Tools, Functions, Models](https://openwebui.com/)
 
 ---
 
-## Plugins
+## 工具调用 (Tool calling) {#tool-calling}
 
-Open WebUI ships with a lot out of the box, but its real power is that it is designed to be extended. Many of the advanced capabilities people show in demos (auto-translation, token/cost tracking, custom post-processing, niche provider integrations) are **plugins** built on top of the platform. Understanding the plugin landscape is the single biggest unlock for a new user.
+如果没有工具，大语言模型（LLM）就只能生成纯文本。而一旦赋予工具，它就能查阅实时信息、执行代码并代您执行操作。您只需将一个 **Tool (工具)** 绑定到对话（或模型）中，模型在响应过程中就会自主决定何时调用它、以及传入什么参数。Open WebUI 会代为执行该工具调用，将运行结果反馈给模型，模型随后结合这些新获取的信息继续生成回答。
 
-There are two plugin families: **Tools** and **Functions**.
+:::info 为什么把它排在第一位？
+工具调用是把聊天模型升级为智能 Agent（代理）的关键钥匙。搞定这一步，将解锁本页面后续涵盖的大部分高级特性。
+:::
 
-**Tools** give the model abilities it can call during a response:
+在起步阶段，有两点非常值得提前了解。
 
-| Source | What it does | Examples |
+### 1. 理解工具调用模式 (Tool-calling modes)
+
+Open WebUI 提供了两种将模型与工具连接的方式。这里最容易让人感到困惑的是：被标记为“Default（默认）”的模式，反而并不是绝大多数人应该使用的模式。一旦您了解了发展历史和 Open WebUI 的设计哲学，其命名就非常合乎逻辑了。
+
+:::tip 建议绝大多数用户启用原生模式 (Native Mode)
+**Default Mode** 是历史遗留方案，旨在提供最广泛的兼容性。如果您的模型本身支持函数调用/工具调用（几乎所有现代大模型均原生支持），**Native Mode** 是远比其优秀的绝佳选择。请参阅下文了解如何进行切换。
+:::
+
+Open WebUI 的一个核心目标是提供最广泛的模型兼容性，从前沿的闭源商业 API 到运行在 树莓派 (Raspberry Pi) 上的微型量化本地模型全线支持。在 Open WebUI 首次引入工具调用时，绝大多数模型还没有提供内置的函数调用（Function-calling）API。当时给模型赋予工具的唯一方法，是在系统提示词（System Prompt）中用纯文本向其描述这些工具，然后通过解析模型输出的文本，来人肉判断模型想要调用哪个工具。这种基于提示词引导的方案在 Open WebUI 中被称为 **Default Mode**。它是最初的（也是在当时唯一的）实现方案，现在被视为老旧的遗留机制。它之所以依然是系统默认值，是因为它代表了“最低通用标准”：任何只要能够遵循系统提示词指令的模型都能使用它，完全不需要 API 层面的特殊支持。
+
+此后，几乎所有的主流模型服务商都加入了原生的函数调用支持。Open WebUI 将此称为 **Native Mode**。在这种模式下，工具的定义会作为 API 请求中结构化的一部分发送给模型，模型则在其响应中返回结构化的工具调用参数。这种方式速度更快、准确度极高、能完美保留 KV 缓存，并且是 Open WebUI 所有内置系统级工具（如记忆 Memory、便签 Notes、知识库 Knowledge、网页搜索 Web Search、图像生成 Image Gen、代码解释器 Code Interpreter）的硬性要求。所有开发的新型工具调用功能均只针对 Native Mode。不过它仅适用于那些真正暴露了函数调用 API 的模型，这也就是为什么它无法被设为一刀切的通用默认值。
+
+在实际使用中，绝大多数用户都应该开启 Native Mode。当前所有的主流模型（OpenAI, Anthropic, Gemini, Llama 3.1+, Qwen 2.5+, DeepSeek, GLM 等）都原生支持它。您只需一步即可为全站实例进行全局配置：
+
+:::tip 全局一键开启 Native 模式
+**管理员面板 (Admin Panel) > 设置 (Settings) > 模型 (Models)** → 点击模型列表**右上方**的 **设置 (Settings)** 按钮 → 将 **Function Calling (函数调用)** 设为 **Native** → 保存。从此，当前及未来新增的所有模型都将默认继承这一设置。
+:::
+
+- **针对单个模型配置：** **管理员面板 > 设置 > 模型 > [您的模型] > 模型参数 (Model Parameters) > Function Calling = Native**
+- **针对单个对话配置：** 在对话的**右侧边栏（Chat Controls 聊天控制）**中进行勾选。
+
+如果您运行的是较老的本地模型，或是没有暴露函数调用 API 的特定微调模型，请将该特定模型保持在 Default Mode。除此之外的绝大多数场景，选择 Native Mode 都是明智之举。
+
+### 2. 选择并启用工具
+
+很多用户苦苦寻找的工具，其实早就已经内置在 Open WebUI 中了，只需在后台一键开启即可：**网页搜索**、**代码执行**、**图片生成**、**记忆**以及**知识库检索**均已开箱即用，无需安装任何插件。一旦开启，它们在 Native Mode 下会自动作为系统工具呈现给模型。
+
+其中大部分工具仅需极为简单的配置（选择服务商、填入 API 密钥或开启开关）。以下是常用工具的配置指南：
+
+- [**网页搜索 (Web Search)**](/category/web-search) — 连接搜索服务商（Google, Brave, DuckDuckGo, SearXNG 等），让模型可以联网查阅实时信息。
+- [**图像生成 (Image Generation)**](/features/chat-conversations/image-generation-and-editing/usage) — 连接图片服务商（OpenAI DALL-E, ComfyUI, Automatic1111 等）在对话中直接作图。
+- [**代码执行 (Code Execution)**](/features/chat-conversations/chat-features/code-execution/) — 直接在对话中运行代码块（默认在浏览器中运行 Pyodide，或连接 Jupyter 在服务器端执行）。
+- [**记忆 (Memory)**](/features/chat-conversations/memory) — 让模型在跨越不同的对话时，依然能够记住关于您的偏好与事实。
+
+对于系统没有内置的定制化功能，非常推荐到 [**Open WebUI Community 官方社区网站**](https://openwebui.com/) 上浏览淘金。以下是部分已有的热门分类，以供参考：
+
+*   **可观测性与成本追踪**：Langfuse, OpenLit, Portkey。将每一次对话的交互、Token 使用量和响应延迟无损记录到您自己的技术栈中。
+*   **智能家居与自动化**：连接 Home Assistant 工具，让大模型能直接控制家中的智能设备、场景和自动化流水线。
+*   **学术科研**：arXiv, PubMed, Semantic Scholar, Wolfram Alpha。提供带真实权威文献引用的结构化科研结果。
+*   **工单管理与协同沟通**：Jira, Linear, GitHub Issues, Slack, Discord, Email 等。
+*   **数据库与 API 交互**：针对您自有的数据库执行只读 SQL 查询，或直接调用您的内部 API 接口。
+*   **生活娱乐**：天气查询、股票行情、加密货币、快递追踪、菜谱搜索等等。
+
+工具会呈现在输入框的 `+` 菜单中。模型仅能看到并使用您为该次对话所启用了的工具。
+
+:::tip 极力推荐浏览官方社区网站
+[**Open WebUI Community 社区**](https://openwebui.com/) 托管了数以千计的由全球开发者贡献的实用插件。在您决定自己动手手写代码之前，不妨先去社区检索一下：按热度排序、按分类过滤，翻阅几页。绝大多数时候，早就有人已经帮您写好了您所需要的工具（或者其代码已经十分接近，您可以直接 Fork 过来微调）。
+:::
+
+更多参考详情：
+- [工具使用参考手册](/features/extensibility/plugin/tools)
+- [工具调用模式解析 (Default vs Native)](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)
+- [Open WebUI 社区官方网站](https://openwebui.com/)
+
+---
+
+## 插件生态 (Plugins) {#plugins}
+
+Open WebUI 开箱即提供了非常丰富的功能，但其真正的魅力在于强大的可扩展性。很多让人惊叹的高级演示功能（例如自动双语翻译、Token/成本费用精准监控、自定义响应后处理、特定云端服务商连接等），其实都是基于平台底层的**插件 (Plugins)** 架构实现的。理解插件生态，是新用户快速玩转平台的终极钥匙。
+
+插件主要分为两大核心家族：**Tools (工具)** 和 **Functions (函数)**。
+
+**Tools** 赋予模型在生成回答时可以主动调用的外部能力：
+
+| 来源分类 | 核心作用 | 典型示例 |
 | :--- | :--- | :--- |
-| **Built-in** | System tools that ship with Open WebUI. Enable in the admin panel, no install needed. | Web Search, Code Interpreter, Image Generation, Memory, Notes, Knowledge retrieval |
-| **Custom** | | |
-| &nbsp;&nbsp;↳ Tool | Code you write yourself or install from the [community site](https://openwebui.com/). Manage in **Workspace > Tools**. | Langfuse / OpenLit observability, Home Assistant, arXiv / PubMed lookups, Wolfram Alpha, Jira / Linear, SQL queries |
-| &nbsp;&nbsp;↳ Tool server | External services connected via **MCP** or **OpenAPI**. Configure in **Admin Panel > Settings > Tools**. | Your own microservices, third-party APIs, existing MCP servers |
+| **内置系统工具** | Open WebUI 自带的系统工具，只需在管理员面板启用即可，无需安装 | 网页搜索 (Web Search)、代码解释器 (Code Interpreter)、图像生成 (Image Generation)、记忆 (Memory)、便签 (Notes)、知识库检索 |
+| **自定义插件** | | |
+| &nbsp;&nbsp;↳ 自定义 Tool | 您自己手写或从 [社区官方网站](https://openwebui.com/) 一键安装的 Python 代码。在 **工作区 (Workspace) > 工具 (Tools)** 中进行管理 | Langfuse / OpenLit 链路追踪监控、连接 Home Assistant 智能家居、arXiv / PubMed 学术检索、Wolfram Alpha 复杂计算、Jira / Linear 工单系统、执行 SQL 查询等 |
+| &nbsp;&nbsp;↳ 外部工具服务器 | 通过 **MCP (Model Context Protocol)** 或 **OpenAPI** 接入的外部微服务。在 **管理员面板 > 设置 > 工具** 中进行连接 | 您自有的微服务接口、第三方 API、现有的 MCP 服务器 |
 
-**Functions** run at the platform level and modify how Open WebUI itself behaves. There are three types:
+**Functions** 则运行在平台系统级层面，可以直接干预并改变 Open WebUI 自身的交互行为。它包含三种形态：
 
-| Type | What it does | Examples |
+| 类型 | 核心作用 | 典型示例 |
 | :--- | :--- | :--- |
-| **Pipes** | Add a new "model" to the model picker, backed by custom code | Model-routing (cheap vs. expensive based on prompt), multi-step agent loops, custom LLM backends |
-| **Filters** | Modify every request and/or response as it passes through, automatically on every chat turn | Context trimming, PII scrubbing, token / cost counting, Langfuse tracing, response reformatting |
-| **Actions** | Add a button under each message that runs custom code when the user clicks it | "Regenerate follow-ups", "Translate reply", "Pin message", "Save to Knowledge" |
+| **Pipes (管道)** | 在模型选择下拉菜单中注册一个全新的虚拟“模型”，其背后由自定义的 Python 代码驱动 | 根据提示词复杂度智能选择路由（简单句用便宜模型，复杂句路由给昂贵旗舰模型）、多步骤智能 Agent 环路、接入自定义 LLM 后端 |
+| **Filters (过滤器)** | 在每一次请求发送给大模型前、以及大模型响应返回给用户时进行自动过滤拦截（对每一次对话轮次静默生效） | 自动剔除上下文过长历史、敏感信息脱敏（PII Scrubbing）、Token 数量与 API 开销计量、Langfuse 链路观测、输出格式强制重写 |
+| **Actions (动作按钮)** | 在每一条消息的正下方新增一个自定义的动作按钮，供用户点击触发执行特定 Python 脚本 | “一键生成后续追问”、“一键翻译该条回答”、“一键置顶本条消息”、“一键保存至知识库” |
 
-Both Tools and Functions can be browsed and installed from the [**Open WebUI Community site**](https://openwebui.com/), which hosts thousands of community-built plugins. You can also write your own from scratch in the admin panel.
+无论是 Tools 还是 Functions，您都可以非常方便地在 [**Open WebUI Community 社区网站**](https://openwebui.com/) 上一键预览和安装。您也可以直接在管理员面板里从零编写自己的插件代码。
 
-### Installing plugins
+### 如何安装插件
 
-The [**Open WebUI Community site**](https://openwebui.com/) hosts the one-click catalog for both Tools and Functions. Pick one, click "Get", paste it into the admin panel, enable it, and configure its **valves** (the plugin's settings).
+[**Open WebUI Community 社区网站**](https://openwebui.com/) 为 Tools 和 Functions 提供了一键安装目录。只需挑选您中意的插件，点击 "Get"，将其代码复制并粘贴进您的 Open WebUI 管理员面板，开启它，并配置好其对应的 **Valves (阀门，即该插件的配置项)** 即可。
 
-:::note Before you build, browse
-Whenever you think "it would be nice if Open WebUI did X," it almost certainly already does via a plugin. There are thousands of plugins already written, and the one you need is usually already there. Even if nothing matches exactly, the closest hit is usually only about 20 lines off from what you want and you can fork it from the admin panel.
+:::note 在决定自己动手写代码前，先去社区逛逛
+当您脑海中冒出“要是 Open WebUI 能实现某个功能就好了”的想法时，通常早就有开发者通过插件实现了这一功能。社区里有数以千计的高质量插件，您需要的往往就在那里。即便没有百分之百匹配的，您也可以在管理员面板里直接一键 Fork 最接近的插件代码，通常只需微调个 20 来行代码就能完全契合您的专属诉求。
 :::
 
-Reference reading:
-- [Plugin overview](/features/extensibility)
-- [Tools reference](/features/extensibility/plugin/tools)
-- [Functions reference (Pipes/Filters/Actions)](/features/extensibility/plugin/functions)
-- [MCP tool servers](/features/extensibility/mcp)
+深入阅读参考：
+- [插件开发与使用概览](/features/extensibility)
+- [Tools 工具参考指南](/features/extensibility/plugin/tools)
+- [Functions 函数参考指南 (Pipes/Filters/Actions)](/features/extensibility/plugin/functions)
+- [MCP 外部工具服务器配置](/features/extensibility/mcp)
 
 ---
 
-## Task models
+## 任务模型 (Task models) {#task-models}
 
-:::info Good to know
-By default, background tasks (titles, tags, autocomplete) use your main chat model. Setting a dedicated task model is the easiest way to improve speed and reduce unnecessary API costs.
+:::info 性能提升小窍门
+在默认情况下，系统后台的一些杂务（如生成对话标题、打标签、自动补全等）会调用您的当前主聊天模型。配置一个专属的轻量级任务模型，是提升响应速度并大幅削减不必要 API 费用的最简单有效手段。
 :::
 
-Every time Open WebUI needs a short piece of "thinking" for a UI feature (writing a chat **title** for the sidebar, generating **tags**, suggesting **follow-up questions**, powering the **autocomplete** in the prompt box) it calls a **Task Model**. By default that task model is whatever main model you are currently chatting with, which means:
+每当 Open WebUI 需要为网页 UI 界面执行一些辅助性的微型“思考”任务（例如在左侧边栏为新对话起一个简短的**标题**、生成分类**标签**、推荐**后续追问问题**、或是支持输入框中的**提示词自动补全**）时，它都会调用一个 **Task Model (任务模型)**。默认情况下，这个任务模型就是您当前正在对话的主模型，这意味着：
 
-- Your expensive flagship model gets invoked every time you open a new chat just to write "Groceries list."
-- On a slow local model, every keystroke feels laggy because autocomplete is waiting on a 30B-parameter model.
-- A reasoning model (o1, r1, Claude with extended thinking) spends five seconds *thinking* before producing a three-word title.
+- 每次您开启新对话，仅仅为了在侧边栏生成“买菜清单”这四个字，就会调用您昂贵的商业旗舰大模型。
+- 在运行较慢的本地模型时，每一次键盘敲击都会感觉卡顿，因为自动补全功能正在焦急等待一个 30B 参数的模型给出响应。
+- 像 o1, r1 或开启了深度思考（extended thinking）的 Claude 模型，可能会在花五秒钟*深度思考*后，才生产出三个字的简短标题。
 
-These run in the background, so they are easy to overlook. A dedicated task model is a small change that makes a noticeable difference.
+由于这些任务全部在后台默默运行，极易被忽略。配置一个专属的任务模型是一笔极为划算且能带来明显丝滑体验的微调。
 
-**Fix:** In **Admin Panel > Settings > Interface**, set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
+**修复方案：** 在 **管理员面板 > 设置 > 界面 (Interface)** 中，配置专属的 Task Model。这里有两个输入框，因为最合理的选择取决于您聊天的主模型是云端还是本地：
 
-:::tip Recommended task models
-- **Task Model (External)**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5-nano`, `gemini-2.5-flash-lite`, or `llama-3.1-8b-instant`.
-- **Task Model (Local)**: Set to a tiny local model like `qwen3:1b`, `gemma3:1b`, or `llama3.2:3b`.
+:::tip 官方推荐的任务模型配置
+- **Task Model (External) 云端任务模型**：设为一个响应极快、资费极低且*不需要推理思考*的云端轻量模型，例如 `gpt-5-nano`、`gemini-2.5-flash-lite` 或 `llama-3.1-8b-instant`。
+- **Task Model (Local) 本地任务模型**：设为一个极小尺寸的本地模型，例如 `qwen3:1b`、`gemma3:1b` 或 `llama3.2:3b`。
 
-The main chat experience does not change. The background chores just stop dragging.
+这样，您的主聊天体验不会受到任何影响，而后台的杂务任务将瞬间变得轻盈流畅，不再拖累系统。
 :::
 
-While you are in the Interface settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
+在界面设置（Interface Settings）页面中，如果您在一台配置较低的机器上运行，或者单纯不想使用这些辅助特性，您也可以选择将这些后台任务彻底关闭。每一项都在该页面配有对应的**管理员开关（Admin Toggle）**，也可以通过**系统环境变量**进行一刀切控制：
 
-| Chore | Admin toggle (Settings > Interface) | Env var |
+| 后台任务 | 界面开关 (设置 > 界面) | 系统环境变量 |
 | :--- | :--- | :--- |
-| Autocomplete *(fires on every keystroke)* | **Autocomplete Generation** | `ENABLE_AUTOCOMPLETE_GENERATION=False` |
-| Follow-up suggestions | **Follow-up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |
-| Chat title generation | **Title Generation** | `ENABLE_TITLE_GENERATION=False` |
-| Tag generation | **Tags Generation** | `ENABLE_TAGS_GENERATION=False` |
+| 自动提示词补全 *(在每次键盘敲击时触发)* | **Autocomplete Generation** | `ENABLE_AUTOCOMPLETE_GENERATION=False` |
+| 后续问题追问生成 | **Follow-up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |
+| 对话标题自动生成 | **Title Generation** | `ENABLE_TITLE_GENERATION=False` |
+| 对话分类标签自动生成 | **Tags Generation** | `ENABLE_TAGS_GENERATION=False` |
 
-:::tip Performance on weak hardware
-Autocomplete is the single biggest "make it snappy" toggle on weak hardware. It fires on every keystroke, so a slow task model turns the whole prompt box into molasses. Disable it first if the UI feels sluggish.
+:::tip 在低配硬件上的终极提速手段
+在配置较低的本地硬件上，“自动提示词补全”是影响系统响应灵敏度单一大诱因。因为它会在您每次敲击键盘时频繁触发，一个缓慢的任务模型会让整个提示词输入框变得像糖稀一样粘滞卡顿。如果感觉 UI 界面响应不灵敏，请第一时间将此功能关闭。
 :::
 
-More detail: [Performance & RAM: Dedicated Task Models](/troubleshooting/performance#1-dedicated-task-models).
+更多性能调优详情请参阅：[性能与显存调优：配置专属任务模型](/troubleshooting/performance#1-dedicated-task-models)。
 
 ---
 
-## Context management
+## 上下文管理 (Context management) {#context-management}
 
-After enough back-and-forth you will eventually see:
+随着长对话的持续深入，您最终必定会遇到如下报错：
 
 > `The prompt is too long: 207601, model maximum context length: 202751`
 
-:::note This is not an Open WebUI bug
-This error comes from your model provider, not from Open WebUI. Every time you send a message, the *entire* conversation (system prompt, all previous turns, attached files, tool call results, and your new message) is sent as the "prompt." When the sum exceeds the model's context window, the provider rejects the request.
+:::note 请注意：这绝不是 Open WebUI 的 Bug
+该报错源自您的模型服务商，而不是 Open WebUI 平台。每次您发送新消息时，*整场*对话的全部内容（包括系统提示词、之前所有的来回对话、附加的本地文件、工具调用返回的结果以及您的最新消息）都会作为整体被打包成“Prompt（提示词）”发送给大模型。当总字数超过了该模型的上下文窗口（Context Window）极限时，服务商就会拒绝该请求。
 :::
 
-Open WebUI intentionally does not ship a built-in trimmer, because:
+Open WebUI 在系统设计上没有内置一刀切的自动裁剪器，因为：
 
-- Every model uses a **different tokenizer** (GPT, Claude, Gemini, GLM, Llama all differ).
-- Every model has a **different context window** (8k to 1M+).
-- Every deployment wants a **different policy** (trim by tokens, by turns, by message count, drop attachments first, summarize older messages, etc.).
+- 每个模型都使用**完全不同的分词器（Tokenizer）**（GPT、Claude、Gemini、GLM、Llama 的分词算法千差万别）。
+- 每个模型的**上下文窗口上限也完全不同**（从 8k 到 1M+ 不等）。
+- 每个不同的部署业务都需要**完全不同的裁剪策略**（有的希望按 Token 数裁剪，有的希望按对话轮数裁剪，有的希望优先丢弃大附件，有的希望对历史消息自动总结等）。
 
-There is no single correct answer. The supported approach is to install a **filter Function** that trims the conversation on your terms.
+这里并没有单一的黄金标准。官方支持的优雅解决之道是：安装一个**裁剪功能的过滤器函数（Filter Function）**，以完全契合您业务的规则去自动裁剪上下文。
 
-:::tip Quick fix
-Community filters for most common policies already exist and can be installed with one click. If none fits, the code is short enough to copy and adapt. See the full guide including a minimal "newest N turns" filter: [Troubleshooting: Context Window / Prompt Too Long](/troubleshooting/context-window).
+:::tip 快速搞定方案
+社区中早就存在针对各种裁剪策略的一键安装过滤器。如果觉得不完全契合，其代码也极其简短，非常容易复制并自行修改。请参阅我们包含“仅保留最新 N 轮对话”超轻量过滤器的完整排障指南：[排障指南：上下文窗口/提示词超长解决方案](/troubleshooting/context-window)。
 :::
 
 ---
 
-## Basic RAG
+## 基础检索增强生成 (Basic RAG) {#basic-rag}
 
-**RAG** (Retrieval-Augmented Generation) is the feature that lets you say "Here's a 400-page PDF, answer my questions about it" without the model having to read the whole thing every turn. Open WebUI splits your documents into chunks, embeds them as vectors, stores them in a vector database, and at chat time retrieves just the relevant pieces to pass to the model.
+**RAG** (检索增强生成) 是一项极其强大的技术，能让您直接对大模型说：“这是一份 400 页的 PDF，请帮我回答关于它的问题”，而无需让大模型在每次对话轮次中都傻傻地通读整本书。Open WebUI 会聪明地把您上传的文档切割成小块，将其向量化（Embeds），存储在向量数据库中。在聊天时，系统仅提取与您提问最相关的几个小块提供给大模型，从而实现精准的高效回答。
 
-Two ways to use it, in order of simplicity:
+系统提供了两种使用 RAG 的方式，按简易度排序：
 
-1. **One-off attachments.** Drag a file into any chat input and ask questions. The file is chunked and embedded just for that chat.
-2. **Knowledge bases.** For documents you want to reuse across many chats (company handbook, codebase, research library, user manual), go to **Workspace > Knowledge** and create a knowledge base. You can then attach the entire knowledge base to a chat (via the `#` shortcut in the input), or bind it to a model in **Workspace > Models** so that model always has it available.
+1.  **即时聊天附件**：直接将一个或多个本地文件拖入任何对话的输入框并提问。文件会被自动切割和向量化，且仅对该次对话生效。
+2.  **企业级知识库**：对于您想在不同对话中反复复用的文档（如员工手册、产品源码库、科研文献库、用户操作指南等），请前往 **工作区 (Workspace) > 知识库 (Knowledge)** 创建知识库。您可以在聊天时通过在输入框中输入 `#` 快捷键将整个知识库绑定到对话中，或者在 **工作区 > 模型** 里将知识库直接绑定到特定模型上，让该模型在每一次对话中都默认拥有这些知识背景。
 
-The defaults are reasonable for getting started. When you outgrow them, there are three knobs that matter most:
+对于起步阶段，系统默认的参数是完全够用的。当您的文档规模扩大、默认参数无法满足要求时，以下三个核心配置将变得至关重要：
 
-- **Embedding engine.** The default (SentenceTransformers `all-MiniLM-L6-v2`) runs locally on CPU and consumes roughly 500 MB of RAM per worker. For any multi-user deployment, point at an external embeddings API (OpenAI, or Ollama with `nomic-embed-text`) via `RAG_EMBEDDING_ENGINE`.
-- **Content extraction engine.** The default uses `pypdf`, which leaks memory during heavy ingestion. For anything beyond casual use, switch to **Tika** or **Docling** via `CONTENT_EXTRACTION_ENGINE`.
-- **Vector database.** The default ChromaDB (local SQLite-backed) does not tolerate multi-worker deployments. At scale, switch to **PGVector** — it is the only vector database officially supported and maintained by the Open WebUI team. Milvus, Qdrant, and MariaDB Vector are also available but are community-maintained: they may break on upgrades and fixes depend on community contributions. See the [env-configuration reference](/reference/env-configuration#vector_db) for setup and the community disclaimers on each provider.
+*   **Embedding 向量模型引擎**：默认在本地 CPU 上运行轻量级的 SentenceTransformers（`all-MiniLM-L6-v2` 模型），这会在每个 Worker 进程中消耗大约 500 MB 的 RAM 内存。对于多用户生产部署，极其推荐通过 `RAG_EMBEDDING_ENGINE` 环境变量，将向量化工作指向外部的 API（例如 OpenAI，或在本地 Ollama 中运行 `nomic-embed-text`）。
+*   **文本提取引擎**：系统默认使用 `pypdf`，在处理大规模高频文档导入时容易发生内存泄漏。若需要处理更复杂的企业级文档，建议通过 `CONTENT_EXTRACTION_ENGINE` 环境变量切换为更健壮的 **Tika** 或 **Docling** 引擎。
+*   **向量数据库 (Vector Database)**：默认自带的 ChromaDB（基于本地 SQLite 文件存储）不支持多 Worker/多副本（multi-replica）的并发写入。一旦进入生产级规模，**PGVector** 是**唯一由 Open WebUI 官方团队直接支持、维护并推荐的向量数据库**。尽管系统也提供了 Milvus, Qdrant 和 MariaDB Vector 的接口，但这三者目前均属于社区维护（Community-maintained），在系统升级时存在兼容性风险，且排障高度依赖社区回馈。配置详情请参阅 [环境变量参考配置手册](/reference/env-configuration#vector_db) 以及各服务商的社区免责声明。
 
-:::note When to worry about this
-None of these matter for "a single user with a handful of PDFs." All of them start mattering the moment you have 100 documents or 10 concurrent users.
+:::note 什么时候该考虑这些性能优化？
+如果只是“单个用户使用，偶尔上传几份 PDF”，您完全不需要担心上述任何优化。当您的系统拥有 100 份以上的常驻文档，或者有 10 个以上的用户在并发访问时，这些优化才会开始展现其非凡的价值。
 :::
 
-### Recommended starting config
+### 官方推荐的基础 RAG 优化配置
 
-If you just want RAG to work well out of the box, these settings are a solid general-purpose starting point. They are not fine-tuned for every use case, but they will produce noticeably better results than the defaults for most document types.
+如果您希望知识库和文档对话在开箱即用时就拥有极佳的表现，以下配置是一套非常扎实、通用的黄金起点。虽然它们并非针对每个细分场景都进行了微调，但对于绝大多数常见的文档类型，它们所产生的召回效果将明显优于系统的初始默认配置。
 
-Set these in **Admin Panel > Settings > Documents**:
+请前往 **管理员面板 (Admin Panel) > 设置 (Settings) > 文档 (Documents)** 进行如下配置：
 
-| Setting | Recommended value | Default | Why |
-|---------|-------------------|---------|-----|
-| **Text Splitter** | `token` | `character` | Token-based splitting produces more consistent chunk sizes across document types |
-| **Markdown Header Splitting** | **On** | On | Respects document structure by splitting at headings, keeping sections coherent |
-| **Chunk Size** | `2000` | `1000` | Larger chunks preserve more surrounding context per retrieval hit |
-| **Chunk Overlap** | `200` | `100` | More overlap means less chance of cutting a key sentence in half |
-| **Top K** | `15` | `3` | Retrieves more candidate chunks, giving the model a wider pool of relevant context. If you are working with local models that have constrained context sizes, lower this to `5` to avoid filling the context window with retrieved chunks |
-| **Embedding Model** | External (OpenAI or Ollama) | `all-MiniLM-L6-v2` (local CPU) | The default works for a single user but consumes ~500 MB RAM per worker. For any multi-user setup, use an external embedding API instead |
+| 核心配置项 | 官方推荐推荐值 | 系统默认初始值 | 推荐原因分析 |
+| :--- | :--- | :--- | :--- |
+| **文本分割器 (Text Splitter)** | `token` | `character` | 基于 Token 数的切割，在跨越不同格式的文档时，能产生更稳定、大小更均匀的段落切片 |
+| **Markdown 标题关联分割** | **开启 (On)** | 开启 | 尊重文档原有的逻辑大纲结构，优先在标题级别（Heading）进行切割，保持章节语意的高连贯性 |
+| **切片尺寸 (Chunk Size)** | `2000` | `1000` | 更大的切片尺寸能为每次召回提供更丰富的上下文信息背景 |
+| **切片重叠量 (Chunk Overlap)** | `200` | `100` | 更大的重叠区间能极大避免一个关键核心长句在分割时被生硬切断的尴尬情况 |
+| **最相关提取量 (Top K)** | `15` | `3` | 检索并提取出更多候选切片，为大模型提供更全面相关的知识背景。*如果您使用的是上下文窗口极其狭窄的本地微型大模型，建议将此调低至 `5`，以防向量切片把模型的上下文窗口塞满* |
+| **向量模型 (Embedding Model)** | 外部 API (OpenAI 或 Ollama) | `all-MiniLM-L6-v2` (本地 CPU) | 默认模型只适合单人起步，每个 Worker 进程会吃掉约 500 MB 内存。对于多用户生产环境，建议完全委托给外部高并发向量 API |
 
-:::tip Embedding model
-The default SentenceTransformers model runs locally on CPU and is fine for a single user getting started. For anything beyond that, point at an external embeddings API: set `RAG_EMBEDDING_ENGINE=openai` with an OpenAI API key, or `RAG_EMBEDDING_ENGINE=ollama` with any Ollama embedding model (e.g., `nomic-embed-text`). This offloads the work and frees significant RAM.
+:::tip 向量模型提优建议
+默认的 SentenceTransformers 模型在本地 CPU 上跑，适合个人玩票起步。对于任何正式的部署，将其指向外部的高并发向量 API 才是正道：设置 `RAG_EMBEDDING_ENGINE=openai` 并填入 OpenAI API 密钥，或者设置 `RAG_EMBEDDING_ENGINE=ollama` 并使用任何高并发 Ollama 向量模型（如 `nomic-embed-text`）。这能瞬间卸载本地 CPU 的计算压力并释放大量的物理 RAM 内存。
 :::
 
-More detail:
-- [RAG overview](/features/chat-conversations/rag/)
-- [Knowledge workspace](/features/workspace/knowledge)
-- [Performance tuning for RAG](/troubleshooting/performance#embedding-engine)
-- [Scaling: external vector database](/getting-started/advanced-topics/scaling#step-4--switch-to-an-external-vector-database) — required for multi-worker and multi-replica deployments
-- [Scaling: content extraction & embeddings](/getting-started/advanced-topics/scaling#step-6--fix-content-extraction--embeddings) — fixing memory leaks at scale
+RAG 深度阅读参考：
+- [RAG 检索增强生成架构指南](/features/chat-conversations/rag/)
+- [知识库工作区管理](/features/workspace/knowledge)
+- [如何调优 RAG 性能](/troubleshooting/performance#embedding-engine)
+- [扩展部署：切换为外部向量数据库](/getting-started/advanced-topics/scaling#step-4--switch-to-an-external-vector-database) — 多 Worker 及多 Replica 并发集群部署的硬性要求
+- [扩展部署：优化文本解析与向量化](/getting-started/advanced-topics/scaling#step-6--fix-content-extraction--embeddings) — 彻底解决生产环境下的内存泄漏痛点
 
 ---
 
-## Open Terminal
+## 打开终端 (Open Terminal) {#open-terminal}
 
-If "run Python" is too restrictive and you want the model to actually work on your machine (clone repos, install packages, run test suites, spin up a local preview of a website, iterate on a data report against a real CSV), that is what [**Open Terminal**](/features/open-terminal) is for. It connects a real shell (sandboxed in a Docker container by default, or bare-metal if you want) as a tool the model can call the same way it calls any other tool. In-chat file browser, live web previews, and skill definitions are included.
+如果仅仅是在沙盒里“运行几行 Python 代码”对您而言还不够过瘾，如果您渴望让大模型真正像一位高级程序员那样在您的真实系统上干重活（例如：自动克隆 GitHub 代码仓库、在终端自动安装软件包、自动运行测试用例集、在本地自动拉起一个网页的实时预览服务、或是直接针对您的真实本地 CSV 数据表格进行多轮复杂的交互分析），这正是 [**Open Terminal**](/features/open-terminal) 诞生的伟大意义。它能将一个真实的终端 Shell（默认安全地沙箱隔离在 Docker 容器中运行，若您有需求也可以直接以裸机特权运行）作为一个 Tool 绑定给大模型。同时还配套了极具生产力的对话内文件浏览器、网页实时预览以及自定义技能（Skills）定义。
 
-:::tip Try this
-This is the biggest "aha" feature once you get past basic chat. It turns Open WebUI from a chat UI into a place where the model actually builds things for you. If Native Mode is on and you have given the model a capable terminal, ask it to build you a small app or run an analysis on a folder of files and watch it go.
+:::tip 尝试一下这一非凡功能
+一旦您跨越了基础的聊天阶段，这绝对是最能让您发出“哇”赞叹的核心亮点！它彻底将 Open WebUI 从一个简单的聊天前端，升华为一个让大模型真正为您干脏活累活的“自动构建港湾”。如果开启了 Native Mode 且赋予了大模型一个具有特权的终端，试着命令它：“帮我写一个小程序并在终端跑起来，或者分析这整个文件夹里的杂乱文件”，然后静静地坐下来，看着它自动在终端里狂飙！
 :::
 
-More detail:
-- [Open Terminal: give your AI a real computer](/features/open-terminal)
-- [Use cases: software development, data reports, app builder, research assistant, and more](/features/open-terminal/use-cases/advanced-workflows/)
+更多参考详情：
+- [Open Terminal：赋予您的 AI 一台真实的电脑](/features/open-terminal)
+- [高频实战场景：软件开发、数据看板生成、自动建站、科研助理及更多高级玩法](/features/open-terminal/use-cases/advanced-workflows/)
 
 ---
 
-## What to do next
+## 接下来该怎么做
 
-You do not need all of the above on day one. A reasonable order for a new install:
+您完全不需要在第一天就急于把上述所有配置全部配齐。对于一个新安装的系统，以下是一条非常舒适的渐进式旅程建议：
 
-1. **Day one:** Pick a good default model, have a few conversations, get a feel for the UI.
-2. **First thing after that:** Set a Task Model and decide which background chores you actually want enabled. This is the single biggest "feels better" change you can make, and it directly addresses hidden per-chat costs.
-3. **Within the first week:** Turn on Native Mode globally and install one or two Tools that match your work.
-4. **When you hit it:** Install a context filter the first time you see "prompt is too long."
-5. **When you need it:** Set up a Knowledge base the first time you want to ask questions across multiple documents.
-6. **When you are ready to go big:** Point the model at Open Terminal and let it actually build things for you.
-7. **When you scale up:** Revisit the RAG infrastructure section if you go beyond a single user.
+1.  **第一天**：挑选一个优秀的主模型作为默认，进行几次畅快的聊天，熟悉一下网页 UI 的各个交互区域。
+2.  **第一天之后首要的事**：配置好一个轻量级的 **Task Model (任务模型)**，并仔细挑选您真正需要保留的辅助后台任务。这是能瞬间让系统反应速度“脱胎换骨”且立竿见影砍掉隐形 API 支出的最佳优化。
+3.  **在第一周内**：在管理员面板全局一键开启 **Native Mode**，并安装一两个与您日常工作高度契合的 **Tools (工具)** 插件。
+4.  **在您遭遇瓶颈时**：当您第一次看到“提示词上下文太长”的报错时，别慌，花五分钟安装一个上下文自动裁剪过滤器（Filter Function）。
+5.  **在您需要沉淀知识时**：当您第一次希望大模型同时理解您的多份本地文档并进行交叉回答时，去 Workspace 里创建一个 **Knowledge (知识库)**。
+6.  **当您准备好见证奇迹时**：将 **Open Terminal** 赋予您的模型，见证大模型在您的终端里为您自动构建现实世界的应用程序。
+7.  **当您的系统规模扩大时**：一旦系统接入了更多的并发用户，回过头来，认真阅读 RAG 向量数据库与文本分析引擎的生产级集群配置章节。
 
-Everything else (enterprise SSO, multi-replica HA, Redis scaling, observability) is in [Advanced Topics](/getting-started/advanced-topics) and [Troubleshooting](/troubleshooting) when and if you need it.
-
----
-
-## Troubleshooting
-
-When something goes wrong, start here:
-
-| Having problems with... | Read this |
-|---|---|
-| Connection refused, 401 errors, CORS failures, WebSocket disconnects | [Connection Errors](/troubleshooting/connection-error) |
-| "Prompt is too long" or context window exceeded | [Context Window / Prompt Too Long](/troubleshooting/context-window) |
-| RAG not returning relevant results, uploads failing, knowledge base issues | [RAG Troubleshooting](/troubleshooting/rag) |
-| Web search not working or returning poor results | [Web Search Troubleshooting](/troubleshooting/web-search) |
-| Image generation errors or provider setup | [Image Generation Troubleshooting](/troubleshooting/image-generation) |
-| Speech-to-text, text-to-speech, or audio playback | [Audio Troubleshooting](/troubleshooting/audio) |
-| SSO, OAuth, or LDAP login issues | [SSO & OAuth Troubleshooting](/troubleshooting/sso) |
-| High memory usage, slow responses, or worker crashes | [Performance & RAM](/troubleshooting/performance) · [Scaling Guide](/getting-started/advanced-topics/scaling) |
-| Login loops, config drift, or database locks in multi-replica setups | [Scaling & HA Troubleshooting](/troubleshooting/multi-replica) · [Scaling Guide](/getting-started/advanced-topics/scaling) |
-| Locked out of admin account | [Reset Admin Password](/troubleshooting/password-reset) |
-| TLS certificate errors with custom/internal CAs | [Custom CA Store](/troubleshooting/custom-ca) |
-| Alembic migration errors or manual schema fixes | [Database Migration](/troubleshooting/manual-database-migration) |
+至于其他更高级的课题（如企业级单点登录 SSO、多节点高可用 HA 部署、Redis 状态共享、全局 OpenTelemetry 日志审计等），当您真正面临对应生产环境挑战时，再去阅读 [进阶主题](/getting-started/advanced-topics) 与 [故障排除](/troubleshooting) 即可。
 
 ---
 
-## Questions?
+## 常见故障排除 (Troubleshooting) {#troubleshooting}
 
-This page is the condensed version. The full docs go much deeper. If you did not find what you needed:
+一旦系统遇到状况，从这里开始排查往往事半功倍：
 
-- **[Search the docs](https://docs.openwebui.com/)**: use the search box at the top of any page. There is a lot more in here than this overview covers.
-- **[Ask on GitHub Discussions](https://github.com/open-webui/open-webui/discussions)**: best for open-ended questions, feature discussions, and "how would I do X?" threads. Searchable and visible to future users who hit the same thing.
-- **[Ask on Discord](https://discord.gg/5rJgQTnV4s)**: the most active community. Try the `#questions` channel; there is also an experimental bot there with full docs and issue context that can answer most questions in a few seconds.
-- **[Ask on Reddit](https://www.reddit.com/r/OpenWebUI/)**: good for broader discussion, deployment stories, and community showcases.
-- **[Report a bug](https://github.com/open-webui/open-webui/issues)**: only after you have confirmed it is a bug (reproducible, latest version, template filled in). "It doesn't work" issues get closed; "here's the exact repro, here are the logs" issues get fixed.
+| 故障现象描述 | 官方推荐推荐排障指南 |
+| :--- | :--- |
+| 连接被拒绝、401 身份校验失败、CORS 跨域报错、WebSocket 断连 | [排障：连接错误处理](/troubleshooting/connection-error) |
+| “Prompt is too long” 提示词上下文超长报错 | [排障：上下文超长解决方案](/troubleshooting/context-window) |
+| RAG 知识库检索不相关、文档上传失败、知识库配置异常 | [排障：RAG 检索问题排查](/troubleshooting/rag) |
+| 网页搜索（联网搜索）不工作或检索质量低下 | [排障：网页搜索排查](/troubleshooting/web-search) |
+| 图像生成失败或图像服务商接入异常 | [排障：图像生成排查](/troubleshooting/image-generation) |
+| 语音输入（STT）、语音朗读（TTS）或音频播放异常 | [排障：音频语音排查](/troubleshooting/audio) |
+| 单点登录 SSO、OAuth 2.0 或 LDAP 认证登录失败 | [排障：SSO 与三方登录排查](/troubleshooting/sso) |
+| 物理内存吃紧、大模型响应极为缓慢或 Worker 进程频繁崩溃 | [排障：性能与内存优化](/troubleshooting/performance) · [集群扩展指南](/getting-started/advanced-topics/scaling) |
+| 多节点高可用集群中，发生无限登录循环、配置漂移或数据库死锁 | [排障：多副本与高可用排查](/troubleshooting/multi-replica) · [集群扩展指南](/getting-started/advanced-topics/scaling) |
+| 管理员（Admin）账号忘记密码被锁死在外面 | [运维：重置管理员密码](/troubleshooting/password-reset) |
+| 使用了企业内部自签 CA 证书导致 TLS 握手失败 | [安全：自签 CA 证书信任配置](/troubleshooting/custom-ca) |
+| 数据库 Alembic 迁移报错或需要手动执行 SQL 迁移 Schema | [运维：数据库手动迁移与修复](/troubleshooting/manual-database-migration) |
+
+---
+
+## 还有疑问？
+
+本页面是必备知识的极简浓缩版，完整的官方文档库对此有极为广博和深邃的探索。如果您没有在此找到所需的解答，非常推荐通过以下渠道获取支持：
+
+- **[检索官方文档库](https://docs.openwebui.com/)**：善用页面顶部的全局搜索框。文档库里涵盖的技术细节要远远多于本篇必备知识的篇幅。
+- **[在 GitHub Discussions 讨论区提问](https://github.com/open-webui/open-webui/discussions)**：最适合探讨开放式课题、新特性论证以及“如何用 Open WebUI 实现某某奇思妙想”的话题。讨论区完全公开可检索，能持续造福后来的社区伙伴。
+- **[加入 Discord 官方群组提问](https://discord.gg/5rJgQTnV4s)**：这里拥有全网最活跃的技术讨论氛围。可以前往 `#questions` 频道寻求解答；那里还配备了一台深度学习了全套官方文档及 Issue 知识背景的 AI 机器人，通常能在几秒钟内给出极其精准的排障策略。
+- **[在 Reddit 社区交流](https://www.reddit.com/r/OpenWebUI/)**：适合探讨宏观生态、展示您的炫酷部署方案或浏览社区的优秀应用案例。
+- **[提交一个 Bug 报告 (Issue)](https://github.com/open-webui/open-webui/issues)**：仅当您百分之百确认这属于代码 Bug 且可以在最新版本上稳定复现时才进行提交（请务必按模板提供详尽的重现步骤和排障日志）。空洞无物的报告会被自动关闭，而带有“清晰复现步骤、附带报错日志”的高质量报告将被迅速定位并修复。

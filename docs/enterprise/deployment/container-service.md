@@ -1,39 +1,39 @@
 ---
 sidebar_position: 2
-title: "Container Service"
+title: "容器服务"
 ---
 
-# Container Service
+# 容器服务部署 {#container-service}
 
-Run the official `ghcr.io/open-webui/open-webui` image on a managed container platform such as AWS ECS/Fargate, Azure Container Apps, or Google Cloud Run.
+在诸如 AWS ECS/Fargate、Azure Container Apps 或 Google Cloud Run 等托管容器平台上运行官方的 `ghcr.io/open-webui/open-webui` 镜像。
 
-:::info Prerequisites
-Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements) — PostgreSQL, Redis, a vector database, shared storage, and content extraction.
+:::info 前提条件
+在继续之前，请确保您已配置好[共享基础设施组件要求](/enterprise/deployment#shared-infrastructure-requirements)——PostgreSQL、Redis、向量数据库、共享存储和内容提取服务。
 :::
 
-## When to Choose This Pattern
+## 何时选择此部署模式 {#when-to-choose-this-pattern}
 
-- You want container benefits (immutable images, versioned deployments, no OS management) without Kubernetes complexity
-- Your organization already uses a managed container platform
-- You need fast scaling with minimal operational overhead
-- You prefer managed infrastructure with platform-native auto-scaling
+- 您希望获得容器带来的红利（不可变镜像、版本化部署、无需管理操作系统），但不想承受 Kubernetes 带来的复杂性。
+- 您的组织已经在使用某种托管容器平台。
+- 您需要极快的横向扩展能力，且仅需极低的运维开销。
+- 您更偏好使用平台原生的自动弹性伸缩托管基础设施。
 
-## Architecture
+## 架构图 {#architecture}
 
 ```mermaid
 flowchart TB
-    LB["Load Balancer"]
+    LB["负载均衡器"]
 
-    subgraph CS["Container Service"]
-        T1["Container Task 1"]
-        T2["Container Task 2"]
-        T3["Container Task N"]
+    subgraph CS["容器服务"]
+        T1["容器任务 1"]
+        T2["容器任务 2"]
+        T3["容器任务 N"]
     end
 
-    subgraph Backend["Managed Backing Services"]
+    subgraph Backend["托管的支撑服务"]
         PG["PostgreSQL + PGVector"]
         Redis["Redis"]
-        S3["Object Storage"]
+        S3["对象存储"]
         Tika["Tika"]
     end
 
@@ -41,45 +41,45 @@ flowchart TB
     CS --> Backend
 ```
 
-## Image Selection
+## 镜像选择 {#image-selection}
 
-Use **versioned tags** for production stability:
+请使用**带有明确版本号的 Tag 标签**以保证生产环境的稳定性：
 
 ```
 ghcr.io/open-webui/open-webui:v0.x.x
 ```
 
-Avoid the `:main` tag in production — it tracks the latest development build and can introduce breaking changes without warning. Check the [Open WebUI releases](https://github.com/open-webui/open-webui/releases) for the latest stable version.
+请避免在生产环境中使用 `:main` 标签——它追踪的是最新的开发分支，可能会在不预警的情况下引入破坏性更改。请查看 [Open WebUI 发布的 Releases](https://github.com/open-webui/open-webui/releases) 获取最新的稳定版本。
 
-## Scaling Strategy
+## 水平扩展策略 {#scaling-strategy}
 
-- **Platform-native auto-scaling**: Configure your container service to scale on CPU utilization, memory, or request count.
-- **Health checks**: Use the `/health` endpoint for both liveness and readiness probes.
-- **Task-level env vars**: Pass all shared infrastructure configuration as environment variables or secrets in your task definition.
-- **Session affinity**: Enable sticky sessions on your load balancer for WebSocket stability. While Redis handles cross-instance coordination, session affinity reduces unnecessary session handoffs.
+- **平台原生自动伸缩**：配置您的容器服务，使其根据 CPU 利用率、内存消耗或请求数来进行自动弹性伸缩。
+- **健康检查**：使用 `/health` 接口来进行存活（Liveness）和就绪（Readiness）探针检查。
+- **任务级环境变量**：在您的任务定义（Task definition）中，以环境变量或 Secret 秘钥的形式传递所有共享基础设施的配置。
+- **会话亲和性**：在您的负载均衡器上启用粘性会话（Sticky sessions）以确保 WebSocket 的连接稳定性。虽然 Redis 可以处理实例间的协同工作，但启用会话亲和性能够极大减少不必要的会话交接。
 
-## Key Considerations
+## 关键注意事项 {#key-considerations}
 
-| Consideration | Detail |
+| 注意事项 | 细节详情 |
 | :--- | :--- |
-| **Storage** | Use object storage (S3, GCS, Azure Blob) or a shared filesystem (such as EFS). Container-local storage is ephemeral and not shared across tasks. |
-| **Tika sidecar** | Run Tika as a sidecar container in the same task definition, or as a separate service. Sidecar pattern keeps extraction traffic local. |
-| **Secrets management** | Use your platform's secrets manager (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager) for `DATABASE_URL`, `REDIS_URL`, and `WEBUI_SECRET_KEY`. |
-| **Updates** | Perform a rolling deployment with a single task first — this task runs migrations (`ENABLE_DB_MIGRATIONS=true`). Once healthy, scale the remaining tasks with `ENABLE_DB_MIGRATIONS=false`. |
+| **持久化存储** | 使用对象存储（S3, GCS, Azure Blob）或共享文件系统（如 EFS）。容器本地的文件存储是临时的，不会在不同的容器任务之间共享。 |
+| **Tika 边车模式** | 在同一个任务定义中将 Tika 作为边车（Sidecar）容器运行，或者作为独立的微服务运行。边车模式可以将文档提取的网络流量保持在本地。 |
+| **Secret 秘钥管理** | 使用您平台自带的秘钥管理器（AWS Secrets Manager, Azure Key Vault, GCP Secret Manager）来统一安全地管理 `DATABASE_URL`、`REDIS_URL` 和 `WEBUI_SECRET_KEY` 等敏感变量。 |
+| **平滑升级** | 进行滚动部署（Rolling deployment）时，应首先升级单个容器任务——该任务将专门运行数据迁移 (`ENABLE_DB_MIGRATIONS=true`)。一旦该任务健康就绪，再将其余任务扩展并设置为 `ENABLE_DB_MIGRATIONS=false`。 |
 
-## Anti-Patterns to Avoid
+## 应避免的反面模式 {#anti-patterns-to-avoid}
 
-| Anti-Pattern | Impact | Fix |
+| 反面模式 | 潜在破坏性影响 | 推荐修复方案 |
 | :--- | :--- | :--- |
-| Using local SQLite | Data loss on task restart, database locks with multiple tasks | Set `DATABASE_URL` to PostgreSQL |
-| Default ChromaDB | SQLite-backed vector DB crashes under multi-process access | Set `VECTOR_DB=pgvector` (or Milvus/Qdrant) |
-| Inconsistent `WEBUI_SECRET_KEY` | Login loops, 401 errors, sessions that don't persist across tasks | Set the same key on every task via secrets manager |
-| No Redis | WebSocket failures, config not syncing, "Model Not Found" errors | Set `REDIS_URL` and `WEBSOCKET_MANAGER=redis` |
+| 使用本地 SQLite 数据库 | 容器任务重启会导致数据丢失；多任务并发时会产生数据库死锁 | 将 `DATABASE_URL` 设置为外部 PostgreSQL 数据库 |
+| 使用默认的本地 ChromaDB | 在多进程访问下，基于 SQLite 的向量数据库极其容易发生崩溃 | 设置 `VECTOR_DB=pgvector`（或接入外部 Milvus/Qdrant 数据库） |
+| 未统一 `WEBUI_SECRET_KEY` | 会导致用户登录陷入死循环、提示 401 报错、会话无法跨任务保持等问题 | 通过秘钥管理器为每一个任务设置完全相同的密钥值 |
+| 未配置 Redis 缓存服务 | 会导致 WebSocket 连接故障、配置无法同步、“找不到模型（Model Not Found）”等错误 | 配置 `REDIS_URL` 并设置 `WEBSOCKET_MANAGER=redis` |
 
-For container basics, see the [Quick Start guide](/getting-started/quick-start).
+有关容器的一些基础知识，请参阅我们的 [快速入门指南](/getting-started/quick-start)。
 
 ---
 
-**Need help planning your enterprise deployment?** Our team works with organizations worldwide to design and implement production Open WebUI environments.
+**在规划企业级部署时需要帮助？** 我们的团队正与全球各地的组织紧密合作，设计并实施生产级的 Open WebUI 环境。
 
-[**Contact Enterprise Sales → sales@openwebui.com**](mailto:sales@openwebui.com)
+[**联系企业销售 → sales@openwebui.com**](mailto:sales@openwebui.com)

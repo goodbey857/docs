@@ -1,103 +1,103 @@
 ---
 sidebar_position: 1600
-title: "🤝 Contributing"
+title: "🤝 参与贡献"
 ---
 
-# 🤝 Contributing
+# 🤝 参与贡献 (Contributing)
 
-**Help build the AI interface everyone deserves.**
+**帮助我们共同构建每个人都值得拥有的优秀 AI 交互界面。**
 
-Open WebUI is an independent project built and maintained by a small, dedicated core team. The most valuable contributions are often not code. Testing dev builds, filing clear bug reports, proposing ideas in Discussions, improving docs, and translating the UI all have an outsized impact on the project. This page explains how to get involved and what to expect.
-
----
-
-## Code of Conduct
-
-All contributors and community participants must follow the **[Code of Conduct](https://github.com/open-webui/open-webui/blob/main/CODE_OF_CONDUCT.md)**. We operate under a **zero-tolerance policy**: disrespectful, demanding, or hostile behavior results in immediate action without prior warning.
-
-This project is built by volunteers in their free time. Treat every interaction with professionalism and respect.
+Open WebUI 是一个独立的开源项目，由一个规模精简且充满激情的核心团队进行开发与日常维护。事实上，许多最宝贵的贡献并不一定局限于编写代码——测试开发分支的最新构建、提交清晰的 Bug 报告、在社区论坛中建言献策、持续改进文档翻译，以及进行网页 UI 的多语言本地化，均能对本项目产生极为巨大的影响。本页面将向您介绍如何参与其中以及后续的贡献期望。
 
 ---
 
-## Ways to Contribute
+## 社区行为准则
 
-### Test the development branch
+所有贡献者及社区参与者都必须无条件遵守我们的 **[行为准则 (Code of Conduct)](https://github.com/open-webui/open-webui/blob/main/CODE_OF_CONDUCT.md)**。我们执行严格的 **零容忍政策**：对任何社区成员采取不尊重、理所当然的态度或敌意行为，均将导致相关账号及人员在无需事先预警的情况下，立即被移除出社区。
 
-One of the most valuable contributions requires no code at all. Run the dev branch, use it daily, and report what breaks.
+本开源项目是由志同道合的志愿者们在业余时间无偿奉献建立的。请在每一次沟通中都保持绝对的专业、善意与互相尊重。
+
+---
+
+## 贡献方式
+
+### 1. 测试开发分支 (dev branch)
+
+这是无需编写任何代码便能做出的最宝贵的贡献之一。直接运行我们的开发分支，将其作为您的日常工具使用，并积极报告发生的任何异常或破损。
 
 ```bash
 docker run -d -p 3000:8080 -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:dev
 ```
 
-The dev branch moves fast, so **pull updates regularly**. If Docker is not your preference, follow the [Developing Open WebUI](/getting-started/advanced-topics/development) instead.
+由于开发分支（dev branch）迭代频繁、更新速度极快，请**定期拉取最新的 Docker 镜像**。如果您不想使用 Docker，请参考 [Open WebUI 本地开发环境搭建](/getting-started/advanced-topics/development) 教程进行手动构建。
 
-Report issues on [GitHub](https://github.com/open-webui/open-webui/issues) with clear reproduction steps. We cannot deliver high-quality releases without community testing.
+若发现问题，请在 [GitHub Issues](https://github.com/open-webui/open-webui/issues) 提交报告，并附带清晰的复现步骤。没有社区的高频测试，我们就无法交付高质量的稳定版本。
 
-### Submit code
+### 2. 提交代码 (PR)
 
-The most impactful way to contribute is through well-written bug reports, detailed feature discussions, and thoughtful ideas posted in [Discussions](https://github.com/open-webui/open-webui/discussions/new/choose). These directly shape the project's direction.
+对项目最有影响力的贡献方式还包括：撰写高品质的 Bug 报告、参与功能的深度技术论证，以及在 [GitHub Discussions](https://github.com/open-webui/open-webui/discussions/new/choose) 中提出富有远见的想法。这些意见将直接塑造 Open WebUI 的未来走向。
 
-If you do submit a pull request, please understand that Open WebUI is held to the highest standard of code quality, consistency, and architectural coherence. Every line merged becomes something the core team must own, maintain, and support indefinitely. For this reason, submitted code may be refactored, rewritten, or used as inspiration for a different implementation. This is not a reflection of your work's quality. It is how we ensure that a small team can deeply understand and evolve every part of the codebase.
+如果您决定向我们提交 Pull Request (PR)，请理解 Open WebUI 对代码质量、一致性以及系统架构的连贯性均执行行业极其严苛的标准。任何一行被合并的代码，都意味着核心开发团队必须在未来无限期地为其承担运维、重构和技术支持责任。因此，您提交的代码可能会被核心团队重新重构、改写，甚至仅作为实现另一套不同设计方案的灵感来源。这绝不是对您工作质量的否定，而是我们确保一个微型核心开发团队能够深度掌控、演进系统每个核心组件的必要手段。
 
-Before submitting a PR:
+在提交 PR 之前，请务必遵守：
 
-1. **Open a discussion first.** Propose your idea [here](https://github.com/open-webui/open-webui/discussions/new/choose) so the team can align on approach before you write code.
-2. **Follow existing conventions.** Match the project's coding standards, naming patterns, and architecture.
-3. **Keep PRs atomic.** Each pull request should address a single objective. If scope grows, split it into smaller, logically independent PRs.
-4. **Avoid new external dependencies.** Do not add libraries or frameworks without prior discussion. We aim to stay framework-agnostic and implement functionality ourselves when practical.
-5. **Include tests.** Cover new features with tests and update documentation as needed.
-6. **Write clear commit messages.** Descriptive messages make review and history tracking easier.
+1. **先发起社区讨论**：在开始编写代码前，请先在 [社区讨论区](https://github.com/open-webui/open-webui/discussions/new/choose) 提出您的构想，以便团队在技术路线上与您达成共识。
+2. **遵循现有的代码规范**：代码编写必须与项目既有的编码风格、命名模式及底层架构保持高度一致。
+3. **保持 PR 的原子性**：每个 PR 应当仅聚焦并解决一个单一的具体目标。若开发规模扩大，请将其拆分为多个体积更小、逻辑相互独立的子 PR。
+4. **尽量避免引入新的外部依赖**：在未事先深入论证前，请勿随意添加任何第三方库或框架。我们的设计目标是保持底层的轻量化，在可行情况下尽量由我们自己手写实现相应功能。
+5. **附带完善的自动化测试**：新功能开发应配套对应的自动化测试，并同步更新相应的文档。
+6. **编写清晰的 Commit 信息**：使用具描述性的 Commit 信息能极大提升代码审查及历史版本回溯的效率。
 
-### Improve documentation
+### 3. 改进文档 (Improve Docs)
 
-Help make Open WebUI more accessible by improving docs, writing tutorials, or creating setup guides. Documentation lives in the [docs repository](https://github.com/open-webui/docs).
+您可以帮助我们撰写更通俗易懂的文档、编写详尽的配置实战指南或入门教程。所有的文档项目均托管在 [Docs 官方仓库](https://github.com/open-webui/docs) 中。
 
-### Translate the UI
+### 4. 汉化与多语言本地化 (i18n)
 
-Open WebUI uses JSON translation files in `src/lib/i18n/locales`. Each subdirectory is named with an [ISO 639 language code](http://www.lingoes.net/en/translator/langcode.htm) (e.g., `en-US`, `fr-FR`).
+Open WebUI 的前端国际化翻译文件存放在 `src/lib/i18n/locales` 目录下，均为 JSON 字典格式。每个语言的子目录均使用规范的 [ISO 639 语言代码](http://www.lingoes.net/en/translator/langcode.htm)（例如 `en-US`、`zh-CN`、`fr-FR`）进行命名。
 
-To add a new language:
+若要为系统添加新语言的界面汉化：
 
-1. Create a new directory under `src/lib/i18n/locales` named with the appropriate language code
-2. Copy the `en-US` translation files into the new directory
-3. Translate the string values in each JSON file while preserving the object structure
-4. Register the language in `src/lib/i18n/locales/languages.json`
+1. 在 `src/lib/i18n/locales` 目录下创建一个与目标语言代码相对应的新文件夹；
+2. 将 `en-US` 目录下的所有原始 JSON 文件拷贝至该新文件夹中；
+3. 在保持 JSON 对象层级结构完好无损的前提下，逐个将字符串值翻译为目标语言；
+4. 在 `src/lib/i18n/locales/languages.json` 配置文件中注册并启用该新语言。
 
-### Improve accessibility
+### 5. 优化无障碍支持 (Accessibility)
 
-Accessibility is a core part of good design. When contributing UI changes:
+无障碍支持是优秀产品设计中不可或缺的灵魂。在向我们贡献 UI 修改时，请严格遵守以下标准：
 
-| Principle | What to do |
+| 核心原则 | 落地执行规范 |
 |-----------|-----------|
-| **Semantic HTML** | Use `<button>`, `<label>`, `<nav>`, and other semantic elements instead of generic `<div>` wrappers |
-| **Keyboard navigation** | Ensure all interactive elements work without a mouse |
-| **ARIA labels** | Add [ARIA](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA) roles and labels where semantic HTML alone is insufficient |
-| **Color contrast** | Verify contrast ratios with [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) |
-| **Alt text** | Provide descriptive `alt` for meaningful images; use `alt=""` for decorative ones |
+| **语义化 HTML** | 优先使用 `<button>`、`<label>`、`<nav>` 等原生语义化元素，严禁滥用 generic 的 `<div>` 标签进行层层包裹 |
+| **纯键盘导航支持** | 确保网页上所有的交互式组件均能在脱离鼠标、仅依靠键盘导航的情况下流畅操作 |
+| **ARIA 无障碍标签** | 在语义化 HTML 依然无法充分满足无障碍表达的复杂交互组件中，必须补齐 [ARIA](https://developer.mozilla.org/zh-CN/docs/Web/Accessibility/ARIA) 角色与标签属性 |
+| **高对比度色彩** | 使用 [WebAIM 对比度检查工具](https://webaim.org/resources/contrastchecker/) 校验所有前背景色对比度是否达标 |
+| **图片替代文本** | 为具备明确含义的配图补充详尽描述性的 `alt` 替代文本属性；对于纯装饰性无实际含义的图片，使用 `alt=""` 占位符 |
 
-Test your changes with Lighthouse or your browser's accessibility tools.
+在提交 UI 修改后，请使用 Lighthouse 或浏览器自带的 Accessibility 无障碍检测工具进行全面自测。
 
 ---
 
-## Reporting Issues
+## 如何规范地提交 Bug 报告
 
-Check the [Issues tab](https://github.com/open-webui/open-webui/issues) before opening a new one. When filing:
+在发起新的 Issue 之前，请务必先检索 [GitHub Issues 列表](https://github.com/open-webui/open-webui/issues) 确认是否已有重复的问题。在提交时：
 
-- **Use the issue template.** Issues that do not follow the template or lack requested information will be closed.
-- **Include reproduction steps.** Describe what you did, what you expected, and what actually happened.
-- **Be specific.** Vague reports ("it doesn't work") cannot be investigated effectively.
+- **严格使用提供的 Issue 模板**：未按要求填写模板或缺失关键排障日志信息的 Issue 可能会被直接关闭。
+- **提供详尽的重现步骤**：清晰说明您的操作流程、预期输出结果以及实际发生的报错异常。
+- **描述力求精准详实**：过于空洞模糊的报告（如“它用不了”、“白屏了”）将无法获得有效的调查。
 
-:::warning Scope of support
-Open WebUI supports Docker deployment, but we assume familiarity with Docker fundamentals. Issues related to reverse proxy configuration, container networking, or host OS setup are outside the project's support scope. Refer to the [official Docker documentation](https://docs.docker.com/get-started/overview/) for those topics.
+:::warning 技术支持与答疑范畴说明
+Open WebUI 官方支持标准的 Docker 容器化部署方案，但我们默认您已掌握 Docker 容器的基本操作常识。对于有关反向代理（Reverse Proxy，如 Nginx）、容器虚拟网络配置或宿主机 OS 底层系统调优等技术答疑，均超出了本项目的技术支持范畴。遇到此类问题，请参阅 [Docker 官方文档](https://docs.docker.com/get-started/overview/) 自行配置。
 :::
 
 ---
 
-## Get in Touch
+## 获取联系方式
 
-| Channel | Link |
+| 官方频道 | 快速加入链接 |
 |---------|------|
-| **Discord** | [discord.gg/5rJgQTnV4s](https://discord.gg/5rJgQTnV4s) |
-| **Reddit** | [r/OpenWebUI](https://www.reddit.com/r/OpenWebUI/) |
+| **Discord 官方社区** | [discord.gg/5rJgQTnV4s](https://discord.gg/5rJgQTnV4s) |
+| **Reddit 社区** | [r/OpenWebUI](https://www.reddit.com/r/OpenWebUI/) |
 | **GitHub Issues** | [open-webui/open-webui/issues](https://github.com/open-webui/open-webui/issues) |
 | **GitHub Discussions** | [open-webui/open-webui/discussions](https://github.com/open-webui/open-webui/discussions) |

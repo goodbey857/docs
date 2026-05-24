@@ -1,83 +1,83 @@
 ---
 sidebar_position: 3
-title: "Filter Function"
+title: "Filter 函数"
 ---
 
-# 🪄 Filter Function: Modify Inputs and Outputs
+# 🪄 Filter 函数：修改输入和输出
 
-:::danger ⚠️ Critical Security Warning
-**Filter Functions execute arbitrary Python code on your server.** Function creation is restricted to administrators only. Only install from trusted sources and review code before importing. A malicious Function could access your file system, exfiltrate data, or compromise your entire system. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+:::danger ⚠️ 重要安全警告
+**Filter 函数会在您的服务器上执行任意 Python 代码。** 函数的创建权限仅限于管理员。请仅安装来自信任源的函数，并在导入前仔细审核代码。恶意的 Function 可能会访问您的文件系统、窃取数据或破坏您的整个系统。有关完整详情，请参阅 [Plugin 安全警告](/features/extensibility/plugin/)。
 :::
 
-Welcome to the comprehensive guide on Filter Functions in Open WebUI! Filters are a flexible and powerful **plugin system** for modifying data *before it's sent to the Large Language Model (LLM)* (input) or *after it’s returned from the LLM* (output). Whether you’re transforming inputs for better context or cleaning up outputs for improved readability, **Filter Functions** let you do it all.
+欢迎阅读 Open WebUI 中的 Filter 函数完整指南！Filters 是一个灵活且强大的**插件系统**，用于在*数据发送给大语言模型（LLM）之前*（输入）或在*数据从 LLM 返回之后*（输出）对其进行修改。无论是为了获得更好的上下文而转换输入，还是为了提高可读性而清理输出，**Filter 函数**都能帮您轻松实现。
 
-This guide will break down **what Filters are**, how they work, their structure, and everything you need to know to build powerful and user-friendly filters of your own. Let’s dig in, and don’t worry—I’ll use metaphors, examples, and tips to make everything crystal clear! 🌟
-
----
-
-## 🌊 What Are Filters in Open WebUI?
-
-Imagine Open WebUI as a **stream of water** flowing through pipes:
-
-- **User inputs** and **LLM outputs** are the water.
-- **Filters** are the **water treatment stages** that clean, modify, and adapt the water before it reaches the final destination.
-
-Filters sit in the middle of the flow—like checkpoints—where you decide what needs to be adjusted.
-
-Here’s a quick summary of what Filters do:
-
-1. **Modify User Inputs (Inlet Function)**: Tweak the input data before it reaches the AI model. This is where you enhance clarity, add context, sanitize text, or reformat messages to match specific requirements.
-2. **Intercept Model Outputs (Stream Function)**: Capture and adjust the AI’s responses **as they’re generated** by the model. This is useful for real-time modifications, like filtering out sensitive information or formatting the output for better readability.
-3. **Modify Model Outputs (Outlet Function)**: Adjust the AI's response **after it’s processed**, before showing it to the user. This can help refine, log, or adapt the data for a cleaner user experience.
-
-> **Key Concept:** Filters are not standalone models but tools that enhance or transform the data traveling *to* and *from* models.
-
-Filters are like **translators or editors** in the AI workflow: you can intercept and change the conversation without interrupting the flow.
+本指南将详细剖析 **什么是 Filters**、它们是如何工作的、它们的结构，以及您自己构建强大且用户友好的 filters 所需了解的一切。让我们深入探讨吧！我将使用比喻、示例和提示，让一切变得简单明了！ 🌟
 
 ---
 
-## 🗺️ Structure of a Filter Function: The Skeleton
+## 🌊 什么是 Open WebUI 中的 Filters？ {#what-are-filters-in-open-webui}
 
-Let's start with the simplest representation of a Filter Function. Don't worry if some parts feel technical at first—we’ll break it all down step by step!
+将 Open WebUI 想象为流经管道的**水流**：
 
-### 🦴 Basic Skeleton of a Filter
+- **用户输入**和**LLM 输出**就是水。
+- **Filters**则是**水处理阶段**，在水到达最终目的地之前对其进行净化、修改和调整。
+
+Filters 位于数据流的中间位置 — 就像检查站一样 — 您可以在这里决定需要调整什么。
+
+以下是 Filters 所做工作的简要总结：
+
+1. **修改用户输入（Inlet 函数）**：在输入数据到达 AI 模型之前对其进行微调。您可以在这里增强文本的清晰度、添加上下文、净化文本，或重新格式化消息以满足特定要求。
+2. **拦截模型输出（Stream 函数）**：在 AI 响应**生成时**捕获并调整它们。这对于实时修改非常有用，例如过滤敏感信息或格式化输出以提高可读性。
+3. **修改模型输出（Outlet 函数）**：在 AI 的响应**处理完成之后**、展示给用户之前对其进行调整。这有助于精细化、记录或调整数据，以提供更整洁的用户体验。
+
+> **核心概念**：Filters 不是独立的模型，而是在数据*往返*模型的过程中，对其进行增强或转换的工具。
+
+Filters 就像 AI 工作流中的**翻译器或编辑**：您可以拦截并改变对话，而不会中断工作流。
+
+---
+
+## 🗺️ Filter 函数的结构：骨架 {#structure-of-a-filter-function-the-skeleton}
+
+让我们从 Filter 函数最简单的表示形式开始。如果某些部分一开始听起来很专业，请不要担心 — 我们会一步一步进行拆解！
+
+### 🦴 Filter 的基本骨架 {#basic-skeleton-of-a-filter}
 
 ```python
 from pydantic import BaseModel
 from typing import Optional
 
 class Filter:
-    # Valves: Configuration options for the filter
+    # Valves: Filter 的配置选项
     class Valves(BaseModel):
         pass
 
     def __init__(self):
-        # Initialize valves (optional configuration for the Filter)
+        # 初始化 valves（Filter 的可选配置）
         self.valves = self.Valves()
 
     async def inlet(self, body: dict) -> dict:
-        # This is where you manipulate user inputs.
+        # 在这里操纵用户输入。
         print(f"inlet called: {body}")
         return body
 
     async def stream(self, event: dict) -> dict:
-        # This is where you modify streamed chunks of model output.
+        # 在这里修改模型输出的流式块（chunks）。
         print(f"stream event: {event}")
         return event
 
     async def outlet(self, body: dict) -> dict:
-        # This is where you manipulate model outputs.
+        # 在这里操纵模型输出。
         print(f"outlet called: {body}")
         return body
 ```
 
 ---
 
-### 🧲 Toggleable Filters: Making Filters User-Controllable (`self.toggle`)
+### 🧲 可切换的 Filters：让用户控制 Filter（self.toggle） {#toggleable-filters-making-filters-user-controllable-selftoggle}
 
-By default a filter that's **active and in scope** (global, or attached to the model) runs on every request — the user has no say in it. That's often what you want (PII scrubbing, logging, mandatory guardrails). Sometimes you want the opposite: let the user decide whether the filter runs for a given conversation.
+默认情况下，一个**处于激活状态且在适用范围内**（全局启用，或附加到当前模型）的 filter 会在每次请求时运行 — 用户对此无法干预。这通常是符合预期的（如 PII 敏感信息脱敏、记录日志、强制性的安全防护栏）。但有时您可能需要相反的效果：让用户自己决定是否为给定的对话启用该 filter。
 
-Set `self.toggle = True` to make the filter **user-controllable**. The filter then shows up in the chat UI with a clickable chip + an entry in the Integrations menu, and only runs on requests where the user has it selected.
+设置 `self.toggle = True` 可以使 filter 变为**用户可控的**。接着，该 filter 会作为可点击的徽章（chip）显示在聊天 UI 中，并在“集成”菜单中显示一个条目，且仅在用户选择启用该 filter 的请求中运行。
 
 ```python
 from pydantic import BaseModel, Field
@@ -89,125 +89,125 @@ class Filter:
 
     def __init__(self):
         self.valves = self.Valves()
-        self.toggle = True   # Make this filter user-controllable (see notes below)
-        # TIP: Use a hosted URL for your icon instead of base64 to avoid API payload bloat.
-        # See the Action Function docs for details on why base64 icons are not recommended.
+        self.toggle = True   # 让该 filter 变为用户可控的（见下文说明）
+        # 提示：为图标使用托管的 URL 而非 base64，以避免 API 响应体过于庞大。
+        # 详情请参阅 Action 函数文档中关于为什么不推荐 base64 图标的部分。
         self.icon = "https://example.com/icons/lightbulb.svg"
 
     async def inlet(
         self, body: dict, __event_emitter__, __user__: Optional[dict] = None
     ) -> dict:
-        # This method ONLY runs when the filter is currently selected by the user.
-        # You do NOT need to branch on self.toggle inside here — see the note below.
+        # 此方法仅在用户当前选择了该 filter 时运行。
+        # 您不需要在此处根据 self.toggle 编写分支逻辑 — 请参阅下方说明。
         await __event_emitter__(
             {
                 "type": "status",
-                "data": {"description": "Running!", "done": True, "hidden": False},
+                "data": {"description": "运行中！", "done": True, "hidden": False},
             }
         )
         return body
 ```
 
-#### What `self.toggle = True` actually does
+#### self.toggle = True 实际在做什么 {#what-selftoggle--true-actually-does}
 
-It is a **visibility / gating flag**, read once at request-dispatch time — **not** a runtime state the UI flips on your Python object. Specifically:
+它是一个**可见性 / 准入标志**，在请求分发时被读取一次 — **而不是** UI 在您的 Python 对象上翻转的运行时状态。具体而言：
 
-- **Visibility:** the filter only appears in the chat UI (inline chip + Integrations menu entry) when `self.toggle = True` **and** it is either a global filter or attached to the selected model. Without `self.toggle`, the filter still runs (if active and in scope) but has no UI surface — users can't turn it off.
-- **Gating:** at request time the backend checks the user's current `filter_ids` selection. If the filter is in that list, `inlet()` / `stream()` / `outlet()` run. If not, the filter is **not invoked at all**.
-- **`self.toggle` is never mutated by the UI.** Inside `inlet()` it is always whatever you set in `__init__` — which will be `True` for every call that actually runs, because if the user had disabled the filter, `inlet()` wouldn't be running. Don't build logic that reads `self.toggle` at runtime; it's not a live on/off signal.
+- **可见性：** 只有当 `self.toggle = True` **且**它是全局 filter 或附加到所选模型时，该 filter 才会显示在聊天 UI 中（内联徽章 + “集成”菜单条目）。如果没有设置 `self.toggle`，该 filter 仍会运行（如果处于激活状态且在适用范围内），但没有 UI 交互面 — 用户无法将其关闭。
+- **准入：** 在请求时，后端会检查用户当前选择的 `filter_ids` 列表。如果该 filter 的 ID 在该列表中，`inlet()` / `stream()` / `outlet()` 就会运行。如果不在，该 filter **根本不会被调用**。
+- **`self.toggle` 绝不会被 UI 更改。** 在 `inlet()` 内部，它始终是您在 `__init__` 中设置的的值 — 在每一个真正运行的调用中，它都为 `True`，因为如果用户禁用了该 filter，`inlet()` 根本不会运行。不要编写在运行时读取 `self.toggle` 的逻辑；它不是一个实时的开关信号。
 
-:::warning Upgrading from pre-0.9.0 filters
-Some older filters used a pattern like `if self.toggle: enable_feature() else: disable_feature()` inside `inlet()`, hoping to read the UI state back on every request. **That pattern was never reliable and is effectively dead on 0.9.0+.** `inlet()` simply isn't called when the filter is disabled in the UI, so there is no "else" branch to hit. The correct migration is to stop branching on `self.toggle` entirely and just do the work unconditionally — the user controls whether `inlet()` runs by selecting/deselecting the chip. If you need user-driven config (a numeric threshold, a target language, etc.), expose it through [`UserValves`](#filter-administration--configuration) instead; clicking the chip opens the user's valves modal automatically.
+:::warning 从 pre-0.9.0 版本的 filters 升级
+一些旧版本的 filters 在 `inlet()` 中使用类似于 `if self.toggle: enable_feature() else: disable_feature()` 的模式，希望能通过这样在每次请求时读回 UI 状态。**该模式从未可靠过，并且在 0.9.0+ 版本中已彻底失效。** 当在 UI 中禁用该 filter 时，`inlet()` 根本不会被调用，因此没有 "else" 分支会执行。正确的迁移方案是完全停止根据 `self.toggle` 进行分支，只需无条件地执行具体的工作 — 用户通过选择/取消选择徽章来控制 `inlet()` 是否运行。如果您需要用户驱动的配置（例如数值阈值、目标语言等），请改通过 [`UserValves`](#filter-administration--configuration) 暴露出来；点击徽章会自动打开用户的 valves 弹窗。
 :::
 
-#### How users interact with a toggleable filter
+#### 用户如何与可切换的 Filter 交互 {#how-users-interact-with-a-toggleable-filter}
 
-When a toggleable filter is in scope for the current chat, two UI surfaces show up:
+当可切换的 filter 在当前聊天范围内时，会出现两个 UI 交互面：
 
-- **Inline chip in the chat input bar.** Shows the filter's `self.icon` + name. Clicking it:
-  - **opens the user-valves modal** if the filter defines a `UserValves` class (so the user can tune per-chat settings), **otherwise**
-  - **removes the filter from the current selection** for this chat session (the chip disappears from the inline row).
-- **Integrations menu (⚙️ icon).** Lists every toggleable filter in scope, each with a proper on/off **Switch**. This is where users re-enable a filter they removed from the chip row, or switch one off that was selected by default.
+- **聊天输入栏中的内联徽章（chip）。** 显示 filter 的 `self.icon` + 名称。点击它：
+  - **如果该 filter 定义了 `UserValves` 类，则会打开 user-valves 弹窗**（以便用户调整每场聊天的配置），**否则**
+  - **会从当前的选择中移除该 filter**（该徽章会从聊天输入栏的行中消失）。
+- **“集成”菜单（⚙️ 图标）。** 列出当前范围内的每一个可切换 filter，每个 filter 都带有一个对应的**开关（Switch）**。用户可以在这里重新启用他们从徽章栏中移除的 filter，或者关闭默认选中的 filter。
 
-The chip being present = the filter is enabled for the next request. The chip being absent (but the filter is in the Integrations menu) = the user has turned it off.
+徽章存在 = 该 filter 已为下一次请求启用。徽章不存在（但该 filter 在“集成”菜单中） = 用户已将其关闭。
 
-#### Where the selection lives
+#### 选择状态保存在哪里 {#where-the-selection-lives}
 
-- Stored in the browser as **sessionStorage draft state**, keyed per chat.
-- Survives page reloads in the same browser session but is **not persisted to the chat record on the server**.
-- Initial state comes from the model's `defaultFilterIds` (Admin Panel → Model Settings → Default Filters) — admins decide which toggleable filters start **on** vs **off** per model.
-- Resets when the user switches to a different model.
+- 作为 **sessionStorage 草稿状态**保存在浏览器中，每场聊天都有独立的键值。
+- 在同一浏览器会话中刷新页面后依然存在，但**不会被持久化到服务器端的聊天记录中**。
+- 初始状态来自模型的 `defaultFilterIds`（管理员面板 → 模型设置 → 默认 Filters） — 管理员可以决定每个模型中哪些可切换的 filters 默认处于**开启**或**关闭**状态。
+- 当用户切换到其他模型时，选择状态会重置。
 
-![Toggle Filter](/images/features/plugin/functions/toggle-filter.png)
+![切换 Filter](/images/features/plugin/functions/toggle-filter.png)
 
-`self.icon` continues to work as before: pass a URL (strongly preferred) or a base64 data URI, and it renders in both the inline chip and the Integrations menu entry. See the [Action Function icon_url warning](/features/extensibility/plugin/functions/action#example---specifying-action-frontmatter) for why hosted URLs are recommended over base64.
+`self.icon` 的工作方式与之前一致：传入一个 URL（强烈推荐）或 base64 数据 URI，它就会渲染在内联徽章和“集成”菜单条目中。关于为什么推荐托管的 URL 而非 base64，请参见 [Action 函数 icon_url 警告](/features/extensibility/plugin/functions/action#example---specifying-action-frontmatter)。
 
 ---
 
-## ⚙️ Filter Administration & Configuration
+## ⚙️ Filter 管理与配置 {#filter-administration--configuration}
 
-### 🌐 Global Filters vs. Model-Specific Filters
+### 🌐 全局 Filters vs. 特定于模型的 Filters {#global-filters-vs-model-specific-filters}
 
-Open WebUI provides a flexible multi-level filter system that allows you to control which filters are active, how they're enabled, and who can toggle them. Understanding this system is crucial for effective filter management.
+Open WebUI 提供了一个灵活的多层级 filter 系统，允许您控制哪些 filters 处于激活状态、它们是如何启用的，以及谁可以切换它们。理解这个系统对于高效管理 filters 至关重要。
 
-#### Filter Activation States
+#### Filter 激活状态 {#filter-activation-states}
 
-Filters can exist in one of four states, controlled by two boolean flags in the database:
+Filters 在数据库中通过两个布尔标志控制，可能存在以下四种状态之一：
 
-| State | `is_active` | `is_global` | Effect |
+| 状态 | `is_active` | `is_global` | 效果 |
 |-------|------------|------------|--------|
-| **Globally Enabled** | ✅ `True` | ✅ `True` | Applied to **ALL** models automatically, cannot be disabled per-model |
-| **Globally Disabled** | ❌ `False` | `True` | Not applied anywhere - even though the filter is globally enabled, the filter itself is disabled |
-| **Model-Specific** | ✅ `True` | ❌ `False` | Only applied to models where the admin explicitly enables it |
-| **Inactive** | ❌ `False` | `False` | Not applied anywhere, even if filter is enabled for a model by the admin - the filter itself is turned off |
+| **全局启用** | ✅ `True` | ✅ `True` | 自动应用到**所有**模型，无法在单个模型中禁用 |
+| **全局禁用**| ❌ `False` | `True` | 不会应用到任何地方 — 即便该 filter 被全局启用，但 filter 本身被关闭了 |
+| **特定于模型** | ✅ `True` | ❌ `False` | 仅应用到管理员显式启用了它的模型上 |
+| **未激活** | ❌ `False` | `False` | 不会应用到任何地方，即使管理员在某个模型中启用了它 — 该 filter 本身已被关闭 |
 
-:::tip Global Filter Behavior
-When a filter is set as **Global** (`is_global=True`) and **Active** (`is_active=True`), it becomes **force-enabled** for all models:
-- It appears in every model's filter list as **checked and greyed out**
-- Admins **cannot** uncheck it in model settings
-- It runs on **every** chat completion request, regardless of model
+:::tip 全局 Filter 行为
+当一个 filter 被设置为**全局**（`is_global=True`）且**激活**（`is_active=True`）时，它会被**强制启用**到所有模型上：
+- 它会出现在每个模型的 filter 列表中，显示为**已勾选且置灰（不可操作）**
+- 管理员**无法**在模型设置中取消勾选它
+- 无论使用什么模型，它都会在**每一次**聊天生成请求中运行
 :::
 
-#### Admin Panel: Making a Filter Global
+#### 管理面板：使 Filter 全局生效 {#admin-panel-making-a-filter-global}
 
-**Location:** Admin Panel → Functions → Filter Management
+**位置：** 管理员面板 → Functions → Filter 管理
 
-To make a filter global:
-1. Navigate to the Admin Panel
-2. Click on **Functions** in the sidebar
-3. Find your filter in the list
-4. Click the **three-dot menu (⋮)** next to the filter
-5. Click the **🌐 Globe icon** to toggle `is_global`
-6. Ensure the filter is also **Active** (green toggle switch)
+要使 filter 全局生效：
+1. 导航到管理员面板
+2. 点击侧边栏中的 **Functions**
+3. 在列表中找到您的 filter
+4. 点击 filter 旁的**三点菜单 (⋮)**
+5. 点击**🌐 地球图标**以切换 `is_global` 状态
+6. 确保该 filter 处于**激活**状态（绿色切换开关）
 
-**API Endpoint:**
+**API 端点：**
 ```http
 POST /functions/id/{filter_id}/toggle/global
 ```
 
-**Visual Indicators:**
-- 🟢 Green toggle = `is_active=True` (filter is active)
-- 🌐 Highlighted globe icon = `is_global=True` (applies to all models)
+**视觉指示器：**
+- 🟢 绿色开关 = `is_active=True`（filter 处于激活状态）
+- 🌐 高亮显示的地球图标 = `is_global=True`（应用到所有模型）
 
 ---
 
-### 🎛️ The Two-Tier Filter System
+### 🎛️ 双层 Filter 系统 {#the-two-tier-filter-system}
 
-Open WebUI uses a sophisticated two-tier system for managing filters on a per-model basis. This can be confusing at first, but it's designed to support both **always-on filters** and **user-toggleable filters**.
+Open WebUI 使用了一套精致的双层系统来管理单个模型上的 filters。这在一开始可能会让人有些困惑，但它的设计是为了同时支持**常开 filters**和**用户可切换 filters**。
 
-#### Tier 1: FiltersSelector (Which filters are available?)
+#### 第一层：FiltersSelector（哪些 Filter 可用？） {#tier-1-filtersselector-which-filters-are-available}
 
-**Location:** Model Settings → Filters → "Filters" Section
+**位置：** 模型设置 → Filters → "Filters" 区域
 
-This controls which filters are **available** for a specific model.
+这控制了哪些 filters 对特定的模型**可用**。
 
-**Behavior:**
-- Shows **all** filters (both global and model-specific)
-- **Global filters** appear as checked and disabled (can't be unchecked)
-- **Regular filters** can be toggled on/off
-- Saves to: `model.meta.filterIds` in the database
+**行为：**
+- 显示**所有** filters（包括全局的和特定于模型的）
+- **全局 filters** 显示为已勾选且置灰（无法取消勾选）
+- **常规 filters** 可以手动切换开启/关闭
+- 在数据库中保存为：`model.meta.filterIds`
 
-**Example:**
+**示例：**
 ```json
 {
   "meta": {
@@ -216,32 +216,32 @@ This controls which filters are **available** for a specific model.
 }
 ```
 
-#### Tier 2: DefaultFiltersSelector (Which toggleable filters start enabled?)
+#### 第二层：DefaultFiltersSelector（哪些可切换 Filter 默认启用？） {#tier-2-defaultfiltersselector-which-toggleable-filters-start-enabled}
 
-**Location:** Model Settings → Filters → "Default Filters" Section
+**位置：** 模型设置 → Filters → "Default Filters" 区域
 
-This section **only appears** when at least one toggleable filter is selected (or is global).
+此区域**仅在**至少选择了一个可切换 filter（或存在全局 filter）时才会出现。
 
-**Purpose:** Controls which toggleable filters are **enabled by default** for new chats.
+**目的：** 控制哪些可切换的 filters 在新聊天中**默认处于启用状态**。
 
-**What is a "Toggleable" Filter?**
+#### 什么是“可切换” Filter？ {#what-is-a-toggleable-filter}
 
-A filter becomes toggleable when its Python code includes:
+当 Filter 的 Python 代码包含以下内容时，它就会变成可切换的：
 ```python
 class Filter:
     def __init__(self):
-        self.toggle = True  # This makes it toggleable!
+        self.toggle = True  # 这会让它变成可切换的！
 ```
 
-**Behavior:**
-- Only shows filters with `toggle=True`
-- Only shows filters that are either:
-  - In `filterIds` (selected for this model), OR
-  - Have `is_global=true` (globally enabled)
-- Controls whether the filter is **ON** or **OFF** by default in the chat UI
-- Saves to: `model.meta.defaultFilterIds`
+**行为：**
+- 仅显示带有 `toggle=True` 的 filters
+- 仅显示符合以下任一条件的 filters：
+  - 在 `filterIds` 中（为该模型选中），或者
+  - 拥有 `is_global=true`（全局启用）
+- 控制该 filter 在聊天 UI 中默认是处于 **ON** 还是 **OFF** 状态
+- 在数据库中保存为：`model.meta.defaultFilterIds`
 
-**Example:**
+**示例：**
 ```json
 {
   "meta": {
@@ -251,173 +251,173 @@ class Filter:
 }
 ```
 
-**Interpretation:**
-- All three filters are available for this model
-- Only `filter-uuid-2` starts enabled by default
-- If `filter-uuid-1` and `filter-uuid-3` have `toggle=True`, users can enable them manually in the chat UI
+**解读：**
+- 这三个 filters 对该模型都可用
+- 只有 `filter-uuid-2` 在初始时默认启用
+- 如果 `filter-uuid-1` 和 `filter-uuid-3` 拥有 `toggle=True`，用户可以在聊天 UI 中手动启用它们
 
 ---
 
-### 🔄 Toggleable Filters vs. Always-On Filters
+### 🔄 可切换 Filters vs. 常开 Filters {#toggleable-filters-vs-always-on-filters}
 
-Understanding the difference between these two types is key to using the filter system effectively.
+理解这两者之间的区别是有效使用 filter 系统的关键。
 
-#### Always-On Filters (No `toggle` property)
+#### 常开 Filters（无 toggle 属性） {#always-on-filters-no-toggle-property}
 
-**Characteristics:**
-- Run automatically whenever the filter is active for a model
-- **No user control** in the chat interface
-- Do **not** appear in the "Default Filters" section
-- Do **not** show up in the chat integrations menu (⚙️ icon)
+**特点：**
+- 只要在模型中处于激活状态，就会自动运行
+- **用户在聊天界面无法控制**
+- **不会**出现在 "Default Filters" 区域
+- **不会**出现在聊天“集成”菜单（⚙️ 图标）中
 
-**Use Cases:**
-- **Content moderation** - Filter profanity, hate speech, or inappropriate content
-- **PII scrubbing** - Help redact emails, phone numbers, SSNs, credit card numbers
-- **Prompt injection detection** - Block attempts to manipulate the system prompt
-- **Input/output logging** - Track all conversations for audit or analytics
-- **Cost tracking** - Estimate and log token usage for billing
-- **Rate limiting** - Enforce request limits per user or globally
-- **Language enforcement** - Ensure responses are in a specific language
-- **Company policy enforcement** - Inject legal disclaimers or compliance notices
-- **Model routing** - Redirect requests to different models based on content
+**使用场景：**
+- **内容审核** - 过滤脏话、仇恨言论或不当内容
+- **PII 脱敏** - 帮助脱敏电子邮件、电话号码、身份证号、信用卡号
+- **提示词注入检测** - 阻止试图操纵系统提示词的企图
+- **输入/输出日志记录** - 记录所有对话以便审计或分析
+- **成本追踪** - 估算并记录 token 使用量以进行计费
+- **速率限制** - 强制实施针对每个用户或全局的请求限制
+- **语言强制** - 确保响应采用特定的语言
+- **公司政策执行** - 注入法律免责声明或合规通知
+- **模型路由** - 根据内容将请求重定向到不同的模型
 
-**Example:**
+**示例：**
 ```python
 class ContentModerationFilter:
     def __init__(self):
-        # No toggle property - this is an always-on filter
+        # 没有 toggle 属性 — 这是一个常开 filter
         pass
 
     async def inlet(self, body: dict) -> dict:
-        # Always scrub PII before sending to model
+        # 在发送给模型之前始终对 PII 进行脱敏
         last_message = body["messages"][-1]["content"]
         body["messages"][-1]["content"] = self.scrub_pii(last_message)
         return body
 ```
 
-#### Toggleable Filters (`toggle=True`)
+#### 可切换 Filters（toggle=True） {#toggleable-filters-toggletrue}
 
-**Characteristics:**
-- Appear in the **chat input bar as a clickable chip** and in the **Integrations menu (⚙️ icon) as a Switch**.
-- Users can add or remove them from the active selection on a per-chat, per-session basis. Selection is stored in browser sessionStorage — not persisted to the chat record on the server.
-- **Do** appear in the model's "Default Filters" configuration.
-- `defaultFilterIds` on the model controls the **initial selection** (which toggleable filters start on when a new chat begins with that model).
-- `self.toggle` itself is **never mutated at runtime** — it's a visibility/gating flag read once at request dispatch. `inlet()` only runs when the filter is currently selected; there is no "else" branch to write inside the filter. See [the detailed note above](#what-selftoggle--true-actually-does).
+**特点：**
+- 在**聊天输入栏中显示为可点击的徽章**，在**“集成”菜单（⚙️ 图标）中显示为开关**。
+- 用户可以在每场聊天、每个会话中，将它们从当前选中的 filter 中添加或移除。选择状态保存在浏览器的 sessionStorage 中 — 不会持久化到服务器端的聊天记录中。
+- **会**出现在模型的 "Default Filters" 配置中。
+- 模型上的 `defaultFilterIds` 控制**初始选择**（当使用该模型开始新聊天时，哪些可切换 filters 处于开启状态）。
+- `self.toggle` 本身在**运行时绝不会被改变** — 它是一个在请求分发时被读取一次的可见性/准入标志。`inlet()` 仅在 filter 当前被选中时运行；您不需要在 filter 内部编写 "else" 分支。参见[上方的详细说明](#what-selftoggle--true-actually-does)。
 
-**Use Cases:**
-- **Web search integration** - User decides when to search the web for context
-- **Citation mode** - User controls when to require sources in responses
-- **Verbose/detailed mode** - User toggles between concise and detailed responses
-- **Translation filters** - User enables translation to/from specific languages
-- **Code formatting** - User chooses when to apply syntax highlighting or linting
-- **Thinking/reasoning toggle** - User switches the underlying model's thinking mode on/off by enabling the filter (do the work unconditionally in `inlet()`; the user disables it by removing the chip)
-- **Markdown rendering** - Toggle between raw text and formatted output
-- **Anonymization mode** - User enables when discussing sensitive topics
-- **Expert mode** - Inject domain-specific context (legal, medical, technical)
-- **Creative writing mode** - Adjust temperature and style for creative tasks
+**使用场景：**
+- **联网搜索集成** - 用户决定何时在联网搜索中获取上下文
+- **引用模式** - 用户控制何时在响应中强制要求提供来源
+- **详细/精简模式** - 用户在精简响应与详细响应之间切换
+- **翻译 filters** - 用户启用与特定语言之间的互相翻译
+- **代码格式化** - 用户选择何时应用语法高亮或 lint 检查
+- **思考/推理切换** - 用户通过启用该 filter，切换底层模型的思考模式（在 `inlet()` 中无条件执行具体工作；用户通过移除徽章来禁用它）
+- **Markdown 渲染** - 在原始文本与格式化输出之间切换
+- **匿名模式** - 用户在讨论敏感话题时启用
+- **专家模式** - 注入特定领域的上下文（法律、医疗、技术）
+- **创意写作模式** - 针对创意任务调整温度和写作风格
 
-**Example:**
+**示例：**
 ```python
 class WebSearchFilter:
     def __init__(self):
-        self.toggle = True  # Make user-controllable
+        self.toggle = True  # 允许用户控制
         self.icon = "https://example.com/icons/web-search.svg"
 
     async def inlet(self, body: dict, __event_emitter__) -> dict:
-        # This only runs when the user has this filter selected.
-        # Do NOT branch on self.toggle here — it's always True when this runs.
+        # 这只在用户选择了该 filter 时运行。
+        # 切勿在此处根据 self.toggle 进行分支 — 运行到这里时它必然为 True。
         await __event_emitter__({
             "type": "status",
-            "data": {"description": "Searching the web...", "done": False}
+            "data": {"description": "正在联网搜索...", "done": False}
         })
-        # ... perform web search ...
+        # ... 执行联网搜索 ...
         return body
 ```
 
-**Where Toggleable Filters Appear:**
+**可切换 Filters 出现的位置：**
 
-1.  **Model Settings → Default Filters**
-    - Admin picks which toggleable filters start in the selection on new chats with that model.
-2.  **Chat input bar → Inline chip**
-    - Shown for every toggleable filter currently in the user's selection for this chat.
-    - Clicking the chip **opens the user-valves modal** if the filter defines `UserValves`, otherwise **removes the filter from the selection** (it moves back to the Integrations menu where the user can re-enable it).
-    - `self.icon` renders as the chip's image.
-3.  **Chat UI → Integrations Menu (⚙️ icon)**
-    - Lists every toggleable filter in scope for the current model, each with a proper on/off **Switch**.
-    - Used to re-enable a filter removed from the chip row, or to turn off a filter selected by default.
-
----
-
-### 📊 Filter Execution Flow
-
-Here's the complete flow from admin configuration to filter execution:
-
-**1. ADMIN PANEL (Filter Creation & Global Settings)**
-- Admin Panel → Functions → Create New Function
-- Set type="filter"
-- Toggle is_active (enable/disable filter globally)
-- Toggle is_global (apply to all models)
-
-**2. MODEL CONFIGURATION (Per-Model Filter Selection)**
-- Model Settings → Filters Section
-- FiltersSelector: Select which filters for this model
-- DefaultFiltersSelector: Set default enabled state (only for toggleable filters)
-
-**3. CHAT UI (User Interaction - Toggleable Filters Only)**
-- Chat input bar → Inline chip (add/remove via click; click opens UserValves modal if defined)
-- Chat → Integrations Menu (⚙️) → Switch per toggleable filter
-- Frontend tracks `selectedFilterIds` in sessionStorage (per chat, per session)
-- Initial selection seeded from the model's `defaultFilterIds`
-- Always-on filters (no `self.toggle`) run automatically with no UI control
-
-**4. REQUEST PROCESSING (Filter Compilation)**
-- Frontend ships the current `selectedFilterIds` with the request
-- Backend: `get_sorted_filter_ids(request, model, filter_ids)`
-- Fetch global filters (`is_global=True`, `is_active=True`) + model-specific filters from `model.meta.filterIds`
-- Filter by `is_active` status
-- **For toggleable filters:** keep only the ones whose ID is in the request's `filter_ids` — others are dropped entirely (never invoked, `self.toggle` never read)
-- Sort by priority (from valves)
-
-**5. FILTER EXECUTION**
-- Execute inlet() filters (pre-request)
-- Send modified request to LLM
-- Execute stream() filters (during streaming)
-- Execute outlet() filters (post-response)
+1.  **模型设置 → 默认 Filters**
+    - 管理员选择哪些可切换 filters 在使用该模型的新聊天中初始时处于勾选状态。
+2.  **聊天输入栏 → 内联徽章 (chip)**
+    - 为用户当前在这场聊天中选中的每一个可切换 filter 显示。
+    - 点击徽章：如果该 filter 定义了 `UserValves`，则会**打开 user-valves 弹窗**，否则会**将该 filter 从当前的选择中移除**（它会移回“集成”菜单中，用户可以在那里重新启用它）。
+    - `self.icon` 会渲染为徽章的图标。
+3.  **聊天 UI → “集成”菜单（⚙️ 图标）**
+    - 列出当前模型范围内的每一个可切换 filter，每个 filter 都带有一个对应的**开关 (Switch)**。
+    - 用于重新启用从徽章栏移除的 filter，或者关闭默认选中的 filter。
 
 ---
 
-### 📡 Filter Behavior with API Requests
+### 📊 Filter 执行流程 {#filter-execution-flow}
 
-When using Open WebUI's API endpoints directly (e.g., via `curl` or external applications), `inlet()` and `stream()` follow the same execution model as WebUI requests. `outlet()` is the one that behaves very differently for direct API callers and is covered in detail below.
+以下是从管理员配置到 filter 执行的完整流程：
 
-#### Key Behavioral Differences
+**1. 管理员面板（Filter 创建与全局设置）**
+- 管理员面板 → Functions → 创建新 Function
+- 设置类型为 "filter"
+- 切换 is_active（全局启用/禁用该 filter）
+- 切换 is_global（应用到所有模型）
 
-| Function | WebUI Request | Direct API — stable (`main`) | Direct API — pre-release (`dev`) |
+**2. 模型配置（在单个模型中选择 Filter）**
+- 模型设置 → Filters 区域
+- FiltersSelector：选择该模型要使用哪些 filters
+- DefaultFiltersSelector：设置默认启用状态（仅针对可切换 filters）
+
+**3. 聊天 UI（用户交互 - 仅限可切换 Filters）**
+- 聊天输入栏 → 内联徽章（点击移除；如果定义了 UserValves，点击会打开弹窗）
+- 聊天 → “集成”菜单 (⚙️) → 每个可切换 filter 旁的开关
+- 前端在 sessionStorage 中追踪 `selectedFilterIds`（每场聊天，每个会话独立）
+- 初始选择状态由模型的 `defaultFilterIds` 播种
+- 常开 filters（无 `self.toggle`）会自动运行，没有 UI 控制项
+
+**4. 请求处理（Filter 编译）**
+- 前端将当前选中的 `filter_ids` 随请求一同发送
+- 后端执行：`get_sorted_filter_ids(request, model, filter_ids)`
+- 获取全局 filters（`is_global=True`，`is_active=True`）+ 模型设置中 `model.meta.filterIds` 指定的特定于模型的 filters
+- 根据 `is_active` 状态进行过滤
+- **对于可切换 filters：** 仅保留其 ID 在请求中 `filter_ids` 列表内的 filters — 其他 filters 会被完全丢弃（永远不会被调用，也不会读取其 `self.toggle` 属性）
+- 根据优先级进行排序（来自 valves）
+
+**5. FILTER 执行**
+- 执行 inlet() 过滤器（请求前）
+- 将修改后的请求发送给 LLM
+- 执行 stream() 过滤器（流式传输期间）
+- 执行 outlet() 过滤器（响应后）
+
+---
+
+### 📡 API 请求中的 Filter 行为 {#filter-behavior-with-api-requests}
+
+当直接使用 Open WebUI 的 API 端点（例如，通过 `curl` 或外部应用程序）时，`inlet()` 和 `stream()` 遵循与 WebUI 请求相同的执行模型。对于直接 API 调用者，`outlet()` 的行为会非常不同，我们将在下面详细介绍。
+
+#### 关键行为差异 {#key-behavioral-differences}
+
+| 函数 | WebUI 请求 | 直接 API — 稳定版 (`main`) | 直接 API — 预览版 (`dev`) |
 |----------|--------------|------------------------------|-----------------------------------|
-| `inlet()` | ✅ Always called | ✅ Always called | ✅ Always called |
-| `stream()` | ✅ Called during streaming | ✅ Called during streaming | ✅ Called during streaming |
-| `outlet()` | ✅ Called after response | ❌ Not called by `/api/chat/completions` — only by `/api/chat/completed` | ⚠️ Runs inline only under narrow conditions (see below) |
-| `__event_emitter__` | ✅ Shows UI feedback | ⚠️ Inert for pure API callers | ⚠️ Inert for pure API callers |
+| `inlet()` | ✅ 总是被调用 | ✅ 总是被调用 | ✅ 总是被调用 |
+| `stream()` | ✅ 在流式传输期间被调用 | ✅ 在流式传输期间被调用 | ✅ 在流式传输期间被调用 |
+| `outlet()` | ✅ 在响应结束后被调用 | ❌ 绝不会被 `/api/chat/completions` 调用 — 仅被 `/api/chat/completed` 调用 | ⚠️ 仅在极其狭窄的条件下内联运行（见下文） |
+| `__event_emitter__` | ✅ 显示 UI 反馈 | ⚠️ 对纯 API 调用者无效（不起作用） | ⚠️ 对纯 API 调用者无效（不起作用） |
 
-:::danger outlet() on Direct API Calls — Accurate Picture
-Earlier versions of this page claimed `outlet()` runs inline during `/api/chat/completions` for non-streaming direct API requests. That was only partially accurate and only on `dev`. Verified against the backend source, the real behavior is:
+:::danger 针对直接 API 调用的 outlet() — 真实情况
+先前版本的此页面声称，对于非流式直接 API 请求，`outlet()` 会在 `/api/chat/completions` 期间内联运行。这只是部分准确，且仅适用于 `dev` 分支。根据后端源码验证，实际行为是：
 
-**On tagged releases / `main`:** `outlet()` is **never** invoked by `/api/chat/completions`. It runs only when the caller performs the second POST to `/api/chat/completed`. API integrations that need `outlet()` must make both calls.
+**在已发布的稳定版本 / `main` 上：** `outlet()` **绝不会**被 `/api/chat/completions` 调用。它只有在调用者向 `/api/chat/completed` 发起第二次 POST 请求时才会运行。需要使用 `outlet()` 的 API 集成必须同时发起这两个调用。
 
-**On `dev` / pre-release builds:** `outlet()` can fire inline after `/api/chat/completions`, but only when **all** of the following hold:
+**在 `dev` / 预发布构建上：** `outlet()` 可以在 `/api/chat/completions` 后内联触发，但**仅在以下所有条件均满足时**才起作用：
 
-1. The request body includes **both** `chat_id` **and** `id` (the assistant message id). If either is missing, the backend sees `event_emitter = None` and silently skips the outlet block.
-2. The `chat_id` is a chat the authenticated user already owns; otherwise the request 404s before the outlet path runs. (Alternatively, send `parent_id: null` without a `chat_id` to have the server create a new chat.)
-3. The request is **non-streaming**. On the streaming path the server consumes the stream itself and routes content to the user's WebSocket — an HTTP streaming API caller receives effectively nothing. `outlet()` still runs DB-side, but the streaming client does not see it.
+1. 请求体必须**同时**包含 `chat_id` **和** `id`（助手消息的 ID）。如果缺少其中任何一个，后端会认为 `event_emitter = None` 并静默跳过 outlet 块。
+2. `chat_id` 必须是已认证用户已拥有的聊天；否则请求会在运行 outlet 路径之前返回 404 错误。（或者，发送 `parent_id: null` 且不带 `chat_id` 以让服务器创建新聊天。）
+3. 请求必须是**非流式的**。在流式路径上，服务器自身会消耗流并把内容路由到用户的 WebSocket — HTTP 流式 API 调用者实际上接收不到任何东西。`outlet()` 仍会在数据库端运行，但流式客户端看不到它。
 
-Even on the non-streaming path, **`outlet()` does not rewrite the HTTP response body**. The handler updates the persisted chat message row and emits a `chat:outlet` WebSocket event; the JSON returned to your HTTP client is the pre-outlet content. To observe `outlet()`'s output you must either read the chat record back, subscribe to the WebSocket, or use `/api/chat/completed`.
+即使在非流式路径上，**`outlet()` 也不会重写 HTTP 响应体**。处理器只会更新持久化的聊天消息行，并触发 `chat:outlet` WebSocket 事件；返回给您 HTTP 客户端的 JSON 仍是 outlet 处理前的内容。要观察 `outlet()` 的输出，您必须重新读取聊天记录、订阅 WebSocket，或者使用 `/api/chat/completed`。
 
-**Bottom line for filter authors:** if your filter's `outlet()` needs to be visible to pure API consumers (Continue.dev, Claude Code, Langfuse traces, custom scripts), assume `/api/chat/completed` is the supported surface today. Relying on inline `outlet()` during `/api/chat/completions` currently works only for clients shaped like the WebUI.
+**对于 filter 作者的结论：** 如果您的 filter 的 `outlet()` 需要对纯 API 消费者（如 Continue.dev、Claude Code、Langfuse 追踪、自定义脚本）可见，请在目前将 `/api/chat/completed` 视为唯一受支持的交互面。依赖在 `/api/chat/completions` 期间内联执行 `outlet()` 目前仅适用于与 WebUI 结构相同的客户端。
 :::
 
-#### Inlet ↔ Outlet Correlation via `__metadata__`
+#### 通过 __metadata__ 进行 Inlet ↔ Outlet 关联 {#inlet--outlet-correlation-via-__metadata__}
 
-`__metadata__` is a live dict passed through the request lifecycle, so anything your filter stashes in `inlet()` is visible in `outlet()` on the *same request* — this is useful for things like start-time tracking, correlation IDs, or per-call valves, *when `outlet()` actually runs*. Given the constraints above, this pattern is primarily useful in WebUI requests and in the `/api/chat/completed` handler.
+`__metadata__` 是在请求生命周期中传递的实时字典，因此您的 filter 在 `inlet()` 中存入的任何内容，在*同一个请求*的 `outlet()` 中都是可见的 — 这对于计算耗时、追踪关联 ID 或每轮调用的 valves 非常有用（*在 `outlet()` 真正运行的情况下*）。鉴于上述限制，该模式主要适用于 WebUI 请求以及 `/api/chat/completed` 处理器中。
 
 ```python
 import time
@@ -438,20 +438,20 @@ class Filter:
     async def outlet(self, body: dict, __metadata__: dict = None) -> dict:
         if __metadata__ is not None and "_my_started_at" in __metadata__:
             duration = time.monotonic() - __metadata__["_my_started_at"]
-            print(f"request took {duration:.3f}s")
+            print(f"请求耗时：{duration:.3f}秒")
         return body
 ```
 
-:::warning Synthesizing `chat_id` / `message_id` in `inlet()` Is Not a Reliable Workaround
-Older versions of this page suggested synthesizing a `local:<uuid>` `chat_id` and a random `message_id` inside `inlet()` to force `outlet()` to run for pure API callers. Do not rely on that pattern — in current backend code the chat ownership check runs before the filter pipeline, and the inline outlet handler does not rewrite the HTTP response body even when it does run. If you need `outlet()` output over HTTP for an API caller, use `/api/chat/completed` instead.
+:::warning 在 inlet() 中合成 chat_id / message_id 并不是可靠的规避方案
+一些旧版本的此页面建议在 `inlet()` 内部合成一个 `local:<uuid>` 的 `chat_id` 和随机的 `message_id`，以强制让 `outlet()` 为纯 API 调用者运行。请不要依赖此模式 — 在当前的后端代码中，聊天所有权检查在 filter 管道之前运行，并且即便内联 outlet 处理器确实运行了，它也不会重写 HTTP 响应体。如果您需要通过 HTTP 为 API 调用者获取 `outlet()` 的输出，请改用 `/api/chat/completed`。
 :::
 
-#### Running outlet() for API Callers: `/api/chat/completed`
+#### 为 API 调用者运行 outlet()：/api/chat/completed {#running-outlet-for-api-callers-/api/chat/completed}
 
-The reliable, supported way to run `outlet()` for a direct API integration is to follow up `/api/chat/completions` with `POST /api/chat/completed`, passing the full conversation (including the assistant response) in `messages`. The endpoint runs pipeline outlet filters and Function `outlet()` handlers unconditionally and returns the filtered payload.
+对于直接 API 集成，运行 `outlet()` 的可靠且受支持的方式是，在 `/api/chat/completions` 返回响应后，向 `POST /api/chat/completed` 发送请求，在 `messages` 中传入完整的对话内容（包括助手的响应）。该端点会无条件地运行管道中的 outlet 过滤器以及 Function 的 `outlet()` 处理器，并返回过滤后的数据负载。
 
 ```bash
-# Step 2: run outlet() after /api/chat/completions returned a response.
+# 第二步：在 /api/chat/completions 返回响应后运行 outlet()。
 curl -X POST http://localhost:3000/api/chat/completed \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
@@ -466,35 +466,35 @@ curl -X POST http://localhost:3000/api/chat/completed \
   }'
 ```
 
-:::info
-On `dev` this endpoint is labeled deprecated in favor of inline execution, but because inline execution does not return the filtered payload over HTTP to pure API callers, `/api/chat/completed` is still the correct choice for most API integrations today.
+:::info 说明
+在 `dev` 分支上，该端点被标记为已弃用（推荐内联执行），但由于内联执行不会通过 HTTP 向纯 API 调用者返回过滤后的负载，因此 `/api/chat/completed` 在目前仍是大多数 API 集成的正确选择。
 :::
 
-#### Detecting API vs WebUI Requests
+#### 检测 API vs WebUI 请求 {#detecting-api-vs-webui-requests}
 
-You can detect whether a request originates from the WebUI or a direct API call by checking the `__metadata__` argument:
+您可以通过检查 `__metadata__` 参数来检测请求是源自 WebUI 还是直接 API 调用：
 
 ```python
 async def inlet(self, body: dict, __metadata__: dict = None) -> dict:
-    # Check if request is from WebUI
+    # 检查请求是否来自 WebUI
     interface = __metadata__.get("interface") if __metadata__ else None
     
     if interface == "open-webui":
-        print("Request from WebUI")
+        print("来自 WebUI 的请求")
     else:
-        print("Direct API request")
+        print("直接 API 请求")
     
-    # You can also check for presence of chat context
+    # 您也可以检查是否存在聊天上下文
     chat_id = __metadata__.get("chat_id") if __metadata__ else None
     if not chat_id:
-        print("No chat context - likely a direct API call")
+        print("无聊天上下文 — 可能是直接 API 调用")
     
     return body
 ```
 
-#### Example: Rate Limiting for All Requests
+#### 示例：针对所有请求进行速率限制 {#example-rate-limiting-for-all-requests}
 
-Since `inlet()` is always called, use it for rate limiting that applies to both WebUI and API requests:
+由于 `inlet()` 总是会被调用，因此可以用它来实现同时适用于 WebUI 和 API 请求的速率限制：
 
 ```python
 from pydantic import BaseModel, Field
@@ -503,11 +503,11 @@ import time
 
 class Filter:
     class Valves(BaseModel):
-        requests_per_minute: int = Field(default=60, description="Max requests per minute per user")
+        requests_per_minute: int = Field(default=60, description="每个用户每分钟的最大请求数")
     
     def __init__(self):
         self.valves = self.Valves()
-        self.user_requests = {}  # Track requests per user
+        self.user_requests = {}  # 追踪每个用户的请求
     
     async def inlet(self, body: dict, __user__: dict = None) -> dict:
         if not __user__:
@@ -516,26 +516,26 @@ class Filter:
         user_id = __user__.get("id")
         current_time = time.time()
         
-        # Clean old entries and count recent requests
+        # 清理旧记录并计算近期请求数
         if user_id not in self.user_requests:
             self.user_requests[user_id] = []
         
-        # Keep only requests from the last minute
+        # 仅保留过去一分钟内的请求
         self.user_requests[user_id] = [
             t for t in self.user_requests[user_id] 
             if current_time - t < 60
         ]
         
         if len(self.user_requests[user_id]) >= self.valves.requests_per_minute:
-            raise Exception(f"Rate limit exceeded: {self.valves.requests_per_minute} requests/minute")
+            raise Exception(f"超出速率限制：每分钟最大 {self.valves.requests_per_minute} 次请求")
         
         self.user_requests[user_id].append(current_time)
         return body
 ```
 
-#### Example: Logging All API Usage
+#### 示例：记录所有 API 使用情况 {#example-logging-all-api-usage}
 
-Track token usage and requests for both WebUI and direct API calls:
+同时为 WebUI 和直接 API 调用追踪 token 使用情况及请求：
 
 ```python
 from pydantic import BaseModel, Field
@@ -544,7 +544,7 @@ import logging
 
 class Filter:
     class Valves(BaseModel):
-        log_level: str = Field(default="INFO", description="Logging level")
+        log_level: str = Field(default="INFO", description="日志级别")
     
     def __init__(self):
         self.valves = self.Valves()
@@ -564,87 +564,87 @@ class Filter:
         return body
 ```
 
-:::note Event Emitter Behavior
-Filters that use `__event_emitter__` will still execute for API requests, but since there's no WebUI to display the events, the status messages won't be visible. The filter logic still runs—only the visual feedback is missing.
+:::note 关于事件发射器的说明
+在 API 请求中，使用 `__event_emitter__` 的 filters 仍会照常执行，但由于没有 WebUI 来展示事件，因此状态消息将不可见。Filter 逻辑仍会运行 — 只是缺失了视觉反馈。
 :::
 
 ---
 
-### ⚡ Filter Priority & Execution Order
+### ⚡ Filter 优先级与执行顺序 {#filter-priority--execution-order}
 
-When multiple filters are active, they execute in a specific order determined by their **priority** value. Understanding this is crucial when building filter chains where one filter depends on another's changes.
+当有多个 filters 激活时，它们会以特定的顺序执行，该顺序由它们的**优先级（priority）**决定。在构建一个 filter 的更改依赖于另一个 filter 更改的 filter 链（filter chains）时，理解这一点至关重要。
 
-#### Setting Filter Priority
+#### 设置 Filter 优先级 {#setting-filter-priority}
 
-Priority is configured via the `Valves` class using a `priority` field:
+优先级是在 `Valves` 类中通过 `priority` 字段进行配置的：
 
 ```python
 class Filter:
     class Valves(BaseModel):
         priority: int = Field(
             default=0,
-            description="Filter execution order. Lower values run first."
+            description="Filter 执行顺序。较低的值会先运行。"
         )
     
     def __init__(self):
         self.valves = self.Valves()
     
     async def inlet(self, body: dict) -> dict:
-        # This filter's execution order depends on its priority value
+        # 该 filter 的执行顺序取决于其 priority 值
         return body
 ```
 
-#### Priority Ordering Rules
+#### 优先级排序规则 {#priority-ordering-rules}
 
-| Priority Value | Execution Order |
+| 优先级数值 | 执行顺序 |
 |---------------|-----------------|
-| `0` (default) | Runs first |
-| `1` | Runs after priority 0 |
-| `2` | Runs after priority 1 |
+| `0` (默认) | 最先运行 |
+| `1` | 在优先级 0 之后运行 |
+| `2` | 在优先级 1 之后运行 |
 
-:::tip Lower Priority = Earlier Execution
-Filters are sorted in **ascending** order by priority. A filter with `priority=0` runs **before** a filter with `priority=1`, which runs before `priority=2`, and so forth. When multiple filters share the same priority value, they are sorted **alphabetically by function ID** for deterministic ordering.
+:::tip 较低优先级数值 = 较早执行
+Filters 会根据优先级按**升序**进行排序。拥有 `priority=0` 的 filter 会在 `priority=1` 的 filter **之前**运行，后者又在 `priority=2` 之前运行，依此类推。当多个 filters 共享相同的优先级数值时，它们会**按 Function ID 字母顺序**进行排序，以实现确定性的排序。
 :::
 
 ---
 
-### 🔗 Data Passing Between Filters
+### 🔗 Filters 之间的数据传递 {#data-passing-between-filters}
 
-When multiple filters are active, each filter in the chain receives the **modified data from the previous filter**. The returned value from one filter becomes the input to the next filter in the priority order.
+当有多个 filters 激活时，链条中的每个 filter 都会接收到**前一个 filter 修改后的数据**。一个 filter 返回的值会变成优先级顺序中下一个 filter 的输入。
 
 ```
-User Input
+用户输入
     ↓
-Model Router Filter (priority=0) → changes parts of the body
+模型路由 Filter (priority=0) → 改变 body 的某些部分
     ↓
-Context Manager Filter (priority=1) → receives modified body ✓
+上下文管理 Filter (priority=1) → 接收修改后的 body ✓
     ↓
-Logging Filter (priority=2) → receives body with all previous changes ✓
+日志记录 Filter (priority=2) → 接收包含所有先前更改的 body ✓
     ↓
-LLM Request (sends final modified body to OpenAI/Ollama API)
+LLM 请求（将最终修改后的 body 发送给 OpenAI/Ollama API）
 ```
 
-:::warning Important: Always Return the Body
-If your filter modifies the `body`, you **must** return it. The returned value is passed to the next filter. If you return `None`, subsequent filters will fail.
+:::warning 重要提示：必须返回 Body
+如果您的 filter 修改了 `body`，您**必须**将其返回。返回的值会被传递给下一个 filter。如果您返回了 `None`，后续的 filters 将会运行失败。
 
 ```python
 async def inlet(self, body: dict, __event_emitter__) -> dict:
     body["messages"].append({"role": "system", "content": "Hello"})
-    return body  # Don't forget this!
+    return body  # 千万不要忘记这一步！
 ```
 :::
 
 ---
 
-### 🔌 Injecting Extra API Body Parameters
+### 🔌 注入额外的 API 请求体参数 {#injecting-extra-api-body-parameters}
 
-Inlet filters can inject **extra fields into the request body** that get forwarded to the external LLM API. This is useful for API-specific parameters that Open WebUI doesn't expose in the UI.
+Inlet 过滤器可以**在请求体中注入额外的字段**，这些字段会被转发给外部的 LLM API。这对于 Open WebUI 在 UI 中没有暴露的、特定于 API 的参数非常有用。
 
-The request body flows from your inlet filter to the LLM API without stripping unknown fields — only internal keys like `metadata`, `features`, `tool_ids`, `files`, and `skill_ids` are removed. Any other field you add will be serialized to JSON and sent to the API provider.
+请求体会从您的 inlet 过滤器流向 LLM API，而不会剥离未知的字段 — 只有像 `metadata`、`features`、`tool_ids`、`files` 和 `skill_ids` 这样的内部键才会被移除。您添加的任何其他字段都将被序列化为 JSON 并发送给 API 提供商。
 
-#### Example: OpenAI Safety Identifier
+#### 示例：OpenAI 安全标识符 {#example-openai-safety-identifier}
 
-OpenAI recommends sending a `safety_identifier` with each request for abuse detection. You can inject this automatically via a filter:
+OpenAI 建议随每次请求发送一个 `safety_identifier` 以进行滥用检测。您可以通过过滤器自动注入它：
 
 ```python
 import hashlib
@@ -658,15 +658,15 @@ class Filter:
         return body
 ```
 
-The hashed user UUID is added as a top-level body parameter and forwarded directly to OpenAI's API — no PII is sent, just an opaque hash.
+脱敏后的用户 UUID 被添加为一个顶级的请求体参数，并直接转发给 OpenAI 的 API — 没有发送任何 PII 敏感数据，仅仅是一个不透明的哈希值。
 
-:::warning Cannot Inject HTTP Headers
-Filters can only modify the **request body** (`form_data`). Outbound HTTP headers are constructed separately and cannot be influenced from a filter. To add custom headers to API requests, use the **Admin Panel → Settings → Connections → OpenAI API** headers configuration.
+:::warning 无法注入 HTTP 请求头
+过滤器只能修改**请求体** (`form_data`)。外发的 HTTP 请求头是单独构建的，无法在过滤器中受到影响。要在 API 请求中添加自定义标头，请使用**管理员面板 → 设置 → 连接 → OpenAI API** 标头配置。
 :::
 
-#### Injecting OpenAI-Style `tools` From a Filter
+#### 从 Filter 注入 OpenAI 风格的 tools {#injecting-openai-style-tools-from-a-filter}
 
-A filter inlet can also append OpenAI-style function-calling tools to `body["tools"]`. These are **merged with** the tools Open WebUI resolves server-side from `tool_ids`, MCP servers, and the model's built-in tools — they don't replace them.
+Filter inlet 还可以将 OpenAI 风格的函数调用工具（function-calling tools）追加到 `body["tools"]` 中。这些会与 Open WebUI 在服务器端根据 `tool_ids`、MCP 服务器以及模型的内置工具解析出来的 tools **进行合并** — 它们不会替换已有的 tools。
 
 ```python
 class Filter:
@@ -675,7 +675,7 @@ class Filter:
             "type": "function",
             "function": {
                 "name": "lookup_user_tier",
-                "description": "Return the caller's billing tier.",
+                "description": "返回调用者的计费层级。",
                 "parameters": {
                     "type": "object",
                     "properties": {"user_id": {"type": "string"}},
@@ -686,167 +686,167 @@ class Filter:
         return body
 ```
 
-Behavior:
+行为：
 
-- **Native function calling** (the default). Filter-injected tools are appended to the server-resolved tool list before the chat completion is sent. Both sets of tools are visible to the model on the same request.
-- **Tools provided by the original API caller.** If the request that *entered* the filter pipeline already had `body["tools"]` (e.g. an external client called `/api/chat/completions` with its own `tools` array), those caller-provided tools take precedence and Open WebUI **skips server-side tool resolution entirely**. Filter inlets should additively append in that case too — the caller's tools and yours both go to the LLM.
-- **Non-native function calling.** Server-side tool resolution still runs through Open WebUI's prompt-driven tool handler; filter-injected tools are forwarded to the LLM but the runtime executor for them is up to whatever you wired into the upstream call.
+- **原生函数调用**（默认方式）。过滤器注入的 tools 会在发送聊天完成请求之前，被追加到服务器解析的 tools 列表末尾。两组 tools 对同一个请求中的模型都是可见的。
+- **由原始 API 调用者提供的 tools。** 如果进入过滤器管道的请求本身就已经包含了 `body["tools"]`（例如外部客户端在调用 `/api/chat/completions` 时自带了 `tools` 数组），这些调用者提供的 tools 会拥有更高的优先级，并且 Open WebUI 会**完全跳过服务器端的 tools 解析**。在这种情况下，Filter inlet 也应当采用追加的方式 — 调用者的 tools 和您的 tools 都会一同发往 LLM。
+- **非原生函数调用。** 服务器端的 tools 解析仍会通过 Open WebUI 基于提示词的 tools 处理器运行；过滤器注入的 tools 会转发给 LLM，但它们的运行时执行器则取决于您在 upstream 调用中接入的任何内容。
 
-Use this for tools that don't have a corresponding registered Tool in the workspace — for example, transient per-request capabilities you want the model to know about on a specific user's chats only.
+对于没有在工作区注册对应 Tool 的情况，可以使用此方式 — 例如，您仅希望在特定用户的聊天中让模型知道某些临时的、每轮请求独立的交互能力。
 
 ---
 
-### 🔍 Resolving the Base Model (`__model__`)
+### 🔍 解析底层模型（`__model__`） {#resolving-the-base-model-__model__}
 
-When a user selects a workspace or custom model, `body["model"]` contains the custom model ID (e.g. `"my-custom-gpt5"`), not the underlying base model. To discover the actual base model, use the `__model__` dunder parameter:
+当用户选择了一个工作区模型或自定义模型时，`body["model"]` 会包含该自定义模型 ID（例如 `"my-custom-gpt5"`），而不是底层的基座模型。要发现实际的基座模型，可以使用双下划线参数 `__model__`：
 
 ```python
 class Filter:
     async def inlet(self, body: dict, __model__: dict = None) -> dict:
-        custom_model_id = body["model"]  # e.g. "my-custom-gpt5"
+        custom_model_id = body["model"]  # 例如 "my-custom-gpt5"
 
         base_model_id = None
         if __model__ and "info" in __model__:
             base_model_id = __model__["info"].get("base_model_id")
-            # e.g. "gpt-5.2"
+            # 例如 "gpt-5.2"
 
         if base_model_id:
-            print(f"Workspace model '{custom_model_id}' → base model '{base_model_id}'")
+            print(f"工作区模型 '{custom_model_id}' → 基座模型 '{base_model_id}'")
         else:
-            print(f"Direct base model: '{custom_model_id}'")
+            print(f"直接调用基座模型：'{custom_model_id}'")
 
         return body
 ```
 
-If no `base_model_id` is present, the user selected a base model directly (no workspace wrapper).
+如果不存在 `base_model_id`，则说明用户直接选择了一个基座模型（没有工作区包装层）。
 
-#### Available Dunder Parameters
+#### 可用的双下划线（Dunder）参数 {#available-dunder-parameters}
 
-Filters can declare any of these parameters in their function signature to receive them automatically:
+Filters 可以在其函数签名中声明以下任何参数，以便自动接收它们：
 
-| Parameter | What it provides |
+| 参数 | 提供的内容 |
 |-----------|-----------------|
-| `__model__` | Full model dict (including `info.base_model_id` for workspace models) |
-| `__user__` | User data (`id`, `email`, `name`, `role`) |
-| `__metadata__` | Request metadata (`chat_id`, `session_id`, `interface`, etc.) |
-| `__event_emitter__` | Function to send status updates, embeds, etc. to the client |
-| `__chat_id__` | Chat session ID |
-| `__request__` | The raw FastAPI `Request` object |
+| `__model__` | 完整的模型字典（对于工作区模型，包含 `info.base_model_id`） |
+| `__user__` | 用户数据（`id`, `email`, `name`, `role`） |
+| `__metadata__` | 请求元数据（`chat_id`, `session_id`, `interface` 等） |
+| `__event_emitter__` | 用于向客户端发送状态更新、嵌入内容等的函数 |
+| `__chat_id__` | 聊天会话 ID |
+| `__request__` | 原始的 FastAPI `Request` 对象 |
 
-Only parameters you declare in your function signature are injected — Open WebUI inspects the signature at runtime to determine what to pass.
+只有在您的函数签名中声明了的参数才会被注入 — Open WebUI 在运行时会检查函数签名以决定要传递什么。
 
 ---
 
-### 🎨 UI Indicators & Visual Feedback
+### 🎨 UI 指示器与视觉反馈 {#ui-indicators--visual-feedback}
 
-#### In the Admin Functions Panel
+#### 在管理员 Functions 面板中 {#in-the-admin-functions-panel}
 
-| Indicator | Meaning |
+| 指示器 | 含义 |
 |-----------|---------|
-| 🟢 Green toggle | Filter is active (`is_active=True`) |
-| ⚪ Grey toggle | Filter is inactive (`is_active=False`) |
-| 🌐 Highlighted globe | Filter is global (`is_global=True`) |
-| 🌐 Unhighlighted globe | Filter is not global (`is_global=False`) |
+| 🟢 绿色开关 | Filter 处于激活状态 (`is_active=True`) |
+| ⚪ 灰色开关 | Filter 处于未激活状态 (`is_active=False`) |
+| 🌐 高亮显示的地球 | Filter 属于全局有效 (`is_global=True`) |
+| 🌐 置灰的地球 | Filter 属于非全局有效 (`is_global=False`) |
 
-#### In Model Settings (FiltersSelector)
+#### 在模型设置中 (FiltersSelector) {#in-model-settings-filtersselector}
 
-| State | Checkbox | Description |
+| 状态 | 复选框 | 描述 |
 |-------|----------|-------------|
-| Global Filter | ✅ Checked & Disabled (greyed) | "This filter is globally enabled" |
-| Selected Filter | ✅ Checked & Enabled | "This filter is selected for this model" |
-| Unselected Filter | ☐ Unchecked & Enabled | "Click to include this filter" |
+| 全局 Filter | ✅ 已勾选 & 置灰 | "此过滤器已全局启用" |
+| 已选 Filter | ✅ 已勾选 & 可点击 | "此过滤器已为该模型选中" |
+| 未选 Filter | ☐ 未勾选 & 可点击 | "点击以引入该过滤器" |
 
-#### In Chat UI (Integrations Menu)
+#### 在聊天 UI 中（集成菜单） {#in-chat-ui-integrations-menu}
 
-| Element | Description |
+| 元素 | 描述 |
 |---------|-------------|
-| Filter name | Shows the filter's display name |
-| Custom icon | SVG icon from `self.icon` (if provided) |
-| Toggle switch | Enable/disable the filter for this chat |
-| Status badge | Shows if filter is currently active |
+| Filter 名称 | 显示 filter 的展示名称 |
+| 自定义图标 | 来自 `self.icon` 的 SVG 图标（如果提供） |
+| 切换开关 | 为当前聊天启用/禁用该 filter |
+| 状态徽章 | 显示该 filter 当前是否处于活跃状态 |
 
 ---
 
-### 💡 Best Practices for Filter Configuration
+### 💡 Filter 配置最佳实践 {#best-practices-for-filter-configuration}
 
-#### 1. When to Use Global Filters
+#### 1. 何时使用全局 Filters {#1-when-to-use-global-filters}
 
-✅ **Use global filters for:**
-- Security and compliance (PII scrubbing, content moderation)
-- System-wide formatting (standardize all outputs)
-- Logging and analytics (track all requests)
-- Organization-wide policies (enforce company guidelines)
+✅ **将全局 filters 用于：**
+- 安全与合规性（PII 脱敏、内容审核）
+- 系统范围内的格式化（规范化所有输出）
+- 日志记录与分析（追踪所有请求）
+- 整个组织范围内的政策（执行公司指南）
 
-❌ **Don't use global filters for:**
-- Optional features (use toggleable filters instead)
-- Model-specific behavior (use model-specific filters)
-- User-preference features (let users control via toggles)
+❌ **不要将全局 filters 用于：**
+- 可选的功能（改用可切换 filters）
+- 特定于模型的行为（使用特定于模型的 filters）
+- 用户偏好功能（通过开关让用户自行控制）
 
-#### 2. When to Use Toggleable Filters
+#### 2. 何时使用可切换 Filters {#2-when-to-use-toggleable-filters}
 
-✅ **Make a filter toggleable (`toggle=True`) when:**
-- Users should control when it's active (web search, translation)
-- It's an optional enhancement (citation mode, verbose output)
-- It adds functionality users may not always want (code formatting)
-- It has a performance cost that should be optional
+✅ **在以下情况将 filter 设为可切换 (`toggle=True`)：**
+- 用户应当控制何时启用该 filter（如联网搜索、翻译）
+- 它是可选的增强功能（如引用模式、详细输出）
+- 它添加了用户可能不总是想要的功能（如代码格式化）
+- 它具有一定的性能成本，应当是可选的
 
-❌ **Don't make a filter toggleable when:**
-- It's required for security/compliance (always-on is better)
-- Users shouldn't be able to disable it (use always-on)
-- It's a system-level transformation (global is better)
+❌ **不要在以下情况将 filter 设为可切换：**
+- 它是安全/合规所必需的（常开是更好的选择）
+- 用户不应当能够禁用它（使用常开模式）
+- 它是系统层面的数据转换（全局启用是更好的选择）
 
-#### 3. Organizing Filters for Your Organization
+#### 3. 为您的组织组织 Filters {#3-organizing-filters-for-your-organization}
 
-**Recommended Structure:**
+**推荐结构：**
 
 ```
-Global Always-On Filters:
-├─ PII Scrubber (security)
-├─ Content Moderator (compliance)
-└─ Request Logger (analytics)
+全局常开 Filters:
+├─ PII 脱敏器 (安全)
+├─ 内容审核器 (合规)
+└─ 请求记录器 (分析)
 
-Model-Specific Always-On Filters:
-├─ Code Formatter (for coding models only)
-├─ Medical Terminology Corrector (for medical models)
-└─ Legal Citation Validator (for legal models)
+特定于模型的常开 Filters:
+├─ 代码格式化器 (仅针对编程模型)
+├─ 医学术语纠错器 (仅针对医学模型)
+└─ 法律引用验证器 (仅针对法律模型)
 
-Toggleable Filters (User Choice):
-├─ Web Search Integration
-├─ Citation Mode
-├─ Translation Filter
-├─ Verbose Output Mode
-└─ Image Description Generator
+可切换的 Filters (用户自主选择):
+├─ 联网搜索集成
+├─ 引用模式
+├─ 翻译过滤器
+├─ 详细输出模式
+└─ 图像描述生成器
 ```
 
 ---
 
-### 🎯 Key Components Explained
+### 🎯 核心组件解析 {#key-components-explained}
 
-#### 1️⃣ **`Valves` Class (Optional Settings)**
+#### 1️⃣ Valves 类（可选设置） {#1️⃣-valves-class-optional-settings}
 
-Think of **Valves** as the knobs and sliders for your filter. If you want to give users configurable options to adjust your Filter’s behavior, you define those here.
+将 **Valves** 想象为您的 filter 上的旋钮和滑块。如果您想提供可配置的选项来调整您的 Filter 的行为，您可以在这里进行定义。
 
 ```python
 class Valves(BaseModel):
     OPTION_NAME: str = "Default Value"
 ```
 
-For example:
-If you're creating a filter that converts responses into uppercase, you might allow users to configure whether every output gets totally capitalized via a valve like `TRANSFORM_UPPERCASE: bool = True/False`.
+例如：
+如果您正在创建一个将响应转换为大写的 filter，您可以通过一个类似于 `TRANSFORM_UPPERCASE: bool = True/False` 的 valve，允许用户配置是否将所有输出内容都完全大写。
 
-##### Configuring Valves with Dropdown Menus (Enums)
+##### 使用下拉菜单配置 Valves（枚举 Enums） {#configuring-valves-with-dropdown-menus-enums}
 
-You can enhance the user experience for your filter's settings by providing dropdown menus instead of free-form text inputs for certain `Valves`. This is achieved using `json_schema_extra` with the `enum` keyword in your Pydantic `Field` definitions.
+您可以通过为某些 `Valves` 提供下拉菜单而非自由文本输入，来提升用户配置 filter 设置时的体验。这可以通过在您的 Pydantic `Field` 定义中结合使用 `json_schema_extra` 与 `enum` 关键字来实现。
 
-The `enum` keyword allows you to specify a list of predefined values that the UI should present as options in a dropdown.
+`enum` 关键字允许您指定一组预定义的值，UI 应当将这些值渲染为下拉菜单中的可选项。
 
-**Example:** Creating a dropdown for color themes in a filter.
+**示例：** 在 filter 中为颜色主题创建一个下拉菜单。
 
 ```python
 from pydantic import BaseModel, Field
 from typing import Optional
 
-# Define your available options (e.g., color themes)
+# 定义您的可用选项（例如，颜色主题）
 COLOR_THEMES = {
     "Plain (No Color)": [],
     "Monochromatic Blue": ["blue", "RoyalBlue", "SteelBlue", "LightSteelBlue"],
@@ -873,20 +873,20 @@ class Filter:
     class Valves(BaseModel):
         selected_theme: str = Field(
             "Monochromatic Blue",
-            description="Choose a predefined color theme for LLM responses. 'Plain (No Color)' disables coloring.",
-            json_schema_extra={"enum": list(COLOR_THEMES.keys())}, # KEY: This creates the dropdown
+            description="为 LLM 响应选择一个预定义的颜色主题。'Plain (No Color)' 禁用着色。",
+            json_schema_extra={"enum": list(COLOR_THEMES.keys())}, # 关键点：这会创建下拉菜单
         )
         custom_colors_csv: str = Field(
             "",
-            description="CSV of colors for 'Custom Sequence' theme (e.g., 'red,blue,green'). Uses xcolor names.",
+            description="'Custom Sequence' 主题的 CSV 格式颜色（例如 'red,blue,green'）。使用 xcolor 命名规范。",
         )
         strip_existing_latex: bool = Field(
             True,
-            description="If true, attempts to remove existing LaTeX color commands. Recommended to avoid nested rendering issues.",
+            description="如果为 true，尝试移除已有的 LaTeX 颜色命令。推荐以避免嵌套渲染问题。",
         )
         colorize_type: str = Field(
             "sequential_word",
-            description="How to apply colors: 'sequential_word' (word by word), 'sequential_line' (line by line), 'per_letter' (letter by letter), 'full_message' (entire message).",
+            description="如何应用颜色：'sequential_word'（逐字）、'sequential_line'（逐行）、'per_letter'（逐字母）、'full_message'（整条消息）。",
             json_schema_extra={
                 "enum": [
                     "sequential_word",
@@ -894,189 +894,189 @@ class Filter:
                     "per_letter",
                     "full_message",
                 ]
-            }, # Another example of an enum dropdown
+            }, # 另一个 enum 下拉菜单的示例
         )
         color_cycle_reset_per_message: bool = Field(
             True,
-            description="If true, the color sequence restarts for each new LLM response message. If false, it continues across messages.",
+            description="如果为 true，每条新的 LLM 响应消息的颜色序列都会重新开始。如果为 false，它会在多条消息间延续。",
         )
         debug_logging: bool = Field(
             False,
-            description="Enable verbose logging to the console for debugging filter operations.",
+            description="在控制台中启用详细的日志记录，以便调试过滤操作。",
         )
 
     def __init__(self):
         self.valves = self.Valves()
-        # ... rest of your __init__ logic ...
+        # ... 您的其他 __init__ 逻辑 ...
 ```
 
-**What's happening?**
+**发生了什么？**
 
-*   **`json_schema_extra`**: This argument in `Field` allows you to inject arbitrary JSON Schema properties that Pydantic doesn't explicitly support but can be used by downstream tools (like Open WebUI's UI renderer).
-*   **`"enum": list(COLOR_THEMES.keys())`**: This tells Open WebUI that the `selected_theme` field should present a selection of values, specifically the keys from our `COLOR_THEMES` dictionary. The UI will then render a dropdown menu with "Plain (No Color)", "Monochromatic Blue", "Warm & Energetic", etc., as selectable options.
-*   The `colorize_type` field also demonstrates another `enum` dropdown for different coloring methods.
+*   **`json_schema_extra`**：`Field` 中的这个参数允许您注入 Pydantic 并不直接支持的、任意的 JSON Schema 属性，但这些属性可以被下游工具（如 Open WebUI 的 UI 渲染器）所使用。
+*   **`"enum": list(COLOR_THEMES.keys())`**：这告诉 Open WebUI，`selected_theme` 字段应当呈现一组值的选择，具体是我们的 `COLOR_THEMES` 字典的键。接着，UI 会渲染一个下拉菜单，其中包含 "Plain (No Color)", "Monochromatic Blue", "Warm & Energetic" 等可选项。
+*   `colorize_type` 字段也展示了针对不同着色方法的另一个 `enum` 下拉菜单。
 
-Using `enum` for your `Valves` options makes your filters more user-friendly and prevents invalid inputs, leading to a smoother configuration experience.
+为您的 `Valves` 选项使用 `enum` 可以使您的 filters 更加用户友好，并能阻止无效的输入，从而带来更顺畅的配置体验。
 
 ---
 
-#### 2️⃣ **`inlet` Function (Input Pre-Processing)**
+#### 2️⃣ inlet 函数（输入前置处理） {#2️⃣-inlet-function-input-pre-processing}
 
-The `inlet` function is like **prepping food before cooking**. Imagine you’re a chef: before the ingredients go into the recipe (the LLM in this case), you might wash vegetables, chop onions, or season the meat. Without this step, your final dish could lack flavor, have unwashed produce, or simply be inconsistent.
+`inlet` 函数就像是**烹饪前的食材准备**。想象您是一位厨师：在食材进入菜谱（在此处即为 LLM）之前，您可能会洗菜、切洋葱或腌制肉类。没有这一步，您的最终菜肴可能缺乏风味、存有未清洗的农产品，或者不够协调。
 
-In the world of Open WebUI, the `inlet` function does this important prep work on the **user input** before it’s sent to the model. It ensures the input is as clean, contextual, and helpful as possible for the AI to handle.
+在 Open WebUI 的世界中，`inlet` 函数会在**用户输入**发送给模型之前，对其进行这些重要的准备工作。它确保输入对于 AI 处理而言，是尽可能整洁、具有背景上下文且有所助益的。
 
-📥 **Input**:
-- **`body`**: The raw input from Open WebUI to the model. It is in the format of a chat-completion request (usually a dictionary that includes fields like the conversation's messages, model settings, and other metadata). Think of this as your recipe ingredients.
+📥 **输入**：
+- **`body`**：Open WebUI 发送给模型的原始输入。它是聊天完成请求的格式（通常是一个包含对话消息、模型设置和其他元数据的字典）。可以将这视作您的菜谱食材。
 
-🚀 **Your Task**:
-Modify and return the `body`. The modified version of the `body` is what the LLM works with, so this is your chance to bring clarity, structure, and context to the input.
+🚀 **您的任务**：
+修改并返回 `body`。修改后的 `body` 版本才是 LLM 真正开始工作时所拿到的数据，因此这是您为输入带来清晰度、结构和背景上下文的绝佳机会。
 
-##### 🍳 Why Would You Use the `inlet`?
-1. **Adding Context**: Automatically append crucial information to the user’s input, especially if their text is vague or incomplete. For example, you might add "You are a friendly assistant" or "Help this user troubleshoot a software bug."
+##### 🍳 为什么使用 inlet？ {#🍳-why-would-you-use-the-inlet}
 
-2. **Formatting Data**: If the input requires a specific format, like JSON or Markdown, you can transform it before sending it to the model.
+1. **添加上下文**：自动在用户输入中追加关键信息，特别是在用户文本模糊或不完整时。例如，您可以添加“您是一位友好的助手”或“帮助此用户排查软件 bug”。
+2. **格式化数据**：如果输入需要特定的格式（如 JSON 或 Markdown），您可以在将数据发送给模型前进行转换。
+3. **净化输入**：移除不需要的字符，剥离潜在有害或令人困惑的符号（如多余的空格或表情符号），或脱敏敏感信息。
+4. **精简用户输入**：如果附加指导能显著改善您的模型输出，您可以使用 `inlet` 自动注入澄清说明！
+5. **速率限制**：追踪每个用户的请求，并拒绝超出额度的请求（同时适用于 WebUI 和 API 请求）。
+6. **请求日志记录**：记录所有传入的请求以进行分析、调试或计费。
+7. **语言检测**：检测用户的语言并注入翻译指令，或路由至特定语言的模型。
+8. **提示词注入检测**：扫描用户输入以查找试图操纵系统提示词的行为，并拦截恶意请求。
+9. **成本估算**：在发送给模型之前估算输入 tokens，以进行预算追踪。
+10. **A/B 测试**：根据用户 ID 或随机选择，将用户路由至不同的模型配置。
 
-3. **Sanitizing Input**: Remove unwanted characters, strip potentially harmful or confusing symbols (like excessive whitespace or emojis), or replace sensitive information.
+##### 💡 示例用例：以准备食材为例 {#💡-example-use-cases-build-on-food-prep}
 
-4. **Streamlining User Input**: If your model’s output improves with additional guidance, you can use the `inlet` to inject clarifying instructions automatically!
+###### 🥗 示例 1：添加系统上下文 {#🥗-example-1-adding-system-context}
 
-5. **Rate Limiting**: Track requests per user and reject requests that exceed your quota (works for both WebUI and API requests).
-
-6. **Request Logging**: Log all incoming requests for analytics, debugging, or billing purposes.
-
-7. **Language Detection**: Detect the user's language and inject translation instructions or route to a language-specific model.
-
-8. **Prompt Injection Detection**: Scan user input for attempts to manipulate the system prompt and block malicious requests.
-
-9. **Cost Estimation**: Estimate input tokens before sending to the model for budget tracking.
-
-10. **A/B Testing**: Route users to different model configurations based on user ID or random selection.
-
-##### 💡 Example Use Cases: Build on Food Prep
-
-###### 🥗 Example 1: Adding System Context
-Let’s say the LLM is a chef preparing a dish for Italian cuisine, but the user hasn’t mentioned "This is for Italian cooking." You can ensure the message is clear by appending this context before sending the data to the model.
+假设 LLM 是一位正在准备意大利美食的厨师，但用户尚未提及“这是为了做意大利菜”。您可以通过在将数据发往模型前追加此上下文，来确保方向是明确的。
 
 ```python
 async def inlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
-    # Add system message for Italian context in the conversation
+    # 在对话开始时为意大利菜背景添加系统消息
     context_message = {
         "role": "system",
-        "content": "You are helping the user prepare an Italian meal."
+        "content": "您正在帮助用户准备一顿意大利大餐。"
     }
-    # Insert the context at the beginning of the chat history
+    # 在聊天记录的开头插入该上下文
     body.setdefault("messages", []).insert(0, context_message)
     return body
 ```
 
-📖 **What Happens?**
-- Any user input like "What are some good dinner ideas?" now carries the Italian theme because we’ve set the system context! Cheesecake might not show up as an answer, but pasta sure will.
+📖 **发生了什么？**
+- 任何类似“有什么好的晚餐点子吗？”的用户输入，现在由于我们设置了系统上下文，都会带有意大利菜的主题！答案中可能不会出现芝士蛋糕，但一定会推荐意大利面。
 
-###### 🔪 Example 2: Cleaning Input (Remove Odd Characters)
-Suppose the input from the user looks messy or includes unwanted symbols like `!!!`, making the conversation inefficient or harder for the model to parse. You can clean it up while preserving the core content.
+###### 🔪 示例 2：清洗输入（移除冗余字符） {#######-example-2-cleaning-input-remove-odd-characters}
+
+假设用户输入看起来有些混乱，或包含了像 `!!!` 这样多余的符号，从而降低了对话效率或让模型难以解析。您可以在保留核心内容的同时对其进行清洗。
 
 ```python
 async def inlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
-    # Clean the last user input (from the end of the 'messages' list)
+    # 清理最后一条用户输入（来自 'messages' 列表的末尾）
     last_message = body["messages"][-1]["content"]
     body["messages"][-1]["content"] = last_message.replace("!!!", "").strip()
     return body
 ```
 
-📖 **What Happens?**
-- Before: `"How can I debug this issue!!!"` ➡️ Sent to the model as `"How can I debug this issue"`
+📖 **发生了什么？**
+- 转换前：`"我该怎么调试这个问题!!!"` ➡️ 发送给模型时：`"我该怎么调试这个问题"`
 
-:::note
-
-Note: The user feels the same, but the model processes a cleaner and easier-to-understand query.
-
+:::note 注意
+用户的感受是一样的，但模型处理的是一个更加整洁且易于理解的查询。
 :::
 
-##### 📊 How `inlet` Helps Optimize Input for the LLM:
-- Improves **accuracy** by clarifying ambiguous queries.
-- Makes the AI **more efficient** by removing unnecessary noise like emojis, HTML tags, or extra punctuation.
-- Ensures **consistency** by formatting user input to match the model’s expected patterns or schemas (like, say, JSON for a specific use case).
+##### 📊 inlet 如何帮助优化 LLM 的输入： {#inlet-helps-optimize-input-for-the-llm}
+- 通过澄清模糊的查询来提升**准确性**。
+- 通过移除不必要的杂音（如表情符号、HTML 标签或多余的标点符号）来使 AI **更加高效**。
+- 通过格式化用户输入以匹配模型预期的模式或 Schema（例如特定用例下的 JSON），从而确保**一致性**。
 
-💭 **Think of `inlet` as the sous-chef in your kitchen**—ensuring everything that goes into the model (your AI "recipe") has been prepped, cleaned, and seasoned to perfection. The better the input, the better the output!
+💭 **将 `inlet` 想象为您厨房里的副厨师长** — 确保进入模型（您的 AI “菜谱”）的每一项原料都经过了清洗、打理和完美的调味。输入越好，输出就越棒！
 
 ---
 
-#### 🆕 3️⃣ **`stream` Hook (New in Open WebUI 0.5.17)**
+#### 🆕 3️⃣ stream 钩子（Open WebUI 0.5.17 新增） {#🆕-3️⃣-stream-hook-new-in-open-webui-0.5.17}
 
-##### 🔄 What is the `stream` Hook?
-The **`stream` function** is a new feature introduced in Open WebUI **0.5.17** that allows you to **intercept and modify streamed model responses** in real time.
+##### 🔄 什么是 stream 钩子？ {#what-is-the-stream-hook}
 
-Unlike `outlet`, which processes an entire completed response, `stream` operates on **individual chunks** as they are received from the model.
+**`stream` 函数**是 Open WebUI **0.5.17** 中引入的一项新功能，允许您实时**拦截并修改流式的模型响应**。
 
-##### 🛠️ When to Use the Stream Hook?
-- **Real-time content filtering** - Censor profanity or sensitive content as it streams
-- **Live word replacement** - Replace brand names, competitor mentions, or outdated terms
-- **Streaming analytics** - Count tokens and track response length in real-time
-- **Progress indicators** - Detect specific patterns to show loading states
-- **Debugging** - Log each chunk for troubleshooting streaming issues
-- **Format correction** - Fix common formatting issues as they appear
+与处理整条已完成响应的 `outlet` 不同，`stream` 在收到模型发送的**每一个数据块（chunk）**时立即对其进行处理。
 
-##### 📜 Example: Logging Streaming Chunks
+##### 🛠️ 何时使用 stream 钩子？ {#when-to-use-the-stream-hook}
 
-Here’s how you can inspect and modify streamed LLM responses:
+- **实时内容过滤** - 在流式输出期间过滤脏话或敏感内容
+- **实时词语替换** - 实时替换品牌名称、竞品提及或过时的术语
+- **流式分析** - 实时计算 tokens 并追踪响应长度
+- **进度指示器** - 检测特定模式以展示加载状态
+- **调试** - 记录每个数据块以便排查流式传输问题
+- **格式纠正** - 纠正实时输出中出现的常见格式问题
+
+##### 📜 示例：记录流式块 {#example-logging-streaming-chunks}
+
+以下是您如何检查和修改流式 LLM 响应的方式：
+
 ```python
 async def stream(self, event: dict) -> dict:
-    print(event)  # Print each incoming chunk for inspection
+    print(event)  # 打印每一个传入的数据块以便检查
     return event
 ```
 
-> **Example Streamed Events:**
+> **流式事件示例：**
 ```jsonl
 {"id": "chatcmpl-B4l99MMaP3QLGU5uV7BaBM0eDS0jb","choices": [{"delta": {"content": "Hi"}}]}
 {"id": "chatcmpl-B4l99MMaP3QLGU5uV7BaBM0eDS0jb","choices": [{"delta": {"content": "!"}}]}
 {"id": "chatcmpl-B4l99MMaP3QLGU5uV7BaBM0eDS0jb","choices": [{"delta": {"content": " 😊"}}]}
 ```
-📖 **What Happens?**
-- Each line represents a **small fragment** of the model's streamed response.
-- The **`delta.content` field** contains the progressively generated text.
 
-##### 🔄 Example: Filtering Out Emojis from Streamed Data
+📖 **发生了什么？**
+- 每一行代表模型流式响应中的一个**微小片段**。
+- **`delta.content` 字段**包含逐步生成的文本。
+
+##### 🔄 示例：从流式数据中过滤表情符号 {#example-filtering-out-emojis-from-streamed-data}
+
 ```python
 async def stream(self, event: dict) -> dict:
     for choice in event.get("choices", []):
         delta = choice.get("delta", {})
         if "content" in delta:
-            delta["content"] = delta["content"].replace("😊", "")  # Strip emojis
+            delta["content"] = delta["content"].replace("😊", "")  # 剥离表情符号
     return event
 ```
-📖 **Before:** `"Hi 😊"`
-📖 **After:** `"Hi"`
+
+📖 **转换前：** `"Hi 😊"`
+📖 **转换后：** `"Hi"`
 
 ---
 
-#### 4️⃣ **`outlet` Function (Output Post-Processing)**
+#### 4️⃣ outlet 函数（输出后置处理） {#4️⃣-outlet-function-output-post-processing}
 
-The `outlet` function is like a **proofreader**: tidy up the AI's response (or make final changes) *after it’s processed by the LLM.*
+`outlet` 函数就像是一位**校对员**：在 *LLM 完成处理之后*，润色 AI 的响应（或进行最终的修改）。
 
-📤 **Input**:
-- **`body`**: This contains **all current messages** in the chat (user history + LLM replies).
+📤 **输入**：
+- **`body`**：这包含聊天中的**所有当前消息**（用户历史 + LLM 回复）。
 
-🚀 **Your Task**: Modify this `body`. You can clean, append, or log changes, but be mindful of how each adjustment impacts the user experience.
+🚀 **您的任务**：修改此 `body`。您可以清洗、追加或记录更改，但要留意每一次调整将如何影响用户体验。
 
-💡 **Best Practices**:
-- Prefer logging over direct edits in the outlet (e.g., for debugging or analytics).
-- If heavy modifications are needed (like formatting outputs), consider using the **pipe function** instead.
+💡 **最佳实践**：
+- 在 outlet 内部，相较于直接编辑内容，应更倾向于进行日志记录（例如为了调试或分析）。
+- 如果需要进行繁重的修改（如大范围格式化输出），请考虑改用 **Pipe 函数**。
 
-##### 🛠️ Use Cases for `outlet`:
-- **Response logging** - Track all model outputs for analytics or compliance
-- **Token usage tracking** - Count output tokens after completion for billing
-- **Langfuse/observability integration** - Send traces to monitoring platforms
-- **Citation formatting** - Reformat reference links in the final output
-- **Disclaimer injection** - Append legal notices or AI disclosure statements
-- **Response caching** - Store responses for future retrieval
-- **Quality scoring** - Run automated quality checks on model outputs
+##### 🛠️ outlet 的使用场景： {#use-cases-for-outlet}
 
-:::info Outlet and API Requests
-`outlet()` does **not** run reliably for direct `/api/chat/completions` calls. On tagged releases it is never invoked by that endpoint. On `dev` it can run inline, but only when the caller supplies `chat_id` + `id`, owns the chat, and uses a non-streaming request — and even then the filtered content is not returned in the HTTP response. For direct API integrations that need `outlet()`, follow `/api/chat/completions` with `POST /api/chat/completed`. See [Filter Behavior with API Requests](#-filter-behavior-with-api-requests) for the full picture.
+- **响应日志记录** - 追踪所有模型输出以便进行分析或合规审查
+- **Token 使用量追踪** - 在完成后计算输出 tokens 以便计费
+- **Langfuse/可观测性集成** - 将追踪指标发送给监控平台
+- **引用格式化** - 在最终输出中重新格式化参考链接
+- **免责声明注入** - 追加法律声明或 AI 生成披露声明
+- **响应缓存** - 存储响应供未来检索
+- **质量评分** - 针对模型输出运行自动化的质量检查
+
+:::info 关于 Outlet 和 API 请求的说明
+`outlet()` **无法**在直接调用 `/api/chat/completions` 时可靠运行。在已发布的稳定版本上，该端点绝不会调用它。在 `dev` 上它可以内联运行，但仅在调用者提供 `chat_id` + `id`、拥有该聊天且使用的是非流式请求时才起作用 — 并且即使这样，过滤后的内容也不会在 HTTP 响应中返回。对于需要 `outlet()` 的直接 API 集成，请在 `/api/chat/completions` 之后紧接着请求 `POST /api/chat/completed`。详情请参阅 [API 请求中的 Filter 行为](#-filter-behavior-with-api-requests)。
 :::
 
-💡 **Example Use Case**: Strip out sensitive API responses you don't want the user to see:
+💡 **示例用例**：剥离您不希望用户看到的敏感 API 响应：
+
 ```python
 async def outlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
     for message in body["messages"]:
@@ -1086,20 +1086,20 @@ async def outlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
 
 ---
 
-## 🌟 Filters in Action: Building Practical Examples
+## 🌟 实战中的 Filters：构建实用示例 {#filters-in-action-building-practical-examples}
 
-Let’s build some real-world examples to see how you’d use Filters!
+让我们构建一些真实的示例，看看您将如何使用 Filters！
 
-### 📚 Example #1: Add Context to Every User Input
+### 📚 示例 #1：为每个用户输入添加上下文 {#example-1-add-context-to-every-user-input}
 
-Want the LLM to always know it's assisting a customer in troubleshooting software bugs? You can add instructions like **"You're a software troubleshooting assistant"** to every user query.
+希望 LLM 始终知道它正在帮助客户排查软件 bug 吗？您可以在每次用户查询中自动添加类似于 **“您是一位软件排查助手”** 的指令。
 
 ```python
 class Filter:
     async def inlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
         context_message = {
             "role": "system",
-            "content": "You're a software troubleshooting assistant."
+            "content": "您是一位软件排查助手。"
         }
         body.setdefault("messages", []).insert(0, context_message)
         return body
@@ -1107,49 +1107,49 @@ class Filter:
 
 ---
 
-### 📚 Example #2: Highlight Outputs for Easy Reading
+### 📚 示例 #2：高亮输出内容以便阅读 {#example-2-highlight-outputs-for-easy-reading}
 
-Returning output in Markdown or another formatted style? Use the `outlet` function!
+要以 Markdown 或其他格式化风格返回输出吗？使用 `outlet` 函数！
 
 ```python
 class Filter:
     async def outlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
-        # Add "highlight" markdown for every response
+        # 为每一条响应添加“高亮” Markdown 格式
         for message in body["messages"]:
-            if message["role"] == "assistant":  # Target model response
-                message["content"] = f"**{message['content']}**"  # Highlight with Markdown
+            if message["role"] == "assistant":  # 针对模型的响应
+                message["content"] = f"**{message['content']}**"  # 使用 Markdown 进行加粗高亮
         return body
 ```
 
 ---
 
-## 🚧 Potential Confusion: Clear FAQ 🛑
+## 🚧 易混淆概念：疑难解答 FAQ 🛑 {#potential-confusion-clear-faq}
 
-### **Q: How Are Filters Different From Pipe Functions?**
+### **Q: Filters 与 Pipe 函数有什么区别？** {#q-how-are-filters-different-from-pipe-functions}
 
-Filters modify data **going to** and **coming from models** but do not significantly interact with logic outside of these phases. Pipes, on the other hand:
-- Can integrate **external APIs** or significantly transform how the backend handles operations.
-- Expose custom logic as entirely new "models."
+Filters 仅在**发送给模型**和**从模型返回**的数据流经阶段对数据进行修改，通常不会与这些阶段之外的逻辑进行深度交互。相比之下，Pipes：
+- 可以集成**外部 API**，或显著改变后端的处理运作方式。
+- 将自定义逻辑直接作为一个全新的“模型”暴露出来。
 
-### **Q: Can I Do Heavy Post-Processing Inside `outlet`?**
+### **Q: 我可以在 `outlet` 中进行繁重的后处理吗？** {#q-do-heavy-post-processing-inside-outlet}
 
-You can, but **it’s not the best practice.**:
-- **Filters** are designed to make lightweight changes or apply logging.
-- If heavy modifications are required, consider a **Pipe Function** instead.
-
----
-
-## 🎉 Recap: Why Build Filter Functions?
-
-By now, you’ve learned:
-1. **Inlet** manipulates **user inputs** (pre-processing).
-2. **Stream** intercepts and modifies **streamed model outputs** (real-time).
-3. **Outlet** tweaks **AI outputs** (post-processing).
-4. Filters are best for lightweight, real-time alterations to the data flow.
-5. With **Valves**, you empower users to configure Filters dynamically for tailored behavior.
+可以，但**这不是最佳实践**：
+- **Filters** 的设计初衷是进行轻量级的修改或应用日志记录。
+- 如果需要进行繁重的数据加工与转换，请考虑改用 **Pipe 函数**。
 
 ---
 
-🚀 **Your Turn**: Start experimenting! What small tweak or context addition could elevate your Open WebUI experience? Filters are fun to build, flexible to use, and can take your models to the next level!
+## 🎉 总结：为什么要构建 Filter 函数？ {#recap-why-build-filter-functions}
 
-Happy coding! ✨
+到现在，您已经学习了：
+1. **Inlet** 操纵**用户输入**（前置处理）。
+2. **Stream** 拦截并修改**流式的模型输出**（实时处理）。
+3. **Outlet** 微调 **AI 的输出**（后置处理）。
+4. Filters 最适合对数据流进行轻量级、实时的修改。
+5. 借助 **Valves**，您可以赋予用户动态调整 Filters 行为的能力，以实现量身定制的体验。
+
+---
+
+🚀 **轮到您了**：开始动手尝试吧！什么样的小微调或上下文补充能提升您的 Open WebUI 体验呢？构建 Filters 充满乐趣，使用起来又非常灵活，能将您的模型带上全新的高度！
+
+祝您编码愉快！✨

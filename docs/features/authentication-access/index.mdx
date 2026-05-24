@@ -1,80 +1,80 @@
 ---
 sidebar_position: 0
-title: "Authentication & Access"
+title: "身份验证与访问控制"
 ---
 
-# 🔐 Authentication & Access
+# 🔐 身份验证与访问控制
 
-**Control who gets in, what they can do, and how your instance integrates with your identity stack.**
+**控制谁能进入、他们可以执行什么操作，以及您的实例如何与您的身份认证组件相集成。**
 
-Open WebUI is multi-user from day one. Whether you're running a personal instance or managing thousands of seats across an organization, you have full control over authentication, authorization, and programmatic access. Connect your identity provider, define granular permissions, and automate user lifecycle management, all without touching a line of code.
+Open WebUI 从第一天起就支持多用户。无论您是运行个人实例，还是在组织中管理成千上万个席位，您都可以完全控制身份验证、授权和程序化访问。连接您的身份提供商，定义细粒度的权限，并自动化用户生命周期管理，而无需触及任何一行代码。
 
 ---
 
-## What's In This Section
+## 本节内容 {#whats-in-this-section}
 
 | | |
 | :--- | :--- |
-| 👥 **[RBAC](./rbac)** | Roles, groups, and per-resource permissions. Define who can access what |
-| 🔑 **[SSO / OIDC](./auth/sso)** | Federated authentication with Google, Microsoft, Okta, Keycloak, or any OIDC provider |
-| 📂 **[LDAP](./auth/ldap)** | Authenticate against your existing directory service |
-| 📋 **[SCIM 2.0](./auth/scim)** | Automated user and group provisioning and deprovisioning from your IdP |
-| 🔐 **[API Keys](./api-keys)** | Programmatic access for scripts, bots, pipelines, and integrations |
+| 👥 **[RBAC](./rbac)** | 角色、用户组和单资源权限。定义谁可以访问什么 |
+| 🔑 **[SSO / OIDC](./auth/sso)** | 与 Google、Microsoft、Okta、Keycloak 或任何 OIDC 提供商进行联邦身份验证 |
+| 📂 **[LDAP](./auth/ldap)** | 对接您现有的目录服务进行身份验证 |
+| 📋 **[SCIM 2.0](./auth/scim)** | 从您的 IdP 自动配置和撤销用户与用户组 |
+| 🔐 **[API Keys](./api-keys)** | 为脚本、机器人、Pipeline 和集成提供程序化访问 |
 
 ---
 
-## How It Fits Together
+## 各组件如何协同工作 {#how-it-fits-together}
 
 ```mermaid
 flowchart LR
-    IdP["Identity Provider<br/>(Google, Okta, LDAP...)"] -->|SSO / OIDC / LDAP| Auth["Authentication"]
-    IdP -->|SCIM 2.0| Provision["User & Group<br/>Provisioning"]
-    Auth --> RBAC["RBAC Engine"]
+    IdP["身份提供商 (Identity Provider)<br/>(Google, Okta, LDAP...)"] -->|SSO / OIDC / LDAP| Auth["身份验证 (Authentication)"]
+    IdP -->|SCIM 2.0| Provision["用户与用户组<br/>配置 (Provisioning)"]
+    Auth --> RBAC["RBAC 引擎"]
     Provision --> RBAC
-    RBAC -->|Roles + Groups| Permissions["Per-User<br/>Permissions"]
-    Permissions --> Resources["Models · Knowledge<br/>Tools · Channels"]
+    RBAC -->|角色 + 用户组| Permissions["单用户<br/>权限"]
+    Permissions --> Resources["模型 · 知识库<br/>工具 · 频道"]
     APIKeys["API Keys"] -->|Bearer Token| RBAC
 ```
 
-1. **Users authenticate** via SSO, OIDC, LDAP, or local credentials.
-2. **SCIM provisions** users and groups automatically from your identity provider.
-3. **RBAC determines access** based on roles (Admin, User) and group memberships.
-4. **Permissions are additive**: each group membership adds capabilities, never removes them.
-5. **API keys** inherit the creating user's full permissions for programmatic access.
+1. **用户进行身份验证**，通过 SSO、OIDC、LDAP 或本地凭证登录。
+2. **SCIM 自动配置**，从您的身份提供商自动导入/注销用户和用户组。
+3. **RBAC 决定访问权限**，基于角色（Admin、User）和用户组成员资格。
+4. **权限是累加的**：加入每个用户组都会增加功能，而绝不会减少它们。
+5. **API Keys** 继承了创建用户的完整权限，以实现程序化访问。
 
-:::tip SSO-Focused UX
-In SSO-only environments, you can disable local password auth with `ENABLE_PASSWORD_AUTH=false` and hide account-page password update controls with `ENABLE_PASSWORD_CHANGE_FORM=false`.
+:::tip 专注于 SSO 的体验
+在仅限 SSO 的环境中，您可以通过设置 `ENABLE_PASSWORD_AUTH=false` 来禁用本地密码身份验证，并通过设置 `ENABLE_PASSWORD_CHANGE_FORM=false` 在账户页面中隐藏密码更新控件。
 :::
 
 ---
 
-## Quick Start
+## 快速开始 {#quick-start}
 
-### Solo or small team? Start simple
+### 个人或小团队？从简单开始 {#solo-or-small-team-start-simple}
 
-Open WebUI works out of the box with local email/password authentication. No external identity provider required. Create accounts, assign admin or user roles, and you're done.
+Open WebUI 开箱即可与本地电子邮件/密码身份验证协同工作。不需要外部身份提供商。只需创建账户，分配 Admin 或 User 角色，即可完成。
 
-### Organization? Layer in SSO and SCIM
+### 组织？逐步集成 SSO 和 SCIM {#organization-layer-in-sso-and-scim}
 
-1. **[Set up SSO](./auth/sso)**: Configure your identity provider for single sign-on
-2. **[Configure RBAC](./rbac)**: Create groups, assign permissions, and set up access control lists
-3. **[Enable SCIM](./auth/scim)** *(optional)*: Automate user lifecycle from your IdP
-4. **[Generate API keys](./api-keys)** *(optional)*: Enable programmatic access for automation
+1. **[配置 SSO](./auth/sso)**：配置您的身份提供商以进行单点登录。
+2. **[配置 RBAC](./rbac)**：创建用户组、分配权限并设置访问控制列表。
+3. **[启用 SCIM](./auth/scim)** *（可选）*：从您的 IdP 自动化用户生命周期管理。
+4. **[生成 API Keys](./api-keys)** *（可选）*：为自动化流程启用程序化访问。
 
 ---
 
-## Key Concepts
+## 核心概念 {#key-concepts}
 
-### Additive permissions
+### 累加式权限 {#additive-permissions}
 
-Open WebUI's security model is **additive**. Users start with their role's default permissions, and group memberships only ever *add* capabilities. A user's effective permissions are the union of everything granted by their role and all their groups.
+Open WebUI 的安全模型是**累加式**的。用户以其角色的默认权限开始，加入用户组只会*增加*功能。一个用户的实际权限是其角色和其所属所有用户组所授予的权限的并集。
 
-### Per-resource access control
+### 单个资源访问控制 {#per-resource-access-control}
 
-Models, Knowledge bases, Tools, and Skills all support fine-grained access control. Resources are **private by default**. The creator controls who can see and use them via user grants, group grants, or public visibility.
+模型、知识库、工具和技能都支持细粒度的访问控制。资源在**默认情况下是私有的**。创建者可以通过用户授权、用户组授权或公开可见性来控制谁可以查看和使用它们。
 
-### Admin vs. User
+### 管理员 (Admin) 与普通用户 (User) {#admin-vs-user}
 
-There are two primary roles. **Admins** have full system access. **Users** have capabilities defined by default permissions plus group memberships. A third role, **Pending**, holds new sign-ups in a queue for admin approval.
+这里有两个主要角色。**管理员 (Admins)** 具有完整的系统访问权限。**普通用户 (Users)** 具有由默认权限加上其所属用户组所定义的功能。第三个角色是 **挂起 (Pending)**，它将新注册的用户保存在队列中，等待管理员审批。
 
-[**Roles →**](./rbac/roles) · [**Permissions →**](./rbac/permissions) · [**Groups →**](./rbac/groups)
+[**角色 (Roles) →**](./rbac/roles) · [**权限 (Permissions) →**](./rbac/permissions) · [**用户组 (Groups) →**](./rbac/groups)

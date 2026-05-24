@@ -1,17 +1,17 @@
 ---
 sidebar_position: 4
-title: "Valves"
+title: "阀门 (Valves)"
 ---
 
-## Valves
+## 阀门 (Valves) {#valves}
 
-`Valves` (see the dedicated [Valves & UserValves](/features/extensibility/plugin/development/valves) page) can also be set for `Pipeline`. In short, `Valves` are input variables that are set per pipeline.
+`Valves`（阀门，请参阅专用的[阀门与用户阀门 (Valves & UserValves)](/features/extensibility/plugin/development/valves)文档页面）同样可以应用于 `Pipeline`（流水线）。简而言之，`Valves` 是为每一个 pipeline 独立配置的入参变量。
 
-`Valves` are set as a subclass of the `Pipeline` class, and initialized as part of the `__init__` method of the `Pipeline` class.
+`Valves` 被声明为 `Pipeline` 类下的一个嵌套子类，并且在 `Pipeline` 类的 `__init__` 初始化方法中被实例化。
 
-When adding valves to your pipeline, include a way to ensure that valves can be reconfigured by admins in the web UI. There are a few options for this:
+当为您的流水线添加阀门时，请务必提供一种确保管理员可以在前端 Web UI 中对其重新配置的机制。以下是几种常见且推荐的实现方案：
 
-- Use `os.getenv()` to set an environment variable to use for the pipeline, and a default value to use if the environment variable isn't set. An example can be seen below:
+- 使用 `os.getenv()` 读取操作系统环境变量作为 pipeline 配置参数，同时提供一个当环境变量未设置时使用的默认值。代码范例如下：
 
 ```python
 self.valves = self.Valves(
@@ -23,7 +23,7 @@ self.valves = self.Valves(
 )
 ```
 
-- Set the valve to the `Optional` type, which will allow the pipeline to load even if no value is set for the valve.
+- 将阀门属性标记为 `Optional` 可选类型，这样即使在管理员完全没有为该阀门配置任何值的情况下，流水线依然能够顺利加载运行。
 
 ```python
 class Pipeline:
@@ -32,5 +32,5 @@ class Pipeline:
         max_turns: Optional[int] = None
 ```
 
-If you don't leave a way for valves to be updated in the web UI, you'll see the following error in the Pipelines server log after trying to add a pipeline to the web UI:
+如果您没有为阀门提供任何能够在 Web UI 中进行动态更新的路径，在尝试将该 pipeline 导入到网页端时，您将在 Pipelines 服务器的日志中看到以下报错提示：
 `WARNING:root:No Pipeline class found in <pipeline name>`

@@ -1,183 +1,187 @@
 ---
 sidebar_position: 3
-title: "Permissions"
+title: "权限 (Permissions)"
 ---
 
+Open WebUI 提供了一个灵活的权限系统，允许管理员为用户配置访问控制和功能可用性。这实现了对用户在应用程序内可以访问和修改的内容的细粒度控制。
 
-Open WebUI provides a flexible permissions system that allows administrators to configure access controls and feature availability for users. This enables fine-grained control over what users can access and modify within the application.
+管理员主要可以通过以下两种方式来管理权限：
+1. **默认权限**：通过 **Admin Panel > Users > Groups > Default Permissions** 设置适用于所有用户（包括管理员）的基线权限。
+2. **组权限**：通过 **Admin Panel > Users > Groups** 创建具有特定权限覆盖的用户组（例如，允许访问图片生成的“高级用户”组）。
 
-Administrators can manage permissions in two primary ways:
-1.  **Default Permissions:** Set the baseline permissions that apply to all users (including admins) via **Admin Panel > Users > Groups > Default Permissions**.
-2.  **Group Permissions:** Create groups with specific permission overrides via **Admin Panel > Users > Groups** (e.g., a "Power Users" group with access to image generation).
+具有 `Pending`（挂起）角色的用户在获得批准之前没有任何访问权限，`Admin`（管理员）用户拥有完整的管理访问权限，而 `User`（普通用户）账户则受下文所述的权限系统约束。
 
-Users with the `Pending` role have no access until approved, `Admin` users have full administrative access, and `User` accounts are subject to the permission system described below.
+:::warning RBAC 范围边界
+RBAC 权限控制的是用户在 Open WebUI 内部可以执行的操作。
 
-:::warning RBAC Scope Boundary
-RBAC permissions control what users can do inside Open WebUI.
-
-RBAC does not replace provider-side least-privilege design. For OpenAI-compatible providers/proxies (including LiteLLM), configure credentials with the minimum required scope for your deployment.
+RBAC 不能取代服务商端的最小权限设计。对于 OpenAI 兼容的服务商/代理（包括 LiteLLM），请配置具有适合您部署的最小所需范围的凭证。
 :::
 
-:::info Permission Logic
-Permissions in Open WebUI are **additive**.
-*   A user's effective permissions are the combination of **Global Defaults** and all their **Group Memberships**.
-*   **True takes precedence over False**: If *any* source (Global Default or *any* single Group) grants a permission, the user **will** have that permission.
-*   **No "Deny" ability**: You cannot use a specific group to "take away" a permission that is granted by another group or by the global defaults. To restrict a feature, it must be disabled in the Global Defaults *and* disabled in **all** groups the user belongs to.
+:::info 权限合并逻辑
+Open WebUI 中的权限是**累加式**的。
+*   用户的实际权限是**全局默认权限**与他们所属的所有**用户组成员身份**的并集。
+*   **True 优先于 False**：如果*任何*来源（全局默认权限或*任何一个*单独的用户组）授予了某项权限，该用户**将**拥有该权限。
+*   **没有“拒绝”的能力**：您无法使用特定的用户组来“收回”由另一个用户组或全局默认值所授予的权限。要限制某项功能，必须在全局默认权限中将其禁用，*并且*在用户所属的**所有**用户组中将其禁用。
 :::
 
-:::tip Best Practice: Principle of Least Privilege
-Since permissions are **additive**, the recommended security strategy is to start with **Restriction**:
-1.  **minimize Global Default Permissions**: Configure the default permissions (**Admin Panel > Users > Groups > Default Permissions**) to include *only* what absolutely every user should have.
-2.  **Grant via Groups**: Create specific groups (e.g., "Creators", "Power Users") to explicitly **grant** advanced features like Image Generation or File Uploads.
+:::tip 最佳实践：最小权限原则
+由于权限是**累加式**的，因此推荐的安全策略是先从**限制**开始：
+1. **最小化全局默认权限**：配置默认权限（**Admin Panel > Users > Groups > Default Permissions**），仅包含绝对每位用户都应该拥有的权限。
+2. **通过组进行授予**：创建特定的用户组（例如 "Creators"、"Power Users"）来显式地**授予**高级功能，如图片生成或文件上传。
 
-This approach ensures that new users don't accidentally get access to sensitive features, while allowing you to easily promote users by simply adding them to the relevant group.
+这种方法确保了新用户不会意外地获得对敏感功能的访问权限，同时允许您通过简单地将用户添加到相关的用户组来轻松晋升用户。
 :::
 
-## Permission Categories
+## 权限类别 {#permission-categories}
 
-Permissions are organized into five main categories: **Workspace**, **Sharing**, **Chat**, **Features**, and **Settings**.
+权限被组织为五个主要类别：**Workspace（工作区）**、**Sharing（共享）**、**Chat（聊天）**、**Features（功能特性）** 和 **Settings（设置）**。
 
-### 1. Workspace Permissions
-Controls access to the "Workspace" section where users create and manage resources.
-Some permissions are **dependent** on others (e.g., you cannot import models if you cannot access the Models workspace).
+### 1. 工作区权限 (Workspace Permissions) {#1-workspace-permissions}
 
-| Permission | Description |
+控制对“工作区 (Workspace)”部分的访问，用户在此处创建和管理资源。
+某些权限**依赖于**其他权限（例如，如果您无法访问模型工作区，则无法导入模型）。
+
+| 权限名称 | 描述 |
 | :--- | :--- |
-| **Models Access** | **(Parent)** Access the **Models** workspace to create or edit custom models. |
-| **Models Import** | *(Requires Models Access)* Ability to import models from JSON/files. |
-| **Models Export** | *(Requires Models Access)* Ability to export models to files. |
-| **Knowledge Access** | Access the **Knowledge** workspace to manage knowledge bases. |
-| **Prompts Access** | **(Parent)** Access the **Prompts** workspace to manage custom system prompts. |
-| **Prompts Import** | *(Requires Prompts Access)* Ability to import prompts. |
-| **Prompts Export** | *(Requires Prompts Access)* Ability to export prompts. |
-| **Tools Access** | **(Parent)** Access the **Tools** workspace to manage functions/tools. |
-| **Tools Import** | *(Requires Tools Access)* Ability to import tools. |
-| **Tools Export** | *(Requires Tools Access)* Ability to export tools. |
+| **Models Access** | **(父级)** 访问 **Models** 工作区以创建或编辑自定义模型。 |
+| **Models Import** | *(需要 Models Access)* 从 JSON/文件导入模型的能力。 |
+| **Models Export** | *(需要 Models Access)* 将模型导出到文件的能力。 |
+| **Knowledge Access** | 访问 **Knowledge** 工作区以管理知识库。 |
+| **Prompts Access** | **(父级)** 访问 **Prompts** 工作区以管理自定义系统 Prompt。 |
+| **Prompts Import** | *(需要 Prompts Access)* 导入 Prompt 的能力。 |
+| **Prompts Export** | *(需要 Prompts Access)* 导出 Prompt 的能力。 |
+| **Tools Access** | **(父级)** 访问 **Tools** 工作区以管理 Function/Tool。 |
+| **Tools Import** | *(需要 Tools Access)* 导入 Tool 的能力。 |
+| **Tools Export** | *(需要 Tools Access)* 导出 Tool 的能力。 |
 
-:::danger ⚠️ Tools Access = Root-Equivalent Access
-**Treat the Tools Access permission as root-equivalent access.** Granting a user access to create or import Tools is equivalent to giving them shell access to your server, because Tools and Functions execute arbitrary Python code. Only grant this permission to users you would trust with direct access to your server. If you enable this permission for untrusted users, you are accepting the risk of arbitrary code execution on your host. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+:::danger ⚠️ Tools 访问权限 = 等同于 Root 的权限
+**请将 Tools 访问权限视为等同于 Root 的系统权限。** 授予用户创建或导入 Tools 的权限相当于给予他们对您服务器的 Shell 访问权限，因为 Tools 和 Functions 可以执行任意 Python 代码。请仅将此权限授予您信任能够直接访问您服务器的用户。如果您为不可信的用户启用此权限，则您正在承担在您的主机上执行任意代码的风险。有关完整细节，请参阅 [Plugin 安全警告](/features/extensibility/plugin/)。
 :::
 
-| **Skills Access** | Access the **Skills** workspace to create and manage reusable instruction sets. |
+| **Skills Access** | 访问 **Skills** 工作区以创建和管理可复用的指令集。 |
 
-### 2. Sharing Permissions
-Controls what users can share with the community or make public.
+### 2. 共享权限 (Sharing Permissions) {#2-sharing-permissions}
 
-| Permission | Description |
+控制用户可以与社区共享或公开的内容。
+
+| 权限名称 | 描述 |
 | :--- | :--- |
-| **Share Models** | **(Parent)** Ability to share models (make them accessible to others). |
-| **Public Models** | *(Requires Share Models)* Ability to make models publicly discoverable. |
-| **Share Knowledge** | **(Parent)** Ability to share knowledge bases. |
-| **Public Knowledge** | *(Requires Share Knowledge)* Ability to make knowledge bases public. |
-| **Share Prompts** | **(Parent)** Ability to share prompts. |
-| **Public Prompts** | *(Requires Share Prompts)* Ability to make prompts public. |
-| **Share Tools** | **(Parent)** Ability to share tools. |
-| **Public Tools** | *(Requires Share Tools)* Ability to make tools public. |
-| **Share Skills** | **(Parent)** Ability to share skills. |
-| **Public Skills** | *(Requires Share Skills)* Ability to make skills public. |
-| **Share Notes** | **(Parent)** Ability to share Notes. |
-| **Public Notes** | *(Requires Share Notes)* Ability to make Notes public. |
-| **Chats Public Sharing** | *(Requires Share Chat)* Ability to make a chat share link reachable by anyone (including unauthenticated visitors). When disabled, users can still share chats with specific users or groups via the access-control selector, but the "Public" option is hidden for non-admins. Admins are always exempt. |
-| **Calendars Public Sharing** | *(Requires Features > Calendar)* Ability to make a calendar publicly readable or writable by every user with the Calendar feature. When disabled, wildcard access grants are stripped from calendar create/update payloads — owners can still share with specific users or groups. Admins are always exempt. |
+| **Share Models** | **(父级)** 分享模型的能力（使他人可以访问它们）。 |
+| **Public Models** | *(需要 Share Models)* 使模型可以公开被发现的能力。 |
+| **Share Knowledge** | **(父级)** 分享知识库的能力。 |
+| **Public Knowledge** | *(需要 Share Knowledge)* 公开知识库的能力。 |
+| **Share Prompts** | **(父级)** 分享 Prompt 的能力。 |
+| **Public Prompts** | *(需要 Share Prompts)* 公开 Prompt 的能力。 |
+| **Share Tools** | **(父级)** 分享 Tool 的能力。 |
+| **Public Tools** | *(需要 Share Tools)* 公开 Tool 的能力。 |
+| **Share Skills** | **(父级)** 分享 Skill 的能力。 |
+| **Public Skills** | *(需要 Share Skills)* 公开 Skill 的能力。 |
+| **Share Notes** | **(父级)** 分享 Notes 的能力。 |
+| **Public Notes** | *(需要 Share Notes)* 公开 Notes 的能力。 |
+| **Chats Public Sharing** | *(需要 Share Chat)* 使聊天分享链接可以被任何人（包括未登录的访客）访问的能力。禁用时，用户仍然可以通过访问控制选择器与特定的用户或组分享聊天，但对非管理员隐藏“公开 (Public)”选项。管理员始终不受此限制。 |
+| **Calendars Public Sharing** | *(需要 Features > Calendar)* 使日历对于每个拥有日历功能的用户公开可读或可写的能力。禁用时，通配符访问授权将从日历创建/更新负载中剥离 —— 所有者仍可以与特定的用户或组分享。管理员始终不受此限制。 |
 
-### 3. Chat Permissions
-Controls the features available to the user inside the chat interface.
+### 3. 聊天权限 (Chat Permissions) {#3-chat-permissions}
 
-| Permission | Description |
+控制用户在聊天界面中可用的功能。
+
+| 权限名称 | 描述 |
 | :--- | :--- |
-| **Chat Controls** | **(Parent)** Access to advanced chat settings. Required for Valves, System Prompt, and Parameters. |
-| **Model Valves** | *(Requires Chat Controls)* Access to model-specific configuration "valves". |
-| **System Prompt** | *(Requires Chat Controls)* Ability to edit the system prompt for a conversation. |
-| **Parameters** | *(Requires Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). |
-| **File Upload** | Ability to upload files to the chat. |
-| **Delete Chat** | Ability to delete entire chat conversations. |
-| **Delete Message** | Ability to delete individual messages. |
-| **Edit Message** | Ability to edit messages. |
-| **Continue Response** | Ability to use the "Continue" feature for truncated responses. |
-| **Regenerate Response**| Ability to regenerate an AI response. |
-| **Rate Response** | Ability to thumbs up/down responses. |
-| **Share Chat** | Ability to generate a share link for a chat. |
-| **Export Chat** | Ability to export chat history. |
-| **Speech-to-Text (STT)**| Ability to use voice input. |
-| **Text-to-Speech (TTS)**| Ability to use voice output. |
-| **Audio Call** | Ability to use the real-time audio call feature. |
-| **Multiple Models** | Ability to select multiple models for a simultaneous response. |
-| **Temporary Chat** | **(Parent)** Ability to toggle "Temporary Chat" (incognito mode/history off). **Note:** Backend document parsing is disabled in this mode for privacy. |
-| **Enforced Temporary** | *(Requires Temporary Chat)* **Restricts** the user to *always* use temporary chat (history disabled). |
+| **Chat Controls** | **(父级)** 访问高级聊天设置。Valves、系统 Prompt (System Prompt) 和参数 (Parameters) 需要此权限。 |
+| **Model Valves** | *(需要 Chat Controls)* 访问特定于模型的配置“阀门 (Valves)”。 |
+| **System Prompt** | *(需要 Chat Controls)* 为对话编辑系统 Prompt 的能力。 |
+| **Parameters** | *(需要 Chat Controls)* 调整 LLM 参数的能力（例如 temperature, top_k）。 |
+| **File Upload** | 向聊天上传文件的能力。 |
+| **Delete Chat** | 删除整个聊天对话的能力。 |
+| **Delete Message** | 删除单条消息的能力。 |
+| **Edit Message** | 编辑消息的能力。 |
+| **Continue Response** | 对被截断的响应使用“继续 (Continue)”功能的能力。 |
+| **Regenerate Response**| 重新生成 AI 响应的能力。 |
+| **Rate Response** | 对响应进行点赞/踩的能力。 |
+| **Share Chat** | 为聊天生成分享链接的能力。 |
+| **Export Chat** | 导出聊天历史记录的能力。 |
+| **Speech-to-Text (STT)**| 使用语音输入的能力。 |
+| **Text-to-Speech (TTS)**| 使用语音输出的能力. |
+| **Audio Call** | 使用实时语音通话功能的能力。 |
+| **Multiple Models** | 选择多个模型以同时生成响应的能力。 |
+| **Temporary Chat** | **(父级)** 切换“临时聊天 (Temporary Chat)”（无痕模式/关闭历史记录）的能力。**注意：** 出于隐私保护，在此模式下禁用了后端文档解析。 |
+| **Enforced Temporary** | *(需要 Temporary Chat)* **限制**用户*始终*使用临时聊天（禁用历史记录）。 |
 
-### 4. Features Permissions
-Controls access to broad platform capabilities.
+### 4. 功能特性权限 (Features Permissions) {#4-features-permissions}
 
-| Permission | Description |
+控制对广泛平台功能的访问。
+
+| 权限名称 | 描述 |
 | :--- | :--- |
-| **API Keys** | Ability for non-admin users to generate Personal Access Tokens (API Keys) in User Settings. |
-| **Notes** | Access to the "Notes" feature. |
-| **Channels** | Access to the "Channels" feature. |
-| **Folders** | Ability to use folders for organizing chats. |
-| **Web Search** | Ability to use Web Search integration. |
-| **Image Generation** | Ability to use Image Generation tools. |
-| **Code Interpreter** | Ability to use the Python Code Interpreter. |
-| **Direct Tool Servers** | Ability to connect to custom Tool Servers in settings. |
-| **Memories** | Access to the Memories feature for persistent user context. |
-| **Automations** | Ability for non-admin users to access the Automations page and create, edit, run, pause, or delete their own scheduled automations. |
-| **Calendar** | Access to the Calendar feature for creating calendars, managing events, and viewing shared calendars. |
+| **API Keys** | 非管理员用户在“用户设置”中生成个人访问 Token (API Keys) 的能力。 |
+| **Notes** | 访问“Notes（便签）”功能。 |
+| **Channels** | 访问“Channels（频道）”功能。 |
+| **Folders** | 使用文件夹整理聊天的能力。 |
+| **Web Search** | 使用网页搜索集成的能力。 |
+| **Image Generation** | 使用图片生成工具的能力。 |
+| **Code Interpreter** | 使用 Python 代码解释器 (Code Interpreter) 的能力。 |
+| **Direct Tool Servers** | 在设置中连接到自定义 Tool 服务器的能力。 |
+| **Memories** | 访问用于持久化用户上下文的 Memories（记忆）功能。 |
+| **Automations** | 非管理员用户访问“自动化 (Automations)”页面并创建、编辑、运行、暂停或删除其自己计划的自动化的能力。 |
+| **Calendar** | 访问日历功能以创建日历、管理事件和查看共享日历。 |
 
-:::info Automations Permission Scope
+:::info 自动化权限范围
 
-For Automations access:
+对于自动化 (Automations) 的访问权限：
 
-1. **Permission Check for Non-Admins**: Users with the `user` role need **Features > Automations** (`features.automations`).
-2. **Admins Are Exempt from `features.automations`**: Users with the `admin` role can access Automations without that specific permission.
+1. **非管理员的权限检查**：具有 `user` 角色的用户需要 **Features > Automations** (`features.automations`) 权限。
+2. **管理员免于 `features.automations` 检查**：具有 `admin` 角色的用户无需该特定权限即可访问自动化。
 
-Default permission can be configured via [`USER_PERMISSIONS_FEATURES_AUTOMATIONS`](/reference/env-configuration#user_permissions_features_automations).
-
-:::
-
-:::info Calendar Permission Scope
-
-For Calendar access:
-
-1. **Permission Check for Non-Admins**: Users with the `user` role need **Features > Calendar** (`features.calendar`).
-2. **Admins Are Exempt from `features.calendar`**: Users with the `admin` role can access Calendar without that specific permission.
-
-Default permission can be configured via [`USER_PERMISSIONS_FEATURES_CALENDAR`](/reference/env-configuration#user_permissions_features_calendar).
+默认权限可以通过 [`USER_PERMISSIONS_FEATURES_AUTOMATIONS`](/reference/env-configuration#user_permissions_features_automations) 进行配置。
 
 :::
 
-### 5. Settings Permissions
-Controls access to user settings areas.
+:::info 日历权限范围
 
-| Permission | Description |
+对于日历 (Calendar) 的访问权限：
+
+1. **非管理员的权限检查**：具有 `user` 角色的用户需要 **Features > Calendar** (`features.calendar`) 权限。
+2. **管理员免于 `features.calendar` 检查**：具有 `admin` 角色的用户无需该特定权限即可访问日历。
+
+默认权限可以通过 [`USER_PERMISSIONS_FEATURES_CALENDAR`](/reference/env-configuration#user_permissions_features_calendar) 进行配置。
+
+:::
+
+### 5. 设置权限 (Settings Permissions) {#5-settings-permissions}
+
+控制对用户设置区域的访问。
+
+| 权限名称 | 描述 |
 | :--- | :--- |
-| **Interface Settings Access** | Ability to access and modify interface settings in user settings. |
+| **Interface Settings Access** | 在用户设置中访问和修改界面设置的能力。 |
 
-:::info API Keys Permission Scope
+:::info API Keys 权限范围
 
-For API key creation:
+对于 API key 的创建：
 
-1.  **Global Toggle Required**: The feature must be enabled globally in **Admin Settings > General > Enable API Keys**. If this is off, *no one* can generate keys.
-2.  **Permission Check for Non-Admins**: Users with the `user` role must have the `features.api_keys` permission.
-3.  **Admins Are Exempt from `features.api_keys`**: Users with the `admin` role can generate API keys when API keys are globally enabled, even without that specific permission.
-
-:::
-
-:::tip Best Practice: Create an Admin Group
-
-**To prepare for future permission changes, create a dedicated group for administrators:**
-
-1.  **Create an "Administrators" group** via **Admin Panel > Users > Groups**
-2.  **Add all admin users** to this group
-3.  **Grant user-facing feature permissions** to the group as needed (for example, API Keys for non-admin group members)
-
-This approach ensures that when new permissions are added that apply to admins, you can easily grant them to all administrators via the group rather than modifying individual user settings. It also provides fine-grained control over which admins have access to which features.
+1.  **需要全局开关**：该功能必须在 **Admin Settings > General > Enable API Keys** 中全局启用。如果此项关闭，*任何人*都无法生成 Key。
+2.  **非管理员的权限检查**：具有 `user` 角色的用户必须拥有 `features.api_keys` 权限。
+3.  **管理员免于 `features.api_keys` 检查**：当全局启用 API Keys 时，即使没有该特定权限，具有 `admin` 角色的用户也可以生成 API Keys。
 
 :::
 
-## Environment Variables
+:::tip 最佳实践：创建一个管理员用户组
 
-While the UI is the recommended way to manage permissions, initial defaults can be set via environment variables. These are typically prefixed with `USER_PERMISSIONS_`.
+**为了应对未来的权限变更，请为管理员创建一个专用的用户组：**
+
+1. 通过 **Admin Panel > Users > Groups** 创建一个“管理员”组。
+2. 将所有管理员用户添加到此组中。
+3. 根据需要向该组授予面向普通用户的特性权限（例如，为非管理员组成员提供 API Keys 权限）。
+
+这种方法确保了在添加适用于管理员的新权限时，您可以轻松地通过该组向所有管理员授予权限，而无需修改单个用户的设置。它还提供了对哪些管理员可以访问哪些特性的细粒度控制。
+
+:::
+
+## 环境变量 {#environment-variables}
+
+虽然推荐使用 UI 界面来管理权限，但也可以通过环境变量来设置初始默认值。这些变量通常以 `USER_PERMISSIONS_` 为前缀。
 *   `ENABLE_IMAGE_GENERATION=True`
 *   `ENABLE_WEB_SEARCH=True`
 *   `USER_PERMISSIONS_CHAT_FILE_UPLOAD=True`
 
-See the [Environment Configuration](/reference/env-configuration) guide for a complete list of valid variables.
+有关有效变量的完整列表，请参阅 [环境配置](/reference/env-configuration) 指南。

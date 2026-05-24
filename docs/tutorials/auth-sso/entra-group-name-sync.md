@@ -1,64 +1,64 @@
 ---
 sidebar_position: 40
-title: "Entra ID Group Name Sync"
+title: "Entra ID 群组名称同步"
 ---
 
-# Microsoft Entra ID Group Name Sync
+# Microsoft Entra ID 群组名称同步
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对您的特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-By default, when you configure Microsoft Entra ID OAuth and automatic group creation with Open WebUI, security groups are synced using their **Group IDs (GUIDs)** rather than human-readable group names. This is a Microsoft limitation where the ID token doesn't include group display names by default.
+默认情况下，当您使用 Open WebUI 配置 Microsoft Entra ID OAuth 和自动群组创建时，安全群组是使用其 **Group ID (GUID)** 而不是人类可读的群组名称进行同步的。这是 Microsoft 的一项限制，即在默认情况下，ID token 中不包含群组显示名称。
 
-This tutorial explains how to configure Microsoft Entra ID to return group **names** instead of IDs, enabling a much better user experience when working with groups in Open WebUI.
+本教程将介绍如何配置 Microsoft Entra ID 以返回群组 **名称** 而不是 ID，从而在 Open WebUI 中使用群组时提供更好的用户体验。
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-- An Open WebUI instance configured with [Microsoft OAuth](/features/authentication-access/auth/sso#microsoft)
-- An Azure account with permissions to modify App Registrations
-- Access to the Microsoft Entra admin center
-- Basic understanding of Microsoft Entra ID application configuration
+- 一个配置了 [Microsoft OAuth](/features/authentication-access/auth/sso#microsoft) 的 Open WebUI 实例
+- 一个拥有修改应用注册 (App Registrations) 权限的 Azure 账户
+- 访问 Microsoft Entra 管理中心
+- 对 Microsoft Entra ID 应用程序配置有基本了解
 
-## Overview
+## 概述 {#overview}
 
-To get human-readable group names in Open WebUI, you need to:
+要在 Open WebUI 中获取人类可读的群组名称，您需要：
 
-1. Configure your App Registration to include groups in the token
-2. Modify the application manifest to use `cloud_displayname`
-3. Set `groupMembershipClaims` to `ApplicationGroup` only
-4. Assign security groups to the Enterprise Application
-5. Configure Open WebUI environment variables for [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management)
+1. 配置您的应用注册 (App Registration) 以在 token 中包含群组
+2. 修改应用清单 (Application Manifest) 以使用 `cloud_displayname`
+3. 将 `groupMembershipClaims` 仅设置为 `ApplicationGroup`
+4. 将安全群组分配给企业应用程序 (Enterprise Application)
+5. 为 [OAuth 群组管理](/features/authentication-access/auth/sso#oauth-group-management) 配置 Open WebUI 环境变量
 
-:::info Key Requirement
+:::info 关键要求
 
-The `cloud_displayname` property in the manifest **only works** when `groupMembershipClaims` is set to `ApplicationGroup`. If you include other options (like `SecurityGroup` or `All`), the token will revert to using Group IDs instead of names.
+清单 (manifest) 中的 `cloud_displayname` 属性**仅**在 `groupMembershipClaims` 设置为 `ApplicationGroup` 时有效。如果您包含其他选项（如 `SecurityGroup` 或 `All`），token 将恢复使用 Group ID 而不是名称。
 
 :::
 
-## Step 1: Configure Token Claims in App Registration
+## 步骤 1：在 App 注册中配置 Token 声明 {#step-1-configure-token-claims-in-app-registration}
 
-1. Navigate to the **Microsoft Entra admin center** > **App registrations**
-2. Select your Open WebUI application
-3. Go to **Token configuration** in the left menu
-4. Click **Add groups claim**
-5. Select **Security groups** (or the appropriate group type for your needs)
-6. Under **Customize token properties by type**, ensure groups are added for:
+1. 导航到 **Microsoft Entra 管理中心** > **应用注册 (App registrations)**
+2. 选择您的 Open WebUI 应用程序
+3. 前往左侧菜单中的 **Token configuration**
+4. 点击 **Add groups claim**
+5. 选择 **Security groups**（或适合您需求的其他群组类型）
+6. 在 **Customize token properties by type** 下，确保为以下项添加了群组：
    - ID token
    - Access token
-7. Click **Add**
+7. 点击 **Add**
 
-## Step 2: Modify the Application Manifest
+## 步骤 2：修改 Application Manifest {#step-2-modify-the-application-manifest}
 
-This is the critical step that enables group names instead of IDs.
+这是启用群组名称而不是 ID 的关键步骤。
 
-1. In your App Registration, go to **Manifest** in the left menu
-2. Locate the `optionalClaims` section
-3. Add `cloud_displayname` to the `additionalProperties` array for each token type
+1. 在您的应用注册 (App Registration) 中，前往左侧菜单的 **Manifest**
+2. 找到 `optionalClaims` 部分
+3. 为每种 token 类型在 `additionalProperties` 数组中添加 `cloud_displayname`
 
-Your manifest should look like this:
+您的清单 (manifest) 应该类似于以下内容：
 
 ```json
 "optionalClaims": {
@@ -95,7 +95,7 @@ Your manifest should look like this:
 }
 ```
 
-4. **Critical**: Set `groupMembershipClaims` to `ApplicationGroup` only:
+4. **关键**：将 `groupMembershipClaims` 仅设置为 `ApplicationGroup`：
 
 ```json
 "groupMembershipClaims": "ApplicationGroup"
@@ -103,129 +103,129 @@ Your manifest should look like this:
 
 :::warning
 
-If `groupMembershipClaims` includes other values like `SecurityGroup` or `All`, the `cloud_displayname` property will be ignored and the token will contain Group IDs instead of names. See [Microsoft's optional claims documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for more details.
+如果 `groupMembershipClaims` 包含 `SecurityGroup` 或 `All` 等其他值，`cloud_displayname` 属性将被忽略，并且 token 将包含 Group ID 而不是名称。有关更多详细信息，请参阅 [Microsoft 的可选声明文档](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims)。
 
 :::
 
-5. Click **Save**
+5. 点击 **Save**
 
-## Step 3: Assign Groups to the Enterprise Application
+## 步骤 3：将群组分配给 Enterprise Application {#step-3-assign-groups-to-the-enterprise-application}
 
-When using `ApplicationGroup`, only groups explicitly assigned to the Enterprise Application will be included in the token.
+使用 `ApplicationGroup` 时，只有显式分配给企业应用程序 (Enterprise Application) 的群组才会包含在 token 中。
 
-1. Navigate to **Microsoft Entra admin center** > **Enterprise applications**
-2. Find and select your Open WebUI application
-3. Go to **Users and groups** in the left menu
-4. Click **Add user/group**
-5. Select the security groups you want to sync with Open WebUI
-6. Click **Assign**
+1. 导航到 **Microsoft Entra 管理中心** > **企业应用程序 (Enterprise applications)**
+2. 找到并选择您的 Open WebUI 应用程序
+3. 前往左侧菜单中的 **Users and groups**
+4. 点击 **Add user/group**
+5. 选择您要与 Open WebUI 同步的安全群组
+6. 点击 **Assign**
 
-:::warning Multiple Group Assignment
+:::warning 多个群组分配
 
-When a user belongs to multiple groups, ensure all relevant groups are assigned to the Enterprise Application. Note that only groups explicitly assigned here will appear in the user's token and subsequently sync to Open WebUI.
+当用户属于多个群组时，请确保将所有相关群组都分配给企业应用程序 (Enterprise Application)。请注意，只有在此处显式分配的群组才会出现在用户的 token 中，并随后同步到 Open WebUI。
 
 :::
 
-## Step 4: Configure API Permissions
+## 步骤 4：配置 API 权限 {#step-4-configure-api-permissions}
 
-Ensure your App Registration has the required Microsoft Graph permissions:
+确保您的应用注册 (App Registration) 拥有所需的 Microsoft Graph 权限：
 
-1. In your App Registration, go to **API permissions**
-2. Click **Add a permission** > **Microsoft Graph** > **Delegated permissions**
-3. Add the following permissions from the OpenID section if not already present:
+1. 在您的应用注册 (App Registration) 中，前往 **API permissions**
+2. 点击 **Add a permission** > **Microsoft Graph** > **Delegated permissions**
+3. 如果尚不存在，从 OpenID 部分添加以下权限：
    - `openid`
    - `email`
    - `profile`
-4. Click **Grant admin consent for [your organization]**
+4. 点击 **Grant admin consent for [your organization]**
 
-## Step 5: Configure Open WebUI Environment Variables
+## 步骤 5：配置 Open WebUI 环境变量 {#step-5-configure-open-webui-environment-variables}
 
-Configure the following environment variables for your Open WebUI deployment. For more details on each variable, see the [environment variable documentation](/reference/env-configuration).
+为您的 Open WebUI 部署配置以下环境变量。有关每个变量的更多详细信息，请参阅[环境变量文档](/reference/env-configuration)。
 
 ```bash
-# Required: Your public WebUI address
+# 必填：您的公开 WebUI 地址
 WEBUI_URL=https://your-open-webui-domain
 
-# Microsoft OAuth Configuration (required)
+# Microsoft OAuth 配置（必填）
 MICROSOFT_CLIENT_ID=your_client_id
 MICROSOFT_CLIENT_SECRET=your_client_secret
 MICROSOFT_CLIENT_TENANT_ID=your_tenant_id
 MICROSOFT_REDIRECT_URI=https://your-open-webui-domain/oauth/microsoft/callback
 
-# Required for logout to work properly
+# 注销正常工作所必需
 OPENID_PROVIDER_URL=https://login.microsoftonline.com/your_tenant_id/v2.0/.well-known/openid-configuration
 
-# Enable OAuth signup
+# 启用 OAuth 注册
 ENABLE_OAUTH_SIGNUP=true
 
-# OAuth Group Management
+# OAuth 群组管理
 OAUTH_GROUP_CLAIM=groups
 ENABLE_OAUTH_GROUP_MANAGEMENT=true
 ENABLE_OAUTH_GROUP_CREATION=true
 
-# Recommended: Set a consistent secret key
+# 推荐：设置一致的安全密钥
 WEBUI_SECRET_KEY=your_secure_secret_key
 ```
 
-### Environment Variable Reference
+### 环境变量参考 {#environment-variable-reference}
 
-| Variable                        | Default  | Description                                                                                                                                      |
+| 变量 | 默认值 | 描述 |
 | ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `OAUTH_GROUP_CLAIM`             | `groups` | The claim in the ID/access token containing the user's group memberships.                                                                        |
-| `ENABLE_OAUTH_GROUP_MANAGEMENT` | `false`  | When `true`, user group memberships are synchronized with OAuth claims upon each login.                                                          |
-| `ENABLE_OAUTH_GROUP_CREATION`   | `false`  | When `true`, enables **Just-in-Time (JIT) group creation** - groups present in OAuth claims but not in Open WebUI will be created automatically. |
+| `OAUTH_GROUP_CLAIM` | `groups` | ID/access token 中包含用户群组成员身份的 claim。 |
+| `ENABLE_OAUTH_GROUP_MANAGEMENT` | `false` | 当为 `true` 时，用户群组成员身份将在每次登录时与 OAuth 声明进行同步。 |
+| `ENABLE_OAUTH_GROUP_CREATION` | `false` | 当为 `true` 时，启用 **即时 (Just-in-Time, JIT) 群组创建**——OAuth 声明中存在但 Open WebUI 中不存在的群组将被自动创建。 |
 
-:::warning Strict Group Synchronization
+:::warning 严格群组同步
 
-When `ENABLE_OAUTH_GROUP_MANAGEMENT` is set to `true`, a user's group memberships in Open WebUI are **strictly synchronized** with the groups received in their OAuth claims upon each login.
+当 `ENABLE_OAUTH_GROUP_MANAGEMENT` 设置为 `true` 时，用户在 Open WebUI 中的群组成员身份将在每次登录时与从其 OAuth 声明中接收到的群组进行**严格同步**。
 
-- Users will be **added** to Open WebUI groups that match their OAuth claims.
-- Users will be **removed** from any Open WebUI groups (including those manually assigned within Open WebUI) if those groups are **not** present in their OAuth claims for that login session.
-
-:::
-
-## Verification
-
-After completing the configuration:
-
-1. **Test the token**: Use [https://jwt.ms](https://jwt.ms) to decode your ID token and verify that the `groups` claim contains display names instead of GUIDs.
-2. **Log in as a non-admin user**: Admin users' group memberships are not automatically updated via OAuth group management. Use a standard user account for testing.
-3. **Check Open WebUI**: Navigate to the Admin Panel and verify that groups appear with readable names.
-
-:::info Admin Users
-
-Admin users' group memberships are **not** automatically updated via OAuth group management. If you need to test the configuration, use a non-admin user account.
+- 用户将被**添加**到与其 OAuth 声明相匹配的 Open WebUI 群组中。
+- 如果某些 Open WebUI 群组在登录会话期间**不存在**于用户的 OAuth 声明中，用户将被从这些群组（包括在 Open WebUI 中手动分配的群组）中**移除**。
 
 :::
 
+## 验证 {#verification}
 
-## Hybrid AD Groups (On-Premises Active Directory)
+完成配置后：
 
-The `cloud_displayname` approach described above works for **cloud-native** Entra ID security groups. However, if your organization syncs groups from an **on-premises Active Directory** to Entra ID, those synced groups may still appear as GUIDs in Open WebUI even after following the steps above.
+1. **测试 token**：使用 [https://jwt.ms](https://jwt.ms) 解码您的 ID token，并验证 `groups` claim 是否包含显示名称而不是 GUID。
+2. **以非管理员用户登录**：管理员用户的群组成员身份不会通过 OAuth 群组管理自动更新。请使用普通用户账户进行测试。
+3. **检查 Open WebUI**：导航到管理员面板并验证群组是否显示为可读名称。
 
-This happens because `cloud_displayname` only resolves names for groups that originate in Entra ID. Groups synced from on-prem AD require a different token configuration.
+:::info 管理员用户
 
-### Fix: Use sAMAccountName for Hybrid Groups
-
-1. In the **Azure Portal**, navigate to your **App Registration**
-2. Go to **Token configuration**
-3. If you already have a groups claim, click on it to edit. Otherwise, click **Add groups claim**
-4. Under the **ID** token type, set the group identifier format to **sAMAccountName**
-5. Click **Save**
-
-This tells Entra ID to include the on-prem `sAMAccountName` attribute for AD-synced groups, which resolves to the human-readable group name.
-
-:::info Mixed Environments
-
-If you have **both** cloud-native and on-prem AD-synced groups, using `sAMAccountName` will correctly resolve names for both types.
+管理员用户的群组成员身份**不会**通过 OAuth 群组管理自动更新。如果您需要测试配置，请使用非管理员用户账户。
 
 :::
 
-## Additional Resources
 
-- [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) - OAuth configuration overview
-- [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management) - Group synchronization details
-- [Groups](/features/authentication-access/rbac/groups) - Group management in Open WebUI
-- [SSO Troubleshooting Guide](/troubleshooting/sso) - Common OAuth issues and solutions
-- [Environment Configuration](/reference/env-configuration) - All environment variables
-- [Microsoft Optional Claims Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) - Microsoft's official documentation
+## 混合 AD 群组（本地 Active Directory） {#hybrid-ad-groups-on-premises-active-directory}
+
+上述 `cloud_displayname` 方法适用于**云原生** Entra ID 安全群组。但是，如果您的组织将群组从**本地 Active Directory (On-Premises Active Directory)** 同步到 Entra ID，那么在执行上述步骤后，这些同步的群组在 Open WebUI 中可能仍然显示为 GUID。
+
+发生这种情况是因为 `cloud_displayname` 仅解析源自 Entra ID 的群组名称。从本地 AD 同步的群组需要不同的 token 配置。
+
+### 解决方案：为混合群组使用 sAMAccountName {#fix-use-samaccountname-for-hybrid-groups}
+
+1. 在 **Azure Portal** 中，导航到您的 **应用注册 (App Registration)**
+2. 前往 **Token configuration**
+3. 如果您已经有 groups claim，请点击它进行编辑。否则，点击 **Add groups claim**
+4. 在 **ID** token 类型下，将群组标识符格式设置为 **sAMAccountName**
+5. 点击 **Save**
+
+这告诉 Entra ID 针对 AD 同步的群组包含本地 `sAMAccountName` 属性，该属性可解析为人类可读的群组名称。
+
+:::info 混合环境
+
+如果您的环境**同时**包含云原生和本地 AD 同步的群组，使用 `sAMAccountName` 将正确解析这两种类型的名称。
+
+:::
+
+## 其他资源 {#additional-resources}
+
+- [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) - OAuth 配置概述
+- [OAuth 群组管理](/features/authentication-access/auth/sso#oauth-group-management) - 群组同步详情
+- [群组](/features/authentication-access/rbac/groups) - Open WebUI 中的群组管理
+- [SSO 问题排查指南](/troubleshooting/sso) - 常见 OAuth 问题与解决方案
+- [环境配置](/reference/env-configuration) - 所有环境变量
+- [Microsoft 可选声明文档](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) - Microsoft 官方文档

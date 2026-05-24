@@ -1,36 +1,36 @@
 ---
 sidebar_position: 11
-title: "Temporal Awareness"
+title: "时间感知"
 ---
 
-# Temporal Awareness (Date & Time)
+# 时间感知（日期与时间） {#temporal-awareness}
 
-For an AI to be truly helpful, it needs to understand the concept of time. Open WebUI provides models with the current date, time, and timezone so they can deliver contextually relevant answers (e.g., "What's on my schedule today?" or "Summarize my meetings from yesterday").
+为了让 AI 能够真正提供帮助，它需要理解时间的概念。Open WebUI 会向模型提供当前日期、时间和时区，以便它们能够提供与上下文高度相关的回答（例如，“我今天的日程安排是什么？”或“总结我昨天的会议记录”）。
 
-## System-Level Awareness
+## 系统级的时间感知 {#system-level-awareness}
 
-By default, Open WebUI injects temporal variables into the model's environment via the system prompt. Even without specialized tools, most models are aware of:
-- **`CURRENT_DATE`**: Injected as YYYY-MM-DD.
-- **`CURRENT_TIME`**: Injected as HH:MM.
-- **`CURRENT_WEEKDAY`**: (e.g., Monday, Tuesday).
+默认情况下，Open WebUI 会通过系统提示词（System Prompt）将时间变量注入到模型环境中。即使没有专门的工具，大多数模型也能够感知到：
+- **`CURRENT_DATE`**：格式为 YYYY-MM-DD 的当前日期。
+- **`CURRENT_TIME`**：格式为 HH:MM 的当前时间。
+- **`CURRENT_WEEKDAY`**：当前的星期几（例如，Monday, Tuesday）。
 
-These variables can be manually used in [**Prompts**](/features/workspace/prompts) or [**Model Files**](/features/workspace/models) using the `{{CURRENT_DATE}}` syntax.
+这些变量可以在 [**Prompts**](/features/workspace/prompts) 或 [**Model Files**](/features/workspace/models) 中使用 `{{CURRENT_DATE}}` 语法进行手动引用。
 
 ---
 
-## Native Temporal Tools (Agentic)
+## 原生时间工具（Agentic） {#native-temporal-tools-agentic}
 
-When using a model with **Native Function Calling** enabled (see the [**Central Tool Calling Guide**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)), models gain granular control over time calculations and queries.
+当使用启用了**原生函数调用（Native Function Calling）**的模型时（参见 [**中央工具调用指南**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)），模型可以获得对时间计算和查询的更精细控制。
 
-### Available Time Tools:
-- **`get_current_timestamp`**: The model can retrieve the exact current Unix timestamp (UTC) and ISO date string.
-- **`calculate_timestamp`**: The model can perform relative time arithmetic (e.g., "Calculate the date for 3 days ago" or "When is next Friday?").
+### 可用的时间工具 {#available-time-tools}
+- **`get_current_timestamp`**：模型可以检索精确的当前 Unix 时间戳（UTC） and ISO 日期字符串。
+- **`calculate_timestamp`**：模型可以执行相对时间算术计算（例如，“计算 3 天前的日期”或“下周五是哪一天？”）。
 
-### Why use native tool calling for Time?
-While static variables tell the model "when it is now," native tools allow the model to **reason about time**. 
+### 为什么在时间处理上使用原生工具调用？ {#why-use-native-tool-calling-for-time}
+虽然静态变量可以告诉模型“现在是什么时间”，但原生工具允许模型**对时间进行推理**。
 
-If you ask: *"Find the notes I wrote last Tuesday,"* a model without tools might guess the date incorrectly. A tool-equipped model will:
-1.  **Calculate** the exact date of "last Tuesday" using `calculate_timestamp`.
-2.  **Search** your notes using that specific date as a filter via `search_notes`.
+如果您询问：*“帮我找一下我上周二写的笔记”*，没有工具的模型可能会错误地猜测日期。而配备了工具的模型会：
+1. 使用 `calculate_timestamp` **计算**出“上周二”的确切日期。
+2. 使用该特定日期作为过滤器，通过 `search_notes` **搜索**您的笔记。
 
-This precision is essential for reliable agentic workflows that involve searching history, scheduling tasks, or analyzing time-sensitive data.
+这种精确性对于涉及搜索历史、安排任务或分析时间敏感数据的可靠 Agentic 工作流至关重要。

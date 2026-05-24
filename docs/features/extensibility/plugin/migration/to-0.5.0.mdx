@@ -1,48 +1,50 @@
 ---
 sidebar_position: 1
-title: "Migrating to 0.5.0"
+title: "迁移至 0.5.0"
 ---
 
-# 🚚 Migration Guide: Open WebUI 0.4 to 0.5
+# 🚚 迁移指南：Open WebUI 0.4 到 0.5
 
-Welcome to the Open WebUI 0.5 migration guide! If you're working on existing projects or building new ones, this guide will walk you through the key changes from **version 0.4 to 0.5** and provide an easy-to-follow roadmap for upgrading your Functions. Let's make this transition as smooth as possible! 😊
+欢迎阅读 Open WebUI 0.5 迁移指南！如果您正在处理现有的项目，或者正在构建全新的项目，本指南将带您了解从 **版本 0.4 到 0.5** 的关键变化，并为您提供一份易于遵循的升级 Functions 指南。让我们把这次过渡处理得尽可能顺畅吧！😊
 
 ---
 
-## 🧐 What Has Changed and Why?
+## 🧐 发生了哪些改变，为什么？ {#what-has-changed-and-why}
 
-With Open WebUI 0.5, we’ve overhauled the architecture to make the project **simpler, more unified, and scalable**. Here's the big picture:
+在 Open WebUI 0.5 中，我们对整体架构进行了重构，以使项目变得**更简单、更统一且更具扩展性**。以下是整体的变化概览：
 
-- **Old Architecture:** 🎯 Previously, Open WebUI was built on a **sub-app architecture** where each app (e.g., `ollama`, `openai`) was a separate FastAPI application. This caused fragmentation and extra complexity when managing apps.
-- **New Architecture:** 🚀 With version 0.5, we have transitioned to a **single FastAPI app** with multiple **routers**. This means better organization, centralized flow, and reduced redundancy.
+- **旧架构**：🎯 以前，Open WebUI 采用的是**子应用（sub-app）架构**，每个应用（如 `ollama`、`openai`）都是一个独立的 FastAPI 应用程序。这导致了项目结构的零碎，并在管理各个应用时带来了额外的复杂度。
+- **新架构**：🚀 在 0.5 版本中，我们已过渡到了拥有多个**路由（routers）**的**单一 FastAPI 应用**。这意味着更好的代码组织、集中的数据流以及减少了冗余。
 
-### Key Changes:
-Here’s an overview of what changed:
-1. **Apps have been moved to Routers.**
-   - Previous: `open_webui.apps`
-   - Now: `open_webui.routers`
+### 关键改变： {#key-changes}
 
-2. **Main app structure simplified.**
-   - The old `open_webui.apps.webui` has been transformed into `open_webui.main`, making it the central entry point for the project.
+以下是所做改动的总览：
 
-3. **Unified API Endpoint**
-   - Open WebUI 0.5 introduces a **unified function**, `chat_completion`, in `open_webui.main`, replacing separate functions for models like `ollama` and `openai`. This offers a consistent and streamlined API experience. However, the **direct successor** of these individual functions is `generate_chat_completion` from `open_webui.utils.chat`. If you prefer a lightweight POST request without handling additional parsing (e.g., files, tools, or misc), this utility function is likely what you want.
+1. **Apps 已经被移动到 Routers。**
+   - 以前是：`open_webui.apps`
+   - 现在是：`open_webui.routers`
 
-#### Example:
+2. **主应用结构被简化。**
+   - 旧的 `open_webui.apps.webui` 已被转换为 `open_webui.main`，使其成为整个项目的核心入口。
+
+3. **统一的 API 端点**
+   - Open WebUI 0.5 在 `open_webui.main` 中引入了一个**统一的函数** `chat_completion`，从而取代了针对诸如 `ollama` 和 `openai` 等模型的分离函数。这提供了具有一致性且精简的 API 体验。不过，这些独立函数的**直接继承者**是来自 `open_webui.utils.chat` 的 `generate_chat_completion`。如果您只想要发起一个轻量级的 POST 请求，而不需要处理额外的解析（例如文件、tools 等杂项），那么这个辅助工具函数可能更符合您的期望。
+
+#### 示例： {#example}
+
 ```python
-
-# Full API flow with parsing (new function):
+# 带有解析的完整 API 流程（新函数）：
 from open_webui.main import chat_completion
 
-# Lightweight, direct POST request (direct successor):
+# 轻量级、直连的 POST 请求（直接继承者）：
 from open_webui.utils.chat import generate_chat_completion
 ```
 
-Choose the approach that best fits your use case!
+您可以根据您的具体用例来选择最合适的方法！
 
-4. **Updated Function Signatures.**
-   - Function signatures now adhere to a new format, requiring a `request` object.
-   - The `request` object can be obtained using the `__request__` parameter in the function signature. Below is an example:
+4. **更新了函数签名。**
+   - 函数签名现在符合新的格式，需要传入一个 `request` 对象。
+   - `request` 对象可以通过在函数签名中声明 `__request__` 参数来获取。下面是一个示例：
 
 ```python
 class Pipe:
@@ -53,31 +55,31 @@ class Pipe:
         self,
         body: dict,
         __user__: dict,
-        __request__: Request, # New parameter
+        __request__: Request, # 新增参数
     ) -> str:
-        # Write your function here
+        # 在这里编写您的函数
 ```
 
-📌 **Why did we make these changes?**
-- To simplify the codebase, making it easier to extend and maintain.
-- To unify APIs for a more streamlined developer experience.
-- To enhance performance by consolidating redundant elements.
+📌 **我们为什么要做出这些改变？**
+- 简化代码库，使其更容易扩展和维护。
+- 统一 API，以提供更精简的开发者体验。
+- 通过合并冗余元素来提升整体性能。
 
 ---
 
-## ✅ Step-by-Step Migration Guide
+## ✅ 逐步迁移指南 {#step-by-step-migration-guide}
 
-Follow this guide to smoothly update your project.
+请遵循以下指南，以顺利升级您的项目。
 
 ---
 
-### 🔄 1. Shifting from `apps` to `routers`
+### 🔄 1. 从 apps 切换到 routers {#1-shifting-from-apps-to-routers}
 
-All apps have been renamed and relocated under `open_webui.routers`. This affects imports in your codebase.
+所有 apps 都已被重命名并重新放置在 `open_webui.routers` 路径下。这会影响您代码库中的导入路径。
 
-Quick changes for import paths:
+以下是导入路径的快速变更表：
 
-| **Old Path**                      | **New Path**                      |
+| **旧路径**                      | **新路径**                      |
 |-----------------------------------|-----------------------------------|
 | `open_webui.apps.ollama`          | `open_webui.routers.ollama`       |
 | `open_webui.apps.openai`          | `open_webui.routers.openai`       |
@@ -85,99 +87,96 @@ Quick changes for import paths:
 | `open_webui.apps.retrieval`       | `open_webui.routers.retrieval`    |
 | `open_webui.apps.webui`           | `open_webui.main`                 |
 
-### 📜 An Important Example
+### 📜 一个重要的示例 {#an-important-example}
 
-To clarify the special case of the main app (`webui`), here’s a simple rule of thumb:
+为了阐明主应用 (`webui`) 这一特殊情况，这里有一个简单的经验法则：
 
-- **Was in `webui`?** It’s now in the project’s root or `open_webui.main`.
-- For example:
-    - **Before (0.4):**
+- **以前在 `webui` 里面？** 现在它在项目的根目录下或 `open_webui.main` 中。
+- 比如：
+    - **以前 (0.4)：**
       ```python
       from open_webui.apps.webui.models import SomeModel
       ```
-    - **After (0.5):**
+    - **现在 (0.5)：**
       ```python
       from open_webui.models import SomeModel
       ```
 
-In general, **just replace `open_webui.apps` with `open_webui.routers`—except for `webui`, which is now `open_webui.main`!**
+总的来说，**只需把 `open_webui.apps` 替换为 `open_webui.routers` — 唯独 `webui` 应当更改为 `open_webui.main`！**
 
 ---
 
-### 👩‍💻 2. Updating Import Statements
+### 👩‍💻 2. 更新 Import 导入语句 {#2-updating-import-statements}
 
-Let’s look at what this update looks like in your code:
+让我们看看这种更新在您的代码中呈现为何种形式：
 
-#### Before:
+#### 以前：
 ```python
 from open_webui.apps.ollama import main as ollama
 from open_webui.apps.openai import main as openai
 ```
 
-#### After:
+#### 现在：
 ```python
-
-# Separate router imports
+# 分开导入路由器的方法
 from open_webui.routers.ollama import generate_chat_completion
 from open_webui.routers.openai import generate_chat_completion
 
-# Or use the unified endpoint
+# 或者使用统一的端点
 from open_webui.main import chat_completion
 ```
 
 :::tip
-
-Prioritize the unified endpoint (`chat_completion`) for simplicity and future compatibility.
-
+为了简易性及未来的兼容性，推荐优先选择统一的端点 (`chat_completion`)。
 :::
 
-### 📝 **Additional Note: Choosing Between `main.chat_completion` and `utils.chat.generate_chat_completion`**
+### 📝 额外说明：在 `main.chat_completion` 与 `utils.chat.generate_chat_completion` 之间选择 {#additional-note-choosing-between-mainchat_completion-and-utilschatgenerate_chat_completion}
 
-Depending on your use case, you can choose between:
+您可以根据您的具体用例进行选择：
 
-1. **`open_webui.main.chat_completion`:**
-    - Simulates making a POST request to `/api/chat/completions`.
-    - Processes files, tools, and other miscellaneous tasks.
-    - Best when you want the complete API flow handled automatically.
+1. **`open_webui.main.chat_completion`**：
+    - 模拟向 `/api/chat/completions` 发起 POST 请求。
+    - 负责处理文件、tools 以及其他各种杂项任务。
+    - 最适合您希望由系统自动处理完整的 API 流程时。
 
-2. **`open_webui.utils.chat.generate_chat_completion`:**
-    - Directly makes a POST request without handling extra parsing or tasks.
-    - This is the **direct successor** to the previous `main.generate_chat_completions`, `ollama.generate_chat_completion` and `openai.generate_chat_completion` functions in Open WebUI 0.4.
-    - Best for simplified and more lightweight scenarios.
+2. **`open_webui.utils.chat.generate_chat_completion`**：
+    - 直接发起 POST 请求，而不必去处理额外的解析或复杂的辅助任务。
+    - 这是 Open WebUI 0.4 中以前的 `main.generate_chat_completions`、`ollama.generate_chat_completion` 和 `openai.generate_chat_completion` 函数的**直接继承者**。
+    - 最适合简单且更轻量级的业务场景。
 
-#### Example:
+#### 示例：
 ```python
-
-# Use this for the full API flow with parsing:
+# 使用此方法来运行包含解析的完整 API 流程：
 from open_webui.main import chat_completion
 
-# Use this for a stripped-down, direct POST request:
+# 使用此方法来运行一个更精简、直接的 POST 请求：
 from open_webui.utils.chat import generate_chat_completion
 ```
 
 ---
 
-### 📋 3. Adapting to Updated Function Signatures
+### 📋 3. 适配更新后的函数签名 {#3-adapting-to-updated-function-signatures}
 
-We’ve updated the **function signatures** to better fit the new architecture. If you're looking for a direct replacement, start with the lightweight utility function `generate_chat_completion` from `open_webui.utils.chat`. For the full API flow, use the new unified `chat_completion` function in `open_webui.main`.
+我们对**函数签名**进行了更新，以更好地契合新架构。如果您正在寻找直接的替代方案，可以从 `open_webui.utils.chat` 引入轻量级辅助工具函数 `generate_chat_completion`。对于完整的 API 流程，请使用 `open_webui.main` 中全新的统一 `chat_completion` 函数。
 
-#### Function Signature Changes:
+#### 函数签名的变化：
 
-| **Old**                                 | **Direct Successor (New)**             | **Unified Option (New)**               |
+| **旧的签名**                                 | **直接继承者（新）**             | **统一的选项（新）**               |
 |-----------------------------------------|-----------------------------------------|-----------------------------------------|
 | `openai.generate_chat_completion(form_data: dict, user: UserModel)` | `generate_chat_completion(request: Request, form_data: dict, user: UserModel)` | `chat_completion(request: Request, form_data: dict, user: UserModel)` |
 
-- **Direct Successor (`generate_chat_completion`)**: A lightweight, 1:1 replacement for previous `ollama`/`openai` methods.
-- **Unified Option (`chat_completion`)**: Use this for the complete API flow, including file parsing and additional functionality.
+- **直接继承者 (`generate_chat_completion`)**：针对以前的 `ollama` / `openai` 方法的轻量级、1:1 的直接替换。
+- **统一的选项 (`chat_completion`)**：在需要包含文件解析及额外完整功能的整个 API 流程时使用此方法。
 
-#### Example:
+#### 示例：
 
-If you're using `chat_completion`, here’s how your function should look now:
+如果您正在使用 `chat_completion`，这里是您的函数目前应当采用的代码形态：
 
-### 🛠️ How to Refactor Your Custom Function
-Let’s rewrite a sample function to match the new structure:
+### 🛠️ 如何重构您的自定义函数 {#how-to-refactor-your-custom-function}
 
-#### Before (0.4):
+让我们重写一个示例函数，使其契合全新的架构：
+
+#### 以前 (0.4)：
 ```python
 from pydantic import BaseModel
 from open_webui.apps.ollama import generate_chat_completion
@@ -193,13 +192,13 @@ class Pipe:
         pass
 
     async def pipe(self, body: dict, __user__: dict) -> str:
-        # Calls OpenAI endpoint
+        # 调用 OpenAI 端点
         user = User(**__user__)
         body["model"] = "llama3.2:latest"
         return await ollama.generate_chat_completion(body, user)
 ```
 
-#### After (0.5):
+#### 现在 (0.5)：
 ```python
 from pydantic import BaseModel
 from fastapi import Request
@@ -222,34 +221,35 @@ class Pipe:
         __user__: dict,
         __request__: Request,
     ) -> str:
-        # Uses the unified endpoint with updated signature
+        # 使用具有更新后签名的统一端点
         user = User(**__user__)
         body["model"] = "llama3.2:latest"
         return await generate_chat_completion(__request__, body, user)
 ```
 
-### Important Notes:
-- You must pass a `Request` object (`__request__`) in the new function signature.
-- Other optional parameters (like `__user__` and `__event_emitter__`) ensure flexibility for more complex use cases.
+### 重要注意事项： {#important-notes}
+
+- 您必须在全新的函数签名中传入 `Request` 对象（`__request__`）。
+- 诸如 `__user__` 和 `__event_emitter__` 等其他可选参数，为更复杂的业务场景提供了极佳的灵活性。
 
 ---
 
-### 🌟 4. Recap: Key Concepts in Simple Terms
+### 🌟 4. 总结：用简单的话概括关键概念 {#4-recap-key-concepts-in-simple-terms}
 
-Here’s a quick cheat sheet to remember:
-- **Apps to Routers:** Update all imports from `open_webui.apps` ➡️ `open_webui.routers`.
-- **Unified Endpoint:** Use `open_webui.main.chat_completion` for simplicity if both `ollama` and `openai` are involved.
-- **Adapt Function Signatures:** Ensure your functions pass the required `request` object.
-
----
-
-## 🎉 Hooray! You're Ready!
-
-That's it! You've successfully migrated from **Open WebUI 0.4 to 0.5**. By refactoring your imports, using the unified endpoint, and updating function signatures, you'll be fully equipped to leverage the latest features and improvements in version 0.5.
+这里有一份帮您快速记忆的秘籍：
+- **从 Apps 到 Routers**：将所有的导入语句从 `open_webui.apps` ➡️ 更改为 `open_webui.routers`。
+- **统一的端点**：如果同时涉及 `ollama` 和 `openai`，为了简便性，请使用 `open_webui.main.chat_completion`。
+- **适配函数签名**：确保您的函数传入了所需的 `request` 对象。
 
 ---
 
-💬 **Questions or Feedback?**
-If you run into any issues or have suggestions, feel free to open a [GitHub issue](https://github.com/open-webui/open-webui) or ask in the community forums!
+## 🎉 太棒了！您已准备就绪！ {#hooray-youre-ready}
 
-Happy coding! ✨
+大功告成！您已经成功地从 **Open WebUI 0.4 升级到了 0.5**。通过重构您的导入语句、使用统一的端点以及更新函数签名，您已完全具备了利用 0.5 版本中最新功能与技术改进的所有能力。
+
+---
+
+💬 **有任何问题或反馈？**
+如果您在升级时遇到了任何麻烦或者有极好的建议，随时欢迎前往 [GitHub issue](https://github.com/open-webui/open-webui) 提交反馈，或者在社区论坛中发帖讨论！
+
+祝您编码愉快！✨

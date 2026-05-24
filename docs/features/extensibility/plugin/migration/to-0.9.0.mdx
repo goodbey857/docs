@@ -1,47 +1,47 @@
 ---
 sidebar_position: 2
-title: "Migrating to 0.9.0"
+title: "迁移至 0.9.0"
 ---
 
-# 🚚 Migration Guide: Upgrading to Open WebUI 0.9.0
+# 🚚 迁移指南：升级到 Open WebUI 0.9.0
 
-This guide covers breaking changes and required updates for Tools, Functions, Pipes, Filters, and Actions when upgrading to **Open WebUI 0.9.0**.
-
----
-
-## 🧐 What Has Changed and Why?
-
-Open WebUI 0.9.0 ships a large internal refactor: the backend data layer has moved from **synchronous** to **asynchronous** from top to bottom. Almost every database-backed method on every model class (Users, Chats, Files, Models, Functions, Tools, Knowledge, Memories, Groups, Folders, Messages, Feedback, …) is now an `async def` and must be awaited.
-
-At the storage layer, SQLAlchemy is now used in its async mode: sessions are `AsyncSession` instances, and queries are issued via `await db.execute(select(...))` instead of the legacy `db.query(...).first()` style. A sync engine still exists internally, but it is reserved for startup-only tasks (config loading, Alembic/peewee migrations, health checks) — **all runtime code, including plugins, must use the async engine**.
-
-📌 **Why did we make this change?**
-- **Concurrency**: blocking DB calls on the event loop were the biggest bottleneck under load. Making the data layer async lets FastAPI handle many more concurrent chats without thread-pool saturation.
-- **Consistency**: request handlers were already async; the data layer being sync forced awkward `run_in_threadpool` wrappers throughout the codebase.
-- **Forward-looking**: SQLAlchemy 2.0's async API is the supported path going forward.
+本指南涵盖了在升级到 **Open WebUI 0.9.0** 时，Tools、Functions、Pipes、Filters 和 Actions 等插件所涉及的重大破坏性变更（breaking changes）以及所需的更新项。
 
 ---
 
-## ⚠️ Breaking Changes
+## 🧐 发生了哪些改变，为什么？ {#what-has-changed-and-why}
 
-If your plugin touches the Open WebUI database or models — **or calls any helper that eventually touches them** — you will need to update it. Because almost every utility in `open_webui.utils.*` and every router function ultimately reads or writes through a model, "async reach" extends well beyond obvious `Users.`/`Chats.` calls. Specifically:
+Open WebUI 0.9.0 引入了大规模的内部重构：后端数据层已从上至下由**同步（synchronous）**彻底改为了**异步（asynchronous）**。现在，几乎每一个由数据库支持的、定义在模型类（包括 Users、Chats、Files、Models、Functions、Tools、Knowledge、Memories、Groups、Folders、Messages、Feedback 等）之上的方法，都被声明为了 `async def`，因此必须使用 `await`。
 
-1. **All model methods are now coroutines.** Any call like `Users.get_user_by_id(...)`, `Chats.get_chat_by_id(...)`, `Files.get_file_by_id(...)`, `Models.get_model_by_id(...)`, `Functions.get_function_by_id(...)`, `Tools.get_tool_by_id(...)`, `Knowledges.get_knowledge_by_id(...)` — previously synchronous — now return an awaitable. Calling them without `await` returns a coroutine object, not your data.
-2. **Anything downstream of a model call is now async too.** Utility helpers you may import from `open_webui.utils.*`, `open_webui.retrieval.*`, router helpers, access-control checks, and similar — if they touch the DB directly or indirectly, they have been promoted to `async def`. Previously-sync helpers you were calling without `await` almost certainly need `await` now. Re-check every import from `open_webui.*` in your plugin.
-3. **Database sessions are now `AsyncSession`.** Use `get_async_db_context` (or the no-sharing variant `get_async_db`) instead of the old `get_db_context`. The sync helpers (`get_db`, `SessionLocal`) still exist but are reserved for startup code — using them from a request handler or plugin will block the event loop and contend with the async pool. Direct query code needs to be rewritten to the SQLAlchemy 2.0 async style.
-4. **Any plugin helper that awaits one of the above must itself be `async def`.** Async propagates up through your call graph: once one function in the chain becomes a coroutine, every caller does too, all the way up to your plugin's entrypoint.
+在存储层，SQLAlchemy 现已被配置为异步运行模式：会话（sessions）为 `AsyncSession` 实例，并且查询是通过 `await db.execute(select(...))` 发起的，取代了以往传统的 `db.query(...).first()` 风格。虽然系统内部仍保留着一个同步引擎，但仅被限制用于在启动时执行的专属任务（配置加载、Alembic / peewee 迁移、健康检查） — **所有运行时代码，包括第三方或自定义插件，都必须改用异步引擎**。
 
-Plugin entrypoints themselves (the `pipe`, `inlet`, `outlet`, `stream`, `action`, and Tool methods) were already asynchronous in 0.5 and later, so the signatures you declare do not change — only the bodies do.
+📌 **我们为什么要做出这项改变？**
+- **高并发**：在高负载情况下，阻塞在事件循环（event loop）中的数据库调用是最大的性能瓶颈。将数据层全面改为异步，能让 FastAPI 在没有线程池饱和的情况下处理多得多的并发聊天请求。
+- **一致性**：请求处理器本身早已是异步的；而旧数据层的同步设计，迫使整个代码库中到处充斥着令人尴尬的 `run_in_threadpool` 包装代码。
+- **着眼未来**：SQLAlchemy 2.0 的异步 API 是未来唯一持续受支持的发展方向。
 
 ---
 
-## ✅ Step-by-Step Migration
+## ⚠️ 不兼容的变更 {#breaking-changes}
 
-### 🔄 1. Await every model method
+如果您的插件触及了 Open WebUI 的数据库或数据模型 — **或者调用了最终会触及它们的任何辅助方法** — 您将需要对其进行更新。因为几乎 `open_webui.utils.*` 中的每个实用工具以及每个路由器函数最终都会通过某个模型来读取或写入数据，这导致“异步的触角”远远超出了显而易见的 `Users.` / `Chats.` 范围。具体而言：
 
-The most common change. Anywhere your plugin reads or writes through a model class, add `await`.
+1. **所有的模型方法现在都是协程（coroutines）。** 以前同步的任何调用，比如 `Users.get_user_by_id(...)`、`Chats.get_chat_by_id(...)`、`Files.get_file_by_id(...)`、`Models.get_model_by_id(...)`、`Functions.get_function_by_id(...)`、`Tools.get_tool_by_id(...)`、`Knowledges.get_knowledge_by_id(...)`，现在都会返回一个可等待（awaitable）对象。调用它们时不使用 `await`，返回的是协程对象，而不是您所期望的数据。
+2. **任何模型调用的下游方法现在也都是异步的。** 从 `open_webui.utils.*`、`open_webui.retrieval.*` 导入的实用辅助方法、路由器辅助方法、访问控制检查等 — 只要它们直接或间接地触及数据库，现在都已被提升为 `async def`。以往您在调用它们时无需使用 `await` 的同步辅助工具，现在几乎都必然需要加 `await`。请仔细核对您插件中从 `open_webui.*` 引入的每一项导入。
+3. **数据库会话现在都是 `AsyncSession`。** 请使用 `get_async_db_context`（或者非共享变体 `get_async_db`），以取代老旧的 `get_db_context`。虽然同步的辅助工具（`get_db`、`SessionLocal`）依然存在，但仅供启动时初始化代码专用 — 在请求处理器或插件中调用它们会阻塞事件循环，并与异步连接池产生冲突。任何直接的查询代码都需要按照 SQLAlchemy 2.0 异步风格进行重写。
+4. **等待（await）上述任何方法的插件辅助函数本身也必须被声明为 `async def`。** 异步会沿着您的调用链向上延伸：一旦链路中的一个函数变为了协程，那么它的每一个调用者也随之改变，并一直传导至您插件的主入口点。
 
-#### Before (0.8.x):
+Pipes、Filters、Actions 以及 Tool 的入口点方法本身在 0.5 及之后版本中就已经设计为异步的了，所以您在定义签名时无需更改参数 — 唯独需要重写的是它们的函数体内部。
+
+---
+
+## ✅ 逐步迁移 {#step-by-step-migration}
+
+### 🔄 1. 对每一个模型方法使用 Await {#1-await-every-model-method}
+
+这是最普遍需要修改的地方。凡是您的插件通过模型类进行读取或写入数据的任何位置，一律添加 `await`。
+
+#### 以前 (0.8.x)：
 ```python
 from open_webui.models.users import Users
 from open_webui.models.chats import Chats
@@ -52,7 +52,7 @@ def resolve_user(user_id: str):
     return user, chats
 ```
 
-#### After (0.9.0):
+#### 现在 (0.9.0)：
 ```python
 from open_webui.models.users import Users
 from open_webui.models.chats import Chats
@@ -63,15 +63,15 @@ async def resolve_user(user_id: str):
     return user, chats
 ```
 
-Note that the helper itself became `async def`. Its callers must now `await` it in turn — async propagates upward through your code.
+请注意，该辅助函数本身也变为了 `async def`。它的调用者随之也必须依次 `await` 调用它 — 异步在您的代码中会往上逐层传递。
 
 ---
 
-### 🗄️ 2. Replace `get_db_context` with `get_async_db_context`
+### 🗄️ 2. 用 `get_async_db_context` 替换 `get_db_context` {#2-replace-get_db_context-with-get_async_db_context}
 
-If your plugin opens its own database session (rare, but some Tools do for custom queries), the sync helper is gone. Switch to the async variant.
+如果您的插件需要开启自己专属的数据库会话（这在 Tools 中相对罕见，但有些自定义查询的 Tools 会这样做），原来的同步辅助工具已经被废弃。请更换为异步变体。
 
-#### Before (0.8.x):
+#### 以前 (0.8.x)：
 ```python
 from open_webui.internal.db import get_db_context
 from open_webui.models.users import User
@@ -81,7 +81,7 @@ def count_active_users():
         return db.query(User).filter_by(is_active=True).count()
 ```
 
-#### After (0.9.0):
+#### 现在 (0.9.0)：
 ```python
 from sqlalchemy import select, func
 from open_webui.internal.db import get_async_db_context
@@ -95,24 +95,24 @@ async def count_active_users():
         return result.scalar_one()
 ```
 
-Key differences:
-- `with` becomes `async with`.
-- `db.query(Model)` is no longer supported — use `select(Model)` from `sqlalchemy` and `await db.execute(...)`.
-- `.first()` / `.all()` / `.count()` become `.scalars().first()`, `.scalars().all()`, and `.scalar_one()` respectively, applied to the `Result` returned by `execute`.
+关键区别：
+- `with` 变为了 `async with`。
+- 不再支持使用 `db.query(Model)` — 请从 `sqlalchemy` 导入并使用 `select(Model)`，并调用 `await db.execute(...)`。
+- 作用于 `execute` 返回的 `Result` 之上的 `.first()` / `.all()` / `.count()`，分别变为了 `.scalars().first()`、`.scalars().all()` 和 `.scalar_one()`。
 
-If you rely on type hints, the session type is now `sqlalchemy.ext.asyncio.AsyncSession`, not `sqlalchemy.orm.Session`.
+如果您依赖类型注解（type hints），会话类型现在是 `sqlalchemy.ext.asyncio.AsyncSession`，而不再是原来的 `sqlalchemy.orm.Session`。
 
-:::warning Treat the sync helpers as internal
-`SessionLocal`, `get_db`, `get_session`, and the sync `save_config` / `reset_config` paths still exist, but they are reserved for Open WebUI's startup and migration code — **do not call them from a plugin, route handler, or anything running inside the event loop**. They acquire connections from the sync pool, block the loop while running, and can deadlock against the async pool under concurrent load. Always prefer the async variants (`get_async_db`, `get_async_db_context`, `get_async_session`, `async_save_config`, `async_reset_config`) in any code that runs after startup.
+:::warning 始终将同步辅助工具视为内部机制
+`SessionLocal`、`get_db`、`get_session` 以及同步的 `save_config` / `reset_config` 路径依然存在，但它们仅被保留用于 Open WebUI 自身的系统启动及数据库迁移代码 — **绝不要在插件、路由处理器或事件循环中运行的任何位置去调用它们**。它们会从同步连接池中获取数据库连接，阻塞整个事件循环的运行，且在并发高负载情况下，极易与异步池发生死锁。在系统启动后运行的任何代码中，请始终优先选择异步变体（`get_async_db`、`get_async_db_context`、`get_async_session`、`async_save_config`、`async_reset_config`）。
 :::
 
 ---
 
-### 🧩 3. Pipes, Filters, and Actions
+### 🧩 3. Pipes, Filters 和 Actions {#3-pipes-filters-and-actions}
 
-Plugin entrypoints were already async since 0.5, so their signatures are unchanged. What changes is how you interact with models inside them.
+插件的主入口点自 0.5 版本起就已经是异步的了，所以它们的函数签名依然如故。改变的地方仅在于，您在它们内部如何与模型进行数据交互。
 
-#### Before (0.8.x) — a Pipe that looks up the caller:
+#### 以前 (0.8.x) — 一个负责查找调用者信息的 Pipe：
 ```python
 from pydantic import BaseModel
 from fastapi import Request
@@ -132,7 +132,7 @@ class Pipe:
         return await generate_chat_completion(__request__, body, full_user)
 ```
 
-#### After (0.9.0):
+#### 现在 (0.9.0)：
 ```python
 from pydantic import BaseModel
 from fastapi import Request
@@ -152,15 +152,15 @@ class Pipe:
         return await generate_chat_completion(__request__, body, full_user)
 ```
 
-A one-line diff in the simplest case — but every model call inside `inlet`, `outlet`, `stream`, and `action` needs the same treatment.
+在这个最简案例中仅仅是一行代码的变更 — 但所有定义在 `inlet`、`outlet`、`stream` 以及 `action` 中的模型方法调用，都必须进行同样的改造。
 
 ---
 
-### 🛠️ 4. Tools
+### 🛠️ 4. Tools {#4-tools}
 
-Tool methods can be declared `async def` (and should be, if they touch the DB). For Tools that only call external APIs and never query Open WebUI's database, no change is required.
+Tool 里的方法现在可以被声明为 `async def`（且如果需要访问数据库，就**应当**这样做）。对于仅仅调用外部 API 而从不查询 Open WebUI 数据库的 Tools，无需做出任何改动。
 
-#### Before (0.8.x) — a Tool that reads a file:
+#### 以前 (0.8.x) — 一个用于读取文件的 Tool：
 ```python
 from open_webui.models.files import Files
 
@@ -170,7 +170,7 @@ class Tools:
         return file.data.get("content", "") if file else ""
 ```
 
-#### After (0.9.0):
+#### 现在 (0.9.0)：
 ```python
 from open_webui.models.files import Files
 
@@ -182,11 +182,11 @@ class Tools:
 
 ---
 
-### 🧵 5. FastAPI dependencies and session types
+### 🧵 5. FastAPI 依赖项与会话类型 {#5-fastapi-dependencies-and-session-types}
 
-If your plugin exposes its own FastAPI routes (advanced Tools sometimes do this via router imports) and declares a database session dependency, switch both the dependency and the type annotation.
+如果您的插件向外暴露了其专属的 FastAPI 路由（某些高级的 Tools 可能会通过 router 导入来实现此目的），并且声明了数据库会话依赖项，请将依赖项与类型注解进行同步替换。
 
-#### Before (0.8.x):
+#### 以前 (0.8.x)：
 ```python
 from fastapi import Depends
 from sqlalchemy.orm import Session
@@ -198,7 +198,7 @@ def my_endpoint(db: Session = Depends(get_session)):
     ...
 ```
 
-#### After (0.9.0):
+#### 现在 (0.9.0)：
 ```python
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -212,22 +212,22 @@ async def my_endpoint(db: AsyncSession = Depends(get_async_session)):
 
 ---
 
-### 📣 6. Event emitters are still called the same way
+### 📣 6. 事件发射器的调用方式依然相同 {#6-event-emitters-are-still-called-the-same-way}
 
-The internal constructors `get_event_emitter` / `get_event_call` were made `async` in this release, but **plugin authors do not see this**. You still receive the already-constructed callables as `__event_emitter__` and `__event_call__` in your function signature, and you still `await` them exactly as before:
+虽然本版本中，内部构造器 `get_event_emitter` / `get_event_call` 已被改造为异步的，但**插件作者对此完全无感知**。您在函数签名中拿到的，依然是已经构造完毕的 `__event_emitter__` 和 `__event_call__` 可调用对象，并且您的 `await` 调用写法与之前一模一样：
 
 ```python
 await __event_emitter__({"type": "status", "data": {...}})
 response = await __event_call__({"type": "input", "data": {...}})
 ```
 
-No plugin changes are required here.
+在这里不需要修改任何插件代码。
 
 ---
 
-### 🔁 7. Third-party libraries that don't yet support async
+### 🔁 7. 尚不支持 async 的第三方库 {#7-third-party-libraries-that-dont-yet-support-async}
 
-If you depend on a library that only exposes a sync API (for example a legacy HTTP client or a library that does its own blocking I/O), do not block the event loop. Wrap the sync call in a thread:
+如果您依赖的某个库目前仅暴露出同步 API（例如某个老旧的 HTTP 客户端，或者某个自备阻塞 I/O 的类库），切勿直接调用它以防阻塞事件循环。请将此同步调用包装进单独的线程中：
 
 ```python
 import anyio
@@ -235,25 +235,25 @@ import anyio
 result = await anyio.to_thread.run_sync(legacy_client.fetch, url)
 ```
 
-This keeps Open WebUI's event loop free while your sync call runs on a worker thread. Prefer an async-native replacement (e.g. `httpx.AsyncClient`, `aiofiles`) where one exists.
+这样能保证在您的同步逻辑于后台工作线程（worker thread）中运行的同时，Open WebUI 的主事件循环能够保持敏捷与畅通。只要存在对应的异步原生替代方案（如 `httpx.AsyncClient`、`aiofiles` 等），都应优先采用。
 
 ---
 
-## 🌟 Recap
+## 🌟 总结 {#recap}
 
-- Add `await` to **every** model method call — they all return coroutines now.
-- Do the same for every `open_webui.*` helper that sits on top of the DB (most of `utils`, retrieval, access control, router helpers). If it used to be sync and touched data, it is async now.
-- Any function that awaits one of the above must itself be `async def` — async propagates up through your entire call graph.
-- Replace `get_db_context` with `get_async_db_context` (or `get_async_db` when you don't need session-sharing) and rewrite raw queries in the SQLAlchemy 2.0 async style (`select(...)` + `await db.execute(...)`).
-- Session type is now `AsyncSession`, not `Session`. For FastAPI routes, depend on `get_async_session` instead of `get_session`.
-- Treat the sync helpers (`SessionLocal`, `get_db`, `get_session`, sync `save_config` / `reset_config`) as internal startup-only plumbing — never call them from plugin code or anything that runs inside the event loop.
-- Plugin entrypoint signatures don't change — only the code inside them. Event emitters (`__event_emitter__`, `__event_call__`) are used exactly as before.
-- Don't block the event loop; wrap unavoidable sync calls with `anyio.to_thread.run_sync`.
-- Operators: make sure your database URL targets an async driver (`aiosqlite` / `asyncpg`). SQLCipher-encrypted SQLite is not supported in 0.9.0.
+- 为**所有的**模型方法调用前加 `await` — 它们现在都只返回协程。
+- 对任何坐落在数据库层之上的 `open_webui.*` 辅助工具进行相同的改造（包含 `utils` 的绝大多数模块、知识检索、权限访问控制、路由器辅助函数等）。只要它在以前是同步的且会碰触数据，现在都已变为了异步。
+- 任何等待（await）上述异步调用的函数本身也必须定义为 `async def` — 异步会穿过并传导至您的整个调用链路。
+- 用 `get_async_db_context` 替换 `get_db_context`（在不需要会话共享时，则使用 `get_async_db`），并使用 SQLAlchemy 2.0 异步规范重写原生 SQL 查询代码（`select(...)` + `await db.execute(...)`）。
+- 数据库会话类型目前是 `AsyncSession`，而不再是 `Session`。在 FastAPI 路由中，依赖注入项需改用 `get_async_session` 以替换 `get_session`。
+- 视同步辅助工具（`SessionLocal`、`get_db`、`get_session`、同步版的 `save_config` / `reset_config`）为系统启动和底层迁移专属的内部机制 — 绝不要在任何插件代码或运行于事件循环之中的任何位置调用它们。
+- 插件的入口点签名没有改变 — 改变的仅是内部实现的逻辑。事件发射器（`__event_emitter__`、`__event_call__`）的使用方法与以往完全一致。
+- 不要阻塞事件循环；对于无法避免的同步调用，请使用 `anyio.to_thread.run_sync` 进行包装。
+- 运维人员注意：确保您的数据库链接 URL 明确指向了异步驱动程序（`aiosqlite` / `asyncpg`）。0.9.0 版本中不再支持带有 SQLCipher 加密的 SQLite。
 
-A mechanical sweep (`await` before every `Users.`/`Chats.`/`Files.`/`Models.`/`Functions.`/`Tools.`/`Knowledges.` call, then propagate `async` up through callers) gets most plugins across the line.
+只需进行一次机械式的大扫除（即在每个 `Users.` / `Chats.` / `Files.` / `Models.` / `Functions.` / `Tools.` / `Knowledges.` 调用前加上 `await`，并把 `async` 传导到其所有上游函数中），便可让绝大多数插件完成升级过渡。
 
 ---
 
-💬 **Questions or Feedback?**
-If you run into any issues or have suggestions, feel free to open a [GitHub issue](https://github.com/open-webui/open-webui) or ask in the community forums!
+💬 **有任何问题或反馈？**
+如果您在升级时遇到了任何麻烦或者有极好的建议，随时欢迎前往 [GitHub issue](https://github.com/open-webui/open-webui) 提交反馈，或者在社区论坛中发帖讨论！

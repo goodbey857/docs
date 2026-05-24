@@ -1,184 +1,182 @@
 ---
-title: Model Context Protocol (MCP)
+title: 模型上下文协议 (MCP)
 sidebar_position: 200
 ---
 
-Open WebUI natively supports **MCP (Model Context Protocol)** starting in **v0.6.31**. This page shows how to enable it quickly, harden it for production, and troubleshoot common snags.
-
-:::info 
-Requires **Open WebUI v0.6.31+**.
-:::
-
-:::danger Prerequisite: WEBUI_SECRET_KEY
-You **MUST** set the `WEBUI_SECRET_KEY` environment variable in your Docker setup. Without it, **OAuth-connected MCP tools (like Notion)** will **break** every time you restart or recreate the container (Error: `Error decrypting tokens`), forcing you to re-authenticate everything.
-:::
-
-## 🚀 Quick start 
-
-1. Open **⚙️ Admin Settings → External Tools**.
-2. Click **+ (Add Server)**.
-3. Set **Type** to **MCP (Streamable HTTP)**.
-4. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required).
-5. **Save**. If prompted, restart Open WebUI.
-
-You can now call tools exposed by your MCP server from Open WebUI.
-
-:::warning Common Mistake: Wrong Connection Type
-If you are adding an MCP server, make sure **Type** is set to **MCP (Streamable HTTP)**, not **OpenAPI**.
-
-Entering MCP-style configuration (with `mcpServers` in JSON) into an OpenAPI connection will cause the UI to crash or display an infinite loading screen. If you encounter this:
-
-1. Disable the problematic tool connection via Admin Settings
-2. Re-add it with the correct **Type** set to **MCP**
-:::
-
-## 🧭 When to use MCP vs OpenAPI
-
-:::tip 
-For most deployments, **OpenAPI** remains the **preferred** integration path.
-:::
-
-Choose **OpenAPI** if you want:
-
-* **Enterprise readiness**: deep SSO, API gateways, audit, quotas, typed SDKs.
-* **Operational resilience**: standard HTTP verbs, idempotency, caching, rich error codes.
-* **Observability**: first-class tracing and policy integration.
-
-Choose **MCP (Streamable HTTP)** if you need:
-
-* A **common tool protocol** already used by your MCP servers/clients.
-* **Streamed** protocol communication over HTTP (Note: This refers to MCP's transport-level streaming, not Open WebUI's [UI event system](/features/extensibility/plugin/development/events) which is only available for native Python tools).
-
-> You don’t have to pick one: many teams expose OpenAPI internally and **wrap MCP** at the edge for specific clients.
-
-:::warning
-Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-user isolation, reconnects). Review your org’s auth, proxy, and rate-limiting policies before exposing MCP externally.
-:::
-
-## ⚙️ Configuration Best Practices
-
-### Authentication Modes
-
-*   **None**: Use this for **local MCP servers** or internal networks where no token is required.
-    *   **⚠️ Important**: Default to "None" unless your server strictly requires a token. Selecting "Bearer" without providing a key sends an empty Authorization header (`Authorization: Bearer`), which causes many servers to reject the connection immediately.
-*   **Bearer**: Use this **only** if your MCP server requires a specific API token. You **must** populate the "Key" field.
-*   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically.
-*   **OAuth 2.1 (Static)**: Uses a pre-created client ID/client secret. Best when your provider does not support DCR, or when your security team requires manually managed credentials.
-
-:::tip Choosing Between OAuth 2.1 and OAuth 2.1 (Static)
-
-- Start with **OAuth 2.1** if your server supports DCR.
-- Use **OAuth 2.1 (Static)** when you already have credentials from your IdP and want Open WebUI to use those directly.
-
-:::
-
-### OAuth 2.1 (Static) Setup
-
-Use this when you already have a client ID/client secret from your identity provider.
-
-1. Open **Admin Settings → External Tools**.
-2. Click **+ (Add Server)**.
-3. Set **Type** to **MCP (Streamable HTTP)**.
-4. Enter your MCP server **URL**.
-5. In **Auth**, select **OAuth 2.1 (Static)**.
-6. Enter **Client ID** and **Client Secret**.
-7. *(Optional)* Enter an **OAuth Server URL** if your identity provider lives on a different host than the MCP resource server. When empty, Open WebUI fetches the OAuth discovery document from the MCP **URL**; when set, discovery and the static-credentials registration both run against this URL instead. Useful for setups where the MCP server proxies a corporate IdP at a separate origin.
-8. Click **Register Client**.
-9. Click **Save**.
-
-After saving:
-
-1. Open a chat.
-2. Click **+ → Integrations → Tools**.
-3. Enable your MCP tool.
-4. Complete the OAuth consent/authorization flow in the browser redirect.
+Open WebUI 自 **v0.6.31** 版本起原生支持 **MCP (Model Context Protocol)**。本页为您介绍如何快速启用 MCP、在生产环境中对其进行加固，以及如何排除常见故障。
 
 :::info
-
-`Register Client` is required for both `oauth_2.1` and `oauth_2.1_static`. With static auth, Open WebUI uses your provided credentials and server metadata discovery (no dynamic client registration).
-
+需要 **Open WebUI v0.6.31+** 版本。
 :::
 
-:::info Resource Indicators (RFC 8707)
-
-If the MCP server publishes a `resource` field in its [RFC 9728 Protected Resource Metadata document](https://datatracker.ietf.org/doc/html/rfc9728) (`/.well-known/oauth-protected-resource`), Open WebUI captures it during discovery and forwards it as the `resource` parameter on the **authorization redirect**, on the **token exchange**, and on every **refresh-token call**. This sets the `aud` claim correctly on issued tokens and is required by identity providers that validate audiences strictly per [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707).
-
-No configuration is needed on the Open WebUI side — the resource indicator is discovered automatically. If your IdP rejects MCP tool calls with `invalid_audience` or similar errors, confirm that your MCP server's protected-resource metadata document advertises the correct `resource` URL.
-
+:::danger 前提条件：WEBUI_SECRET_KEY
+您**必须**在 Docker 部署中设置 `WEBUI_SECRET_KEY` 环境变量。若未设置，每当您重启或重新创建容器时，**依赖 OAuth 连接的 MCP 工具（如 Notion）**都将**失效**（抛出错误 `Error decrypting tokens`），迫使您必须重新登录并授权所有工具。
 :::
 
-:::warning OAuth 2.1 Tools Cannot Be Set as Default Tools
-**Do not set OAuth 2.1 MCP tools as default/pre-enabled tools on a model.** The OAuth 2.1 authorization flow requires an interactive browser redirect (user consent, callback) that cannot happen transparently during a chat completion request.
+## 🚀 快速上手 {#quick-start}
 
-If an OAuth 2.1 tool is set as a default and the user hasn't previously authenticated (or their refresh token has expired), the tool call will fail with **"Failed to connect to MCP server"** because the backend cannot initiate the browser-based auth flow mid-request.
+1. 打开 **⚙️ Admin Settings（管理员设置） → External Tools（外部工具）**。
+2. 点击 **+ (Add Server)**。
+3. 将 **Type（类型）** 设置为 **MCP (Streamable HTTP)**。
+4. 输入您的 **Server URL（服务器 URL）** 和 **Auth（身份验证）** 信息（若有要求，配置 OAuth 2.1）。
+5. 点击 **Save（保存）**。如果系统提示，请重启 Open WebUI。
 
-**Workaround:** Users should manually enable OAuth 2.1 tools per-chat via the **➕** button in the chat input area. This triggers the auth flow before the tool is ever invoked. Token refresh works automatically once the initial authentication is complete.
+您现在即可从 Open WebUI 中调用由 MCP 服务器暴露出来的各种工具了。
+
+:::warning 常见错误：连接类型错误
+如果您在添加 MCP 服务器，请务必确保 **Type（类型）** 被设置为 **MCP (Streamable HTTP)**，而不是 **OpenAPI**。
+
+在 OpenAPI 连接类型中输入 MCP 风格的配置参数（例如在 JSON 中包含 `mcpServers`）会导致前端 UI 界面崩溃或展示出无限加载的白屏。如果您不幸遇到了这一问题，请按以下步骤修复：
+
+1. 通过“管理员设置”界面，禁用有问题的工具连接。
+2. 重新添加它，并确保将正确的 **Type（类型）** 设置为 **MCP**。
 :::
 
-### Connection URLs
+## 🧭 何时选用 MCP 或 OpenAPI {#when-to-use-mcp-vs-openapi}
 
-If you are running Open WebUI in **Docker** and your MCP server is on the **host machine**:
-*   Use `http://host.docker.internal:<port>` (e.g., `http://host.docker.internal:3000/sse`) instead of `localhost`.
+:::tip
+对于绝大多数生产部署环境，**OpenAPI** 仍然是**首选**的集成路径。
+:::
 
-### Custom Headers
+如果您需要以下特性，请选择 **OpenAPI**：
 
-Both MCP and OpenAPI tool-server connections accept a free-form **Headers** field (JSON object) that is merged into every outbound request. Header values support a small set of template tokens, expanded server-side at request time so you can route a single connection to per-user, per-chat, or per-message backend logic without provisioning separate connections:
+* **企业级就绪**：深度 SSO 单点登录、API 网关、审计日志、调用配额限制以及类型化 SDK。
+* **运营韧性**：标准的 HTTP 动作方法、幂等性设计、缓存机制及丰富的错误返回码。
+* **可观测性**：一流的调用链路追踪与安全策略集成。
 
-| Token | Replaced with |
+如果您有以下要求，请选择 **MCP (Streamable HTTP)**：
+
+* 您的 MCP 服务器/客户端已经广泛使用了**通用的工具调用协议**。
+* 需要基于 HTTP 的**流式**协议通信（注意：这指的是 MCP 传输协议层面的流式传输，而不是 Open WebUI 针对原生 Python 工具所特有的 [UI 事件系统](/features/extensibility/plugin/development/events)）。
+
+> 您并非必须二选一：很多团队的做法是在内部暴露 OpenAPI 接口，而在边界网络上为特定的客户端**封装 MCP**。
+
+:::warning
+基于浏览器运行的多用户部署环境会带来更大的安全漏洞暴露面（CORS/CSRF、用户间的物理隔离、重连机制等）。在向公网公开暴露 MCP 服务器之前，请严格评估您组织的安全审计、反向代理与频次限制策略。
+:::
+
+## ⚙️ 配置最佳实践 {#configuration-best-practices}
+
+### 身份验证模式 {#authentication-modes}
+
+*   **None（无）**：适用于不需要任何 Token 验证的**本地 MCP 服务器**或内网环境。
+    *   **⚠️ 重要提示**：除非您的服务器明确要求 Token 校验，否则请默认选择 “None”。在未提供 API 密钥的情况下选择 “Bearer” 会向服务器发送一个空的 Authorization 请求头（`Authorization: Bearer`），这会导致很多 MCP 服务器立刻拒绝连接。
+*   **Bearer**：**仅**在您的 MCP 服务器需要特定的 API Token 时选择。您**必须**在 "Key" 字段中填入相应的值。
+*   **OAuth 2.1**：使用动态客户端注册 (Dynamic Client Registration, DCR) 机制。当您的 MCP 服务器支持自动注册 OAuth 客户端时，这是最佳选择。
+*   **OAuth 2.1 (Static)**：使用预先创建的客户端 ID (Client ID) 与客户端密钥 (Client Secret)。当您的提供商不支持 DCR，或者您的安全审计团队要求必须手动管理和审核调用凭证时，这是最佳选择。
+
+:::tip 在 OAuth 2.1 与 OAuth 2.1 (Static) 之间进行选择
+- 如果您的服务器支持 DCR，请先尝试使用 **OAuth 2.1**。
+- 如果您已经从您的身份提供商 (IdP) 处获取了现成的凭证，并希望 Open WebUI 直接使用这些凭证，请选择 **OAuth 2.1 (Static)**。
+:::
+
+### OAuth 2.1 (静态) 设置 {#oauth-21-static-setup}
+
+当您已经从您的身份提供商处拥有了 Client ID / Client Secret 时，请使用此方式。
+
+1. 打开 **Admin Settings → External Tools**。
+2. 点击 **+ (Add Server)**。
+3. 将 **Type** 设置为 **MCP (Streamable HTTP)**。
+4. 输入您的 MCP 服务器 **URL**。
+5. 在 **Auth** 选项中，选择 **OAuth 2.1 (Static)**。
+6. 填入 **Client ID** 和 **Client Secret**。
+7. *（可选）* 如果您的身份提供商与 MCP 资源服务器不在同一台主机上，请输入 **OAuth Server URL**。留空时，Open WebUI 将从 MCP 服务器 **URL** 中获取 OAuth 发现文档；当设置此项时，服务发现与静态凭证注册都将改为请求该 URL。这对于由 MCP 服务器代理企业独立外部 IdP 的架构非常有用。
+8. 点击 **Register Client（注册客户端）**。
+9. 点击 **Save** 并保存。
+
+保存完成后：
+
+1. 打开一个聊天窗口。
+2. 点击 **+ → Integrations（集成） → Tools（工具）**。
+3. 勾选并启用您的 MCP 工具。
+4. 在浏览器的重定向页面中，完成 OAuth 授权确认流。
+
+:::info
+`Register Client` 步骤对于 `oauth_2.1` 和 `oauth_2.1_static` 都是必需的。配置静态身份验证时，Open WebUI 将使用您提供的凭据和发现的服务器元数据（不进行动态客户端注册）。
+:::
+
+:::info 资源指示器 (RFC 8707)
+如果 MCP 服务器在它的 [RFC 9728 受保护资源元数据文档](https://datatracker.ietf.org/doc/html/rfc9728) (`/.well-known/oauth-protected-resource`) 中发布了 `resource` 字段，Open WebUI 将在服务发现期间捕获它，并将其作为 `resource` 参数转发给**授权重定向**、**Token 交换**以及每次 **Refresh-token 刷新调用**。这可以确保正确设置签发 Token 中的 `aud` (Audience) 声明，也是那些按照 [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) 规范严格验证接收对象的身份提供商所强制要求的。
+
+在 Open WebUI 侧无需进行任何手动配置 —— 资源指示器会自动发现。如果您的 IdP 因为 `invalid_audience` 或类似报错而拒绝对 MCP 工具的调用，请先检查您的 MCP 服务器的受保护资源元数据文档是否公布了正确的 `resource` URL。
+:::
+
+:::warning ⚠️ OAuth 2.1 工具无法设为默认工具
+**千万不要将 OAuth 2.1 MCP 工具设置为模型的默认/预启用工具。** OAuth 2.1 的授权流需要一次交互式的浏览器页面重定向（用户授权确认、重定向回调），这无法在用户聊天生成请求期间静默完成。
+
+如果将 OAuth 2.1 工具设为默认工具，而用户此前尚未进行身份验证（或者其 Refresh Token 已过期），工具调用将失败并抛出 **"Failed to connect to MCP server"**，因为后端无法在请求执行的中途发起基于浏览器的网页端认证流。
+
+**临时解决方法**：用户应该在聊天输入框的 **➕** 按钮中，针对每次聊天对话手动启用 OAuth 2.1 工具。这会在工具被触发前拉起身份验证流程。一旦初始身份验证完成，后续的 Token 刷新就可以在后台自动执行。
+:::
+
+### 连接 URL {#connection-urls}
+
+如果您在 **Docker** 中运行 Open WebUI，而您的 MCP 服务器运行在您的**宿主机**上：
+*   请使用 `http://host.docker.internal:<端口号>`（如 `http://host.docker.internal:3000/sse`）来代替 `localhost`。
+
+### 自定义请求头 {#custom-headers}
+
+MCP 与 OpenAPI 工具服务器连接都支持填入一个通用的 **Headers** 字段（接收一个 JSON 对象），该对象的内容会被合并到发出的每一次外部请求中。Header 的值支持一小部分模板 Token 占位符，它们会在请求时在服务端被解析展开。这允许您将同一个连接路由到针对不同用户、不同聊天或不同消息的后端逻辑，而无需分别创建单独的连接通道：
+
+| 占位符 Token | 解析替换为 |
 | :--- | :--- |
-| `{{USER_ID}}` | The calling user's ID. |
-| `{{USER_NAME}}` | The calling user's display name. |
-| `{{CHAT_ID}}` | The current chat ID (empty in non-chat contexts like the **Verify Connection** button). |
-| `{{MESSAGE_ID}}` | The current message ID (empty in non-chat contexts). |
+| `{{USER_ID}}` | 发起调用的用户的 ID。 |
+| `{{USER_NAME}}` | 发起调用的用户的显示名称。 |
+| `{{CHAT_ID}}` | 当前的聊天 ID（在“验证连接”按钮等非聊天上下文中解析为空）。 |
+| `{{MESSAGE_ID}}` | 当前的消息 ID（在非聊天上下文中解析为空）。 |
 
-Unknown tokens are passed through as literal text. Non-string header values are coerced to strings before substitution. The same tokens are honored on custom headers attached to OpenAI-compatible model connections in **Admin Settings → Connections → OpenAI**, so you can use the feature for tenant routing or audit-trail propagation across both surfaces.
+未知的占位符将作为字面纯文本直接传递。非字符串类型的 Header 值会在被替换前被强制转换为字符串。在 **Admin Settings → Connections → OpenAI** 中，为 OpenAI 兼容的模型连接自定义请求头时，也支持完全相同的占位符替换，因此您可以使用此功能在上述两个模块中实现多租户路由或审计链路传播追踪。
 
-### Function Name Filter List
+### 函数名称过滤列表 {#function-name-filter-list}
 
-This field restricts which tools are exposed to the LLM.
-*   **Default**: Leave empty to expose all tools (in most cases).
-*   **Workaround**: If you encounter connection errors with an empty list, try adding a single comma (`,`) to this field. This forces the system to treat it as a valid (but empty) filter, potentially bypassing some parsing issues.
+此字段可以限制向大语言模型 (LLM) 暴露哪些工具。
+*   **默认状态**：保持留空以暴露所有工具（在大多数情况下推荐如此）。
+*   **临时解决方法**：如果您在列表留空时遇到连接失败，可以尝试在该字段中加入一个英文字符逗号（`,`）。这会强制系统将其视为一个有效（但为空）的过滤器，有可能绕过某些解析上的 Bug。
 
-## Troubleshooting
+---
 
-### "Failed to connect to MCP server"
+## 故障排除 {#troubleshooting}
 
-**Symptom**: 
-The chat shows "Failed to connect to MCP server" when using a tool, even if the **Verify Connection** button in settings says "Connected".
+### “Failed to connect to MCP server”（连接 MCP 服务器失败） {#failed-to-connect-to-mcp-server}
 
-**Solutions**:
-1.  **Check Authentication**: Ensure you haven't selected `Bearer` without a key. Switch to `None` if no token is needed.
-2.  **Filter List Bug**: If the "Function Name Filter List" is empty, try adding a comma (`,`) to it.
-3.  **OAuth 2.1 Default Tool**: If the failing tool uses OAuth 2.1 and is set as a default tool on the model, this is a known limitation. Remove it from the model's default tools and have users enable it manually per-chat.
+**症状**：
+在聊天中使用工具时，即使在设置界面中点击 **Verify Connection** 按钮显示为“Connected（已连接）”，聊天界面依然报错 “Failed to connect to MCP server”。
 
-### Infinite loading screen after adding External Tool
+**解决方法**：
+1.  **检查身份验证**：确保您没有在选择 `Bearer` 模式的同时让 Key 留空。如果不需要 Token，请将模式切换为 `None`。
+2.  **过滤列表 Bug**：如果“函数名称过滤列表 (Function Name Filter List)”为空，尝试在其中填入一个半角逗号（`,`）。
+3.  **OAuth 2.1 默认工具**：如果报错的工具使用 OAuth 2.1 协议，且被设为了该模型的默认自动启用工具，这属于已知的局限。请将其从模型的默认工具中移除，让用户在聊天中按需手动勾选启用。
 
-**Symptom**: 
-After adding an External Tool connection, the frontend gets stuck on a loading spinner. The browser console shows an error like `Cannot convert undefined or null to object at Object.entries`.
+### 添加外部工具后无限加载 {#infinite-loading-screen-after-adding-external-tool}
 
-**Cause**: 
-You likely configured an **MCP server** using the **OpenAPI** connection type, or entered MCP-style JSON (containing `mcpServers`) into an OpenAPI connection.
+**症状**：
+添加了一个新的外部工具连接后，前端页面卡死在加载圈。浏览器控制台报错：`Cannot convert undefined or null to object at Object.entries`。
 
-**Solution**:
-1.  Open **Admin Settings → External Tools** (the sidebar still loads)
-2.  **Disable** or **delete** the problematic tool connection
-3.  Refresh the page (Ctrl+F5)
-4.  Re-add the connection with the correct **Type** set to **MCP (Streamable HTTP)**
+**原因**：
+您很有可能在 **OpenAPI** 连接类型中配置了 **MCP 服务器**，或者在 OpenAPI 连接中输入了 MCP 风格的 JSON（包含了 `mcpServers`）。
 
-## ❓ FAQ
+**解决方法**：
+1.  打开 **Admin Settings → External Tools**（左侧边栏依然可以加载）。
+2.  将有问题的工具连接**禁用**或**删除**。
+3.  按快捷键强制刷新页面（Ctrl+F5）。
+4.  重新添加该连接，并务必确保 **Type** 被选择为 **MCP (Streamable HTTP)**。
 
-**Do you support stdio or SSE transports?**
+---
 
-Native MCP support in Open WebUI is **Streamable HTTP only**. This design choice reflects our architecture: Open WebUI is a **web-based, multi-tenant environment**, not a local desktop process.
+## ❓ 常见问题 {#faq}
 
-Browsers operate within strict **sandboxed and event-driven HTTP constraints**, making long-lived stdio or SSE connections difficult to maintain securely across users and sessions.
+**你们支持 stdio 或 SSE 传输协议吗？**
 
-If you need to bridge those other MCP transports, check out [**mcpo**](https://github.com/open-webui/mcpo) — an open-source proxy that translates **stdio or SSE-based MCP servers into OpenAPI-compatible endpoints**. It effectively lets you run traditional MCP tools inside Open WebUI without modifying their transport layer.
+Open WebUI 对 MCP 的原生支持**仅限 Streamable HTTP 协议**。这一设计决策是由我们的系统架构决定的：Open WebUI 是一个**基于 Web 的多租户集群环境**，而不是本地运行的单机桌面进程。
 
-**Is MCP considered stable here?**
+浏览器运行在严格受限的**沙箱化与事件驱动的 HTTP 约束**中，这使得在不同用户与会话之间很难安全、长效地维持底层的 stdio 或 SSE 连接。
 
-Supported and improving. The broader ecosystem is still evolving; expect occasional breaking changes.
+如果您需要将这些其他的 MCP 传输通道桥接进来，请关注社区开源项目 [**mcpo**](https://github.com/open-webui/mcpo) —— 这是一个可以将**基于 stdio 或 SSE 的 MCP 服务器翻译为 OpenAPI 兼容端点**的网关。它允许您在不修改传输层的情况下，将传统的 MCP 工具引入 Open WebUI 中运行。
 
-**Can I mix OpenAPI and MCP tools?**
+**这里的 MCP 支持被认为是稳定版吗？**
 
-Yes. Many deployments do both.
+已正式提供支持并在持续改进中。整个 MCP 生态系统依然处于快速迭代演进中，后续请做好可能会有非兼容性变更的心理准备。
+
+**我可以将 OpenAPI 与 MCP 工具混合搭配使用吗？**
+
+完全可以。许多生产环境部署都是两者并行使用的。

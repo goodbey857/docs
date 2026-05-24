@@ -1,93 +1,93 @@
 ---
 sidebar_position: 0
-title: "OpenAI TTS Integration"
+title: "OpenAI TTS 集成"
 ---
 
-# Using OpenAI for Text-to-Speech
+# 使用 OpenAI 进行文本转语音 {#using-openai-for-text-to-speech}
 
-This guide covers how to use OpenAI's official Text-to-Speech API with Open WebUI. This is the simplest setup if you already have an OpenAI API key.
+本指南介绍如何在 Open WebUI 中使用 OpenAI 官方的文本转语音 (TTS) API。如果您已经拥有 OpenAI API Key，这是最简便的配置方式。
 
-:::tip Looking for STT?
-See the companion guide: [Using OpenAI for Speech-to-Text](/features/chat-conversations/audio/speech-to-text/openai-stt-integration)
+:::tip 正在寻找 STT？
+请参阅配套指南：[使用 OpenAI 进行语音转文本](/features/chat-conversations/audio/speech-to-text/openai-stt-integration)
 :::
 
-## Requirements
+## 要求 {#requirements}
 
-- An OpenAI API key with access to the Audio API
-- Open WebUI installed and running
+- 拥有 Audio API 访问权限的 OpenAI API Key
+- 已安装并运行的 Open WebUI
 
-## Quick Setup (UI)
+## 快速设置 (UI) {#quick-setup-ui}
 
-1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
-4. Configure the following:
+1. 点击您的**头像图标**（左下角）
+2. 选择 **管理员面板 (Admin Panel)**
+3. 点击 **设置 (Settings)** → **音频 (Audio)** 选项卡
+4. 配置以下内容：
 
-| Setting | Value |
+| 设置 | 值 |
 |---------|-------|
-| **Text-to-Speech Engine** | `OpenAI` |
+| **文本转语音引擎 (Text-to-Speech Engine)** | `OpenAI` |
 | **API Base URL** | `https://api.openai.com/v1` |
-| **API Key** | Your OpenAI API key |
-| **TTS Model** | `tts-1` or `tts-1-hd` |
-| **TTS Voice** | Choose from available voices |
+| **API Key** | 您的 OpenAI API Key |
+| **TTS 模型 (TTS Model)** | `tts-1` 或 `tts-1-hd` |
+| **TTS 音色 (TTS Voice)** | 从可用音色中选择 |
 
-5. Click **Save**
+5. 点击**保存**
 
-## Available Models
+## 可用模型 {#available-models}
 
-| Model | Description | Best For |
+| 模型 | 描述 | 适用场景 |
 |-------|-------------|----------|
-| `tts-1` | Standard quality, lower latency | Real-time applications, faster responses |
-| `tts-1-hd` | Higher quality audio | Pre-recorded content, premium audio quality |
+| `tts-1` | 标准画质/音质，低延迟 | 实时应用、快速响应 |
+| `tts-1-hd` | 更高音质的音频 | 预录制内容、对音质有较高要求的场景 |
 
-## Available Voices
+## 可用音色 {#available-voices}
 
-OpenAI provides 6 built-in voices:
+OpenAI 提供了 6 种内置音色：
 
-| Voice | Description |
+| 音色 | 描述 |
 |-------|-------------|
-| `alloy` | Neutral, balanced |
-| `echo` | Warm, conversational |
-| `fable` | Expressive, British accent |
-| `onyx` | Deep, authoritative |
-| `nova` | Friendly, upbeat |
-| `shimmer` | Soft, gentle |
+| `alloy` | 中性、均衡 |
+| `echo` | 温暖、口语化 |
+| `fable` | 富有表现力、带英国口音 |
+| `onyx` | 低沉、有权威感 |
+| `nova` | 友好、欢快 |
+| `shimmer` | 温柔、柔和 |
 
 :::tip
-Try different voices to find the one that best suits your use case. You can preview voices in OpenAI's documentation.
+您可以尝试不同的音色，以找到最适合您应用场景的选择。您可以在 OpenAI 官方文档中预览这些音色的效果。
 :::
 
-## Per-Model TTS Voice
+## 针对特定模型的 TTS 音色 {#per-model-tts-voice}
 
-You can assign a specific TTS voice to individual models, allowing different AI personas to have distinct voices. This is configured in the Model Editor.
+您可以为不同的模型分配专属的 TTS 音色，从而让不同的 AI 人设拥有独特的嗓音。此项配置在模型编辑器中完成。
 
-### Setting a Model-Specific Voice
+### 设置特定模型的专属音色 {#setting-a-model-specific-voice}
 
-1. Go to **Workspace > Models**
-2. Click the **Edit** (pencil) icon on the model you want to configure
-3. Scroll down to find the **TTS Voice** field
-4. Enter the voice name (e.g., `alloy`, `echo`, `shimmer`, `onyx`, `nova`, `fable`)
-5. Click **Save**
+1. 前往 **工作区 (Workspace) > 模型 (Models)**
+2. 点击您想要配置的模型旁边的 **编辑**（铅笔）图标
+3. 向下滚动找到 **TTS 音色 (TTS Voice)** 字段
+4. 输入音色名称（例如：`alloy`, `echo`, `shimmer`, `onyx`, `nova`, `fable`）
+5. 点击**保存**
 
-### Voice Priority
+### 音色优先级 {#voice-priority}
 
-When playing TTS audio, Open WebUI uses the following priority:
+在播放 TTS 音频时，Open WebUI 使用以下优先级：
 
-1. **Model-specific TTS voice** (if set in Model Editor)
-2. **User's personal voice setting** (if configured in user settings)
-3. **System default voice** (configured by admin)
+1. **特定模型的专属 TTS 音色**（如果在模型编辑器中设置了该项）
+2. **用户的个人音色设置**（如果用户在个人设置中配置了该项）
+3. **系统默认音色**（由管理员全局配置）
 
-This allows admins to give each AI persona a consistent voice while still letting users override with their personal preference when no model-specific voice is set.
+这样可以让管理员确保每款 AI 人设具有一致的嗓音，同时如果某模型未设置专属音色，用户仍可通过个人设置覆盖它。
 
-### Use Cases
+### 应用场景 {#use-cases}
 
-- **Character personas**: Give a "British Butler" model the `fable` voice, while an "Energetic Assistant" uses `nova`
-- **Language learning**: Assign appropriate voices for different language tutors
-- **Accessibility**: Set clearer voices for models designed for accessibility use cases
+- **角色扮演 (Character personas)**：给“英国管家”模型赋予 `fable` 音色，而“元气助手”则使用 `nova`。
+- **语言学习**：为不同的语言导师分配相契合的母语发音。
+- **无障碍辅助 (Accessibility)**：为无障碍辅助场景下的模型配置更清晰、易读的音色。
 
-## Environment Variables Setup
+## 环境变量设置 {#environment-variables-setup}
 
-If you prefer to configure via environment variables:
+如果您更倾向于通过环境变量进行配置：
 
 ```yaml
 services:
@@ -99,64 +99,64 @@ services:
       - AUDIO_TTS_OPENAI_API_KEY=sk-...
       - AUDIO_TTS_MODEL=tts-1
       - AUDIO_TTS_VOICE=alloy
-    # ... other configuration
+    # ... 其他配置
 ```
 
-### All TTS Environment Variables
+### 所有 TTS 环境变量 {#all-tts-environment-variables}
 
-| Variable | Description | Default |
+| 变量 | 描述 | 默认值 |
 |----------|-------------|---------|
-| `AUDIO_TTS_ENGINE` | Set to `openai` | empty |
-| `AUDIO_TTS_OPENAI_API_BASE_URL` | OpenAI API base URL | `https://api.openai.com/v1` |
-| `AUDIO_TTS_OPENAI_API_KEY` | Your OpenAI API key | empty |
-| `AUDIO_TTS_MODEL` | TTS model (`tts-1` or `tts-1-hd`) | `tts-1` |
-| `AUDIO_TTS_VOICE` | Voice to use | `alloy` |
+| `AUDIO_TTS_ENGINE` | 设置为 `openai` | 空 |
+| `AUDIO_TTS_OPENAI_API_BASE_URL` | OpenAI API Base URL | `https://api.openai.com/v1` |
+| `AUDIO_TTS_OPENAI_API_KEY` | 您的 OpenAI API Key | 空 |
+| `AUDIO_TTS_MODEL` | TTS 模型 (`tts-1` 或 `tts-1-hd`) | `tts-1` |
+| `AUDIO_TTS_VOICE` | 要使用的默认音色 | `alloy` |
 
-## Testing TTS
+## 测试 TTS {#testing-tts}
 
-1. Start a new chat
-2. Send a message to any model
-3. Click the **speaker icon** on the AI response to hear it read aloud
+1. 开始新聊天
+2. 向任何模型发送一条消息
+3. 点击 AI 回复上的**喇叭图标**以听取朗读内容
 
-## Response Splitting
+## 响应切分模式 {#response-splitting}
 
-When reading long responses, Open WebUI can split text into chunks before sending them to the TTS engine. This is configured in **Admin Panel > Settings > Audio** under **Response Splitting**.
+在阅读长文本响应时，Open WebUI 可以在将文本发送到 TTS 引擎之前将其切分成若干片段。此设置在 **管理员面板 (Admin Panel) > 设置 (Settings) > 音频 (Audio)** 下的 **响应切分 (Response Splitting)** 中配置。
 
-| Option | Description |
+| 选项 | 描述 |
 |--------|-------------|
-| **Punctuation** (default) | Splits at sentence boundaries: periods (`.`), exclamation marks (`!`), question marks (`?`), and newlines. Best for natural pacing. |
-| **Paragraphs** | Splits only at paragraph breaks (double newlines). Results in longer audio chunks. |
-| **None** | Sends the entire response as one chunk. May cause delays before audio starts on long responses. |
+| **标点 (Punctuation)** (默认) | 在句子边界处切分：句号 (`.`)、感叹号 (`!`)、问号 (`?`) 和换行符。提供最自然的语速控制。 |
+| **段落 (Paragraphs)** | 仅在段落分段处（双换行）切分。这将产生较长的音频切片。 |
+| **无 (None)** | 将整个响应作为一个整体一次性发送。如果文本较长，可能会在音频开始播放前产生明显的延迟。 |
 
 :::tip
-**Punctuation** mode is recommended for most use cases. It provides the best balance of streaming performance (audio starts quickly) and natural speech pacing.
+建议对大多数应用场景使用 **标点 (Punctuation)** 切分模式。它在流式传输表现（音频播放极其迅速）与自然语速控制之间提供了最佳的平衡。
 :::
 
-## Troubleshooting
+## 故障排除 {#troubleshooting}
 
-### No Audio Plays
+### 无法播放音频 {#no-audio-plays}
 
-1. Check your OpenAI API key is valid and has Audio API access
-2. Verify the API Base URL is correct (`https://api.openai.com/v1`)
-3. Check browser console (F12) for errors
+1. 检查您的 OpenAI API Key 是否有效并具备 Audio API 访问权限。
+2. 验证 API Base URL 是否正确 (`https://api.openai.com/v1`)。
+3. 打开浏览器开发者工具 (F12) 检查 Console 中是否有报错信息。
 
-### Audio Quality Issues
+### 音频质量问题 {#audio-quality-issues}
 
-- Switch from `tts-1` to `tts-1-hd` for higher quality
-- Note: `tts-1-hd` has slightly higher latency
+- 从 `tts-1` 切换到 `tts-1-hd` 以获取更完美的音质表现。
+- 注意：`tts-1-hd` 具有略微增加的延迟。
 
-### Rate Limits
+### 速率限制 (Rate Limits) {#rate-limits}
 
-OpenAI has rate limits on the Audio API. If you're hitting limits:
-- Consider caching common phrases
-- Use `tts-1` instead of `tts-1-hd` (uses fewer tokens)
+OpenAI 对 Audio API 设有速率限制。如果您遇到了速率限制：
+- 可以考虑对常见短语采用缓存机制。
+- 使用 `tts-1` 代替 `tts-1-hd`（消耗更少的 Token 额度）。
 
-For more troubleshooting, see the [Audio Troubleshooting Guide](/troubleshooting/audio).
+有关更多故障排除信息，请参阅 [音频故障排除指南](/troubleshooting/audio)。
 
-## Cost Considerations
+## 成本考量 {#cost-considerations}
 
-OpenAI charges per character for TTS. See [OpenAI Pricing](https://platform.openai.com/docs/pricing) for current rates. Note that `tts-1-hd` costs more than `tts-1`.
+OpenAI 按照 TTS 转换的字符数计费。请查看 [OpenAI 定价](https://platform.openai.com/docs/pricing) 了解当前价格。需要注意的是，`tts-1-hd` 的费用高于 `tts-1`。
 
 :::info
-For a free alternative, consider [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration) which uses Microsoft's free Edge browser TTS.
+作为免费的替代方案，可以考虑使用 [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration)，它调用了微软 Edge 浏览器的免费 TTS 服务。
 :::

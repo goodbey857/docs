@@ -1,37 +1,37 @@
-## Docker Swarm
+## Docker Swarm {#docker-swarm}
 
-This installation method requires knowledge on Docker Swarms, as it utilizes a stack file to deploy 3 seperate containers as services in a Docker Swarm.
+此安装方法需要具备 Docker Swarm 相关的知识，因为它利用了 Stack 文件将 3 个独立的容器作为服务部署在 Docker Swarm 中。
 
-It includes isolated containers of ChromaDB, Ollama, and OpenWebUI.
-Additionally, there are pre-filled [Environment Variables](https://docs.openwebui.com/reference/env-configuration) to further illustrate the setup.
+它包含各自独立的 ChromaDB、Ollama 和 OpenWebUI 容器。
+此外，其中还预填了[环境变量](https://docs.openwebui.com/reference/env-configuration)以进一步说明该配置。
 
-:::info Why ChromaDB Runs as a Separate Container
+:::info 为什么 ChromaDB 需要作为一个独立的容器运行
 
-This stack correctly deploys ChromaDB as a **separate HTTP server** container, with Open WebUI connecting to it via `CHROMA_HTTP_HOST` and `CHROMA_HTTP_PORT`. This is **required** for any multi-worker or multi-replica deployment.
+此 Stack 将 ChromaDB 正确地部署为一个**独立的 HTTP 服务器**容器，Open WebUI 通过 `CHROMA_HTTP_HOST` 和 `CHROMA_HTTP_PORT` 与之连接。这对于任何多 Worker 或多副本部署都是**必需的**。
 
-The default ChromaDB mode (without `CHROMA_HTTP_HOST`) uses a local SQLite-backed `PersistentClient` that is **not fork-safe** — concurrent writes from multiple worker processes will crash workers instantly. Running ChromaDB as a separate server avoids this by using HTTP connections instead of direct SQLite access.
+默认的 ChromaDB 模式（不带 `CHROMA_HTTP_HOST`）使用的是本地 SQLite 支持的 `PersistentClient`，这**不是 fork 安全**的——来自多个 Worker 进程的并发写入会使 Uvicorn Worker 瞬间崩溃。将 ChromaDB 作为独立服务器运行可以通过使用 HTTP 连接而不是直接访问 SQLite 来避免此问题。
 
-If you plan to scale the `openWebUI` service to multiple replicas, you should also switch to PostgreSQL for the main database and set up Redis. See the [Scaling & HA guide](https://docs.openwebui.com/troubleshooting/multi-replica) for full requirements.
+如果您计划将 `openWebUI` 服务扩展到多个副本，您还应该为主数据库切换到 PostgreSQL 并设置 Redis。有关完整要求，请参阅 [扩展与高可用指南](https://docs.openwebui.com/troubleshooting/multi-replica)。
 
 :::
 
-Choose the appropriate command based on your hardware setup:
+请根据您的硬件配置选择合适的命令：
 
-- **Before Starting**:
+- **在开始之前：**
 
-  Directories for your volumes need to be created on the host, or you can specify a custom location or volume.
+  需要在宿主机上创建挂载卷所对应的目录，或者您可以指定自定义路径或卷。
 
-  The current example utilizes an isolated dir `data`, which is within the same dir as the `docker-stack.yaml`.
+  当前示例利用了一个独立的目录 `data`，该目录位于与 `docker-stack.yaml` 相同的目录下。
 
-      - **For example**:
+      - **例如：**
 
         ```bash
         mkdir -p data/open-webui data/chromadb data/ollama
         ```
 
-- **With GPU Support**:
+- **获取 GPU 支持：**
 
-#### Docker-stack.yaml
+#### docker-stack.yaml
 
     ```yaml
     version: '3.9'
@@ -40,8 +40,8 @@ Choose the appropriate command based on your hardware setup:
       openWebUI:
         image: ghcr.io/open-webui/open-webui:main
         depends_on:
-            - chromadb
-            - ollama
+          - chromadb
+          - ollama
         volumes:
           - ./data/open-webui:/app/backend/data
         environment:
@@ -52,7 +52,7 @@ Choose the appropriate command based on your hardware setup:
           CHROMA_TENANT: default_tenant
           VECTOR_DB: chroma
           WEBUI_NAME: Awesome ChatBot
-          CORS_ALLOW_ORIGIN: "*" # This is the current Default, will need to change before going live
+          CORS_ALLOW_ORIGIN: "*" # 这是当前的默认值，在上线前需要修改
           RAG_EMBEDDING_ENGINE: ollama
           RAG_EMBEDDING_MODEL: nomic-embed-text-v1.5
           RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE: "True"
@@ -117,16 +117,16 @@ Choose the appropriate command based on your hardware setup:
 
     ```
 
-- **Additional Requirements**:
+- **其他要求：**
 
-      1. Ensure CUDA is Enabled, follow your OS and GPU instructions for that.
-      2. Enable Docker GPU support, see [Nvidia Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html " on Nvidia's site.")
-      3. Follow the [Guide here on configuring Docker Swarm to with with your GPU](https://gist.github.com/tomlankhorst/33da3c4b9edbde5c83fc1244f010815c#configuring-docker-to-work-with-your-gpus)
-  - Ensure *GPU Resource* is enabled in `/etc/nvidia-container-runtime/config.toml` and enable GPU resource advertising by uncommenting the `swarm-resource = "DOCKER_RESOURCE_GPU"`. The docker daemon must be restarted after updating these files on each node.
+      1. 确保已启用 CUDA，请遵循您的操作系统和 GPU 指南。
+      2. 启用 Docker GPU 支持，请参见 [Nvidia Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html " Nvidia 官网")。
+      3. 遵循 [关于配置 Docker Swarm 以配合您的 GPU 的指南](https://gist.github.com/tomlankhorst/33da3c4b9edbde5c83fc1244f010815c#configuring-docker-to-work-with-your-gpus)。
+   - 确保在 `/etc/nvidia-container-runtime/config.toml` 中启用了 *GPU Resource*，并通过取消注释 `swarm-resource = "DOCKER_RESOURCE_GPU"` 来启用 GPU 资源通告。更新每个节点上的这些文件后，必须重启 Docker 守护进程。
 
-- **With CPU Support**:
+- **仅使用 CPU：**
 
-    Modify the Ollama Service within `docker-stack.yaml` and remove the lines for `generic_resources:`
+    修改 `docker-stack.yaml` 中的 Ollama 服务，删除包含 `generic_resources:` 的行：
 
     ```yaml
         ollama:
@@ -146,7 +146,7 @@ Choose the appropriate command based on your hardware setup:
         - ./data/ollama:/root/.ollama
     ```
 
-- **Deploy Docker Stack**:
+- **部署 Docker Stack：**
 
   ```bash
   docker stack deploy -c docker-stack.yaml -d super-awesome-ai

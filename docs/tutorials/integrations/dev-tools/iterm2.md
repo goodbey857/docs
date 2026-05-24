@@ -2,65 +2,65 @@
 title: "iTerm2"
 ---
 
-# Use your Open WebUI models with Iterm2
+# 在 iTerm2 中使用您的 Open WebUI 模型
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+本教程由社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要贡献？请查看 [贡献教程](/contributing)。
 
 :::
 
-You can use your Open WebUI models within the Iterm2 AI plugin. This guide shows you how to set up the necessary configuration.
+您可以在 iTerm2 AI 插件中使用您的 Open WebUI 模型。本指南将向您展示如何进行必要的配置。
 
-## Why use the Iterm2 AI plugin?
+## 为什么使用 iTerm2 AI 插件？ {#why-use-the-iterm2-ai-plugin}
 
-Whenever you forget a command or need a quick bash script for a repetitive task, you likely already use AI responses. To streamline this workflow, the Iterm2 AI plugin allows you to send requests to your specified AI provider or your Open WebUI.
+每当您忘记某个命令或需要一个快速的 Bash 脚本来处理重复性任务时，您可能已经在使用 AI 的解答了。为了简化这一工作流，iTerm2 AI 插件允许您向指定的 AI 服务提供商或您的 Open WebUI 发送请求。
 
-## Why connect to your Open WebUI instance?
+## 为什么连接到您的 Open WebUI 实例？ {#why-connect-to-your-open-webui-instance}
 
-Open WebUI provides a simple and straightforward way to interact with your LLMs via its [API Endpoints](/reference/api-endpoints). This is particularly beneficial if you are running your own LLMs locally. Furthermore, you can leverage all your implemented features, monitoring, and other capabilities.
+Open WebUI 提供了一种简单直接的方法，可以通过其 [API Endpoints](/reference/api-endpoints) 与您的 LLM 进行交互。如果您在本地运行自己的 LLM，这将特别有用。此外，您还可以利用所有已实现的功能、监控以及其他能力。
 
-## Prerequisites
+## 前提条件 {#prerequisites}
 
-### 1. Download the iTerm2 AI plugin
+### 1. 下载 iTerm2 AI 插件 {#1-download-the-iterm2-ai-plugin}
 
-If you haven't already installed the iTerm2 AI plugin, you'll need to download it first from [their page](https://iterm2.com/ai-plugin.html).
-Unzip the file and move the application into your **Applications** folder.
+如果您还没有安装 iTerm2 AI 插件，您需要先从 [其官方页面](https://iterm2.com/ai-plugin.html) 下载。
+解压文件并将应用程序移动到您的 **Applications**（应用程序）文件夹中。
 
-### 2. Generate your Open WebUI API key
+### 2. 生成您的 Open WebUI API 密钥 {#2-generate-your-open-webui-api-key}
 
-To authenticate with your Open WebUI instance, you'll need to generate an API key.
-Follow the instructions in the [API Endpoints guide](/reference/api-endpoints) to create it.
+要与您的 Open WebUI 实例进行身份验证，您需要生成一个 API 密钥。
+请按照 [API Endpoints 指南](/reference/api-endpoints) 中的说明进行创建。
 
-## Configuration
+## 配置 {#configuration}
 
-Open your iTerm2 terminal and navigate to **Settings** (⌘,) from the **iTerm2** menu, then select the **AI** tab.
+打开您的 iTerm2 终端，从 **iTerm2** 菜单中导航到 **Settings**（设置，快捷键为 ⌘,），然后选择 **AI** 选项卡。
 
 ![iterm2 menu before setup](/images/tutorials/iterm2/iterm2_ai_plugin_before.png)
 
-### Verify the installed plugin
+### 验证已安装的插件 {#verify-the-installed-plugin}
 
-Once the iTerm2 AI plugin is installed, verify that the **Plugin** section shows `Plugin installed and working ✅`.
-
----
-
-### Give consent for generative AI features
-
-Under the **Consent** section, check the box for `Enable generative AI features` to agree.
+安装 iTerm2 AI 插件后，验证 **Plugin** 部分是否显示 `Plugin installed and working ✅`。
 
 ---
 
-### Set API key
+### 同意启用生成式 AI 功能 {#give-consent-for-generative-ai-features}
 
-Enter your previously created Open WebUI API token into the **API Key** field.
+在 **Consent** 部分下，勾选 `Enable generative AI features` 复选框以示同意。
 
 ---
 
-### Optional: customize your prompt
+### 设置 API 密钥 {#set-api-key}
 
-If you want a specialized prompt sent to your LLM, feel free to edit the `Prompt template`.
+在 **API Key** 字段中输入您之前创建的 Open WebUI API Token。
 
-**Original prompt example:**
+---
+
+### 可选：自定义您的提示词 {#optional-customize-your-prompt}
+
+如果您希望向 LLM 发送特定的提示词，可以随时编辑 `Prompt template`。
+
+**原始提示词示例：**
 
 ```text
 Return commands suitable for copy/pasting into \(shell) on \(uname). Do
@@ -70,55 +70,55 @@ whole response will be copied into my terminal automatically.
 The script should do this: \(ai.prompt)
 ```
 
-You can read more about the Iterm2 prompt in the [Iterm2 documentation](https://gitlab.com/gnachman/iterm2/-/wikis/AI-Prompt).
+您可以在 [iTerm2 文档](https://gitlab.com/gnachman/iterm2/-/wikis/AI-Prompt) 中阅读有关 iTerm2 提示词的更多信息。
 
 ---
 
-### Select Your LLM
+### 选择您的 LLM {#select-your-llm}
 
-Since the iTerm2 AI plugin does not automatically list your custom models, you'll need to add your preferred one manually.
-In your Open WebUI instance, navigate to `Admin Panel` > `Settings` > `Models`, and then click on your preferred LLM.
-Below the user-given name, you'll find the actual model name that you need to enter into iTerm2 (e.g., name: Gemma3 - model name: `/models/gemma3-27b-it-Q4_K_M.gguf`).
-
----
-
-### Adjust the Tokens
-
-Set your preferred amount of tokens here. Typically, your inference tool will already have a limitation set.
+由于 iTerm2 AI 插件不会自动列出您的自定义模型，因此您需要手动添加您偏好的模型。
+在您的 Open WebUI 实例中，导航到 `Admin Panel`（管理面板）> `Settings`（设置）> `Models`（模型），然后点击您偏好的 LLM。
+在用户给定的名称下方，您将找到需要输入到 iTerm2 中的实际模型名称（例如，名称：Gemma3 - 模型名称：`/models/gemma3-27b-it-Q4_K_M.gguf`）。
 
 ---
 
-### Adjust the URL
+### 调整 Token 数量 {#adjust-the-tokens}
 
-This is a crucial step: you need to direct the iTerm2 AI plugin requests to your Open WebUI instance.
-Either use an actual domain name if the instance is hosted somewhere (e.g., `https://example.com/api/chat/completions`) or your localhost setup (e.g., `http://localhost:8080/api/chat/completions`).
-You can find more information about the URLs in the [API Endpoints guide](/reference/api-endpoints).
+在此处设置您偏好的 Token 数量上限。通常，您的推理工具已经设置了限制。
 
 ---
 
-### Legacy Completions API
+### 调整 URL {#adjust-the-url}
 
-This setting is not needed for Open WebUI, though more information is available in the [original guide](https://platform.openai.com/docs/guides/completions/completions-api-legacy).
+这是至关重要的一步：您需要将 iTerm2 AI 插件的请求重定向到您的 Open WebUI 实例。
+如果实例托管在某处，请使用实际域名（例如 `https://example.com/api/chat/completions`）；如果在本地运行，请使用本地主机设置（例如 `http://localhost:8080/api/chat/completions`）。
+您可以在 [API Endpoints 指南](/reference/api-endpoints) 中找到有关 URL 的更多信息。
 
 ---
 
-After setup, the **AI** section will look like this:
+### 弃用的 Completions API {#legacy-completions-api}
+
+此设置对于 Open WebUI 来说不是必需的，不过您可以在 [原始指南](https://platform.openai.com/docs/guides/completions/completions-api-legacy) 中找到更多信息。
+
+---
+
+配置完成后，**AI** 部分将如下所示：
 
 ![iterm2 menu after setup](/images/tutorials/iterm2/iterm2_ai_plugin_after.png)
 
-## Usage
+## 使用方法 {#usage}
 
-Within your terminal session, open the prompt input field by pressing **command + y** (⌘y). Write your prompt and send it by clicking the **OK** button or by using **shift + enter** (⇧⌤).
+在您的终端会话中，通过按 **command + y** (⌘y) 打开提示词输入框。编写您的提示词，然后点击 **OK** 按钮或使用 **shift + enter** (⇧⌤) 发送。
 
 ![iterm2 prompt window](/images/tutorials/iterm2/iterm2_ai_plugin_prompt_window.png)
 
 ---
 
-This will lead you back to the terminal with an additional window bound to the session frame. The result of your query will be displayed within this overlay. To send the command to your terminal, move your cursor to the target line and use **shift + enter** (⇧⌤).
+这将带您返回终端，并弹出一个与会话窗口绑定的附加悬浮层。您的查询结果将显示在此悬浮层中。要将命令发送到您的终端，请将光标移动到目标行，然后使用 **shift + enter** (⇧⌤)。
 
 :::info
 
-There can be more than one line of response. If so, you can navigate with the arrow keys to edit the commands as needed.
+可能会返回多行响应。如果是这样，您可以使用方向键进行导航，以根据需要编辑命令。
 
 :::
 

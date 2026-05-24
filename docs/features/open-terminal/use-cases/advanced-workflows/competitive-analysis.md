@@ -3,48 +3,48 @@ sidebar_position: 8
 title: "Competitive Analysis"
 ---
 
-# 🌐 Competitive Analysis
+# 🌐 竞争对手分析 {#competitive-analysis}
 
-Scrape competitor pricing pages and build a comparison.
+抓取竞争对手的定价页面并构建对比分析。
 
-> **You:** $Competitive Analyst <br/>
-> Check these 5 competitor websites and compare their pricing plans to ours.
+> **您：** $Competitive Analyst <br/>
+> 检查这 5 家竞争对手的网站，并将他们的定价方案与我们的进行对比。
 
-## What the AI does
+## AI 执行的操作 {#what-the-ai-does}
 
-1. Fetches each competitor's pricing page
-2. Parses HTML to extract plan names, prices, and feature lists
-3. Normalizes pricing (monthly vs. annual)
-4. Builds a comparison spreadsheet and highlights key differences
-5. Writes strategic observations
+1. 获取每个竞争对手的定价页面
+2. 解析 HTML 以提取方案名称、价格和功能列表
+3. 规范化定价（如月付 vs 年付）
+4. 构建一个对比电子表格，并突出显示关键差异
+5. 撰写战略性观察建议
 
 {/* TODO: Screenshot — File browser previewing competitor_pricing.csv as a table: rows for features, columns for competitors, with prices and ✓/✗ marks. */}
 
 {/* TODO: Screenshot — The summary: "Key findings: Competitor A has a free tier, Competitor C is 30% cheaper on Pro, but we're the only one with 24/7 support included." */}
 
-## Skill content
+## 技能指令内容 {#skill-content}
 
-Copy this into **Workspace → Skills → Create**:
+将以下内容复制到 **Workspace → Skills → Create** 中：
 
 ```markdown
 ---
 name: competitive-analyst
-description: Scrapes competitor websites and builds pricing/feature comparison tables
+description: 抓取竞争对手网站并构建定价/功能对比表
 ---
 
-## Competitive Analysis
+## 竞争对手分析
 
-When analyzing competitors:
+在分析竞争对手时：
 
-1. **Use curl** to fetch pages. Set a user-agent header, handle redirects
-2. **Parse HTML** with beautifulsoup4 to extract:
-   - Plan names and prices
-   - Feature lists
-   - Promotional offers (free trials, discounts)
-3. **Normalize data**: Convert annual to monthly prices where needed
-4. **Create a comparison CSV** with competitors as columns and features as rows
-5. **Write strategic observations**: Where are we cheaper/more expensive? What features do competitors have that we don't?
-6. **Note the date** (pricing changes frequently)
+1. **使用 curl** 获取页面内容。设置 user-agent 标头并处理重定向
+2. **使用 beautifulsoup4 解析 HTML** 以提取：
+   - 方案名称和价格
+   - 功能列表
+   - 促销优惠（免费试用、折扣）
+3. **规范化数据**：在需要时将年费转换为月均价格
+4. **创建一个对比 CSV 电子表格**，其中竞争对手作为列，各项功能作为行
+5. **撰写战略性观察**：我们在哪里更便宜/更贵？竞争对手有哪些我们没有的功能？
+6. **标注日期**（因为价格经常变动）
 
-Present findings as actionable insights, not just raw data.
+请将发现呈现为具有可操作性的洞察，而不仅仅是原始数据。
 ```

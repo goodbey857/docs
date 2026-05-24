@@ -1,46 +1,46 @@
-## Using Docker with WSL (Windows Subsystem for Linux)
+## 在 WSL (Windows Subsystem for Linux) 中使用 Docker {#using-docker-with-wsl-windows-subsystem-for-linux}
 
-This guide provides instructions for setting up Docker and running Open WebUI in a Windows Subsystem for Linux (WSL) environment.
+本指南提供在 Windows Subsystem for Linux (WSL) 环境中配置 Docker 并运行 Open WebUI 的说明。
 
-### Step 1: Install WSL
+### 步骤 1：安装 WSL {#step-1-install-wsl}
 
-If you haven't already, install WSL by following the official Microsoft documentation:
+如果您尚未安装 WSL，请参考 Microsoft 官方文档进行安装：
 
-[Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
+[安装 WSL](https://learn.microsoft.com/zh-cn/windows/wsl/install)
 
-### Step 2: Install Docker Desktop
+### 步骤 2：安装 Docker Desktop {#step-2-install-docker-desktop}
 
-Docker Desktop is the easiest way to get Docker running in a WSL environment. It handles the integration between Windows and WSL automatically.
+在 WSL 环境中，安装 Docker Desktop 是让 Docker 运行最简单的方式。它会自动处理 Windows 和 WSL 之间的集成。
 
-1.  **Download Docker Desktop:**
+1.  **下载 Docker Desktop：**
     [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/)
 
-2.  **Install Docker Desktop:**
-    Follow the installation instructions, making sure to select the "WSL 2" backend during the setup process.
+2.  **安装 Docker Desktop：**
+    遵循安装说明，并确保在安装过程中选择 "WSL 2" 作为后端引擎。
 
-### Step 3: Configure Docker Desktop for WSL
+### 步骤 3：为 WSL 配置 Docker Desktop {#step-3-configure-docker-desktop-for-wsl}
 
-1.  **Open Docker Desktop:**
-    Start the Docker Desktop application.
+1.  **打开 Docker Desktop：**
+    启动 Docker Desktop 应用程序。
 
-2.  **Enable WSL Integration:**
-    - Go to **Settings > Resources > WSL Integration**.
-    - Make sure the "Enable integration with my default WSL distro" checkbox is selected.
-    - If you are using a non-default WSL distribution, select it from the list.
+2.  **启用 WSL 集成：**
+    - 转到 **Settings > Resources > WSL Integration**（设置 > 资源 > WSL 集成）。
+    - 确保勾选 "Enable integration with my default WSL distro"（启用与默认 WSL 发行版的集成）。
+    - 如果您使用的是非默认的 WSL 发行版，请从列表中选择它并启用。
 
-### Step 4: Run Open WebUI
+### 步骤 4：运行 Open WebUI {#step-4-run-open-webui}
 
-Now you can run Open WebUI by following the standard Docker instructions from within your WSL terminal.
+现在，您可以在 WSL 终端中遵循标准 Docker 指令来运行 Open WebUI。
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main
 docker run -d -p 3000:8080 -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main
 ```
 
-### Important Notes
+### 重要注意事项 {#important-notes}
 
-- **Run Docker Commands in WSL:**
-  Always run `docker` commands from your WSL terminal, not from PowerShell or Command Prompt.
+- **在 WSL 中运行 Docker 命令：**
+  请始终在您的 WSL 终端中运行 `docker` 命令，而不是在 Windows 的 PowerShell 或命令提示符 (CMD) 中运行。
 
-- **File System Access:**
-  When using volume mounts (`-v`), make sure the paths are accessible from your WSL distribution.
+- **文件系统访问：**
+  当使用数据卷挂载 (`-v`) 时，请确保路径可以从您的 WSL 发行版中访问。

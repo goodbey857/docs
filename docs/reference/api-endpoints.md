@@ -1,50 +1,50 @@
 ---
 sidebar_position: 400
-title: "API Endpoints"
+title: "API 接口"
 ---
 
-This guide provides essential information on how to interact with the API endpoints effectively to achieve seamless integration and automation using our models. Please note that this is an experimental setup and may undergo future updates for enhancement.
+本指南提供了如何有效地与 API 接口进行交互的核心信息，以利用我们的模型实现无缝集成与自动化。请注意，这目前是一个实验性配置，未来可能会进行更新和优化。
 
-## Authentication
+## 身份验证 {#authentication}
 
-To ensure secure access to the API, authentication is required 🛡️. You can authenticate your API requests using the Bearer Token mechanism. Obtain your API key from **Settings > Account** in the Open WebUI, or alternatively, use a JWT (JSON Web Token) for authentication. For full instructions on enabling and generating API keys - including the admin toggle and group permissions required for non-admin users - see [API Keys](/features/authentication-access/api-keys).
+为确保安全访问 API，必须进行身份验证 🛡️。您可以使用 Bearer Token 机制来验证您的 API 请求。在 Open WebUI 中从 **设置 > 账户** 获取您的 API Key，或者也可以使用 JWT (JSON Web Token) 进行身份验证。有关启用和生成 API Key 的完整说明（包括管理员开关以及非管理员用户所需的组权限），请参阅 [API Keys](/features/authentication-access/api-keys)。
 
-:::tip Alternate credential header for proxy-heavy setups
-When Open WebUI is behind a reverse proxy that already uses the `Authorization` header for its own auth, you can deliver the API key via a custom header instead (`x-api-key` by default). Admins can rename the header via the [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header) environment variable to avoid collisions — see [Behind a reverse proxy that consumes `Authorization`?](/features/authentication-access/api-keys#behind-a-reverse-proxy-that-consumes-authorization) for the full pattern.
+:::tip 适用于高度依赖代理的配置的备用凭据请求头
+当 Open WebUI 部署在反向代理后，且该代理已将 `Authorization` 请求头用于自身验证时，您可以通过自定义请求头（默认是 `x-api-key`）来传递 API Key。管理员可以通过 [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header) 环境变量重命名该请求头以避免冲突 —— 详见完整模式 [Behind a reverse proxy that consumes `Authorization`?](/features/authentication-access/api-keys#behind-a-reverse-proxy-that-consumes-authorization)。
 :::
 
-## Swagger Documentation Links
+## Swagger 文档链接 {#swagger-documentation-links}
 
 :::important
 
-Make sure to set the `ENV` environment variable to `dev` in order to access the Swagger documentation for any of these services. Without this configuration, the documentation will not be available.
+请确保将 `ENV` 环境变量设置为 `dev`，以便访问这些服务的 Swagger 文档。如果不进行此项配置，文档将不可用。
 
 :::
 
-Access detailed API documentation for different services provided by Open WebUI:
+访问 Open WebUI 提供的不同服务的详细 API 文档：
 
-| Application | Documentation Path      |
+| 主应用 | 文档路径 |
 |-------------|-------------------------|
 | Main        | `/docs`                 |
 
-## Notable API Endpoints
+## 常用 API 接口 {#notable-api-endpoints}
 
-### 📜 Retrieve All Models
+### 📜 获取所有模型 {#retrieve-all-models}
 
-- **Endpoint**: `GET /api/models`
-- **Description**: Fetches all models created or added via Open WebUI.
-- **Example**:
+- **接口**: `GET /api/models`
+- **描述**: 获取通过 Open WebUI 创建或添加的所有模型。
+- **示例**:
 
   ```bash
   curl -H "Authorization: Bearer YOUR_API_KEY" http://localhost:3000/api/models
   ```
 
-### 💬 Chat Completions
+### 💬 对话补全 {#chat-completions}
 
-- **Endpoint**: `POST /api/chat/completions`
-- **Description**: Serves as an OpenAI API compatible chat completion endpoint for models on Open WebUI including Ollama models, OpenAI models, and Open WebUI Function models.
+- **接口**: `POST /api/chat/completions`
+- **描述**: 作为与 OpenAI API 兼容的对话补全接口，适用于 Open WebUI 上的模型，包括 Ollama 模型、OpenAI 模型以及 Open WebUI Function 模型。
 
-- **Curl Example**:
+- **Curl 示例**:
 
   ```bash
   curl -X POST http://localhost:3000/api/chat/completions \
@@ -61,7 +61,7 @@ Access detailed API documentation for different services provided by Open WebUI:
       }'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -85,16 +85,16 @@ Access detailed API documentation for different services provided by Open WebUI:
       return response.json()
   ```
 
-### 🔮 Anthropic Messages API
+### 🔮 Anthropic Messages API {#anthropic-messages-api}
 
-Open WebUI provides an Anthropic Messages API compatible endpoint. This allows tools, SDKs, and applications built for the Anthropic API to work directly against Open WebUI — routing requests through all configured models, filters, and pipelines.
+Open WebUI 提供了一个兼容 Anthropic Messages API 的接口。这允许为 Anthropic API 构建的工具、SDK 和应用直接与 Open WebUI 协同工作 —— 将请求路由到所有配置的模型、过滤器和 Pipelines。
 
-Internally, the endpoint converts the Anthropic request format to OpenAI Chat Completions format, routes it through the existing chat completion pipeline, and converts the response back to Anthropic format. Both streaming and non-streaming requests are supported.
+在内部，该接口将 Anthropic 请求格式转换为 OpenAI Chat Completions 格式，并通过现有的对话补全 Pipeline 进行路由，最后将响应转回 Anthropic 格式。流式和非流式请求均支持。
 
-- **Endpoints**: `POST /api/message`, `POST /api/v1/messages`
-- **Authentication**: Supports both `Authorization: Bearer YOUR_API_KEY` and Anthropic's `x-api-key: YOUR_API_KEY` header
+- **接口**: `POST /api/message`, `POST /api/v1/messages`
+- **身份验证**: 同时支持 `Authorization: Bearer YOUR_API_KEY` 和 Anthropic 的 `x-api-key: YOUR_API_KEY` 请求头
 
-- **Curl Example** (non-streaming):
+- **Curl 示例** (非流式):
 
   ```bash
   curl -X POST http://localhost:3000/api/v1/messages \
@@ -112,7 +112,7 @@ Internally, the endpoint converts the Anthropic request format to OpenAI Chat Co
       }'
   ```
 
-- **Curl Example** (streaming):
+- **Curl 示例** (流式):
 
   ```bash
   curl -X POST http://localhost:3000/api/v1/messages \
@@ -131,7 +131,7 @@ Internally, the endpoint converts the Anthropic request format to OpenAI Chat Co
       }'
   ```
 
-- **Python Example** (using the Anthropic SDK):
+- **Python 示例** (使用 Anthropic SDK):
 
   ```python
   from anthropic import Anthropic
@@ -152,23 +152,23 @@ Internally, the endpoint converts the Anthropic request format to OpenAI Chat Co
   ```
 
   :::warning
-  The `base_url` must be `http://localhost:3000/api` (not `/api/v1`). The Anthropic SDK automatically appends `/v1/messages` to the base URL.
+  `base_url` 必须是 `http://localhost:3000/api`（而不是 `/api/v1`）。Anthropic SDK 会自动将 `/v1/messages` 追加到 base URL 后面。
   :::
 
-- **Claude Code Configuration**:
+- **Claude Code 配置**:
 
-  To use [Claude Code](https://docs.anthropic.com/en/docs/claude-code) with Open WebUI as a proxy, configure it to point at your Open WebUI instance:
+  要将 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 与作为代理的 Open WebUI 配合使用，请将其配置为指向您的 Open WebUI 实例：
 
   ```bash
-  # Set environment variables for Claude Code
+  # 为 Claude Code 设置环境变量
   export ANTHROPIC_BASE_URL="http://localhost:3000/api"
   export ANTHROPIC_API_KEY="YOUR_OPEN_WEBUI_API_KEY"
 
-  # Then run Claude Code as normal
+  # 然后正常运行 Claude Code
   claude
   ```
 
-  Alternatively, create or edit `~/.claude/settings.json`:
+  或者，创建或编辑 `~/.claude/settings.json`：
 
   ```json
   {
@@ -179,59 +179,59 @@ Internally, the endpoint converts the Anthropic request format to OpenAI Chat Co
   }
   ```
 
-  This routes all Claude Code requests through Open WebUI's authentication and access control layer, letting you use any configured model (including local models via Ollama or vLLM) with Claude Code's interface.
+  这将所有 Claude Code 请求通过 Open WebUI 的身份验证和访问控制层进行路由，使您能够将任何已配置的模型（包括通过 Ollama 或 vLLM 的本地模型）与 Claude Code 界面配合使用。
 
 :::info
-All models configured in Open WebUI are accessible through this endpoint — including Ollama models, OpenAI models, and any custom function models. The `model` field should use the model ID as it appears in Open WebUI. Filters (inlet/stream) apply to these requests just as they do for the OpenAI-compatible endpoint.
+在 Open WebUI 中配置的所有模型都可以通过此接口访问 —— 包括 Ollama 模型、OpenAI 模型以及任何自定义的 Function 模型。`model` 字段应使用在 Open WebUI 中显示的模型 ID。过滤器 (inlet/stream) 同样适用于这些请求，这与兼容 OpenAI 的接口完全一致。
 
-**Tool Use:** The Anthropic Messages endpoint supports tool use (`tools` and `tool_choice` parameters). Tool calls from the upstream model are translated into Anthropic-format `tool_use` content blocks in both streaming and non-streaming responses.
+**工具使用 (Tool Use):** Anthropic Messages 接口支持工具使用（`tools` 和 `tool_choice` 参数）。来自上游模型的工具调用在流式和非流式响应中都会被翻译成 Anthropic 格式的 `tool_use` 内容块。
 :::
 
-### 🔧 Filter and Function Behavior with API Requests
+### 🔧 过滤器和 Function 在 API 请求中的行为 {#filter-and-function-behavior-with-api-requests}
 
-When using the API endpoints directly, filters (Functions) behave differently than when requests come from the web interface.
+当直接使用 API 接口时，过滤器 (Functions) 的行为与来自 Web 界面的请求有所不同。
 
-:::info Authentication Note
-Open WebUI accepts both **API keys** (prefixed with `sk-`) and **JWT tokens** for API authentication. This is intentional—the web interface uses JWT tokens internally for the same API endpoints. Both authentication methods provide equivalent API access.
+:::info 身份验证说明
+Open WebUI 在 API 身份验证中同时接受 **API Keys**（前缀为 `sk-`）和 **JWT Token**。这是有意设计的 —— Web 界面在内部使用 JWT Token 访问相同的 API 接口。两种验证方法提供等效的 API 访问权限。
 :::
 
-#### Filter Execution
+#### 过滤器执行 {#filter-execution}
 
-| Filter Function | WebUI Request | Direct API — stable (`main`) | Direct API — pre-release (`dev`) |
+| 过滤函数 | WebUI 请求 | 直接 API — 稳定版 (`main`) | 直接 API — 预发布版 (`dev`) |
 |----------------|--------------|------------------------------|-----------------------------------|
-| `inlet()` | ✅ Runs | ✅ Runs | ✅ Runs |
-| `stream()` | ✅ Runs | ✅ Runs | ✅ Runs |
-| `outlet()` | ✅ Runs | ❌ Not called by `/api/chat/completions` — use `/api/chat/completed` | ⚠️ Runs inline only under narrow conditions (see below) |
+| `inlet()` | ✅ 运行 | ✅ 运行 | ✅ 运行 |
+| `stream()` | ✅ 运行 | ✅ 运行 | ✅ 运行 |
+| `outlet()` | ✅ 运行 | ❌ `/api/chat/completions` 不调用 — 使用 `/api/chat/completed` | ⚠️ 仅在严格条件下内联运行（见下文） |
 
-The `inlet()` function always executes, making it ideal for:
-- **Rate limiting** - Track and limit requests per user
-- **Request logging** - Log all API usage for monitoring
-- **Input validation** - Reject invalid requests before they reach the model
+`inlet()` 函数始终执行，这使其非常适用于：
+- **限流 (Rate limiting)** - 跟踪并限制每个用户的请求
+- **请求日志 (Request logging)** - 记录所有 API 使用情况以进行监控
+- **输入验证 (Input validation)** - 在请求到达模型之前拒绝无效请求
 
-:::danger Outlet Behavior for Direct API Calls — Read Carefully
-Earlier versions of this page said `outlet()` runs inline during `/api/chat/completions` for both WebUI and API requests. That was wrong. The accurate picture, verified in the backend source, is:
+:::danger 直接 API 调用的 Outlet 行为 — 请仔细阅读
+本页面的早期版本曾指出 `outlet()` 在 WebUI 和 API 请求的 `/api/chat/completions` 期间会内联运行。这是错误的。经过在后端源码中验证，准确的情况是：
 
-**On tagged releases / `main`:** `outlet()` is **not** invoked inline by `/api/chat/completions` at all. It only runs if the caller performs the second POST to `/api/chat/completed`. For now, if your integration needs `outlet()`, you must still do that second call.
+**在正式发布版本 / `main` 分支上：** `outlet()` 完全**不会**被 `/api/chat/completions` 内联调用。只有当调用者向 `/api/chat/completed` 发起第二个 POST 请求时它才会运行。目前，如果您的集成需要 `outlet()`，您仍必须进行第二次调用。
 
-**On `dev` / pre-release builds:** `outlet()` can run inline after `/api/chat/completions`, but only when **all** of the following are true:
+**在 `dev` / 预发布版本上：** `outlet()` 可以在 `/api/chat/completions` 之后内联运行，但仅在**所有**以下条件满足时才有效：
 
-1. The request body includes **both** `chat_id` **and** `id` (the assistant message id). If either is missing, the backend has no `event_emitter` and silently skips the outlet block.
-2. The `chat_id` is a chat the authenticated user already **owns**, otherwise the request 404s before the outlet path is reached. (Alternatively, send `parent_id: null` without a `chat_id` to trigger new-chat creation on the server.)
-3. The request is **non-streaming**. Streaming requests that satisfy (1) and (2) hit a code path designed for the WebUI: the server consumes the upstream stream itself and routes content to the user's WebSocket, so the HTTP response to a streaming API caller is effectively empty. Outlet runs, but you won't see its effect over HTTP.
+1. 请求体中同时包含 `chat_id` **和** `id`（助手消息的 ID）。如果缺少任何一个，后端将没有 `event_emitter` 并静默跳过 outlet 块。
+2. `chat_id` 是已通过身份验证的用户已经**拥有**的对话，否则在到达 outlet 路径之前请求将返回 404。（或者，发送不带 `chat_id` 的 `parent_id: null` 来触发服务器上的新对话创建。）
+3. 请求是**非流式**的。满足 (1) 和 (2) 的流式请求会进入为 WebUI 设计的代码路径：服务器自身消费上游流，并将内容路由到用户的 WebSocket，因此流式 API 调用者的 HTTP 响应实际上是空的。Outlet 会运行，但您无法在 HTTP 上看到其效果。
 
-Even in the non-streaming case, **`outlet()` does not rewrite the HTTP response body**. It updates the persisted chat message and emits a `chat:outlet` WebSocket event, but the JSON your client receives is the pre-outlet content. If you need the outlet-filtered text, read it back from the chat record, subscribe to the WebSocket, or keep using `/api/chat/completed`.
+即使在非流式情况下，**`outlet()` 也不会重写 HTTP 响应体**。它会更新持久化的对话消息并触发 `chat:outlet` WebSocket 事件，但您的客户端接收到的 JSON 是 pre-outlet（运行前）的内容。如果您需要 outlet 过滤后的文本，请从对话记录中重新读取、订阅 WebSocket 或继续使用 `/api/chat/completed`。
 
-**Practical guidance:** if you are a pure API consumer (Continue.dev, Claude Code, custom scripts, Langfuse pipelines, etc.), treat `/api/chat/completed` as the supported way to run `outlet()` today. Inline execution on `dev` is primarily for WebUI-shaped clients that are already listening on the WebSocket.
+**实用建议：** 如果您是纯粹的 API 消费者（如 Continue.dev、Claude Code、自定义脚本、Langfuse Pipelines 等），请将 `/api/chat/completed` 视为当前运行 `outlet()` 的推荐支持方式。`dev` 上的内联执行主要是为了已经在监听 WebSocket 的类 WebUI 客户端设计的。
 :::
 
-#### Legacy / Supported-for-API Endpoint: `/api/chat/completed`
+#### 遗留/API 支持的接口：`/api/chat/completed` {#legacy--supported-for-api-endpoint-apichatcompleted}
 
-`POST /api/chat/completed` is the endpoint that reliably runs `outlet()` for direct API integrations. On `dev` it is marked deprecated in favor of inline execution, but as described above, inline execution does not currently return the filtered payload to pure API callers — so in practice `/api/chat/completed` remains the right call for most API integrations today.
+`POST /api/chat/completed` 是可以为直接 API 集成可靠运行 `outlet()` 的接口。在 `dev` 版本上，它被标记为已废弃以支持内联执行，但如上文所述，内联执行目前不会将过滤后的负载返回给纯 API 调用者 —— 因此在实践中，对于当今大多数 API 集成，`/api/chat/completed` 仍然是正确的选择。
 
-- **Endpoint**: `POST /api/chat/completed`
-- **Description**: Runs `outlet()` filters (and pipeline outlet filters) unconditionally over a completed chat payload. Returns the filtered payload.
+- **接口**: `POST /api/chat/completed`
+- **描述**: 在已完成的对话负载上无条件运行 `outlet()` 过滤器（和 Pipeline outlet 过滤器）。返回过滤后的负载。
 
-- **Curl Example**:
+- **Curl 示例**:
 
   ```bash
   curl -X POST http://localhost:3000/api/chat/completed \
@@ -248,18 +248,17 @@ Even in the non-streaming case, **`outlet()` does not rewrite the HTTP response 
       }'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
 
   def complete_chat_with_outlet(token, model, messages, chat_id=None):
       """
-      Second-step call that actually runs outlet() for direct API callers.
-      On tagged releases /api/chat/completions does not run outlet inline at all.
-      On dev it runs inline only under narrow conditions and does not rewrite
-      the HTTP response body, so this endpoint is still the right call for
-      most API integrations that want outlet's output over HTTP.
+      第二步调用，实际为直接 API 调用者运行 outlet()。
+      在正式发布版本上，/api/chat/completions 完全不会内联运行 outlet。
+      在 dev 上，它仅在窄条件下内联运行，且不会重写 HTTP 响应体，
+      因此对于希望通过 HTTP 获取 outlet 输出的大多数 API 集成，该接口仍然是正确的调用选择。
       """
       url = 'http://localhost:3000/api/chat/completed'
       headers = {
@@ -268,7 +267,7 @@ Even in the non-streaming case, **`outlet()` does not rewrite the HTTP response 
       }
       payload = {
           'model': model,
-          'messages': messages  # Include the full conversation with assistant response
+          'messages': messages  # 包含带有助手响应的完整对话
       }
       if chat_id:
           payload['chat_id'] = chat_id
@@ -278,17 +277,17 @@ Even in the non-streaming case, **`outlet()` does not rewrite the HTTP response 
   ```
 
 :::tip
-If you need `outlet()` output over HTTP today, call `/api/chat/completions` followed by `/api/chat/completed`. Inline execution on `dev` is primarily for WebUI-shaped clients that read from the WebSocket. For more details on filter behavior, see the [Filter Function documentation](/features/extensibility/plugin/functions/filter#-filter-behavior-with-api-requests).
+如果您现在需要在 HTTP 上获取 `outlet()` 的输出，请先调用 `/api/chat/completions` 然后再调用 `/api/chat/completed`。`dev` 上的内联执行主要针对读取 WebSocket 的类 WebUI 客户端。有关过滤器行为的更多详细信息，请参阅 [Filter Function 说明文档](/features/extensibility/plugin/functions/filter#-filter-behavior-with-api-requests)。
 :::
 
-### 🦙 Ollama API Proxy Support
+### 🦙 Ollama API 代理支持 {#ollama-api-proxy-support}
 
-If you want to interact directly with Ollama models—including for embedding generation or raw prompt streaming—Open WebUI offers a transparent passthrough to the native Ollama API via a proxy route.
+如果您想直接与 Ollama 模型交互 —— 包括生成嵌入（Embedding）或原始 Prompt 流式处理 —— Open WebUI 通过代理路由提供了对原生 Ollama API 的透明透传。
 
-- **Base URL**: `/ollama/<api>`
-- **Reference**: [Ollama API Documentation](https://github.com/ollama/ollama/blob/main/docs/api.md)
+- **基础 URL**: `/ollama/<api>`
+- **参考**: [Ollama API 文档](https://github.com/ollama/ollama/blob/main/docs/api.md)
 
-#### 🔁 Generate Completion (Streaming)
+#### 🔁 生成补全（流式） {#generate-completion-streaming}
 
 ```bash
 curl http://localhost:3000/ollama/api/generate \
@@ -300,14 +299,14 @@ curl http://localhost:3000/ollama/api/generate \
 }'
 ```
 
-#### 📦 List Available Models
+#### 📦 列出可用模型 {#list-available-models}
 
 ```bash
 curl http://localhost:3000/ollama/api/tags \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-#### 🧠 Generate Embeddings
+#### 🧠 生成嵌入 {#generate-embeddings}
 
 ```bash
 curl -X POST http://localhost:3000/ollama/api/embed \
@@ -320,12 +319,12 @@ curl -X POST http://localhost:3000/ollama/api/embed \
 ```
 
 :::info
-When using the Ollama Proxy endpoints, you **must** include the `Content-Type: application/json` header for POST requests, or the API may fail to parse the body. Authorization headers are also required if your instance is secured.
+使用 Ollama 代理接口时，对于 POST 请求您**必须**包含 `Content-Type: application/json` 请求头，否则 API 可能会解析请求体失败。如果您的实例已启用安全保护，还需要提供 Authorization 请求头。
 :::
 
-#### 🔮 Responses API (OpenAI-Compatible)
+#### 🔮 Responses API（兼容 OpenAI） {#responses-api-openai-compatible}
 
-Ollama supports the OpenAI Responses API format. Open WebUI proxies this through the Ollama router with the same model resolution, access control, and prefix handling used by chat completions.
+Ollama 支持 OpenAI Responses API 格式。Open WebUI 通过 Ollama 路由器对此进行代理，其使用的模型解析、访问控制和前缀处理与对话补全（Chat Completions）完全相同。
 
 ```bash
 curl -X POST http://localhost:3000/ollama/v1/responses \
@@ -337,30 +336,30 @@ curl -X POST http://localhost:3000/ollama/v1/responses \
 }'
 ```
 
-This allows API consumers (Codex, Claude Code, etc.) to use the Responses API directly with Ollama-hosted models without configuring a separate OpenAI-compatible connection.
+这允许 API 消费者（如 Codex、Claude Code 等）直接将 Responses API 用于 Ollama 托管的模型，而无需配置单独的兼容 OpenAI 的连接。
 
-This is ideal for building search indexes, retrieval systems, or custom pipelines using Ollama models behind the Open WebUI.
+这非常适合在 Open WebUI 后端使用 Ollama 模型构建搜索索引、检索系统或自定义 Pipelines。
 
-### 🧩 Retrieval Augmented Generation (RAG)
+### 🧩 检索增强生成 (RAG) {#retrieval-augmented-generation-rag}
 
-The Retrieval Augmented Generation (RAG) feature allows you to enhance responses by incorporating data from external sources. Below, you will find the methods for managing files and knowledge collections via the API, and how to use them in chat completions effectively.
+检索增强生成 (RAG) 功能允许您通过引入外部数据源的数据来增强模型响应。在下方，您将找到通过 API 管理文件和知识库集合的方法，以及如何在对话补全中有效使用它们。
 
-#### Uploading Files
+#### 上传文件 {#uploading-files}
 
-To utilize external data in RAG responses, you first need to upload the files. The content of the uploaded file is automatically extracted and stored in a vector database.
+要在 RAG 响应中使用外部数据，您首先需要上传文件。上传文件的内容会自动被提取并存储在向量数据库中。
 
-- **Endpoint**: `POST /api/v1/files/`
-- **Query Parameters**:
-  - `process` (boolean, default: `true`): Whether to extract content and compute embeddings
-  - `process_in_background` (boolean, default: `true`): Whether to process asynchronously
-- **Curl Example**:
+- **接口**: `POST /api/v1/files/`
+- **查询参数**:
+  - `process` (布尔值，默认: `true`): 是否提取内容并计算嵌入 (Embeddings)
+  - `process_in_background` (布尔值，默认: `true`): 是否异步处理
+- **Curl 示例**:
 
   ```bash
   curl -X POST -H "Authorization: Bearer YOUR_API_KEY" -H "Accept: application/json" \
   -F "file=@/path/to/your/file" http://localhost:3000/api/v1/files/
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -376,36 +375,36 @@ To utilize external data in RAG responses, you first need to upload the files. T
       return response.json()
   ```
 
-:::warning Async Processing and Race Conditions
+:::warning 异步处理和竞态条件
 
-By default, file uploads are processed **asynchronously**. The upload endpoint returns immediately with a file ID, but content extraction and embedding computation continue in the background. 
+默认情况下，文件上传是**异步**处理的。上传接口会立即返回文件 ID，但内容提取和嵌入计算会在后台继续进行。
 
-If you attempt to add the file to a knowledge base before processing completes, you will receive a `400` error:
+如果您在处理完成前尝试将文件添加到知识库中，您将收到一个 `400` 错误：
 
 ```
 The content provided is empty. Please ensure that there is text or data present before proceeding.
 ```
 
-**You must wait for file processing to complete before adding files to knowledge bases.** See the [Checking File Processing Status](#checking-file-processing-status) section below.
+**在将文件添加到知识库之前，您必须等待文件处理完成。** 请参阅下方的[检查文件处理状态](#checking-file-processing-status)部分。
 
 :::
 
-#### Checking File Processing Status
+#### 检查文件处理状态 {#checking-file-processing-status}
 
-Before adding a file to a knowledge base, verify that processing has completed using the status endpoint.
+在将文件添加到知识库之前，请使用状态接口验证处理是否已完成。
 
-- **Endpoint**: `GET /api/v1/files/{id}/process/status`
-- **Query Parameters**:
-  - `stream` (boolean, default: `false`): If `true`, returns a Server-Sent Events (SSE) stream
+- **接口**: `GET /api/v1/files/{id}/process/status`
+- **查询参数**:
+  - `stream` (布尔值，默认: `false`): 如果为 `true`，则返回 Server-Sent Events (SSE) 流
 
-**Status Values:**
-| Status | Description |
-|--------|-------------|
-| `pending` | File is still being processed |
-| `completed` | Processing finished successfully |
-| `failed` | Processing failed (check `error` field for details) |
+**状态值：**
+| 状态 | 描述 |
+|---|---|
+| `pending` | 文件仍在处理中 |
+| `completed` | 处理成功完成 |
+| `failed` | 处理失败（检查 `error` 字段了解详情） |
 
-- **Python Example** (Polling):
+- **Python 示例** (轮询):
 
   ```python
   import requests
@@ -413,13 +412,13 @@ Before adding a file to a knowledge base, verify that processing has completed u
 
   def wait_for_file_processing(token, file_id, timeout=300, poll_interval=2):
       """
-      Wait for a file to finish processing.
+      等待文件处理完成。
       
-      Returns:
-          dict: Final status with 'status' key ('completed' or 'failed')
+      返回:
+          dict: 最终状态，包含 'status' 键（'completed' 或 'failed'）
       
-      Raises:
-          TimeoutError: If processing doesn't complete within timeout
+      抛出:
+          TimeoutError: 如果处理未在超时时间内完成
       """
       url = f'http://localhost:3000/api/v1/files/{file_id}/process/status'
       headers = {'Authorization': f'Bearer {token}'}
@@ -440,7 +439,7 @@ Before adding a file to a knowledge base, verify that processing has completed u
       raise TimeoutError(f"File processing did not complete within {timeout} seconds")
   ```
 
-- **Python Example** (SSE Streaming):
+- **Python 示例** (SSE 流式):
 
   ```python
   import requests
@@ -448,8 +447,8 @@ Before adding a file to a knowledge base, verify that processing has completed u
 
   def wait_for_file_processing_stream(token, file_id):
       """
-      Wait for file processing using Server-Sent Events stream.
-      More efficient than polling for long-running operations.
+      使用 Server-Sent Events 流等待文件处理。
+      对于长时间运行的操作，这比轮询更高效。
       """
       url = f'http://localhost:3000/api/v1/files/{file_id}/process/status?stream=true'
       headers = {'Authorization': f'Bearer {token}'}
@@ -470,16 +469,16 @@ Before adding a file to a knowledge base, verify that processing has completed u
       raise Exception("Stream ended unexpectedly")
   ```
 
-#### Adding Files to Knowledge Collections
+#### 将文件添加到知识库集合 {#adding-files-to-knowledge-collections}
 
-After uploading, you can group files into a knowledge collection or reference them individually in chats.
+上传后，您可以将文件分组到知识库集合中，或者在对话中单独引用它们。
 
 :::important
-**Always wait for file processing to complete before adding files to a knowledge base.** Files that are still processing will have empty content, causing a `400` error. Use the status endpoint described above to verify the file status is `completed`.
+**在将文件添加到知识库之前，始终等待文件处理完成。** 仍在处理中的文件内容为空，这将导致 `400` 错误。使用上文描述的状态接口来验证文件状态是否为 `completed`。
 :::
 
-- **Endpoint**: `POST /api/v1/knowledge/{id}/file/add`
-- **Curl Example**:
+- **接口**: `POST /api/v1/knowledge/{id}/file/add`
+- **Curl 示例**:
 
   ```bash
   curl -X POST http://localhost:3000/api/v1/knowledge/{knowledge_id}/file/add \
@@ -488,7 +487,7 @@ After uploading, you can group files into a knowledge collection or reference th
   -d '{"file_id": "your-file-id-here"}'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -505,25 +504,25 @@ After uploading, you can group files into a knowledge collection or reference th
   ```
 
 
-#### Processing Web URLs into Knowledge Collections
+#### 将网页 URL 处理到知识库集合 {#processing-web-urls-into-knowledge-collections}
 
-Use this endpoint to fetch a webpage, extract content, and store the resulting chunks in a knowledge collection.
+使用此接口获取网页、提取内容，并将生成的文本块 (Chunks) 存储在知识库集合中。
 
-- **Endpoint**: `POST /api/v1/retrieval/process/web`
-- **Query Parameters**:
-  - `process` (boolean, default: `true`): If `false`, only fetches and returns extracted content without saving vectors
-  - `overwrite` (boolean, default: `true`): Whether to replace existing vectors in the target collection before saving new chunks, effectively emptying the given collection and replacing it with the content of the given URL
-- **Request Body**:
-  - `url` (string, required): Web URL to fetch and parse
-  - `collection_name` (string, optional): Target collection name. If omitted, Open WebUI generates one from the URL
+- **接口**: `POST /api/v1/retrieval/process/web`
+- **查询参数**:
+  - `process` (布尔值，默认: `true`): 如果为 `false`，则仅获取并返回提取的内容，而不保存向量
+  - `overwrite` (布尔值，默认: `true`): 是否在保存新文本块之前替换目标集合中现有的向量，从而有效地清空给定集合并将其替换为给定 URL 的内容。
+- **请求体**:
+  - `url` (字符串，必填): 要获取并解析的网页 URL
+  - `collection_name` (字符串，选填): 目标集合名称。如果省略，Open WebUI 会根据 URL 生成一个名称
 
-**`overwrite` behavior:**
-| Value | Result |
-|-------|--------|
-| `true` (default) | Existing vectors in the target collection are replaced before inserting the new URL chunks |
-| `false` | Existing vectors are preserved and new URL chunks are added to the same collection |
+**`overwrite` 行为：**
+| 值 | 结果 |
+|---|---|
+| `true`（默认） | 在插入新的 URL 文本块之前，先替换目标集合中现有的向量 |
+| `false` | 保留现有的向量，并将新的 URL 文本块添加到同一集合中 |
 
-- **Curl Example** (preserve existing vectors):
+- **Curl 示例** (保留现有向量):
 
   ```bash
   curl -X POST 'http://localhost:3000/api/v1/retrieval/process/web?process=true&overwrite=false' \
@@ -535,7 +534,7 @@ Use this endpoint to fetch a webpage, extract content, and store the resulting c
       }'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -560,12 +559,12 @@ Use this endpoint to fetch a webpage, extract content, and store the resulting c
   ```
 
 :::tip
-If `ENV=dev` is enabled, this endpoint schema (including query params like `overwrite`) is also visible in Swagger at `/docs`.
+如果启用了 `ENV=dev`，则此接口的 Schema（包括类似 `overwrite` 的查询参数）在 Swagger 中的 `/docs` 处也是可见的。
 :::
 
-#### Complete Workflow Example
+#### 完整工作流示例 {#complete-workflow-example}
 
-Here's a complete example that uploads a file, waits for processing, and adds it to a knowledge base:
+以下是一个完整的示例，用于上传文件、等待处理完成，然后将其添加到知识库中：
 
 ```python
 import requests
@@ -576,15 +575,15 @@ TOKEN = 'your-api-key-here'
 
 def upload_and_add_to_knowledge(file_path, knowledge_id, timeout=300):
     """
-    Upload a file and add it to a knowledge base.
-    Properly waits for processing to complete before adding.
+    上传文件并将其添加到知识库中。
+    在添加之前会妥善等待处理完成。
     """
     headers = {
         'Authorization': f'Bearer {TOKEN}',
         'Accept': 'application/json'
     }
     
-    # Step 1: Upload the file
+    # 步骤 1: 上传文件
     with open(file_path, 'rb') as f:
         response = requests.post(
             f'{WEBUI_URL}/api/v1/files/',
@@ -599,7 +598,7 @@ def upload_and_add_to_knowledge(file_path, knowledge_id, timeout=300):
     file_id = file_data['id']
     print(f"File uploaded with ID: {file_id}")
     
-    # Step 2: Wait for processing to complete
+    # 步骤 2: 等待处理完成
     print("Waiting for file processing...")
     start_time = time.time()
     
@@ -617,11 +616,11 @@ def upload_and_add_to_knowledge(file_path, knowledge_id, timeout=300):
         elif status == 'failed':
             raise Exception(f"Processing failed: {status_data.get('error')}")
         
-        time.sleep(2)  # Poll every 2 seconds
+        time.sleep(2)  # 每 2 秒轮询一次
     else:
         raise TimeoutError("File processing timed out")
     
-    # Step 3: Add to knowledge base
+    # 步骤 3: 添加到知识库
     add_response = requests.post(
         f'{WEBUI_URL}/api/v1/knowledge/{knowledge_id}/file/add',
         headers={**headers, 'Content-Type': 'application/json'},
@@ -634,20 +633,20 @@ def upload_and_add_to_knowledge(file_path, knowledge_id, timeout=300):
     print(f"File successfully added to knowledge base!")
     return add_response.json()
 
-# Usage
+# 使用示例
 result = upload_and_add_to_knowledge('/path/to/document.pdf', 'your-knowledge-id')
 ```
 
-#### Using Files and Collections in Chat Completions
+#### 在对话补全中使用文件和集合 {#using-files-and-collections-in-chat-completions}
 
-You can reference both individual files or entire collections in your RAG queries for enriched responses.
+您可以在 RAG 查询中同时引用单个文件或整个知识库集合，以获取更丰富的模型回复。
 
-##### Using an Individual File in Chat Completions
+##### 在对话补全中使用单个文件 {#using-an-individual-file-in-chat-completions}
 
-This method is beneficial when you want to focus the chat model's response on the content of a specific file.
+当您希望对话模型的回答集中在特定文件的内容上时，此方法非常有用。
 
-- **Endpoint**: `POST /api/chat/completions`
-- **Curl Example**:
+- **接口**: `POST /api/chat/completions`
+- **Curl 示例**:
 
   ```bash
   curl -X POST http://localhost:3000/api/chat/completions \
@@ -664,7 +663,7 @@ This method is beneficial when you want to focus the chat model's response on th
       }'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -684,12 +683,12 @@ This method is beneficial when you want to focus the chat model's response on th
       return response.json()
   ```
 
-##### Using a Knowledge Collection in Chat Completions
+##### 在对话补全中使用知识库集合 {#using-a-knowledge-collection-in-chat-completions}
 
-Leverage a knowledge collection to enhance the response when the inquiry may benefit from a broader context or multiple documents.
+当查询可能会受益于更广泛的上下文或多个文档时，利用知识库集合来增强回答。
 
-- **Endpoint**: `POST /api/chat/completions`
-- **Curl Example**:
+- **接口**: `POST /api/chat/completions`
+- **Curl 示例**:
 
   ```bash
   curl -X POST http://localhost:3000/api/chat/completions \
@@ -706,7 +705,7 @@ Leverage a knowledge collection to enhance the response when the inquiry may ben
       }'
   ```
 
-- **Python Example**:
+- **Python 示例**:
 
   ```python
   import requests
@@ -726,13 +725,13 @@ Leverage a knowledge collection to enhance the response when the inquiry may ben
       return response.json()
   ```
 
-These methods enable effective utilization of external knowledge via uploaded files and curated knowledge collections, enhancing chat applications' capabilities using the Open WebUI API. Whether using files individually or within collections, you can customize the integration based on your specific needs.
+这些方法能够通过上传的文件和精心策划的知识库集合有效利用外部知识，从而使用 Open WebUI API 增强聊天应用的能力。无论是单独使用文件还是在集合中使用，您都可以根据具体需求自定义集成。
 
-## Advantages of Using Open WebUI as a Unified LLM Provider
+## 使用 Open WebUI 作为统一 LLM 提供商的优势 {#advantages-of-using-open-webui-as-a-unified-llm-provider}
 
-Open WebUI offers a myriad of benefits, making it an essential tool for developers and businesses alike:
+Open WebUI 提供了诸多优势，使其成为开发者和企业的必备工具：
 
-- **Unified Interface**: Simplify your interactions with different LLMs through a single, integrated platform.
-- **Ease of Implementation**: Quick start integration with comprehensive documentation and community support.
+- **统一界面**: 通过单个集成平台简化您与不同大语言模型 (LLM) 的交互。
+- **易于实现**: 依托完善的文档和社区支持，实现快速启动集成。
 
-By following these guidelines, you can swiftly integrate and begin utilizing the Open WebUI API. Should you encounter any issues or have questions, feel free to reach out through our Discord Community or consult the FAQs. Happy coding! 🌟
+通过遵循这些指南，您可以迅速集成并开始利用 Open WebUI API。如果您遇到任何问题或疑问，欢迎随时通过我们的 Discord 社区取得联系或查阅 FAQ。祝您编码愉快！🌟

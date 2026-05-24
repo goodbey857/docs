@@ -1,86 +1,89 @@
 ---
 sidebar_position: 3
-title: "Groups"
+title: "用户组 (Groups)"
 ---
 
+Open WebUI 中的**用户组 (Groups)**是用于组织用户并进行大规模访问控制的强大机制。它们主要服务于以下两个目的：
+1. **权限管理**：高效地向多个用户分配细粒度权限。
+2. **资源访问控制**：控制谁可以访问特定的私有资源（模型、知识库、工具）。
 
-Groups in Open WebUI are a powerful mechanism for organizing users and managing access control at scale. They serve two primary purposes:
-1.  **Permission Management:** Assigning granular permissions to multiple users efficiently.
-2.  **Resource Access Control:** controlling who can access specific private resources (Models, Knowledge Bases, Tools).
-
-:::info Permission Merging Logic
-Open WebUI permissions are **additive** (Union-based).
-*   If a user is in multiple groups, they receive the **superset** of all permissions.
-*   If *Group A* allows "Image Generation" and *Group B* does not, a user in both groups **WILL** have access to Image Generation.
-*   "Deny" permissions do not exist; you can only "Grant" permissions.
+:::info 权限合并逻辑
+Open WebUI 权限是**累加式**的（基于并集）。
+*   如果一个用户属于多个用户组，他们将获得所有权限的**并集**。
+*   如果 *用户组 A* 允许“图片生成 (Image Generation)”而 *用户组 B* 不允许，那么同时属于这两个用户组的用户**将**拥有图片生成的权限。
+*   不存在“拒绝 (Deny)”权限；您只能“授予 (Grant)”权限。
 :::
 
-## Group Management
+## 用户组管理 {#group-management}
 
-Groups can be managed in the **Admin Panel > Groups** section.
+您可以在 **Admin Panel > Groups** 部分对用户组进行管理。
 
-### Group Configuration
-When creating or editing a group, you can configure its visibility in the system:
+### 用户组配置 {#group-configuration}
 
-*   **Who can share to this group**: (Access Control setting)
-    *   **Anyone**: (Default) Any user on the platform can see this group in the "Access Control" menus for Sharing and share Chat items, Models, Prompts, or Knowledge Bases to it.
-    *   **Members**: Only users who are **already members** of this group will see it as an option in the "Access Control" menus for Sharing. This is the ideal setting for private team collaboration (e.g., a "Marketing" team), ensuring only teammates can share resources (Models, Prompts, Knowledge) with each other.
-    *   **No one**: The group is completely **hidden** from sharing menus for non-administrators. This is perfect for technical groups used exclusively for **RBAC Permission assignment** (e.g., a "High-Tier Users" group) where content sharing is not required.
+创建或编辑用户组时，您可以配置其在系统中的可见性：
 
-:::tip Strategy: Permission Groups vs. Sharing Groups
-To maintain a clean and manageable system, consider separating your groups into two distinct categories using a naming scheme:
+*   **谁可以分享到此组 (Who can share to this group)**：（访问控制设置）
+    *   **任何人 (Anyone)**：（默认）平台上的任何用户都可以在分享和共享的“访问控制”菜单中看到该用户组，并将聊天项、模型、Prompt 或知识库分享给它。
+    *   **成员 (Members)**：只有**已经是该用户组成员**的用户才会在分享的“访问控制”菜单中看到该用户组选项。这是私有团队协作（例如“市场”团队）的理想设置，确保只有团队成员之间才可以共享资源（模型、Prompt、知识库）。
+    *   **没有人 (No one)**：该用户组对非管理员完全从分享菜单中**隐藏**。这对于专门用于 **RBAC 权限分配**的技术用户组（例如“高阶用户”组）非常完美，因为这些组不需要内容共享功能。
 
-1.  **Permission Groups** (e.g., prefix `[Perms]`, `Role-`, or `P-`)
-    *   **Purpose**: Exclusively for granting features (e.g., `[Perms] Image Gen`, `[Perms] Web Search`).
-    *   **Config**: Set "Who can share" to **No one**.
-    *   **Result**: Users get the features they need, but these technical groups don't clutter the "Share" menu.
+:::tip 策略：权限组 vs 共享组
+为了保持系统的整洁和易于管理，请考虑使用命名命名规范将您的用户组划分为两个不同的类别：
 
-2.  **Sharing Groups** (e.g., prefix `Team-`, `Project-`, or normal names)
-    *   **Purpose**: Exclusively for organizing people (e.g., `Marketing`, `Engineering`, `Team Alpha`) to share resources.
-    *   **Config**: Set "Who can share" to **Members** or **Anyone**.
-    *   **Best Practice**: **Disable all permissions** in these groups.
-        *   Rely on *Global Default Permissions* (or separate *Permission Groups*) for feature rights.
-        *   *Why?* This ensures painless **Permission Revocation**. If you decide to disable a feature (e.g., "Web Search") globally, it will instantly take effect for everyone. If your Sharing Groups had "Web Search" enabled, you would have to manually update every single group to remove the right, as the Group's `True` status would override the Global `False`. Keep functional groups clean to maintain Global control.
+1.  **权限组 (Permission Groups)**（例如，前缀为 `[Perms]`、`Role-` 或 `P-`）
+    *   **用途**：专门用于授予功能（例如 `[Perms] Image Gen`、`[Perms] Web Search`）。
+    *   **配置**：将“谁可以分享”设置为 **没有人 (No one)**。
+    *   **效果**：用户获得了他们需要的功能，但这些技术用户组不会使“分享”菜单变得杂乱。
+
+2.  **共享组 (Sharing Groups)**（例如，前缀为 `Team-`、`Project-` 或使用普通名称）
+    *   **用途**：专门用于组织人员（例如 `Marketing`、`Engineering`、`Team Alpha`）以共享资源。
+    *   **配置**：将“谁可以分享”设置为 **成员 (Members)** 或 **任何人 (Anyone)**。
+    *   **最佳实践**：在这些组中**禁用所有权限**。
+        *   依赖 *全局默认权限*（或单独的 *权限组*）来获取功能使用权。
+        *   *为什么？* 这可以确保无痛地进行**权限撤销**。如果您决定全局禁用某项功能（例如“Web 搜索 (Web Search)”），它将立即对所有人生效。如果您的“共享组”启用了“Web 搜索”，由于用户组的 `True` 状态会覆盖全局的 `False`，您将不得不手动更新每一个用户组以删除该权限。保持功能组的干净以维持全局控制力。
 :::
 
-### Creation Methods
-*   **Manual Creation:** Administrators can manually create groups and add users via the UI.
-*   **OAuth Synchronization:** If `ENABLE_OAUTH_GROUP_MANAGEMENT` is enabled, groups can be synced from your OAuth provider (e.g., Keycloak, Azure AD).
-    *   **Auto-Creation:** With `ENABLE_OAUTH_GROUP_CREATION`, groups that don't exist locally will be created automatically.
-    *   **Membership Sync:** Users are strictly added/removed from groups to match their OAuth claims.
+### 创建方法 {#creation-methods}
 
-### Group Structure
-A group definition typically includes:
-*   **Name**: The display name of the group.
-*   **Description**: Purpose of the group.
-*   **Permissions**: A detailed JSON object overriding default user permissions (see [Permissions](./permissions.md)).
-*   **Members**: A list of User IDs belonging to the group.
+*   **手动创建**：管理员可以手动创建用户组，并通过 UI 界面添加用户。
+*   **OAuth 同步**：如果启用了 `ENABLE_OAUTH_GROUP_MANAGEMENT`，可以从您的 OAuth 提供商（例如 Keycloak、Azure AD）同步用户组。
+    *   **自动创建**：配合 `ENABLE_OAUTH_GROUP_CREATION`，本地不存在的用户组将被自动创建。
+    *   **成员同步**：用户会被严格地添加/移出用户组，以与其 OAuth Claim 保持一致。
 
-## Assigning Permissions to Groups
+### 用户组结构 {#group-structure}
 
-When editing a group, you can toggle specific permissions.
-*   **Default State**: By default, a group grants *no* extra permissions; members rely on the global defaults.
-*   **Granting Access**: Toggling a permission (e.g., "Web Search") to **ON** for a group means all members get that feature, even if it's disabled globally.
+用户组定义通常包括：
+*   **名称 (Name)**：用户组的显示名称。
+*   **描述 (Description)**：用户组的用途。
+*   **权限 (Permissions)**：一个详细的 JSON 对象，用于覆盖默认用户权限（参见 [权限 (Permissions)](./permissions.md)）。
+*   **成员 (Members)**：属于该用户组的用户 ID 列表。
 
-## Resource Access (RBAC)
+## 为用户组分配权限 {#assigning-permissions-to-groups}
 
-You can restrict access to specific objects (like a proprietary Model or sensitive Knowledge Base) using Groups or individual user grants.
+编辑用户组时，您可以开启或关闭特定的权限。
+*   **默认状态**：默认情况下，用户组不会授予任何额外的权限；成员依赖于全局默认值。
+*   **授予访问权限**：将用户组的某项权限（例如“网页搜索 (Web Search)”）切换为 **ON**，意味着即使该功能在全局被禁用，所有该组成员也将获得该功能。
 
-1.  **Tag the Resource**: When creating/editing a Model or Knowledge Base, set its visibility to **Private** or **Restricted**.
-2.  **Grant Access**: Select the specific **Groups** or **individual users** that should have "Read" or "Write" access. The redesigned access control UI makes it easy to add multiple groups or users at once.
+## 资源访问控制 (RBAC) {#resource-access-rbac}
 
-:::tip Knowledge Scoping for Models
-Beyond visibility, knowledge access is also scoped by model configuration. When a model has **attached knowledge bases**, it can only access those specific KBs (not all user-accessible KBs). See [Knowledge Scoping with Native Function Calling](/features/workspace/knowledge#scoped-access-keeps-things-organized) for details.
+您可以使用用户组或单个用户授权，来限制对特定对象（如专有模型或敏感知识库）的访问。
+
+1.  **标记资源**：在创建/编辑模型或知识库时，将其可见性设置为**私有 (Private)**或**受限 (Restricted)**。
+2.  **授予访问权限**：选择应该拥有“只读 (Read)”或“读写 (Write)”访问权限的特定**用户组**或**个人用户**。重新设计的访问控制 UI 可以轻松地一次性添加多个用户组或用户。
+
+:::tip 模型的知识库范围限定
+除了可见性之外，知识库访问也受模型配置的限制。当模型**关联了知识库**时，它只能访问这些特定的知识库（而不是所有用户可访问的知识库）。有关详细信息，请参阅 [利用原生函数调用限定知识库范围](/features/workspace/knowledge#scoped-access-keeps-things-organized)。
 :::
 
-### Access Grant System
-At a deeper level, resource access is managed through normalized **access grants** stored in the database. Each grant specifies:
+### 访问授权系统 {#access-grant-system}
 
-*   **Resource**: The type and ID of the resource (e.g., a specific model or knowledge base).
-*   **Principal**: Who receives access — either a **group** or an **individual user**.
-*   **Permission**: The level of access — `read` or `write`.
+在更深层次上，资源访问是通过存储在数据库中的规范化**访问授权 (Access grants)**进行管理的。每次授权都指定了：
 
-For example, granting the "Marketing" group read access and a specific editor user write access to a model would create two separate grant entries. Public access is represented by a user grant with a wildcard (`*`) principal.
+*   **资源 (Resource)**：资源的类型和 ID（例如特定模型或知识库）。
+*   **主体 (Principal)**：谁接收访问权限 —— 可以是**用户组**，也可以是**个人用户**。
+*   **权限 (Permission)**：访问级别 —— `read` 或 `write`。
 
-*   **Read**: Users can view and use the resource.
-*   **Write**: Users can update or delete the resource.
+例如，授予 "Marketing" 组对某个模型的只读权限，并授予特定编辑用户对该模型的读写权限，会创建两个独立的授权条目。公开访问由带有通配符 (`*`) 主体的用户授权表示。
+
+*   **只读 (Read)**：用户可以查看和使用该资源。
+*   **读写 (Write)**：用户可以更新或删除该资源。

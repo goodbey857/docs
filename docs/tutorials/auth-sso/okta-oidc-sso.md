@@ -3,216 +3,193 @@ sidebar_position: 10
 title: "Okta SSO (OIDC)"
 ---
 
-# 🔗 Okta OIDC SSO Integration
+# 🔗 Okta OIDC SSO 集成
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+本教程为社区贡献，Open WebUI 团队不提供官方支持。它仅作为如何针对您的特定使用场景自定义 Open WebUI 的演示。想要贡献？请查看贡献教程。
 
 :::
 
-## Overview
+## 概述 {#overview}
 
-This documentation page outlines the steps required to integrate Okta OIDC Single Sign-On (SSO) with Open WebUI. It also covers the **optional** features of managing Open WebUI user groups based on Okta group membership, including **Just-in-Time (JIT) group creation**. By following these steps, you will enable users to log in to Open WebUI using their Okta credentials. If you choose to enable group syncing (`ENABLE_OAUTH_GROUP_MANAGEMENT`), users will be automatically assigned to relevant groups within Open WebUI based on their Okta groups upon login. If you *also* enable JIT group creation (`ENABLE_OAUTH_GROUP_CREATION`), groups present in Okta claims but missing in Open WebUI will be created automatically during login.
+本操作文档概述了将 Okta OIDC 单点登录 (SSO) 与 Open WebUI 集成所需的步骤。它还涵盖了基于 Okta 群组成员身份管理 Open WebUI 用户群组的**可选**功能，包括**即时 (Just-in-Time, JIT) 群组创建**。通过遵循这些步骤，您将允许用户使用其 Okta 凭据登录 Open WebUI。如果您选择启用群组同步 (`ENABLE_OAUTH_GROUP_MANAGEMENT`)，用户在登录时将根据其 Okta 群组自动分配到 Open WebUI 内的相应群组。如果您*还*启用了 JIT 群组创建 (`ENABLE_OAUTH_GROUP_CREATION`)，Okta 声明中存在但 Open WebUI 中缺失的群组将在登录期间自动创建。
 
-### Prerequisites
+### 前提条件 {#prerequisites}
 
-*   A new or existing Open WebUI instance.
-*   An Okta account with administrative privileges to create and configure applications.
-*   Basic understanding of OIDC, Okta application configuration, and Open WebUI environment variables.
+*   一个全新的或现有的 Open WebUI 实例。
+*   一个拥有管理权限以创建和配置应用程序的 Okta 账户。
+*   对 OIDC、Okta 应用程序配置以及 Open WebUI 环境变量有基本了解。
 
-## Setting up Okta
+## 设置 Okta {#setting-up-okta}
 
-First, you need to configure an OIDC application within your Okta organization and set up a groups claim to pass group information to Open WebUI.
+首先，您需要在 Okta 组织内配置一个 OIDC 应用程序，并设置 groups claim 声明以将群组信息传递给 Open WebUI。
 
-### 1. Create/Configure OIDC Application in Okta
+### 1. 在 Okta 中创建/配置 OIDC 应用程序 {#1-createconfigure-oidc-application-in-okta}
 
-1.  Log in to your Okta Admin Console.
-2.  Navigate to **Applications > Applications**.
-3.  Either create a new **OIDC - OpenID Connect** application (choose **Web Application** as the type) or select an existing one you wish to use for Open WebUI.
+1.  登录到您的 Okta 管理控制台 (Admin Console)。
+2.  导航到 **Applications > Applications**。
+3.  创建一个新的 **OIDC - OpenID Connect** 应用程序（选择 **Web Application** 作为类型），或选择您希望用于 Open WebUI 的现有应用程序。
 
     ![Okta Create App](/images/tutorials/okta/okta-auth-create-app.png)
 
-4.  During setup or in the application's **General** settings tab, configure the **Sign-in redirect URIs**. Add the URI for your Open WebUI instance, followed by `/oauth/oidc/callback`. Example: `https://your-open-webui.com/oauth/oidc/callback`.
-5.  Take note of the **Client ID** and **Client secret** provided on the application's **General** tab. You will need these for the Open WebUI configuration.
+4.  在设置期间或在应用程序的 **General** 设置选项卡中，配置 **Sign-in redirect URIs**。添加您 Open WebUI 实例的 URI，后跟 `/oauth/oidc/callback`。例如：`https://your-open-webui.com/oauth/oidc/callback`。
+5.  记录应用程序 **General** 选项卡上提供的 **Client ID** 和 **Client secret**。您在配置 Open WebUI 时将需要它们。
 
     ![Okta Client Key](/images/tutorials/okta/okta-auth-clientkey.png)
 
-6.  Ensure the correct users or groups are assigned to this application under the **Assignments** tab.
+6.  确保在 **Assignments** 选项卡下为该应用程序分配了正确的用户或群组。
 
-### 2. Add a Groups Claim to the ID Token
+### 2. 向 ID Token 添加群组声明 {#2-add-a-groups-claim-to-the-id-token}
 
-**(Optional)** To enable automatic group management in Open WebUI based on Okta groups, you need to configure Okta to send the user's group memberships in the ID token. If you only need SSO login and prefer to manage groups manually within Open WebUI, you can skip this section.
+**（可选）** 要基于 Okta 群组在 Open WebUI 中启用自动群组管理，您需要配置 Okta 以在 ID token 中发送用户的群组成员身份。如果您只需要 SSO 登录，并更愿意在 Open WebUI 中手动管理群组，可以跳过此部分。
 
-1.  In the Admin Console, go to **Applications > Applications** and select your OIDC client app.
-2.  Go to the **Sign On** tab and click **Edit** in the **OpenID Connect ID Token** section.
-3.  In the **Group claim type** section, select **Filter**.
-4.  In the **Group claims filter** section:
-    *   Enter `groups` as the claim name (or use the default if present).
-    *   Select **Matches regex** from the dropdown.
-    *   Enter `.*` in the regex field. This will include all groups the user is a member of. You can use a more specific regex if needed.
-5.  Click **Save**.
-6.  Click the **Back to applications** link.
-7.  From the **More** button dropdown menu for your application, click **Refresh Application Data**.
+1.  在管理控制台 (Admin Console) 中，前往 **Applications > Applications** 并选择您的 OIDC 客户端应用。
+2.  前往 **Sign On** 选项卡，然后在 **OpenID Connect ID Token** 部分中点击 **Edit**。
+3.  在 **Group claim type** 部分，选择 **Filter**。
+4.  在 **Group claims filter** 部分：
+    *   输入 `groups` as the claim name (or use the default if present).
+    *   从下拉菜单中选择 **Matches regex**。
+    *   在 regex 字段中输入 `.*`。这将包含该用户所属的所有群组。如果需要，您可以使用更具体的正则表达式。
+5.  点击 **Save**。
+6.  点击 **Back to applications** 链接。
+7.  在您的应用程序的 **More** 按钮下拉菜单中，点击 **Refresh Application Data**。
 
-*For more advanced group claim configurations, refer to the Okta documentation on [customizing tokens](https://developer.okta.com/docs/guides/customize-tokens-returned-from-okta/main/) and [group functions](https://developer.okta.com/docs/reference/okta-expression-language/#group-functions).*
+*有关更高级的群组声明配置，请参阅关于[自定义 token](https://developer.okta.com/docs/guides/customize-tokens-returned-from-okta/main/)和[群组函数](https://developer.okta.com/docs/reference/okta-expression-language/#group-functions)的 Okta 文档。*
 
-### 3. Applying MFA (e.g., Google Authenticator)
+### 3. 应用 MFA（例如 Google Authenticator） {#3-applying-mfa-eg-google-authenticator}
 
-To enhance security, you can enforce Multi-Factor Authentication (MFA) for users logging into Open WebUI via Okta. This example demonstrates how to set up Google Authenticator as an additional factor.
+为了增强安全性，您可以对通过 Okta 登录 Open WebUI 的用户强制执行多因素身份验证 (MFA)。本示例演示了如何将 Google Authenticator 设置为附加因素。
 
-1.  **Configure an Authenticator**:
-    *   In the Okta Admin Console, navigate to **Security > Authenticators**.
-    *   Click **Add Authenticator** and add **Google Authenticator**.
-    *   During setup, you can set **"User verification"** to **"Required"** to enhance security.
+1.  **配置 Authenticator**：
+    *   在 Okta 管理控制台 (Admin Console) 中，导航到 **Security > Authenticators**。
+    *   点击 **Add Authenticator** 并添加 **Google Authenticator**。
+    *   在设置期间，您可以将 **"User verification"** 设置为 **"Required"** 以增强安全性。
 
-2.  **Create and Apply a Sign-On Policy**:
-    *   Go to **Security > Authenticators**, then click the **Sign On** tab.
-    *   Click **Add a policy** to create a new policy (e.g., "WebUI MFA Policy").
-    *   In the policy you just created, click **Add rule**.
-    *   Configure the rule:
-        *   Set **"IF User's IP is"** to **"Anywhere"**.
-        *   Set **"THEN Access is"** to **"Allowed after successful authentication"**.
-        *   Under **"AND User must authenticate with"**, select **"Password + Another factor"**.
-        *   Ensure your desired factor (e.g., Google Authenticator) is included under **"AND Possession factor constraints are"**.
-    *   Finally, assign this policy to your Open WebUI application. Go to **Applications > Applications**, select your OIDC app, and under the **Sign On** tab, select the policy you created.
+2.  **创建并应用 Sign-On 策略**：
+    *   前往 **Security > Authenticators**，然后点击 **Sign On** 选项卡。
+    *   点击 **Add a policy** 创建一个新策略（例如 "WebUI MFA Policy"）。
+    *   在您刚刚创建的策略中，点击 **Add rule**。
+    *   配置规则：
+        *   将 **"IF User's IP is"** 设置为 **"Anywhere"**。
+        *   将 **"THEN Access is"** 设置为 **"Allowed after successful authentication"**。
+        *   在 **"AND User must authenticate with"** 下，选择 **"Password + Another factor"**。
+        *   确保在 **"AND Possession factor constraints are"** 下包含了您期望的因素（例如 Google Authenticator）。
+    *   最后，将此策略分配给您的 Open WebUI 应用程序。前往 **Applications > Applications**，选择您的 OIDC 应用，然后在 **Sign On** 选项卡下，选择您创建的策略。
 
-Now, when users log in to Open WebUI, they will be required to provide their Okta password and an additional verification code from Google Authenticator.
+现在，当用户登录 Open WebUI 时，他们将被要求提供其 Okta 密码以及来自 Google Authenticator 的附加验证码。
 
-:::note
+:::note 重新认证频率
 
-Re-authentication Frequency
-By default, Okta's Sign-On Policy may not prompt for MFA on every login from the same device or browser to improve user experience. If you require MFA for every session, you can adjust this setting within the policy rule you created. Look for the **"Prompt for re-authentication"** setting and set it to **"Every sign-in attempt"**.
+默认情况下，为了提高用户体验，Okta 的 Sign-On 策略可能不会在来自同一设备或浏览器的每次登录时都提示进行 MFA。如果您要求每个会话都进行 MFA，可以在您创建的策略规则中调整此设置。找到 **"Prompt for re-authentication"** 设置并将其设置为 **"Every sign-in attempt"**。
 
 :::
 
-## Configuring Open WebUI
+## 配置 Open WebUI {#configuring-open-webui}
 
-To enable Okta OIDC SSO in Open WebUI, you need to set the following core environment variables. Additional variables are required if you wish to enable the optional group management feature.
+要在 Open WebUI 中启用 Okta OIDC SSO，您需要设置以下核心环境变量。如果您希望启用可选的群组管理功能，则需要额外的变量。
 
 ```bash
+# --- OIDC 核心设置 ---
 
-# --- OIDC Core Settings ---
-
-# Enable OAuth signup if you want users to be able to create accounts via Okta
-
+# 如果您希望用户能够通过 Okta 创建账户，请启用 OAuth 注册
 # ENABLE_OAUTH_SIGNUP="true"
 
-# Your Okta application's Client ID
+# 您的 Okta 应用程序的 Client ID
 OAUTH_CLIENT_ID="YOUR_OKTA_CLIENT_ID"
 
-# Your Okta application's Client Secret
+# 您的 Okta 应用程序的 Client Secret
 OAUTH_CLIENT_SECRET="YOUR_OKTA_CLIENT_SECRET"
 
-# Your Okta organization's OIDC discovery URL
-
-# Format: https://<your-okta-domain>/.well-known/openid-configuration
-
-# Or for a specific authorization server: https://<your-okta-domain>/oauth2/<auth-server-id>/.well-known/openid-configuration
+# 您的 Okta 组织的 OIDC 发现 URL
+# 格式：https://<your-okta-domain>/.well-known/openid-configuration
+# 或者对于特定的授权服务器：https://<your-okta-domain>/oauth2/<auth-server-id>/.well-known/openid-configuration
 OPENID_PROVIDER_URL="YOUR_OKTA_OIDC_DISCOVERY_URL"
 
-# Name displayed on the login button (e.g., "Login with Okta")
+# 登录按钮上显示的名称（例如 “Login with Okta”）
 OAUTH_PROVIDER_NAME="Okta"
 
-# Scopes to request (default is usually sufficient)
+# 要请求的 Scope（默认值通常已足够）
+# OAUTH_SCOPES="openid email profile groups" # 如果不是默认值，请确保包含 'groups'
 
-# OAUTH_SCOPES="openid email profile groups" # Ensure 'groups' is included if not default
+# --- OAuth 群组管理（可选） ---
 
-# --- OAuth Group Management (Optional) ---
-
-# Set to "true" only if you configured the Groups Claim in Okta (Step 2)
-
-# and want Open WebUI groups to be managed based on Okta groups upon login.
-
-# This syncs existing groups. Users will be added/removed from Open WebUI groups
-
-# to match their Okta group claims.
-
+# 仅当您在 Okta 中配置了 Groups Claim 时才设置为 “true”（步骤 2）
+# 并且希望在登录时根据 Okta 群组来管理 Open WebUI 群组。
+# 这将同步现有群组。用户将被添加/移出 Open WebUI 群组
+# 以匹配其 Okta 群组声明。
 # ENABLE_OAUTH_GROUP_MANAGEMENT="true"
 
-# Required only if ENABLE_OAUTH_GROUP_MANAGEMENT is true.
-
-# The claim name in the ID token containing group information (must match Okta config)
-
+# 仅在 ENABLE_OAUTH_GROUP_MANAGEMENT 为 true 时需要。
+# ID token 中包含群组信息的声明名称（必须与 Okta 配置匹配）
 # OAUTH_GROUP_CLAIM="groups"
 
-# Optional: Enable Just-in-Time (JIT) creation of groups if they exist in Okta claims but not in Open WebUI.
-
-# Requires ENABLE_OAUTH_GROUP_MANAGEMENT="true".
-
-# If set to false (default), only existing groups will be synced.
-
+# 可选：如果群组存在于 Okta 声明中但不存在于 Open WebUI 中，启用即时 (JIT) 创建群组。
+# 需要 ENABLE_OAUTH_GROUP_MANAGEMENT="true"。
+# 如果设置为 false（默认），将仅同步现有群组。
 # ENABLE_OAUTH_GROUP_CREATION="false"
 ```
 
-Replace `YOUR_OKTA_CLIENT_ID`, `YOUR_OKTA_CLIENT_SECRET`, and `YOUR_OKTA_OIDC_DISCOVERY_URL` with the actual values from your Okta application configuration.
+将 `YOUR_OKTA_CLIENT_ID`、`YOUR_OKTA_CLIENT_SECRET` 和 `YOUR_OKTA_OIDC_DISCOVERY_URL` 替换为您 Okta 应用程序配置中的实际值。
 
-To enable group synchronization based on Okta claims, set `ENABLE_OAUTH_GROUP_MANAGEMENT="true"` and ensure `OAUTH_GROUP_CLAIM` matches the claim name configured in Okta (default is `groups`).
+要基于 Okta 声明启用群组同步，请设置 `ENABLE_OAUTH_GROUP_MANAGEMENT="true"`，并确保 `OAUTH_GROUP_CLAIM` 与 Okta 中配置的声明名称相匹配（默认值为 `groups`）。
 
-To *also* enable automatic Just-in-Time (JIT) creation of groups that exist in Okta but not yet in Open WebUI, set `ENABLE_OAUTH_GROUP_CREATION="true"`. You can leave this as `false` if you only want to manage memberships for groups that already exist in Open WebUI.
+要*同时*针对存在于 Okta 但尚未存在于 Open WebUI 中的群组启用自动即时 (JIT) 创建，请设置 `ENABLE_OAUTH_GROUP_CREATION="true"`。如果您只想管理 Open WebUI 中已存在群组的成员资格，可以将其保留为 `false`。
 
-:::warning
+:::warning 群组成员管理
 
-Group Membership Management
-When `ENABLE_OAUTH_GROUP_MANAGEMENT` is set to `true`, a user's group memberships in Open WebUI will be **strictly synchronized** with the groups received in their Okta claims upon each login. This means:
-*   Users will be **added** to Open WebUI groups that match their Okta claims.
-*   Users will be **removed** from any Open WebUI groups (including those manually created or assigned within Open WebUI) if those groups are **not** present in their Okta claims for that login session.
+当 `ENABLE_OAUTH_GROUP_MANAGEMENT` 设置为 `true` 时，用户在 Open WebUI 中的群组成员身份将在每次登录时与从其 Okta 声明中接收到的群组进行**严格同步**。这意味着：
+*   用户将被**添加**到与其 Okta 声明相匹配的 Open WebUI 群组中。
+*   如果某些 Open WebUI 群组在登录会话期间**不存在**于用户的 Okta 声明中，用户将被从这些群组（包括在 Open WebUI 中手动创建或分配的群组）中**移除**。
 
-Ensure that all necessary groups are correctly configured and assigned within Okta and included in the group claim.
+请确保在 Okta 内正确配置和分配了所有必需的群组，并包含在群组声明中。
 
 :::
 
-:::info
+:::info 多节点部署中的会话持久性
 
-Session Persistence in Multi-Node Deployments
-
-When deploying Open WebUI across multiple nodes (e.g., in a Kubernetes cluster or behind a load balancer), it is crucial to ensure session persistence for a seamless user experience, especially with SSO. Set the `WEBUI_SECRET_KEY` environment variable to the **same secure, unique value** on **all** Open WebUI instances.
+当跨多个节点部署 Open WebUI（例如在 Kubernetes 集群中或在负载均衡器后面）时，为了确保无缝的用户体验（尤其是使用 SSO 时），保证会话持久性是至关重要的。请在**所有** Open WebUI 实例上将 `WEBUI_SECRET_KEY` 环境变量设置为**相同且安全的唯一值**。
 
 :::
 
 ```bash
-
-# Example: Generate a strong secret key (e.g., using openssl rand -hex 32)
+# 示例：生成强安全密钥（例如使用 openssl rand -hex 32）
 WEBUI_SECRET_KEY="YOUR_UNIQUE_AND_SECURE_SECRET_KEY"
 ```
 
-If this key is not consistent across all nodes, users may be forced to log in again if their session is routed to a different node, as the session token signed by one node will not be valid on another. By default, the Docker image generates a random key on first start, which is unsuitable for multi-node setups.
+如果此密钥在所有节点之间不一致，那么当用户的会话被路由到不同的节点时，用户可能会被迫重新登录，因为由一个节点签名的会话 token 在另一个节点上将无效。默认情况下，Docker 镜像在首次启动时会生成一个随机密钥，这对于多节点设置是不合适的。
 
-:::tip
+:::tip 禁用标准登录表单
 
-Disabling the Standard Login Form
-
-If you intend to *only* allow logins via Okta (and potentially other configured OAuth providers), you can disable the standard email/password login form by setting the following environment variable:
+如果您打算*仅*允许通过 Okta（以及其他可能已配置的 OAuth 提供商）进行登录，您可以通过设置以下环境变量来禁用标准的邮箱/密码登录表单：
 
 :::
-
 
 ```bash
 ENABLE_LOGIN_FORM="false"
 ```
 
-:::danger
+:::danger 重要前提条件
 
-Important Prerequisite
-Setting `ENABLE_LOGIN_FORM="false"` **requires** `ENABLE_OAUTH_SIGNUP="true"` to be set as well. If you disable the login form without enabling OAuth signup, **users (including administrators) will be unable to log in.** Ensure at least one OAuth provider is configured and `ENABLE_OAUTH_SIGNUP` is enabled before disabling the standard login form.
+设置 `ENABLE_LOGIN_FORM="false"` **要求**同时设置 `ENABLE_OAUTH_SIGNUP="true"`。如果您在未启用 OAuth 注册的情况下禁用了登录表单，**用户（包括管理员）将无法登录。** 请在禁用标准登录表单之前，确保已配置了至少一个 OAuth 提供商并启用了 `ENABLE_OAUTH_SIGNUP`。
 
 :::
 
-Restart your Open WebUI instance after setting these environment variables.
+设置这些环境变量后重启您的 Open WebUI 实例。
 
-## Verification
+## 验证 {#verification}
 
-1.  Navigate to your Open WebUI login page. You should see a button labeled "Login with Okta" (or whatever you set for `OAUTH_PROVIDER_NAME`).
-2.  Click the button and authenticate through the Okta login flow.
-3.  Upon successful authentication, you should be redirected back to Open WebUI and logged in.
-4.  If `ENABLE_OAUTH_GROUP_MANAGEMENT` is true, log in as a non-admin user. Their groups within Open WebUI should now strictly reflect their current group memberships in Okta (any memberships in groups *not* in the Okta claim will be removed). If `ENABLE_OAUTH_GROUP_CREATION` is also true, any groups present in the user's Okta claims that did not previously exist in Open WebUI should now have been created automatically. Note that admin users' groups are not automatically updated via SSO.
-5.  Check the Open WebUI server logs for any OIDC or group-related errors if you encounter issues.
+1.  导航到您的 Open WebUI 登录页面。您应该会看到一个标有 “Login with Okta”（或您为 `OAUTH_PROVIDER_NAME` 设置的任何名称）的按钮。
+2.  点击该按钮并完成 Okta 登录流程的身份验证。
+3.  身份验证成功后，您应该会被重定向回 Open WebUI 并完成登录。
+4.  如果 `ENABLE_OAUTH_GROUP_MANAGEMENT` 为 true，请以非管理员用户身份登录。他们在 Open WebUI 中的群组现在应该严格反映他们当前在 Okta 中的群组成员身份（任何*不*在 Okta 声明中的群组成员身份都将被移除）。如果 `ENABLE_OAUTH_GROUP_CREATION` 也为 true，那么用户 Okta 声明中存在但以前在 Open WebUI 中不存在的任何群组现在都应该已被自动创建。请注意，管理员用户的群组不会通过 SSO 自动更新。
+5.  如果遇到问题，请检查 Open WebUI 服务器日志中是否有任何 OIDC 或群组相关的错误。
 
-## Troubleshooting
+## 问题排查 {#troubleshooting}
 
-*   **400 Bad Request/Redirect URI Mismatch:** Double-check that the **Sign-in redirect URI** in your Okta application exactly matches `<your-open-webui-url>/oauth/oidc/callback`.
-*   **Groups Not Syncing:** Verify that the `OAUTH_GROUP_CLAIM` environment variable matches the claim name configured in the Okta ID Token settings. Ensure the user has logged out and back in after group changes - a login flow is required to update OIDC. Remember admin groups are not synced.
-*   **Configuration Errors:** Review the Open WebUI server logs for detailed error messages related to OIDC configuration.
+*   **400 Bad Request/Redirect URI Mismatch：** 仔细检查您的 Okta 应用程序中的 **Sign-in redirect URI** 是否与 `<your-open-webui-url>/oauth/oidc/callback` 完全匹配。
+*   **群组未同步：** 验证 `OAUTH_GROUP_CLAIM` 环境变量是否与 Okta ID Token 设置中配置的声明名称相匹配。确保在群组更改后用户已注销并重新登录——更新 OIDC 需要一次登录流程。请记住，管理员群组是不会同步的。
+*   **配置错误：** 审查 Open WebUI 服务器日志以获取与 OIDC 配置相关的详细错误消息。
 
-*   Refer to the official [Open WebUI SSO Documentation](/features/authentication-access/auth/sso).
-*   Consult the [Okta Developer Documentation](https://developer.okta.com/docs/).
+*   参阅官方的 [Open WebUI SSO 文档](/features/authentication-access/auth/sso)。
+*   咨询 [Okta 开发者文档](https://developer.okta.com/)。

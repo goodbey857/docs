@@ -4,94 +4,94 @@ title: "Open Responses"
 
 ---
 
-## Overview
+## 概述 {#overview}
 
-Open WebUI has experimental support for **[Open Responses](https://www.openresponses.org/)**, an open specification for multi-provider, interoperable LLM interfaces. This guide walks you through enabling the Open Responses API for a connection.
+Open WebUI 对 **[Open Responses](https://www.openresponses.org/)** 具有实验性支持，这是一个用于多提供商、可互操作 LLM 接口的开放规范。本指南将引导您为连接启用 Open Responses API。
 
-:::warning Experimental Feature
-This feature is currently experimental and may not work as expected with all providers.
+:::warning 实验性功能
+此功能目前处于实验阶段，可能无法在所有提供商中按预期工作。
 :::
 
 ---
 
-## What is Open Responses?
+## 什么是 Open Responses？ {#what-is-open-responses}
 
-Open Responses is an open-source specification that standardizes how LLM requests and responses are structured across providers. It provides:
+Open Responses 是一个开源规范，用于标准化不同提供商之间的 LLM 请求和响应结构。它提供：
 
-- **One spec, many providers**: Describe inputs/outputs once; run on OpenAI, Anthropic, Gemini, or local models.
-- **Composable agentic loops**: Unified streaming, tool invocation, and message orchestration.
-- **Easier evaluation and routing**: Compare providers, route requests, and log results through a shared schema.
+- **一个规范，多个提供商**：只需描述一次输入/输出；即可在 OpenAI、Anthropic、Gemini 或本地模型上运行。
+- **可组合的智能体循环（Agentic loops）**：统一的流式传输、工具调用和消息编排。
+- **更容易进行评估和路由**：通过共享模式（Schema）对比提供商、路由请求和记录结果。
 
-Open Responses builds on the OpenAI Responses API format but is designed to work across any provider that implements the spec.
-
----
-
-## Step 1: Add or Edit a Connection
-
-1. Go to the ⚙️ **Admin Settings**.
-2. Navigate to **Connections > OpenAI > Manage** (look for the wrench icon).
-3. Click ➕ **Add New Connection** or edit an existing connection.
+Open Responses 基于 OpenAI Responses API 格式构建，但旨在适用于任何实现了该规范的提供商。
 
 ---
 
-## Step 2: Select the API Type
+## 步骤 1：添加或编辑连接 {#step-1-add-or-edit-a-connection}
 
-In the connection modal, look for the **API Type** setting:
+1. 转到 ⚙️ **管理员设置**。
+2. 导航至 **外部连接 > OpenAI > 管理**（查找扳手图标）。
+3. 点击 ➕ **添加新连接** 或编辑现有连接。
 
-- **Chat Completions** (default): Uses the standard OpenAI Chat Completions API format.
-- **Responses** (experimental): Uses the Open Responses API format.
+---
 
-Click the toggle to switch to **Responses**. You'll see an "Experimental" label indicating this feature is still in development.
+## 步骤 2：选择 API 类型 {#step-2-select-the-api-type}
+
+在连接弹窗中，找到 **API 类型 (API Type)** 设置：
+
+- **Chat Completions**（默认）：使用标准的 OpenAI Chat Completions API 格式。
+- **Responses**（实验性）：使用 Open Responses API 格式。
+
+点击开关切换到 **Responses**。您将看到一个“Experimental”（实验性）标签，表明该功能仍处于开发阶段。
 
 ![API Type Toggle](/images/getting-started/quick-start/api-type-responses.gif)
 
 ---
 
-## Step 3: Configure Your Provider
+## 步骤 3：配置您的提供商 {#step-3-configure-your-provider}
 
-Enter the connection details for a provider that supports the Open Responses format:
+输入支持 Open Responses 格式的提供商的连接详细信息：
 
-- **URL**: Your provider's API endpoint
-- **API Key**: Your authentication credentials
-- **Model IDs**: (Optional) Specify specific models to use
-
----
-
-## Supported Providers
-
-Open Responses is a new specification, so provider support is still growing. Check the [Open Responses website](https://www.openresponses.org/) for the latest list of compliant providers and implementations.
+- **URL**：您提供商的 API 端点
+- **API Key**：您的身份验证凭证
+- **模型 ID**：（可选）指定要使用的特定模型
 
 ---
 
-## Troubleshooting
+## 支持的提供商 {#supported-providers}
 
-### Connection works with Chat Completions but not Responses
+Open Responses 是一个全新的规范，因此提供商的支持仍在增长中。有关最新的符合规范的提供商和实现列表，请查看 [Open Responses 官方网站](https://www.openresponses.org/)。
 
-Not all providers support the Open Responses format yet. Try:
+---
 
-1. Switching back to Chat Completions
-2. Checking if your provider explicitly supports Open Responses
-3. Using a middleware proxy that can translate to Open Responses format
+## 故障排除 {#troubleshooting}
 
-### Streaming or tool calls behave unexpectedly
+### 连接在 Chat Completions 下工作，但在 Responses 下不工作 {#connection-works-with-chat-completions-but-not-responses}
 
-Tool calls, re-invocations, and streaming are supported for Responses API connections. Open WebUI transparently converts between Chat Completions and Responses API formats, including tool call arguments, function call outputs, and multi-turn tool use. If you still encounter issues:
+目前并非所有提供商都支持 Open Responses 格式。请尝试：
 
-1. Check the [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) for known issues
-2. Report bugs on [GitHub](https://github.com/open-webui/open-webui/issues)
+1. 切换回 Chat Completions
+2. 检查您的提供商是否显式支持 Open Responses
+3. 使用可以转换为 Open Responses 格式的中间件代理（Middleware Proxy）
 
-### Stateful sessions
+### 流式传输或工具调用表现异常 {#streaming-or-tool-calls-behave-unexpectedly}
 
-By default, Open WebUI treats Responses API connections as **stateless** — it manages conversation history locally and sends the full context with each request. If your upstream provider supports **stateful sessions** (server-side response storage with `previous_response_id` anchoring, e.g., direct OpenAI connections), you can enable `ENABLE_RESPONSES_API_STATEFUL=true` to let the provider manage conversation state.
+Responses API 连接支持工具调用、重新调用和流式传输。Open WebUI 会在 Chat Completions 和 Responses API 格式之间进行透明的转换，包括工具调用参数、函数调用输出以及多轮工具使用。如果您依然遇到问题：
+
+1. 在 [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) 中查找已知问题
+2. 在 [GitHub](https://github.com/open-webui/open-webui/issues) 上提交 Bug 报告
+
+### 有状态会话（Stateful sessions） {#stateful-sessions}
+
+默认情况下，Open WebUI 将 Responses API 连接视为**无状态**——它会在本地管理对话历史记录，并在每次请求时发送完整的上下文。如果您的上游提供商支持**有状态会话**（使用 `previous_response_id` 锚定的服务器端响应存储，例如直接连接 OpenAI），您可以启用 `ENABLE_RESPONSES_API_STATEFUL=true`，让提供商来管理对话状态。
 
 :::warning
-Most proxies and third-party Responses API endpoints are stateless and will break if stateful mode is enabled. Only use this with providers that explicitly support stateful Responses API sessions.
+大多数代理和第三方 Responses API 端点是无状态的，如果启用有状态模式可能会导致其崩溃。请仅在提供商显式支持有状态 Responses API 会话时使用此功能。
 :::
 
 ---
 
-## Learn More
+## 了解更多 {#learn-more}
 
-- **[Open Responses Specification](https://www.openresponses.org/specification)**: Full technical specification
-- **[Open Responses GitHub](https://github.com/openresponses/openresponses)**: Source code and discussions
-- **[FAQ: Why doesn't Open WebUI natively support proprietary APIs?](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**: Learn about our protocol-first philosophy
+- **[Open Responses 规范](https://www.openresponses.org/specification)**：完整的技术规范
+- **[Open Responses GitHub](https://github.com/openresponses/openresponses)**：源代码与讨论
+- **[FAQ：为什么 Open WebUI 不原生支持专有 API？](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**：了解我们“面向协议优先”的哲学理念

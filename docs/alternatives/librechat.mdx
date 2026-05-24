@@ -2,103 +2,101 @@
 sidebar_position: 10
 title: "Open WebUI vs LibreChat"
 sidebar_label: "Open WebUI & LibreChat"
-description: "Open WebUI vs LibreChat compared. Two respected self-hosted AI chat platforms with different strengths."
+description: "Open WebUI vs LibreChat 对比。两个备受推崇但各有所长的自托管 AI 聊天平台。"
 keywords: ["Open WebUI vs LibreChat", "LibreChat alternative", "self-hosted AI chat", "LibreChat comparison", "best self-hosted AI", "open webui alternative", "open webui comparison"]
 ---
 
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do LibreChat and Open WebUI compare?", "acceptedAnswer": {"@type": "Answer", "text": "LibreChat does the multi-provider chat interface really well. Open WebUI also includes knowledge bases, team collaboration, extensibility, and enterprise features. Different scope, both worth looking at."}}, {"@type": "Question", "name": "Is LibreChat free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. LibreChat is MIT licensed and free to self-host."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "LibreChat 和 Open WebUI 相比如何？", "acceptedAnswer": {"@type": "Answer", "text": "LibreChat 的多提供商聊天界面做得很棒。而 Open WebUI 则在此基础上进一步集成了知识库、团队协作、扩展性及企业级功能。两者侧重点不同，都非常值得关注。"}}, {"@type": "Question", "name": "LibreChat 是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。LibreChat 基于 MIT 许可证开源，并且可以免费自托管。"}}]})}</script>
 </Head>
 
 
 # Open WebUI & LibreChat
 
-*Last updated: May 2026*
+*最后更新时间：2026年5月*
 
-[LibreChat](https://www.librechat.ai/) is one of the projects we genuinely respect in this space. It offers a multi-provider chat experience with strong authentication support, side-by-side model comparison, and a focused feature set that does the fundamentals well. The project is MIT-licensed, actively maintained, and Danny and the community behind it have built something solid.
+[LibreChat](https://www.librechat.ai/) 是我们在此领域真正敬重的项目之一。它提供了优秀的多提供商聊天体验，具备强大的身份验证支持、并排模型对比，以及把基础核心功能做得非常扎实的专注设计。该项目基于 MIT 许可证开源，维护极为活跃，Danny 及其背后的社区共同构建了一个非常坚实的产品。
 
-[GitHub](https://github.com/danny-avila/LibreChat) · [MIT License](https://github.com/danny-avila/LibreChat/blob/main/LICENSE)
-
----
-
-## What LibreChat Does Well
-
-- **Multi-provider chat** with a unified interface for OpenAI, Anthropic, Google, Azure, Ollama, and any OpenAI-compatible API
-- **Model comparison** with side-by-side responses from different models in a single conversation
-- **Presets system** for saving and quickly switching between model configurations and system prompts
-- **Artifacts** for rendering code outputs, documents, and visualizations inline
-- **Authentication** including LDAP, SSO, and social login support
-- **Built-in code interpreter** for supported models
-- **Prompt caching** for reducing API costs on repeated interactions
-- **Focused scope** that does the chat interface well without overcomplicating things
-- **Active development** with a responsive maintainer and engaged community
-- **MIT licensed**
+[GitHub](https://github.com/danny-avila/LibreChat) · [MIT 许可证](https://github.com/danny-avila/LibreChat/blob/main/LICENSE)
 
 ---
 
-## What Open WebUI Does Well
+## LibreChat 的优势 {#what-librechat-does-well}
 
-- **Platform beyond chat** including Notes, Channels, Automations, Open Terminal, voice/video calls, image generation, and calendar
-- **Knowledge & RAG** with 9 vector databases, 5 extraction engines, hybrid search with reranking, and agentic retrieval
-- **Python extensibility** with custom tools, MCP servers, pipelines, OpenAPI integration, and a community marketplace
-- **Model agents** that wrap any model with custom instructions, tools, knowledge, and parameters
-- **Enterprise features** including RBAC, SSO/OIDC/LDAP, SCIM 2.0, analytics dashboards, and evaluation arena
-- **Flexible deployment** via Docker, Kubernetes, pip, or desktop app, with horizontal scaling and OpenTelemetry
+- **多提供商聊天**，统一的界面支持 OpenAI, Anthropic, Google, Azure, Ollama 和任何兼容 OpenAI 的 API
+- **模型对比**，可在单次对话中并排比较不同模型的回答
+- **预设（Presets）系统**，用于保存并快速切换模型配置和系统提示词
+- **Artifacts**，用于在行内渲染代码输出、文档和可视化内容
+- **身份验证**，包括支持 LDAP、SSO 以及社交登录
+- **内置代码解释器**，适用于受支持的模型
+- **Prompt 缓存**，在重复交互时减少 API 开销
+- **定位聚焦**，在不增加复杂性的情况下把聊天界面做到极致
+- **活跃的开发**，维护者响应迅速，社区参与度高
+- **MIT 许可证开源**
 
 ---
 
-## At a Glance
+## Open WebUI 的优势 {#what-open-webui-does-well}
+
+- **超越聊天的多功能平台**，包含 Notes、Channels、Automations、Open Terminal、语音/视频通话、图像生成以及日历
+- **知识库与 RAG**，提供 9 种向量数据库、5 种提取引擎，支持结合重排的混合检索，以及 Agent 检索
+- **Python 扩展性**，支持自定义工具、MCP 服务器、Pipelines、OpenAPI 集成以及社区市场
+- **模型 Agent**，通过系统指令、工具、知识库和参数封装任何模型
+- **企业级功能**，包括 RBAC、SSO/OIDC/LDAP、SCIM 2.0、分析统计仪表盘和模型竞技场（Arena）
+- **灵活部署**，支持通过 Docker、Kubernetes、pip 或桌面应用部署，支持水平扩展与 OpenTelemetry
+
+---
+
+## 一览 {#at-a-glance}
 
 | | Open WebUI | LibreChat |
 | :--- | :--- | :--- |
-| **Focus** | Full AI platform with knowledge, tools, and team features | Multi-provider AI chat interface |
-| **Multi-provider** | Ollama, OpenAI, Anthropic, Google, Azure, Bedrock, and more | OpenAI, Anthropic, Google, Azure, Ollama, and more |
-| **Model comparison** | Multi-model chats | Side-by-side comparison |
-| **Knowledge & RAG** | 9 vector DBs, 5 extraction engines, hybrid search, agentic retrieval | File attachment support |
-| **Extensibility** | Python tools, MCP, OpenAPI, pipelines | Plugin system with presets |
-| **Code execution** | Python in-browser + Open Terminal | Built-in code interpreter |
-| **Team collaboration** | Channels, Notes, RBAC, SSO, SCIM | Multi-user with auth |
-| **License** | Open WebUI License | MIT |
+| **定位点** | 具备知识库、工具和团队功能的完整 AI 平台 | 多提供商 AI 聊天界面 |
+| **多提供商** | Ollama, OpenAI, Anthropic, Google, Azure, Bedrock 等 | OpenAI, Anthropic, Google, Azure, Ollama 等 |
+| **模型对比** | 多模型聊天 | 并排对比 |
+| **知识库与 RAG** | 9 种向量数据库、5 种提取引擎、混合检索、Agent 检索 | 支持文件附件 |
+| **扩展性** | Python 工具、MCP、OpenAPI、Pipelines | 带有预设系统的插件系统 |
+| **代码执行** | 浏览器内 Python 运行 + Open Terminal | 内置代码解释器 |
+| **团队协作** | Channels、Notes、RBAC、SSO、SCIM | 具备身份验证的多用户支持 |
+| **许可证** | Open WebUI License | MIT |
 
 ---
 
-## When to Use Each
+## 如何选择 {#when-to-use-each}
 
-**Choose LibreChat if** you want a clean, focused multi-provider chat interface with strong model comparison features. The presets system makes it easy to switch between configurations, and the MIT license gives you maximum flexibility.
+**如果您想要一个干净、专注的多提供商聊天界面，并具备强大的模型对比功能，请选择 LibreChat**。其预设系统使用起来非常方便，能随意切换配置，同时 MIT 许可证为您提供了极大的自由度。
 
-**Choose Open WebUI if** you need a broader platform with knowledge bases, team collaboration tools, Python extensibility, or enterprise features like SCIM and analytics.
+**如果您需要一个更广泛的平台，包含知识库、团队协作工具、Python 扩展性，或者是 SCIM 和分析统计等企业级功能，请选择 Open WebUI**。
 
-**Run both.** They connect to the same backends. Some teams use LibreChat for quick individual chats and Open WebUI for collaborative work with knowledge bases and tools.
-
----
-
-## Use Them Together
-
-Both projects connect to the same backends (Ollama, OpenAI, etc.), so you can run both side by side. Some teams use LibreChat for quick individual chats and Open WebUI for team collaboration and knowledge work.
+**两者结合运行。** 它们可以连接到相同的后端服务。有些团队在进行快速的个人聊天时使用 LibreChat，在进行结合知识库和工具的团队协作时则使用 Open WebUI。
 
 ---
 
-*Two actively maintained projects making self-hosted AI accessible. Different strengths, same ecosystem.*
+## 协同使用 {#use-them-together}
 
-**Ready to try Open WebUI?** [Get started →](/getting-started)
-
-
+两个项目都可以连接到相同的后端服务（Ollama, OpenAI 等），因此您可以让两者并排运行。一些团队使用 LibreChat 进行快速的个人对话，使用 Open WebUI 进行团队协作和知识管理。
 
 ---
 
-## Frequently Asked Questions
+*这两个活跃维护的项目让自托管 AI 变得触手可及。各有所长，但共存于同一个生态圈中。*
 
-**How do LibreChat and Open WebUI compare?**
-LibreChat does the multi-provider chat interface really well. Open WebUI also includes knowledge bases, team collaboration, extensibility, and enterprise features. Different scope, both worth looking at.
-
-**Is LibreChat free?**
-Yes. LibreChat is MIT licensed and free to self-host.
-
-**Can I use both LibreChat and Open WebUI?**
-Yes. Both connect to the same backends (Ollama, OpenAI, etc.), so you can run both side by side.
+**准备好尝试 Open WebUI 了吗？** [立即开始 →](/getting-started)
 
 ---
 
-**Related:** [Open WebUI & AnythingLLM](/alternatives/anythingllm) · [Open WebUI & Msty](/alternatives/msty) · [Open WebUI & Ollama](/alternatives/ollama)
+## 常见问题解答 {#frequently-asked-questions}
+
+**LibreChat 和 Open WebUI 相比如何？**
+LibreChat 的多提供商聊天界面做得很棒。Open WebUI 则在此基础上进一步集成了知识库、团队协作、扩展性及企业级功能。两者侧重点不同，都非常值得关注。
+
+**LibreChat 是免费的吗？**
+是的。LibreChat 基于 MIT 许可证开源，并且可以免费自托管。
+
+**我能同时使用 LibreChat 和 Open WebUI 吗？**
+是的。两者都可以连接到相同的后端服务（Ollama, OpenAI 等），因此让两者并排运行非常简单。
+
+---
+
+**相关阅读：** [Open WebUI & AnythingLLM](/alternatives/anythingllm) · [Open WebUI & Msty](/alternatives/msty) · [Open WebUI & Ollama](/alternatives/ollama)

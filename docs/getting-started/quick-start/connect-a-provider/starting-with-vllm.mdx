@@ -3,55 +3,55 @@ sidebar_position: 4
 title: "vLLM"
 ---
 
-## Overview
+## 概述 {#overview}
 
-vLLM provides an **OpenAI-compatible API** (Chat Completions), making it easy to connect to Open WebUI. This guide will show you how to connect your vLLM server.
+vLLM 提供了一个**兼容 OpenAI 的 API**（对话补全接口），使其可以轻松连接到 Open WebUI。本指南将展示如何连接您的 vLLM 服务器。
 
 :::tip
-Open WebUI also supports the experimental [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses) specification for providers that implement it.
+Open WebUI 还为实现了该规范的提供商提供了实验性的 [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses) 规范支持。
 :::
 
 ---
 
-## Step 1: Set Up Your vLLM Server
+## 步骤 1：设置您的 vLLM 服务器 {#step-1-set-up-your-vllm-server}
 
-Make sure your vLLM server is running and accessible. The default API base URL is typically:
+确保您的 vLLM 服务器正在运行且可访问。默认的 API 基础 URL 通常为：
 
 ```
 http://localhost:8000/v1
 ```
 
-For remote servers, use the appropriate hostname or IP address.
+对于远程服务器，请使用相应的的主机名或 IP 地址。
 
 ---
 
-## Step 2: Add the API Connection in Open WebUI
+## 步骤 2：在 Open WebUI 中添加 API 连接 {#step-2-add-the-api-connection-in-open-webui}
 
-1. Go to ⚙️ **Admin Settings**.
-2. Navigate to **Connections > OpenAI > Manage** (look for the wrench icon).
-3. Click ➕ **Add New Connection**.
-4. Select the **Standard / Compatible** tab (if available).
-5. Fill in the following:
-   - **API URL**: `http://localhost:8000/v1` (or your vLLM server URL)
-     *   **Docker Users**: Use `http://host.docker.internal:8000/v1` if Open WebUI is in a container.
-   - **API Key**: `none` (or leave empty if no key is configured)
-6. Click **Save**.
+1. 转到 ⚙️ **管理员设置**。
+2. 导航至 **外部连接 > OpenAI > 管理**（查找扳手图标）。
+3. 点击 ➕ **添加新连接**。
+4. 如果可用，选择 **Standard / Compatible** 选项卡。
+5. 填入以下内容：
+   - **API URL**：`http://localhost:8000/v1`（或您的 vLLM 服务器 URL）
+     *   **Docker 用户**：如果 Open WebUI 在容器中运行，请使用 `http://host.docker.internal:8000/v1`。
+   - **API Key**：`none`（如果未配置密钥，请留空）
+6. 点击 **保存**。
 
 ---
 
-## Step 3: Start Using Models
+## 步骤 3：开始使用模型 {#step-3-start-using-models}
 
-Select any model that's available on your vLLM server from the Model Selector and start chatting.
+在模型选择器中选择您的 vLLM 服务器上可用的任何模型，然后开始对话。
 
-:::tip Connection Timeout Configuration
+:::tip 连接超时配置
 
-If your vLLM server is slow to respond (especially during model loading), you can adjust the timeout:
+如果您的 vLLM 服务器响应较慢（尤其是在加载模型期间），您可以调整超时时间：
 
 ```bash
-# Increase timeout for slower model initialization (default is 10 seconds)
+# 针对较慢的模型初始化增加超时时间（默认是 10 秒）
 AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=30
 ```
 
-If you've saved an unreachable URL and the UI becomes unresponsive, see the [Model List Loading Issues](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide.
+如果您保存了一个无法访问的 URL 并导致 UI 变得无响应，请参阅 [模型列表加载问题](/troubleshooting/connection-error#️-model-list-loading-issues-slow-ui--unreachable-endpoints) 故障排除指南。
 
 :::

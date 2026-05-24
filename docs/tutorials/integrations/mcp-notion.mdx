@@ -1,44 +1,46 @@
 ---
 title: Notion (MCP)
-sidebar_label: Notion MCP Integration
+sidebar_label: Notion MCP 集成
 sidebar_position: 50
-description: Connect Open WebUI to your Notion workspace using Notion's hosted MCP endpoint. Search, read, create, and manage pages and databases with automatic Markdown conversion.
+description: 使用 Notion 托管的 MCP 端点将 Open WebUI 连接到您的 Notion 工作区。支持自动 Markdown 转换，可搜索、读取、创建和管理页面及数据库。
 keywords: [notion, mcp, model context protocol, integration, productivity, tools, streamable http, oauth]
 ---
 
-:::warning Community Contribution
+:::warning 社区贡献
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial/).
+本教程由社区贡献，不受 Open WebUI 团队支持。它仅作为如何针对特定用例自定义 Open WebUI 的演示。想要做出贡献？请查看 [贡献教程](/tutorials/contributing-tutorial/)。
 
 :::
 
-Notion hosts a remote MCP server at `https://mcp.notion.com/mcp` that Open WebUI connects to natively via **Streamable HTTP**. Authentication is handled through Notion's OAuth flow — no API tokens, no proxies, no extra containers.
+Notion 在 `https://mcp.notion.com/mcp` 托管了一个远程 MCP 服务器，Open WebUI 可以通过 **Streamable HTTP** 进行原生连接。身份验证通过 Notion 的 OAuth 流程处理 —— 无需 API 令牌，无需代理，也无需额外部署容器。
 
 
-## Setup
+## Setup {#setup}
 
-:::danger Prerequisite: WEBUI_SECRET_KEY
-You **MUST** set the `WEBUI_SECRET_KEY` environment variable to a persistent value. Without it, your OAuth session breaks every time the container restarts, forcing re-authentication. See the [MCP feature docs](/features/extensibility/mcp) for details.
+:::danger 前提条件：WEBUI_SECRET_KEY
+
+您 **必须** 将 `WEBUI_SECRET_KEY` 环境变量设置为持久化的固定值。如果不设置，每次容器重启时您的 OAuth 会话都会失效，从而强制要求重新进行身份验证。有关详细信息，请参阅 [MCP 功能文档](/features/extensibility/mcp)。
+
 :::
 
-### 1. Add the tool
+### 1. Add the tool {#1-add-the-tool}
 
-Go to **Admin Panel → Settings → External Tools** and click **+** to add a new connection. Fill in the following:
+转到 **管理员面板 → 设置 → 外部工具**，然后点击 **+** 添加新连接。填写以下内容：
 
-| Field | Value |
+| 字段 | 值 |
 |-------|-------|
-| **Type** | MCP Streamable HTTP |
+| **类型 (Type)** | MCP Streamable HTTP |
 | **URL** | `https://mcp.notion.com/mcp` |
-| **Auth** | OAuth 2.1 |
+| **认证方式 (Auth)** | OAuth 2.1 |
 | **ID** | `ntn` |
-| **Name** | `Notion` |
+| **名称 (Name)** | `Notion` |
 
-Click **Register Client**, then **Save**. Use `OAuth 2.1 (Static)` if you have pre-created OAuth client credentials.
+点击 **Register Client (注册客户端)**，然后点击 **Save (保存)**。如果您有预先创建的 OAuth 客户端凭证，请使用 `OAuth 2.1 (Static)`。
 
 <details>
-<summary>Alternative: Import JSON</summary>
+<summary>备选方案：导入 JSON</summary>
 
-You can also click **Import** in the modal and paste this configuration:
+您也可以在模态框中点击 **Import (导入)** 并粘贴以下配置：
 
 ```json
 [
@@ -61,50 +63,54 @@ You can also click **Import** in the modal and paste this configuration:
 
 </details>
 
-![External Tools modal with the Notion MCP configuration imported.](/images/mcp-notion/notion-setup-step5.png)
+![已导入 Notion MCP 配置的外部工具模态框。](/images/mcp-notion/notion-setup-step5.png)
 
-### 2. Authorize
+### 2. Authorize {#2-authorize}
 
-In any chat, open **+ → Integrations → Tools** and toggle **Notion** on. You'll be redirected to Notion's OAuth flow — select your workspace and grant access.
+在任意聊天中，打开 **+ → 集成 (Integrations) → 工具 (Tools)** 并启用 **Notion** 开关。您将被重定向到 Notion 的 OAuth 流程 —— 选择您的工作区并授予访问权限。
 
-![Chat input bar with Notion tool toggled on.](/images/mcp-notion/notion-setup-step6.png)
+![启用了 Notion 工具的聊天输入栏。](/images/mcp-notion/notion-setup-step6.png)
 
-![Notion OAuth authorization screen.](/images/mcp-notion/notion-setup-step7.png)
+![Notion OAuth 授权页面。](/images/mcp-notion/notion-setup-step7.png)
 
-:::warning OAuth 2.1 tools cannot be pre-enabled
-Do **not** set this as a default tool on a model. OAuth 2.1 requires an interactive browser redirect that cannot happen mid-request. Users must enable it manually per-chat via the **+** button. See [MCP docs](/features/extensibility/mcp) for details.
+:::warning OAuth 2.1 工具无法预先启用
+
+请 **不要** 将其设置为模型的默认工具。OAuth 2.1 需要交互式的浏览器重定向，这在请求进行到一半时是无法发生的。用户必须在每次聊天中通过 **+** 按钮手动启用它。有关详细信息，请参阅 [MCP 文档](/features/extensibility/mcp)。
+
 :::
 
-:::note Re-authentication
-Notion's OAuth session may expire after inactivity or container restarts. If you see `Failed to connect to MCP server 'ntn'`, re-toggle the tool in any chat to trigger the authorization flow again.
+:::note 重新身份验证
+
+在一段时间处于闲置状态或容器重启后，Notion 的 OAuth 会话可能会过期。如果看到 `Failed to connect to MCP server 'ntn'` 报错，请在任意聊天中重新开启该工具的开关，以再次触发授权流程。
+
 :::
 
 
-## Rate limits
+## Rate limits {#rate-limits}
 
-Standard [Notion API limits](https://developers.notion.com/reference/request-limits) apply:
+适用标准的 [Notion API 限制](https://developers.notion.com/reference/request-limits)：
 
-- **General:** 180 requests per minute
-- **Search:** 30 requests per minute
+- **常规 (General)：** 180 次请求/分钟
+- **搜索 (Search)：** 30 次请求/分钟
 
-## Troubleshooting
+## Troubleshooting {#troubleshooting}
 
-### `Failed to connect to MCP server 'ntn'`
+### `Failed to connect to MCP server 'ntn'` {#failed-to-connect-to-mcp-server-ntn}
 
-Your OAuth session has expired. Re-toggle the Notion tool in any chat (**+** → **Integrations → Tools**) to re-authorize.
+您的 OAuth 会话已过期。在任意聊天中重新开关 Notion 工具（**+** → **集成 → 工具**）以重新授权。
 
-![Failed to connect to MCP server error in chat.](/images/mcp-notion/notion-setup-step12.png)
+![聊天中显示的 Failed to connect to MCP server 错误。](/images/mcp-notion/notion-setup-step12.png)
 
-### `OAuth callback failed: mismatching_state`
+### `OAuth callback failed: mismatching_state` {#oauth-callback-failed-mismatching_state}
 
-You're accessing Open WebUI via `localhost`, but `WEBUI_URL` is set to a public domain. Access your instance using the **exact URL** from `WEBUI_URL` and authorize again.
+您正在通过 `localhost` 访问 Open WebUI，但 `WEBUI_URL` 被设置为公共域名。请使用与 `WEBUI_URL` **完全一致的 URL** 访问您的实例，并再次进行授权。
 
-![OAuth callback mismatching_state error.](/images/mcp-notion/notion-setup-step13.png)
+![OAuth 回调 mismatching_state 错误。](/images/mcp-notion/notion-setup-step13.png)
 
-### `Object not found`
+### `Object not found` {#object-not-found}
 
-The page hasn't been shared with the integration. During the OAuth flow, Notion asks which pages to grant access to — make sure the relevant pages are selected. You can update access anytime from your [Notion integrations settings](https://www.notion.so/profile/integrations).
+该页面尚未与集成共享。在 OAuth 流程中，Notion 会询问要授予访问权限的页面 —— 请确保已勾选相关页面。您可以随时从 [Notion 集成设置](https://www.notion.so/profile/integrations) 中更新访问权限。
 
-### `missing_property` when creating a page
+### `missing_property` when creating a page {#missing_property-when-creating-a-page}
 
-Notion requires a parent page or database. Tell the model: *"Search for my 'Notes' page first, then create the new page inside it."*
+Notion 需要父页面或数据库。请告诉模型：*“先搜索我的‘Notes’页面，然后在其内部创建新页面。”*
